@@ -11,9 +11,9 @@ import { Rich } from './Rich';
 import { Steam } from './Steam';
 import { BG } from './SwipeCard';
 
-// The recipe pages keep the look of the original recipe prototypes: Unbounded for titles, Manrope for text.
-const body400 = 'Manrope_400Regular';
-const body700 = 'Manrope_700Bold';
+// The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
+const body400 = 'Unbounded_300Light';
+const body700 = 'Unbounded_600SemiBold';
 
 const LINE = '#3a3a3c';
 const MUTED = '#a3a3a1';
@@ -57,7 +57,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
           <Pressable onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
             style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: body700, fontSize: 22 * k, color: FG, marginTop: -3 * k }}>‹</Text>
+            <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Pressable>
           <Text style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
         </View>
@@ -90,7 +90,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k }}>
         <Pressable onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'До рецепта' : 'Далі'}
           style={({ pressed }) => ({ borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ fontFamily: body700, fontSize: 16 * k, color: INK }}>{idx === steps.length - 1 ? 'До рецепта' : 'Далі'}</Text>
+          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>{idx === steps.length - 1 ? 'До рецепта' : 'Далі'}</Text>
         </Pressable>
       </View>
     </View>
@@ -145,7 +145,7 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived }: { r: SwipeRecipe; s:
     };
   }, [cur, s.timer]);
 
-  const body = { fontFamily: body400, fontSize: 15 * k, lineHeight: 21 * k, color: '#d6d6d4' };
+  const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const scale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] });
   const ty = Animated.add(
     breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }),
@@ -167,7 +167,7 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived }: { r: SwipeRecipe; s:
         <Steam width={w} height={h} heat={frame.heat ?? 0} glow={frame.glow} active={cur} cy={cy} />
       </View>
       <View style={{ gap: 4 * k }}>
-        <Text style={{ fontFamily: body700, fontSize: 11 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
+        <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
         <Text style={{ fontFamily: display, fontSize: 18 * k, lineHeight: 23 * k, color: FG }}>{s.t}</Text>
         <Text style={body}>{s.p}</Text>
         {!!s.d && (
@@ -180,7 +180,7 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived }: { r: SwipeRecipe; s:
       <View style={{ borderTopWidth: 1, borderTopColor: LINE, paddingTop: 12 * k, flexDirection: 'row', gap: 10 * k }}>
         <Text style={{ fontSize: 16 * k, color: FG }}>💡</Text>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: body700, fontSize: 11 * k, letterSpacing: 1.2 * k, color: MUTED }}>НА ЩО ДИВИТИСЬ</Text>
+          <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>НА ЩО ДИВИТИСЬ</Text>
           <Text style={[body, { color: FG }]}>{s.tip}</Text>
         </View>
       </View>

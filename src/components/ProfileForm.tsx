@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MEALS } from '../data';
 import { ACTIVITY, AIMS, ALLERGIES, dailyNorm, DEFAULT_MEAL_TIMES, DIETS, hhmm, LEADS, macroNorm, Profile } from '../data/profile';
-import { font, fontMedium, sage, useTheme } from '../theme';
+import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { useStore } from './store';
 
@@ -13,11 +13,11 @@ const buzz = () => Haptics.selectionAsync().catch(() => {});
 function useStyles() {
   const k = useScale();
   const t = useTheme();
-  const txt = { fontFamily: font, fontSize: 21 * k, lineHeight: 25 * k, color: t.text };
-  const label = [txt, { color: t.textSoft, fontSize: 18 * k, marginTop: 14 * k, marginBottom: 6 * k }];
+  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const label = [txt, { color: t.textSoft, fontSize: 13 * k, marginTop: 14 * k, marginBottom: 6 * k }];
   const field = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 14 * k };
   const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
-  const chipT = (on: boolean) => [txt, { fontSize: 19 * k }, on && { color: '#FFFFFF', fontFamily: fontMedium }];
+  const chipT = (on: boolean) => [txt, { fontSize: 13.7 * k }, on && { color: '#FFFFFF', fontFamily: fontMedium }];
   return { k, t, txt, label, field, chip, chipT };
 }
 
@@ -135,7 +135,7 @@ export function NormCard({ p }: { p: Profile }) {
   return (
     <View style={[st.field, { padding: 14 * st.k, marginTop: 14 * st.k }]}>
       <Text style={[st.txt, { color: st.t.textSoft, fontSize: 17 * st.k }]}>твоя норма на день</Text>
-      <Text style={[st.txt, { fontFamily: fontMedium, fontSize: 44 * st.k, lineHeight: 46 * st.k }]}>
+      <Text style={[st.txt, { fontFamily: fontBold, fontSize: 44 * st.k, lineHeight: 46 * st.k }]}>
         {norm} <Text style={{ fontFamily: font, fontSize: 22 * st.k }}>ккал</Text>
       </Text>
       <Text style={[st.txt, { fontSize: 18 * st.k, color: st.t.textSoft }]}>
@@ -200,9 +200,9 @@ export function MealTimeFields() {
               accessibilityLabel={`${meal} раніше`}
               style={btn}
             >
-              <Text style={[st.txt, { fontSize: 26 * k, lineHeight: 28 * k }]}>−</Text>
+              <Text style={[st.txt, { fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>−</Text>
             </Pressable>
-            <Text style={[st.txt, { fontFamily: fontMedium, fontSize: 26 * k, width: 86 * k, textAlign: 'center' }]} accessibilityLabel={`${meal} о ${hhmm(m)}`}>
+            <Text style={[st.txt, { fontFamily: fontMedium, fontSize: 18.7 * k, width: 86 * k, textAlign: 'center' }]} accessibilityLabel={`${meal} о ${hhmm(m)}`}>
               {hhmm(m)}
             </Text>
             <Pressable
@@ -214,7 +214,7 @@ export function MealTimeFields() {
               accessibilityLabel={`${meal} пізніше`}
               style={btn}
             >
-              <Text style={[st.txt, { fontSize: 26 * k, lineHeight: 28 * k }]}>+</Text>
+              <Text style={[st.txt, { fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>+</Text>
             </Pressable>
           </View>
         );

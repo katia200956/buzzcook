@@ -5,7 +5,7 @@ import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, 
 import { byId } from '../data';
 import { INGREDIENTS, needsOf } from '../data/pantry';
 import { currentPlace, isMyOut, isMyPrice, ourOutPrice, ourPrice, outPrice, PLACES, portionCost, priceOf, priceUnit, uah } from '../data/prices';
-import { font, fontMedium, sage, useTheme } from '../theme';
+import { font, fontMedium, sage, useTheme, fontLight, fontBold } from '../theme';
 import { Chip } from './ProfileForm';
 import { Plaque } from './Plaque';
 import { useScale } from './scale';
@@ -30,12 +30,12 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
   const k = useScale();
   const [open, setOpen] = useState(false);
   const { home, out, saved, place } = useCost(recipe);
-  const label = { fontFamily: fontMedium, fontSize: 13 * k, letterSpacing: 1.1 * k, color: soft };
-  const num = { fontFamily: fontMedium, fontSize: 24 * k, lineHeight: 27 * k, color };
+  const label = { fontFamily: fontMedium, fontSize: 9.4 * k, letterSpacing: 1.1 * k, color: soft };
+  const num = { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 19.4 * k, color };
   const cell = (name: string, value: string, tint?: string) => (
     <View key={name} style={stacked ? { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' } : { flex: 1 }}>
       <Text style={label}>{name}</Text>
-      <Text style={[num, stacked && { fontSize: 20 * k, lineHeight: 23 * k }, tint ? { color: tint } : null]}>{value}</Text>
+      <Text style={[num, stacked && { fontSize: 14.4 * k, lineHeight: 16.6 * k }, tint ? { color: tint } : null]}>{value}</Text>
     </View>
   );
   return (
@@ -45,7 +45,7 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
         {cell(place.at.toUpperCase(), uah(out))}
         {cell('ЕКОНОМІЯ', uah(saved), '#9DB57A')}
       </View>
-      <Text style={{ fontFamily: font, fontSize: 14 * k, color: soft, marginTop: 2 * k }}>за одну порцію</Text>
+      <Text style={{ fontFamily: fontLight, fontSize: 10.1 * k, color: soft, marginTop: 2 * k }}>за одну порцію</Text>
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
@@ -53,7 +53,7 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
         hitSlop={6}
         style={{ alignSelf: 'flex-start', marginTop: 6 * k, borderRadius: 100, borderWidth: 1, borderColor: soft, paddingHorizontal: 12 * k, paddingVertical: 3 * k }}
       >
-        <Text style={{ fontFamily: font, fontSize: 17 * k, color }}>✎ свої ціни</Text>
+        <Text style={{ fontFamily: font, fontSize: 12.2 * k, color }}>✎ свої ціни</Text>
       </Pressable>
       <PriceSheet recipe={recipe} open={open} onClose={() => setOpen(false)} />
     </View>
@@ -85,7 +85,7 @@ function PriceField({ value, ours, mine, onChange, label }: { value: number; our
           paddingHorizontal: 10 * k,
           textAlign: 'right',
           fontFamily: fontMedium,
-          fontSize: 21 * k,
+          fontSize: 15.1 * k,
           color: mine ? sage : t.text,
           backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.75)',
           outlineStyle: 'none',
@@ -105,8 +105,8 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
   const { home, out, saved, place } = useCost(recipe);
   const r = byId(recipe);
   const keys = priced(recipe);
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
-  const soft = { fontFamily: font, fontSize: 16 * k, color: t.textSoft };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const soft = { fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft };
   const [gen, setGen] = useState(0); // bumped on "повернути наші ціни" so the boxes start empty again
   const anyMine = isMyOut(recipe) || keys.some(isMyPrice);
   const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10 * k, paddingVertical: 6 * k };
@@ -115,7 +115,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
     <Sheet open={open} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={{ maxHeight: height * 0.72 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 33 * k }]}>свої ціни</Text>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23.8 * k }]}>свої ціни</Text>
           <Text style={soft}>{r?.name.toLowerCase()} · впиши, скільки платиш ти, або лиши нашу ціну (сіра цифра)</Text>
 
           <Text style={[soft, { marginTop: 16 * k }]}>коли не готую, зазвичай їм</Text>
@@ -151,7 +151,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
                 resetMyPrices(recipe, keys);
                 setGen(gen + 1);
               }} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 12 * k }}>
-              <Text style={[soft, { fontSize: 18 * k, textDecorationLine: 'underline' }]}>повернути наші ціни</Text>
+              <Text style={[soft, { fontSize: 13 * k, textDecorationLine: 'underline' }]}>повернути наші ціни</Text>
             </Pressable>
           )}
         </ScrollView>
@@ -184,9 +184,9 @@ export function SavedBadge({ top, right }: { top: number; right: number }) {
       <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
         <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 32 * k, paddingLeft: 8 * k, paddingRight: 12 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` } as any}>
           <View style={{ width: 18 * k, height: 18 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 0px ${8 * k}px ${sage}` }}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 15 * k, color: '#FFFFFF' }}>₴</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 9.4 * k, lineHeight: 10.8 * k, color: '#FFFFFF' }}>₴</Text>
           </View>
-          <Text style={{ fontFamily: fontMedium, fontSize: 18 * k, lineHeight: 21 * k, color: '#FFFFFF' }}>{uah(total)}</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 15.1 * k, color: '#FFFFFF' }}>{uah(total)}</Text>
         </Plaque>
       </Pressable>
     </Animated.View>

@@ -10,9 +10,9 @@ import { display } from '../../theme';
 import { useScale } from '../scale';
 import { EquipIcon } from './EquipIcon';
 
-// The recipe pages keep the look of the original recipe prototypes: Unbounded for titles, Manrope for text.
-const body400 = 'Manrope_400Regular';
-const body700 = 'Manrope_700Bold';
+// The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
+const body400 = 'Unbounded_300Light';
+const body700 = 'Unbounded_600SemiBold';
 
 // Recipe card for photo-swipe recipes: everything you decide before cooking lives here
 // (time, portion, price, what you cook with, ingredients, what can go wrong). Cooking itself
@@ -32,8 +32,8 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
   const m = r.modes.find((x) => x.key === picked) ?? r.modes[0];
   const mode = m.key;
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
-  const body = { fontFamily: body400, fontSize: 15 * k, lineHeight: 21 * k, color: '#d6d6d4' };
-  const label = { fontFamily: body700, fontSize: 11 * k, letterSpacing: 1.2 * k, color: MUTED, marginTop: 18 * k, marginBottom: 6 * k };
+  const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
+  const label = { fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED, marginTop: 18 * k, marginBottom: 6 * k };
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
@@ -41,7 +41,7 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
           <Pressable onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
             style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: body700, fontSize: 22 * k, color: FG, marginTop: -3 * k }}>‹</Text>
+            <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Pressable>
           <Text style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
         </View>
@@ -62,16 +62,16 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
             const on = x.key === mode;
             return (
               <Fragment key={x.key}>
-                {i > 0 && <Text style={{ fontFamily: body400, fontSize: 26 * k, color: MUTED, marginHorizontal: 4 * k }}>/</Text>}
+                {i > 0 && <Text style={{ fontFamily: body400, fontSize: 22.9 * k, color: MUTED, marginHorizontal: 4 * k }}>/</Text>}
                 <Pressable onPress={() => setMode(x.key)} accessibilityRole="button" accessibilityState={{ selected: on }}
                   style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, paddingVertical: 8 * k, paddingHorizontal: 8 * k, borderRadius: 12 * k, backgroundColor: on ? FG : 'transparent' }}>
                   {(x.uses ?? [x.key]).map((u, j) => (
                     <Fragment key={u}>
-                      {j > 0 && <Text style={{ fontFamily: body400, fontSize: 22 * k, color: on ? INK : MUTED }}>/</Text>}
+                      {j > 0 && <Text style={{ fontFamily: body400, fontSize: 19.4 * k, color: on ? INK : MUTED }}>/</Text>}
                       <EquipIcon kind={u} fill={on ? INK : MUTED} face={on ? FG : '#2a2a2b'} size={30 * k} />
                     </Fragment>
                   ))}
-                  <Text style={{ fontFamily: body700, fontSize: 14 * k, color: on ? INK : MUTED }}>{x.label}</Text>
+                  <Text style={{ fontFamily: body700, fontSize: 12.3 * k, color: on ? INK : MUTED }}>{x.label}</Text>
                 </Pressable>
               </Fragment>
             );
@@ -110,7 +110,7 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
 
         <Pressable onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
           style={({ pressed }) => ({ marginTop: 22 * k, borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ fontFamily: body700, fontSize: 16 * k, color: INK }}>Готувати</Text>
+          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>Готувати</Text>
         </Pressable>
       </ScrollView>
     </View>

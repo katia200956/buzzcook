@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { fmtQty, guessKey, INGREDIENTS } from '../data/pantry';
 import { ReceiptLine, readReceipt } from '../data/vision';
-import { font, fontMedium, sage, useTheme } from '../theme';
+import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { pickPhoto } from './photo';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
@@ -26,7 +26,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
   }
   if (!open && was) setWas(false);
 
-  const txt = { fontFamily: font, fontSize: 21 * k, lineHeight: 25 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
   const soft = { color: t.textSoft };
   const pill = [s.pill, { height: 52 * k, backgroundColor: sage }];
 
@@ -70,18 +70,18 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
 
   return (
     <Sheet open={open && !hidden} onClose={onClose}>
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 28 * k, lineHeight: 32 * k, marginBottom: 8 * k }]}>чек у холодильник</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>чек у холодильник</Text>
 
       {mode.at === 'pick' && (
         <View style={{ gap: 10 * k }}>
           <Text style={[txt, soft]}>сфотографуй чек цілком і рівно. я виберу з нього продукти, а ти перевіриш перед додаванням.</Text>
           <Pressable onPress={() => read('camera')} accessibilityRole="button" style={({ pressed }) => [pill, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-            <Text style={[s.pillT, { fontSize: 24 * k }]}>сфотографувати</Text>
+            <Text style={[s.pillT, { fontSize: 17.3 * k }]}>сфотографувати</Text>
           </Pressable>
           <Pressable onPress={() => read('library')} accessibilityRole="button" style={({ pressed }) => [s.pill, s.ghost, { height: 52 * k, borderColor: t.textSoft, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-            <Text style={[s.pillT, { fontSize: 24 * k, color: t.text }]}>вибрати з галереї</Text>
+            <Text style={[s.pillT, { fontSize: 17.3 * k, color: t.text }]}>вибрати з галереї</Text>
           </Pressable>
-          <Text style={[txt, soft, { fontSize: 14 * k, lineHeight: 17 * k }]}>фото чека надсилається на розпізнавання і не зберігається. ми не гарантуємо, що всі рядки прочитаються правильно.</Text>
+          <Text style={[txt, soft, { fontSize: 10.1 * k, lineHeight: 12.2 * k }]}>фото чека надсилається на розпізнавання і не зберігається. ми не гарантуємо, що всі рядки прочитаються правильно.</Text>
         </View>
       )}
 
@@ -96,14 +96,14 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
         <View style={{ gap: 12 * k }}>
           <Text style={txt}>{mode.why}</Text>
           <Pressable onPress={() => setMode({ at: 'pick' })} accessibilityRole="button" style={pill}>
-            <Text style={[s.pillT, { fontSize: 24 * k }]}>спробувати ще</Text>
+            <Text style={[s.pillT, { fontSize: 17.3 * k }]}>спробувати ще</Text>
           </Pressable>
         </View>
       )}
 
       {mode.at === 'list' && (
         <>
-          <Text style={[txt, soft, { fontSize: 18 * k }]}>зніми галочку з того, що не треба класти в холодильник</Text>
+          <Text style={[txt, soft, { fontSize: 13 * k }]}>зніми галочку з того, що не треба класти в холодильник</Text>
           <ScrollView style={{ maxHeight: 380 * k, marginTop: 8 * k }} showsVerticalScrollIndicator={false}>
             {mode.items.map((x, i) => (
               <Pressable
@@ -116,7 +116,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
                 <Text style={[txt, { width: 20 * k }]}>{x.on ? '✓' : '○'}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={txt}>{x.name}</Text>
-                  <Text style={[txt, soft, { fontSize: 15 * k, lineHeight: 17 * k }]} numberOfLines={1}>
+                  <Text style={[txt, soft, { fontSize: 10.8 * k, lineHeight: 12.2 * k }]} numberOfLines={1}>
                     {x.line}
                   </Text>
                 </View>
@@ -125,7 +125,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
             ))}
           </ScrollView>
           <Pressable onPress={add} accessibilityRole="button" style={({ pressed }) => [pill, { marginTop: 12 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-            <Text style={[s.pillT, { fontSize: 24 * k }]}>додати {mode.items.filter((x) => x.on).length} у холодильник</Text>
+            <Text style={[s.pillT, { fontSize: 17.3 * k }]}>додати {mode.items.filter((x) => x.on).length} у холодильник</Text>
           </Pressable>
         </>
       )}

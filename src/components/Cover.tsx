@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
 import { portionCost, uah } from '../data/prices';
 import { swipeRecipe } from '../data/swipe';
-import { display, font, fontMedium, shelf, useTheme } from '../theme';
+import { display, fontMedium, shelf, useTheme, fontLight } from '../theme';
 import { Plate } from './Plate';
 import { useScale } from './scale';
 
@@ -98,7 +98,7 @@ export function Level({ diff, color = '#FFFFFF' }: { diff: string; color?: strin
 export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) {
   const k = useScale();
   const soft = 'rgba(255,255,255,0.6)';
-  const meta = { fontFamily: fontMedium, fontSize: 18 * k, lineHeight: 20 * k, color: '#FFFFFF' };
+  const meta = { fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
     <Pressable
       onPress={() => router.push(`/recipe/${recipe.id}`)}
@@ -146,7 +146,7 @@ export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number;
         {recipe.name}
       </Text>
       {!!sub && (
-        <Text numberOfLines={1} style={{ fontFamily: font, fontSize: 16 * k, lineHeight: 18 * k, color: t.textSoft, marginTop: 2 * k }}>
+        <Text numberOfLines={1} style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft, marginTop: 2 * k }}>
           {sub}
         </Text>
       )}

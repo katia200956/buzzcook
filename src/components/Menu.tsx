@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { font, fontMedium, useTheme } from '../theme';
+import { font, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { ThemeMode, useStore } from './store';
@@ -22,7 +22,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
   };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k, overflow: 'hidden' as const };
   const row = { paddingHorizontal: 16 * k, paddingVertical: 12 * k, flexDirection: 'row' as const, justifyContent: 'space-between' as const };
-  const txt = { fontFamily: font, fontSize: 22 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15.8 * k, color: t.text };
   const sep = { height: StyleSheet.hairlineWidth, backgroundColor: t.textSoft, marginLeft: 16 * k, opacity: 0.5 };
   const items: [string, '/' | '/plan' | '/process' | '/cart' | '/profile' | '/map'][] = [
     ['стрічка страв', '/'],
@@ -35,7 +35,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
 
   return (
     <Sheet open={open} onClose={onClose}>
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 30 * k, marginBottom: 14 * k }]}>меню</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, marginBottom: 14 * k }]}>меню</Text>
       <View style={group}>
         {items.map(([label, href], i) => (
           <View key={href}>
@@ -47,7 +47,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
           </View>
         ))}
       </View>
-      <Text style={[txt, { fontSize: 16 * k, color: t.textSoft, marginTop: 22 * k, marginBottom: 8 * k, marginLeft: 16 * k }]}>ТЕМА</Text>
+      <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft, marginTop: 22 * k, marginBottom: 8 * k, marginLeft: 16 * k }]}>ТЕМА</Text>
       <View style={[group, { flexDirection: 'row', padding: 3 * k }]}>
         {themes.map(([m, label]) => {
           const on = themeMode === m;
@@ -64,7 +64,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
                 boxShadow: on ? '0px 2px 6px rgba(0,0,0,0.12)' : undefined,
               }}
             >
-              <Text style={[txt, { fontSize: 19 * k }]}>{label}</Text>
+              <Text style={[txt, { fontSize: 13.7 * k }]}>{label}</Text>
             </Pressable>
           );
         })}

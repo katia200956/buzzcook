@@ -40,8 +40,11 @@ export type Palette = typeof light | typeof dark | typeof stage;
 
 export const bgStops = [0, 0.13942, 0.86058, 1] as const;
 
-export const font = 'AlumniSansSC_400Regular';
-export const fontMedium = 'AlumniSansSC_500Medium';
+// One family for the whole app (Unbounded), the face of the dish names; only weight and size change.
+export const fontLight = 'Unbounded_300Light';
+export const font = 'Unbounded_400Regular';
+export const fontMedium = 'Unbounded_500Medium';
+export const fontBold = 'Unbounded_600SemiBold';
 // Dish names on the home shelves: the display face of the recipe pages ("Сирники", "Тости з авокадо").
 export const display = 'Unbounded_500Medium';
 // The dish strip and tiles stay this dark grey in both themes.

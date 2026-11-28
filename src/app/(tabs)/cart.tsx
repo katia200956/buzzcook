@@ -13,7 +13,7 @@ import { dayKey } from '../../data';
 import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, Section, SECTIONS, ShopItem, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
 import { itemKcal, itemPrice, shareText, totals } from '../../data/shoplist';
-import { font, fontMedium, sage, useTheme } from '../../theme';
+import { font, fontMedium, sage, useTheme, fontBold } from '../../theme';
 
 const white = '#FFFFFF';
 const warn = '#E0803C';
@@ -38,7 +38,7 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
   const k = useScale();
   const t = useTheme();
   const body = { height: 44 * k, paddingHorizontal: 18 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
-  const text = <Text style={{ fontFamily: fontMedium, fontSize: 22 * k, color: ghost ? t.text : white }}>{label}</Text>;
+  const text = <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: ghost ? t.text : white }}>{label}</Text>;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.96 : 1 }] })}>
       {ghost ? (
@@ -59,7 +59,7 @@ function FridgeList() {
   const [edit, setEdit] = useState<FridgeItem | 'new' | null>(null);
   const [scan, setScan] = useState(false);
   const [receipt, setReceipt] = useState(false);
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
 
   const byExpiry = (a: FridgeItem, b: FridgeItem) => (a.expires ?? '9999').localeCompare(b.expires ?? '9999') || a.name.localeCompare(b.name, 'uk');
   const soon = fridge.filter((x) => expiryLabel(x.expires)?.soon).sort(byExpiry);
@@ -71,7 +71,7 @@ function FridgeList() {
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 28 * k, lineHeight: 32 * k }]}>холодильник</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>холодильник</Text>
       <Text style={[txt, { opacity: 0.6 }]}>
         {fridge.length ? `${fridge.length} ${plural(fridge.length)}${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}` : 'поки порожньо'}
       </Text>
@@ -103,7 +103,7 @@ function FridgeList() {
                 >
                   <View style={{ flex: 1 }}>
                     <Text style={txt}>{x.name.toLowerCase()}</Text>
-                    {exp && <Text style={[txt, { fontSize: 16 * k, lineHeight: 18 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
+                    {exp && <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
                   </View>
                   <Text style={[txt, { opacity: 0.8 }]}>{fmtQty(x.qty, x.unit) || 'є'}</Text>
                 </Pressable>
@@ -167,11 +167,11 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   if (!cur) return null;
   const isNew = cur === 'new';
 
-  const txt = { fontFamily: font, fontSize: 21 * k, lineHeight: 25 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k };
   const input = [txt, group, { paddingHorizontal: 16 * k, height: 48 * k, outlineStyle: 'none' } as any];
   const chip = (on: boolean) => [s.chip, { height: 34 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
-  const chipT = (on: boolean) => [txt, { fontSize: 18 * k }, on && { color: white, fontFamily: fontMedium }];
+  const chipT = (on: boolean) => [txt, { fontSize: 13 * k }, on && { color: white, fontFamily: fontMedium }];
 
   const qty = Number(v.qty.replace(',', '.'));
   const valid = v.name.trim() !== '' && (v.unit === 'є' || (Number.isFinite(qty) && qty > 0));
@@ -191,7 +191,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   return (
     <Sheet open={!!item} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={[txt, { fontFamily: fontMedium, fontSize: 28 * k, lineHeight: 32 * k, marginBottom: 10 * k }]}>{isNew ? 'додати в холодильник' : v.name.toLowerCase()}</Text>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginBottom: 10 * k }]}>{isNew ? 'додати в холодильник' : v.name.toLowerCase()}</Text>
 
         {isNew && (
           <>
@@ -216,7 +216,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
           </>
         )}
 
-        <Text style={[txt, { color: t.textSoft, fontSize: 18 * k, marginTop: 14 * k, marginBottom: 6 * k }]}>скільки</Text>
+        <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginTop: 14 * k, marginBottom: 6 * k }]}>скільки</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 * k }}>
           {v.unit !== 'є' && (
             <TextInput
@@ -237,7 +237,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
           ))}
         </View>
 
-        <Text style={[txt, { color: t.textSoft, fontSize: 18 * k, marginTop: 14 * k, marginBottom: 6 * k }]}>
+        <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginTop: 14 * k, marginBottom: 6 * k }]}>
           придатний {exp ? `· ${exp.text}` : ''}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 * k }}>
@@ -257,7 +257,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
           accessibilityRole="button"
           style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 18 * k, backgroundColor: sage, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
         >
-          <Text style={{ fontFamily: fontMedium, fontSize: 26 * k, color: white }}>{isNew ? 'додати' : 'зберегти'}</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>{isNew ? 'додати' : 'зберегти'}</Text>
         </Pressable>
         {!isNew && (
           <Pressable
@@ -291,7 +291,7 @@ export function ShopList() {
     // The system share sheet lists Telegram, Viber, WhatsApp, Messages and the rest.
     Share.share({ message: shareText(shop) }).catch(() => {});
   };
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 26 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18.7 * k, color: t.text };
   const left = shop.filter((x) => !x.done).length;
   const bought = shop.length - left;
 
@@ -300,7 +300,7 @@ export function ShopList() {
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 28 * k, lineHeight: 32 * k }]}>список покупок</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>список покупок</Text>
       <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
 
       <View style={{ flexDirection: 'row', gap: 6 * k, marginTop: 12 * k }}>
@@ -311,7 +311,7 @@ export function ShopList() {
           ] as const
         ).map(([w, label]) => (
           <Pressable key={w} onPress={() => setWeek(w)} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
-            <Text style={[txt, { fontSize: 18 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
+            <Text style={[txt, { fontSize: 13 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
           </Pressable>
         ))}
       </View>
@@ -325,24 +325,24 @@ export function ShopList() {
           }}
         />
       </View>
-      <Text style={[txt, { fontSize: 16 * k, lineHeight: 19 * k, opacity: 0.6, marginTop: 6 * k }]}>
+      <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
         страви, які ще попереду, мінус те, що вже є в холодильнику
       </Text>
 
       {shop.length > 0 && (
         <Glass radius={22} style={{ marginTop: 16 * k, padding: 16 * k, gap: 4 * k }}>
-          <Text style={[txt, { opacity: 0.6, fontSize: 18 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 34 * k, lineHeight: 38 * k }]}>~{uah(sum.left)}</Text>
-          {sum.left < sum.all && <Text style={[txt, { fontSize: 16 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
+          <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k }]}>~{uah(sum.left)}</Text>
+          {sum.left < sum.all && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
           {premium ? (
-            sum.kcal > 0 && <Text style={[txt, { fontSize: 16 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
+            sum.kcal > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
           ) : (
             <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
-              <Text style={[txt, { fontSize: 16 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
+              <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
             </Pressable>
           )}
           {sum.unpriced > 0 && (
-            <Text style={[txt, { fontSize: 14 * k, lineHeight: 17 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
+            <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
             <Button label="поділитися" onPress={share} />
@@ -370,13 +370,13 @@ export function ShopList() {
                 <View style={{ flex: 1 }}>
                   <Text style={[txt, x.done && { opacity: 0.45, textDecorationLine: 'line-through' }]}>{x.name.toLowerCase()}</Text>
                   {premium && itemKcal(x) !== null && (
-                    <Text style={[txt, { fontSize: 14 * k, lineHeight: 17 * k, opacity: 0.5 }]}>~{itemKcal(x)} ккал</Text>
+                    <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>~{itemKcal(x)} ккал</Text>
                   )}
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={[txt, { opacity: x.done ? 0.45 : 0.8 }]}>{fmtQty(x.qty, x.unit)}</Text>
                   {itemPrice(x) !== null && (
-                    <Text style={[txt, { fontSize: 15 * k, lineHeight: 18 * k, opacity: x.done ? 0.35 : 0.55 }]}>~{uah(itemPrice(x)!)}</Text>
+                    <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 13 * k, opacity: x.done ? 0.35 : 0.55 }]}>~{uah(itemPrice(x)!)}</Text>
                   )}
                 </View>
               </Pressable>
@@ -405,7 +405,7 @@ export function ShopList() {
         }}
         style={[txt, { marginTop: 18 * k, height: 40 * k, outlineStyle: 'none' } as any]}
       />
-      {bought > 0 && <Text style={[txt, { fontSize: 16 * k, opacity: 0.6, marginTop: 6 * k }]}>куплене вже в холодильнику</Text>}
+      {bought > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, marginTop: 6 * k }]}>куплене вже в холодильнику</Text>}
       <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} />
     </>
   );

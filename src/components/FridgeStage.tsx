@@ -179,7 +179,7 @@ export function FridgeStage() {
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   const [picker, setPicker] = useState<string | null>(null); // slot to fill, or '' for "first free one"
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -213,14 +213,14 @@ export function FridgeStage() {
           {late.length ? <Text style={{ color: LOW }}>{late.length} скоро зіпсу{late.length === 1 ? 'ється' : 'ються'}</Text> : null}
         </Text>
         <Pressable onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
-          <Text style={[txt, { fontSize: 18 * k }]}>+ свій продукт</Text>
+          <Text style={[txt, { fontSize: 13 * k }]}>+ свій продукт</Text>
         </Pressable>
       </View>
       <View style={{ flexDirection: 'row', gap: 14 * k, marginTop: 6 * k }}>
         {(['ok', 'low', 'none'] as St[]).map((s) => (
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k }}>
             <View style={{ width: 9 * k, height: 9 * k, borderRadius: 5 * k, backgroundColor: COLOR[s] }} />
-            <Text style={[txt, { fontSize: 16 * k, opacity: 0.7 }]}>{ST[s]}</Text>
+            <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.7 }]}>{ST[s]}</Text>
           </View>
         ))}
       </View>
@@ -260,18 +260,18 @@ export function FridgeStage() {
                   accessibilityLabel="поставити свій продукт сюди"
                   style={{ position: 'absolute', left: (r[0] + r[2] / 2) * scale - d / 2, top: (r[1] + r[3] / 2) * scale - d / 2, width: d, height: d, borderRadius: d, borderWidth: 2, borderStyle: 'dashed', borderColor: '#8d8d8b', backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Text style={{ fontFamily: fontMedium, fontSize: 20 * k, color: '#3a3a3c', lineHeight: 22 * k }}>+</Text>
+                  <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: '#3a3a3c', lineHeight: 15.8 * k }}>+</Text>
                 </Pressable>
               );
             })}
           </>
         )}
       </View>
-      <Text style={[txt, { fontSize: 16 * k, lineHeight: 19 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
+      <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
         торкнись продукту: скільки лишилось, прибрати або замінити на свій. «+» ставить продукт на вільне місце.
       </Text>
       <Pressable onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
-        <Text style={[txt, { fontSize: 16 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>повернути як було</Text>
+        <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>повернути як було</Text>
       </Pressable>
 
       <ItemSheet
@@ -310,7 +310,7 @@ function Btn({ label, onPress, main, danger }: { label: string; onPress: () => v
       accessibilityRole="button"
       style={({ pressed }) => ({ flex: 1, height: 48 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: main ? t.text : 'rgba(127,127,127,0.4)', backgroundColor: main ? t.text : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
     >
-      <Text style={{ fontFamily: fontMedium, fontSize: 20 * k, color: main ? (t.text === '#FFFFFF' ? ink : '#FFFFFF') : danger ? NONE : t.text }}>{label}</Text>
+      <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: main ? (t.text === '#FFFFFF' ? ink : '#FFFFFF') : danger ? NONE : t.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -330,7 +330,7 @@ function ItemSheet({ item, onClose, onPatch, onRemove, onSwap }: { item: Item | 
   // Keep the last item while the sheet slides away, so it does not go blank mid-animation.
   if (item && item !== last) setLast(item);
   const it = item ?? last;
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
   if (!it) return null;
   const c = CAT[it.key];
   const step = (dir: number) => {
@@ -346,8 +346,8 @@ function ItemSheet({ item, onClose, onPatch, onRemove, onSwap }: { item: Item | 
         <View style={{ flexDirection: 'row', gap: 14 * k, alignItems: 'center' }}>
           <Tile k={it.key} size={60 * k} ring={COLOR[it.st]} />
           <View>
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 26 * k, lineHeight: 28 * k }]}>{c.n}</Text>
-            <Text style={[txt, { opacity: 0.6, fontSize: 17 * k }]}>{inFreezer(it.slot) ? 'морозилка' : c.s}</Text>
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{c.n}</Text>
+            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{inFreezer(it.slot) ? 'морозилка' : c.s}</Text>
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
@@ -384,7 +384,7 @@ function ItemSheet({ item, onClose, onPatch, onRemove, onSwap }: { item: Item | 
             </View>
           </View>
         )}
-        <Text style={[txt, { fontSize: 16 * k, opacity: 0.55 }]}>
+        <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.55 }]}>
           {it.manual ? 'термін змінено вручну' : `типовий термін для «${c.n}»: ${c.d >= 60 ? `~${Math.round(c.d / 30)} міс.` : `${c.d} дн.`} від покупки`}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
@@ -402,7 +402,7 @@ function Round({ label, onPress }: { label: string; onPress: () => void }) {
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label === '+' ? 'більше' : 'менше'} style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 18 * k, borderWidth: 1, borderColor: 'rgba(127,127,127,0.5)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
-      <Text style={{ fontFamily: fontMedium, fontSize: 22 * k, color: t.text, lineHeight: 24 * k }}>{label}</Text>
+      <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: t.text, lineHeight: 17.3 * k }}>{label}</Text>
     </Pressable>
   );
 }
@@ -421,34 +421,34 @@ function Picker({ slot, freeSlots, taken, onClose, onPick }: { slot: string | nu
     [taken, freezer],
   );
   const shown = keys.filter((x) => !q.trim() || CAT[x].n.includes(q.trim().toLowerCase()));
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
   const tile = 70 * k;
   return (
     <Sheet open={slot !== null} onClose={() => (setQ(''), onClose())}>
       {!target ? (
         <View style={{ gap: 12 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 26 * k }]}>немає вільного місця</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>немає вільного місця</Text>
           <Text style={[txt, { opacity: 0.6 }]}>прибери або заміни якийсь продукт, і на його місці з’явиться «+».</Text>
           <Btn label="зрозуміло" main onPress={onClose} />
         </View>
       ) : (
         <View style={{ gap: 12 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 26 * k }]}>що в тебе є?</Text>
-          <Text style={[txt, { opacity: 0.6, fontSize: 17 * k }]}>{freezer ? 'місце в морозилці' : 'місце в холодильнику'} · вибери продукт, і він стане сюди з типовим терміном</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>що в тебе є?</Text>
+          <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{freezer ? 'місце в морозилці' : 'місце в холодильнику'} · вибери продукт, і він стане сюди з типовим терміном</Text>
           <TextInput
             value={q}
             onChangeText={setQ}
             placeholder="пошук: ковбаса, сир, яблука…"
             placeholderTextColor="rgba(127,127,127,0.8)"
             autoCorrect={false}
-            style={{ fontFamily: font, fontSize: 20 * k, color: t.text, borderWidth: 1, borderColor: 'rgba(127,127,127,0.4)', borderRadius: 12 * k, paddingHorizontal: 12 * k, height: 44 * k }}
+            style={{ fontFamily: font, fontSize: 14.4 * k, color: t.text, borderWidth: 1, borderColor: 'rgba(127,127,127,0.4)', borderRadius: 12 * k, paddingHorizontal: 12 * k, height: 44 * k }}
           />
           <ScrollView style={{ maxHeight: 360 * k }} keyboardShouldPersistTaps="handled">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 * k }}>
               {shown.map((x) => (
                 <Pressable key={x} onPress={() => (buzz(), setQ(''), onPick(target, x))} accessibilityRole="button" style={({ pressed }) => ({ width: tile, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.5 : 1 })}>
                   <Tile k={x} size={tile} />
-                  <Text numberOfLines={2} style={[txt, { fontSize: 15 * k, lineHeight: 16 * k, textAlign: 'center' }]}>{CAT[x].n}</Text>
+                  <Text numberOfLines={2} style={[txt, { fontSize: 10.8 * k, lineHeight: 11.5 * k, textAlign: 'center' }]}>{CAT[x].n}</Text>
                 </Pressable>
               ))}
               {!shown.length && <Text style={[txt, { opacity: 0.6 }]}>такого поки немає в каталозі.</Text>}

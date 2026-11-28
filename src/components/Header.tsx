@@ -38,7 +38,7 @@ export function Header({
       >
         <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
           <View style={[s.ring, { width: 42 * k, height: 42 * k }]}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 17 * k, lineHeight: 18 * k, color: '#FFFFFF' }}>ккал</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 12.2 * k, lineHeight: 13 * k, color: '#FFFFFF' }}>ккал</Text>
           </View>
           {!premium && (
             <View style={[s.badge, { width: 20 * k, height: 20 * k, top: -2 * k, right: -2 * k }]}>
@@ -56,7 +56,7 @@ export function Header({
           onFocus={() => !onQuery && router.navigate('/')}
           placeholder="пошук..."
           placeholderTextColor="rgba(255,255,255,0.7)"
-          style={[s.input, { fontSize: 20 * k, marginLeft: 8 * k }]}
+          style={[s.input, { fontSize: 14.4 * k, marginLeft: 8 * k }]}
           returnKeyType="search"
         />
       </Plaque>

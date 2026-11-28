@@ -19,7 +19,7 @@ import { byId, img, nextInPlan, photoStep, stepClip, stepCutout } from '../../da
 import { placeOf, uah } from '../../data/prices';
 import { SavingsCard } from '../../components/Savings';
 import { stepScene } from '../../data/scenes';
-import { font, fontMedium, ForceDark, useTheme } from '../../theme';
+import { font, ForceDark, useTheme, fontBold } from '../../theme';
 
 // Step-by-step cooking. Steps page vertically (swipe up for the next one); each step shows
 // an animated scene of background-free cutouts on the left (or a single cutout when the
@@ -65,7 +65,7 @@ function Cook() {
   useEffect(() => () => void Speech.stop(), []);
 
   if (!r || !steps.length) return null;
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
   const next = nextInPlan(plan, r.id);
   // What this dinner saved, from the record made when the last step was done.
   const mine = [...savings].reverse().find((x) => x.recipe === r.id);
@@ -89,10 +89,10 @@ function Cook() {
         <View style={[s.top, { paddingHorizontal: 18 * k }]}>
           <Pressable onPress={close} accessibilityLabel="Закрити">
             <Glass radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: font, fontSize: 26 * k, color: '#FFFFFF' }}>✕</Text>
+              <Text style={{ fontFamily: font, fontSize: 18.7 * k, color: '#FFFFFF' }}>✕</Text>
             </Glass>
           </Pressable>
-          <Text style={[txt, { fontSize: 22 * k, opacity: 0.7 }]}>
+          <Text style={[txt, { fontSize: 15.8 * k, opacity: 0.7 }]}>
             {page < steps.length ? `крок ${page + 1} з ${steps.length}` : 'готово'}
           </Text>
           <Pressable
@@ -203,7 +203,7 @@ function Cook() {
                     showsVerticalScrollIndicator={false}
                   >
                     <Text style={[txt, { opacity: 0.6 }]}>{String(i + 1).padStart(2, '0')}</Text>
-                    <Text style={[txt, { fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, marginBottom: 8 * k }]}>
+                    <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>
                       {st.title.toLowerCase()}
                     </Text>
                     <Text style={txt}>{st.txt.replace(/\*\*/g, '')}</Text>
@@ -218,7 +218,7 @@ function Cook() {
 
             <View style={{ height: pageH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 * k, paddingBottom: 90 * k, gap: 10 * k }}>
               <Plate recipe={r} size={200 * k} />
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 56 * k, lineHeight: 60 * k, marginTop: 12 * k }]}>смачного!</Text>
+              <Text style={[txt, { fontFamily: fontBold, fontSize: 40.3 * k, lineHeight: 43.2 * k, marginTop: 12 * k }]}>смачного!</Text>
               <Text style={txt}>{r.name.toLowerCase()} готовий.</Text>
               {mine && (
                 <Text style={[txt, { textAlign: 'center' }]}>
@@ -249,12 +249,12 @@ function Cook() {
       <View style={[s.nav, { gap: 10 * k, paddingHorizontal: 18 * k, bottom: insets.bottom + 20 * k }]}>
         <Pressable onPress={() => go(page - 1)} disabled={page === 0} style={{ flex: 1, opacity: page === 0 ? 0.4 : 1 }}>
           <Glass radius={100} style={s.btn}>
-            <Text style={[s.btnT, { fontSize: 28 * k }]}>назад</Text>
+            <Text style={[s.btnT, { fontSize: 20.2 * k }]}>назад</Text>
           </Glass>
         </Pressable>
         <Pressable onPress={page < steps.length ? finishStep : close} style={{ flex: 2 }}>
           <Glass radius={100} strong style={s.btn}>
-            <Text style={[s.btnT, { fontSize: 28 * k }]}>{page < steps.length ? 'готово' : 'до рецепта'}</Text>
+            <Text style={[s.btnT, { fontSize: 20.2 * k }]}>{page < steps.length ? 'готово' : 'до рецепта'}</Text>
           </Glass>
         </Pressable>
       </View>

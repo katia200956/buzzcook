@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { canSendToOFF, lookupBarcode, sendToOFF } from '../data/barcode';
 import { addShared, hasShared, lookupShared } from '../data/shared';
 import type { Food } from '../data/foods';
-import { font, fontMedium, ForceDark, sage } from '../theme';
+import { font, fontMedium, ForceDark, sage, fontBold } from '../theme';
 import { Amount } from './Amount';
 import { useScale } from './scale';
 import { useStore } from './store';
@@ -86,9 +86,9 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
     <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <View style={[s.root, { paddingTop: insets.top + 10 * k, paddingBottom: insets.bottom + 16 * k }]}>
         <View style={[s.row, { paddingHorizontal: 18 * k, marginBottom: 12 * k }]}>
-          <Text style={[txt, { flex: 1, fontFamily: fontMedium, fontSize: 30 * k }]}>сканувати штрихкод</Text>
+          <Text style={[txt, { flex: 1, fontFamily: fontBold, fontSize: 21.6 * k }]}>сканувати штрихкод</Text>
           <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Закрити сканер">
-            <Text style={[txt, { fontSize: 26 * k }]}>✕</Text>
+            <Text style={[txt, { fontSize: 18.7 * k }]}>✕</Text>
           </Pressable>
         </View>
 
@@ -104,21 +104,21 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
                 />
               ) : (
                 <View style={[s.center, { padding: 24 * k, gap: 14 * k }]}>
-                  <Text style={[txt, { fontSize: 21 * k, lineHeight: 25 * k, textAlign: 'center' }]}>
+                  <Text style={[txt, { fontSize: 15.1 * k, lineHeight: 18 * k, textAlign: 'center' }]}>
                     {permission && !permission.canAskAgain
                       ? 'доступ до камери вимкнено. увімкни його в налаштуваннях телефону або введи код нижче.'
                       : 'потрібен доступ до камери, щоб читати штрихкоди'}
                   </Text>
                   {(!permission || permission.canAskAgain) && (
                     <Pressable onPress={requestPermission} accessibilityRole="button" style={pill}>
-                      <Text style={[txt, { fontFamily: fontMedium, fontSize: 22 * k }]}>дозволити камеру</Text>
+                      <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>дозволити камеру</Text>
                     </Pressable>
                   )}
                 </View>
               )}
               {permission?.granted && <View pointerEvents="none" style={[s.aim, { left: '12%', right: '12%', height: 120 * k, borderRadius: 16 * k }]} />}
             </View>
-            <Text style={[txt, { color: soft, fontSize: 18 * k, textAlign: 'center', marginTop: 10 * k }]}>наведи камеру на штрихкод на упаковці</Text>
+            <Text style={[txt, { color: soft, fontSize: 13 * k, textAlign: 'center', marginTop: 10 * k }]}>наведи камеру на штрихкод на упаковці</Text>
 
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
               <View style={[s.row, { gap: 8 * k, paddingHorizontal: 18 * k, marginTop: 14 * k }]}>
@@ -130,10 +130,10 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
                   keyboardType="number-pad"
                   accessibilityLabel="Код штрихкоду"
                   onSubmitEditing={() => check(typed)}
-                  style={[txt, s.input, { flex: 1, height: 48 * k, fontSize: 20 * k, paddingHorizontal: 16 * k, borderRadius: 14 * k }] as any}
+                  style={[txt, s.input, { flex: 1, height: 48 * k, fontSize: 14.4 * k, paddingHorizontal: 16 * k, borderRadius: 14 * k }] as any}
                 />
                 <Pressable onPress={() => check(typed)} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 18 * k }]}>
-                  <Text style={[txt, { fontFamily: fontMedium, fontSize: 20 * k }]}>знайти</Text>
+                  <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k }]}>знайти</Text>
                 </Pressable>
               </View>
             </KeyboardAvoidingView>
@@ -143,18 +143,18 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
         {mode.at === 'loading' && (
           <View style={[s.center, { flex: 1, gap: 12 * k }]}>
             <ActivityIndicator color={white} size="large" />
-            <Text style={[txt, { fontSize: 20 * k, color: soft }]}>шукаю {mode.code}...</Text>
+            <Text style={[txt, { fontSize: 14.4 * k, color: soft }]}>шукаю {mode.code}...</Text>
           </View>
         )}
 
         {mode.at === 'offline' && (
           <View style={[s.center, { flex: 1, gap: 14 * k, paddingHorizontal: 24 * k }]}>
-            <Text style={[txt, { fontSize: 22 * k, lineHeight: 26 * k, textAlign: 'center' }]}>не вдалося з’єднатися з базою продуктів. перевір інтернет.</Text>
+            <Text style={[txt, { fontSize: 15.8 * k, lineHeight: 18.7 * k, textAlign: 'center' }]}>не вдалося з’єднатися з базою продуктів. перевір інтернет.</Text>
             <Pressable onPress={() => check(mode.code)} accessibilityRole="button" style={pill}>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 22 * k }]}>спробувати ще</Text>
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>спробувати ще</Text>
             </Pressable>
             <Pressable onPress={() => setMode({ at: 'missing', code: mode.code })} accessibilityRole="button" hitSlop={8}>
-              <Text style={[txt, { fontSize: 19 * k, color: soft }]}>ввести з етикетки</Text>
+              <Text style={[txt, { fontSize: 13.7 * k, color: soft }]}>ввести з етикетки</Text>
             </Pressable>
           </View>
         )}
@@ -163,7 +163,7 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
           <ForceDark.Provider value>
             <ScrollView contentContainerStyle={{ paddingHorizontal: 18 * k, paddingTop: 8 * k }} keyboardShouldPersistTaps="handled">
               {mode.sent && (
-                <Text style={[txt, { fontSize: 17 * k, color: mode.sent === 'failed' ? '#F2A65A' : soft, marginBottom: 6 * k }]}>
+                <Text style={[txt, { fontSize: 12.2 * k, color: mode.sent === 'failed' ? '#F2A65A' : soft, marginBottom: 6 * k }]}>
                   {mode.sent === 'sending' && 'надсилаю в спільну базу...'}
                   {mode.sent === 'sent' && '✓ додано в спільну базу, тепер його знайде кожен'}
                   {mode.sent === 'failed' && 'не вдалося надіслати в спільну базу. на телефоні продукт збережено.'}
@@ -188,7 +188,7 @@ function LabelForm({ code, onSave, onRescan }: { code: string; onSave: (x: Food)
   const opt = (x: string) => (x.trim() === '' ? 0 : n(x));
   const valid = v.name.trim() !== '' && n(v.kcal) > 0 && n(v.kcal) < 1000 && [v.p, v.f, v.c].every((x) => Number.isFinite(opt(x)) && opt(x) >= 0);
   const txt = { fontFamily: font, color: white };
-  const input = [txt, s.input, { height: 48 * k, fontSize: 20 * k, paddingHorizontal: 16 * k, borderRadius: 14 * k }] as any;
+  const input = [txt, s.input, { height: 48 * k, fontSize: 14.4 * k, paddingHorizontal: 16 * k, borderRadius: 14 * k }] as any;
 
   const rows: [keyof typeof v, string][] = [
     ['kcal', 'ккал'],
@@ -200,11 +200,11 @@ function LabelForm({ code, onSave, onRescan }: { code: string; onSave: (x: Food)
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18 * k, gap: 10 * k, paddingBottom: 20 * k }} keyboardShouldPersistTaps="handled">
-        <Text style={[txt, { fontSize: 21 * k, lineHeight: 25 * k }]}>цього продукту ще немає в базі ({code}). введи дані з етикетки, на 100 г. я запам’ятаю їх.</Text>
+        <Text style={[txt, { fontSize: 15.1 * k, lineHeight: 18 * k }]}>цього продукту ще немає в базі ({code}). введи дані з етикетки, на 100 г. я запам’ятаю їх.</Text>
         <TextInput value={v.name} onChangeText={(name) => setV({ ...v, name })} placeholder="назва" placeholderTextColor={soft} accessibilityLabel="Назва" style={input} />
         {rows.map(([key, label]) => (
           <View key={key} style={[s.row, { gap: 10 * k }]}>
-            <Text style={[txt, { width: 130 * k, fontSize: 20 * k }]}>{label}</Text>
+            <Text style={[txt, { width: 130 * k, fontSize: 14.4 * k }]}>{label}</Text>
             <TextInput
               value={v[key]}
               onChangeText={(x) => setV({ ...v, [key]: x })}
@@ -224,10 +224,10 @@ function LabelForm({ code, onSave, onRescan }: { code: string; onSave: (x: Food)
           accessibilityRole="button"
           style={[s.pill, { height: 52 * k, marginTop: 6 * k, opacity: valid ? 1 : 0.4 }]}
         >
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 22 * k }]}>зберегти продукт</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>зберегти продукт</Text>
         </Pressable>
         <Pressable onPress={onRescan} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
-          <Text style={[txt, { fontSize: 19 * k, color: soft }]}>сканувати інший</Text>
+          <Text style={[txt, { fontSize: 13.7 * k, color: soft }]}>сканувати інший</Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

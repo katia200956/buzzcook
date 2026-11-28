@@ -1,6 +1,4 @@
-import { AlumniSansSC_400Regular, AlumniSansSC_500Medium } from '@expo-google-fonts/alumni-sans-sc';
-import { Manrope_400Regular, Manrope_700Bold } from '@expo-google-fonts/manrope';
-import { Unbounded_500Medium } from '@expo-google-fonts/unbounded';
+import { Unbounded_300Light, Unbounded_400Regular, Unbounded_500Medium, Unbounded_600SemiBold } from '@expo-google-fonts/unbounded';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -13,11 +11,10 @@ import { useTheme } from '../theme';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    AlumniSansSC_400Regular,
-    AlumniSansSC_500Medium,
+    Unbounded_300Light,
+    Unbounded_400Regular,
     Unbounded_500Medium,
-    Manrope_400Regular,
-    Manrope_700Bold,
+    Unbounded_600SemiBold,
   });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: '#232323' }} />;
 

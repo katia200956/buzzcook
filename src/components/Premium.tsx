@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { font, fontMedium, sage, useTheme } from '../theme';
+import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
@@ -44,21 +44,21 @@ export function Paywall() {
   const k = useScale();
   const t = useTheme();
   const { paywall, showPaywall, premium, setPremium } = useStore();
-  const txt = { fontFamily: font, fontSize: 20 * k, lineHeight: 24 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
 
   return (
     <Sheet open={paywall} onClose={() => showPaywall(false)}>
       <View style={[s.badge, { width: 52 * k, height: 52 * k, borderRadius: 16 * k, marginBottom: 12 * k }]}>
         <Image source={lock} style={{ width: 26 * k, height: 26 * k }} />
       </View>
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 32 * k, lineHeight: 34 * k }]}>buzzcook premium</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 23 * k, lineHeight: 24.5 * k }]}>buzzcook premium</Text>
       <Text style={[txt, { color: t.textSoft, marginBottom: 16 * k }]}>все, що вже є, лишається безкоштовним. premium додає:</Text>
       {perks.map(([title, body]) => (
         <View key={title} style={{ flexDirection: 'row', gap: 12 * k, marginBottom: 12 * k }}>
           <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: sage, marginTop: 8 * k }} />
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium }]}>{title}</Text>
-            <Text style={[txt, { color: t.textSoft, fontSize: 18 * k, lineHeight: 22 * k }]}>{body}</Text>
+            <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, lineHeight: 15.8 * k }]}>{body}</Text>
           </View>
         </View>
       ))}
@@ -70,9 +70,9 @@ export function Paywall() {
         accessibilityRole="button"
         style={({ pressed }) => [s.cta, { height: 54 * k, marginTop: 8 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
       >
-        <Text style={{ fontFamily: fontMedium, fontSize: 26 * k, color: '#FFFFFF' }}>{premium ? 'вимкнути premium' : 'увімкнути premium'}</Text>
+        <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>{premium ? 'вимкнути premium' : 'увімкнути premium'}</Text>
       </Pressable>
-      <Text style={[txt, { fontSize: 15 * k, color: t.textSoft, textAlign: 'center', marginTop: 8 * k }]}>демо: оплати поки немає, це перемикач</Text>
+      <Text style={[txt, { fontSize: 10.8 * k, color: t.textSoft, textAlign: 'center', marginTop: 8 * k }]}>демо: оплати поки немає, це перемикач</Text>
     </Sheet>
   );
 }

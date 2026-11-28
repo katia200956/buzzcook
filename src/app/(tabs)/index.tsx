@@ -11,7 +11,7 @@ import { useScale } from '../../components/scale';
 import { Recipe, recipes } from '../../data';
 import { haveOf, needsOf } from '../../data/pantry';
 import { swipeRecipe } from '../../data/swipe';
-import { font, fontMedium, shelf, useTheme } from '../../theme';
+import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 
 const CATS: [string, string][] = [
   ['Сніданок', 'сніданки'],
@@ -63,14 +63,14 @@ export default function Home() {
               <Pressable key={r.id} onPress={() => router.push(`/recipe/${r.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 7 * k, opacity: pressed ? 0.6 : 1 })}>
                 <Dish recipe={r} size={56 * k} />
                 <View style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: t.textSoft, paddingBottom: 8 * k }}>
-                  <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 20 * k, color: t.text }}>{r.name}</Text>
-                  <Text style={{ fontFamily: font, fontSize: 16 * k, color: t.textSoft }}>
+                  <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>{r.name}</Text>
+                  <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }}>
                     {r.cat.toLowerCase()} · {meta(r)}
                   </Text>
                 </View>
               </Pressable>
             ))}
-            {!found.length && <Text style={{ fontFamily: font, fontSize: 20 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>нічого не знайшлося</Text>}
+            {!found.length && <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>нічого не знайшлося</Text>}
           </View>
         ) : (
           <>
@@ -87,8 +87,8 @@ export default function Home() {
               </Shelf>
             )}
             <Pressable onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
-              <Text style={{ fontFamily: fontMedium, fontSize: 24 * k, lineHeight: 26 * k, color: '#FFFFFF' }}>карта поруч ›</Text>
-              <Text style={{ fontFamily: font, fontSize: 16 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
+              <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>карта поруч ›</Text>
+              <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
             </Pressable>
             {!!fromHome.length && (
               <Shelf title="з того, що вдома" sub="більшість продуктів уже є">
@@ -136,10 +136,10 @@ function Shelf({ title, sub, band, children }: { title: string; sub?: string; ba
   return (
     <View style={{ marginTop: (band ? 10 : 26) * k }}>
       <View style={{ paddingHorizontal: 20 * k, marginBottom: 10 * k }}>
-        <Text style={{ fontFamily: fontMedium, fontSize: 28 * k, lineHeight: 30 * k, color: t.text }}>
+        <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 21.6 * k, color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
-        {!!sub && <Text style={{ fontFamily: font, fontSize: 17 * k, lineHeight: 19 * k, color: t.textSoft }}>{sub}</Text>}
+        {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, lineHeight: 13.7 * k, color: t.textSoft }}>{sub}</Text>}
       </View>
       <ScrollView
         horizontal

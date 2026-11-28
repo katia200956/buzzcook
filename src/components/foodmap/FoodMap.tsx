@@ -10,7 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  buildTrees, cuisineText, distance, distText, type Dish, type LngLat, type Place, placesToGeoJSON, walkText,
+  buildTrees, type ChainPrices, cuisineText, distance, distText, type Dish, type LngLat, type Place, placesToGeoJSON, type Store, storesToPlaces, walkText,
 } from './geo';
 import { buildStyle, type MapTheme, PALETTES, PARK_LAYERS } from './style';
 
@@ -25,11 +25,24 @@ type Props = {
   /** Центр, коли геолокація ще не відома (наприклад, центр обраного міста). */
   fallbackCenter?: LngLat;
   theme?: MapTheme;
+  /** Магазини для другого режиму карти. Якщо не передані, перемикача немає. */
+  stores?: Store[];
+  /** Ціни кошика по мережах: ключ = chain із stores. */
+  chainPrices?: Record<string, ChainPrices>;
+};
+type Mode = 'food' | 'stores';
+const TXT = {
+  food: { yes: 'Меню є', review: 'Меню на перевірці', none: 'Меню ще немає', yesShort: 'меню є', reviewShort: 'меню на перевірці', open: 'Відкрити меню', search: 'Де поїсти?', all: 'Усі заклади', only: 'З меню', heat: 'Де людно з їжею' },
+  stores: { yes: 'Ціни є', review: 'Цін поки немає', none: 'Маленький магазин', yesShort: 'ціни є', reviewShort: 'без цін', open: 'Подивитись ціни', search: 'Знайти магазин', all: 'Усі магазини', only: 'Супермаркети', heat: 'Де багато магазинів' },
 };
 
 const autoTheme = (): MapTheme => { const h = new Date().getHours(); return h >= 18 || h < 7 ? 'night' : 'day'; };
 
-export const FoodMap = memo(function FoodMap({ places, getMenu, fallbackCenter = [30.5236, 50.4503], theme: forced }: Props) {
+export const FoodMap = memo(function FoodMap({ places: foodPlaces, getMenu, fallbackCenter = [30.5236, 50.4503], theme: forced, stores, chainPrices }: Props) {
+  const [mode, setMode] = useState<Mode>('food');
+  const T = TXT[mode];
+  const storePlaces = useMemo(() => (stores ? storesToPlaces(stores, chainPrices) : []), [stores, chainPrices]);
+  const places = mode === 'food' ? foodPlaces : storePlaces;
   const insets = useSafeAreaInsets();
   const [theme, setTheme] = useState<MapTheme>(forced ?? autoTheme());
   const C = PALETTES[theme];
@@ -102,9 +115,9 @@ export const FoodMap = memo(function FoodMap({ places, getMenu, fallbackCenter =
   const open = useCallback((p: Place) => {
     setSel(p); setMenu(null); go('peek');
     camRef.current?.easeTo({ center: [p.lon, p.lat], zoom: 16, duration: 900, padding: { top: 80, bottom: PEEK, left: 0, right: 0 } });
-    if (p.status === 'none') return;
+    if (p.status === 'none' || mode === 'stores') return;
     (getMenu ? getMenu(p.id) : Promise.resolve(null)).then((d) => setMenu(d && d.length ? d : p.dishes ?? [])).catch(() => setMenu(p.dishes ?? []));
-  }, [getMenu, go]);
+  }, [getMenu, go, mode]);
   const close = useCallback(() => { go('hidden'); setSel(null); }, [go]);
 
   // ---- пошук ----
@@ -182,8 +195,17 @@ export const FoodMap = memo(function FoodMap({ places, getMenu, fallbackCenter =
       <View style={[s.top, { paddingTop: insets.top + 8, paddingLeft: Math.max(16, insets.left), paddingRight: Math.max(16, insets.right) }]} pointerEvents="box-none">
         <View style={s.search}>
           <Text style={s.searchIcon}>⌕</Text>
-          <TextInput value={q} onChangeText={setQ} placeholder="Де поїсти?" placeholderTextColor={C.ui.dim} style={s.searchInput} returnKeyType="search" />
+          <TextInput value={q} onChangeText={setQ} placeholder={T.search} placeholderTextColor={C.ui.dim} style={s.searchInput} returnKeyType="search" />
         </View>
+        {storePlaces.length > 0 && (
+          <View style={s.seg}>
+            {(['food', 'stores'] as Mode[]).map((m) => (
+              <Pressable key={m} style={[s.segBtn, mode === m && s.segOn]} onPress={() => { if (m !== mode) { close(); setQ(''); setMode(m); } }}>
+                <Text style={[s.segText, mode === m && s.segTextOn]}>{m === 'food' ? 'Заклади' : 'Магазини'}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {results.length > 0 && (
           <View style={s.results}>
             {results.map(({ p, m }) => (
@@ -196,9 +218,9 @@ export const FoodMap = memo(function FoodMap({ places, getMenu, fallbackCenter =
           </View>
         )}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          <Chip on={!showAll} label="З меню" onPress={() => setShowAll(false)} s={s} />
-          <Chip on={showAll} label="Усі заклади" onPress={() => setShowAll((v) => !v)} s={s} />
-          <Chip on={showHeat} label="Де людно з їжею" onPress={() => setShowHeat((v) => !v)} s={s} />
+          <Chip on={!showAll} label={T.only} onPress={() => setShowAll(false)} s={s} />
+          <Chip on={showAll} label={T.all} onPress={() => setShowAll((v) => !v)} s={s} />
+          <Chip on={showHeat} label={T.heat} onPress={() => setShowHeat((v) => !v)} s={s} />
         </ScrollView>
       </View>
 
@@ -225,7 +247,7 @@ export const FoodMap = memo(function FoodMap({ places, getMenu, fallbackCenter =
                 <Pressable style={s.card} onPress={() => open(p)}>
                   <Text style={s.cardTitle} numberOfLines={2}>{p.name}</Text>
                   <Text style={s.cardBig}>{d[0]}<Text style={s.cardSmall}> {d[1]} · {Math.max(1, Math.round(m / 80))} хв</Text></Text>
-                  <View style={s.row}><Dot k={p.status} C={C} dark /><Text style={s.cardMeta}>{p.status === 'confirmed' ? 'меню є' : 'меню на перевірці'}</Text></View>
+                  <View style={s.row}><Dot k={p.status} C={C} dark /><Text style={s.cardMeta}>{p.status === 'confirmed' ? T.yesShort : T.reviewShort}</Text></View>
                 </Pressable>
               );
             }}
@@ -245,21 +267,21 @@ export const FoodMap = memo(function FoodMap({ places, getMenu, fallbackCenter =
               </View>
               <Text style={s.sub}>{[sel.type, cuisineText(sel.cuisine)].filter(Boolean).join(' · ')}{sel.address ? `\n${sel.address}` : ''}</Text>
               <View style={s.facts}>
-                <View style={s.fact}><Dot k={sel.status} C={C} dark /><Text style={s.factText}>{sel.status === 'confirmed' ? 'Меню є' : sel.status === 'review' ? 'Меню на перевірці' : 'Меню ще немає'}</Text></View>
+                <View style={s.fact}><Dot k={sel.status} C={C} dark /><Text style={s.factText}>{sel.status === 'confirmed' ? T.yes : sel.status === 'review' ? T.review : T.none}</Text></View>
                 {me && <View style={s.fact}><Text style={s.factText}>{distText(distance(me, [sel.lon, sel.lat]))} · {walkText(distance(me, [sel.lon, sel.lat]))}</Text></View>}
                 {!!sel.price_range && <View style={s.fact}><Text style={s.factText}>{sel.price_range}</Text></View>}
-                {!!menu?.length && <View style={s.fact}><Text style={s.factText}>Страва ≈ {median(menu)} ₴</Text></View>}
+                {mode === 'food' && !!menu?.length && <View style={s.fact}><Text style={s.factText}>Страва ≈ {median(menu)} ₴</Text></View>}
               </View>
               <View style={s.acts}>
                 <Pressable style={[s.btn, s.btnPrimary, sel.status === 'none' && { opacity: 0.4 }]} disabled={sel.status === 'none'} onPress={() => go('full')}>
-                  <Text style={[s.btnText, { color: C.ui.accentText }]}>Відкрити меню</Text>
+                  <Text style={[s.btnText, { color: C.ui.accentText }]}>{T.open}</Text>
                 </Pressable>
                 <Pressable style={s.btn} onPress={() => route(sel)}><Text style={s.btnText}>Маршрут</Text></Pressable>
               </View>
             </View>
           )}
         </View>
-        {sel && <MenuList place={sel} menu={menu} s={s} />}
+        {sel && (mode === 'food' ? <MenuList place={sel} menu={menu} s={s} /> : <PriceList chain={sel.chain ? chainPrices?.[sel.chain] : undefined} s={s} />)}
       </Animated.View>
     </View>
   );
@@ -298,6 +320,26 @@ function MenuList({ place, menu, s }: { place: Place; menu: Dish[] | null; s: Re
   );
 }
 
+function PriceList({ chain, s }: { chain?: ChainPrices; s: ReturnType<typeof makeStyles> }) {
+  if (!chain?.items?.length) return <Text style={s.empty}>Для цього магазину цін поки немає.</Text>;
+  const items = [...chain.items].sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  return (
+    <ScrollView style={s.body} contentContainerStyle={{ paddingBottom: 40 }}>
+      <Text style={s.cat}>{`ЦІНИ КОШИКА · ${items.length}`}</Text>
+      {items.map((d, i) => (
+        <View key={d.basket_id ?? i} style={s.dish}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.dishName}>{d.name}</Text>
+            {!!d.promo && <Text style={s.dishDesc}>{d.until ? `Акція до ${d.until}` : 'Акція'}</Text>}
+          </View>
+          <Text style={s.dishPrice}>{d.price_uah.toFixed(2).replace('.', ',')} ₴</Text>
+        </View>
+      ))}
+      <Text style={s.note}>{[chain.updated && `Оновлено ${chain.updated}`, chain.source].filter(Boolean).join(' · ')}</Text>
+    </ScrollView>
+  );
+}
+
 function Dot({ k, C, dark }: { k: Place['status']; C: (typeof PALETTES)['day']; dark?: boolean }) {
   const col = dark ? C.ui.text : C.ui.text;
   if (k === 'confirmed') return <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: col }} />;
@@ -324,6 +366,11 @@ function makeStyles(C: (typeof PALETTES)['day']) {
     resultName: { flex: 1, color: U.text, fontSize: 15, fontWeight: '600' },
     resultDist: { color: U.dim, fontSize: 13, fontVariant: ['tabular-nums'] },
     chips: { gap: 8 },
+    seg: { flexDirection: 'row', backgroundColor: U.panel, borderRadius: 20, borderWidth: 1, borderColor: U.hair, padding: 3, alignSelf: 'flex-start', ...shadow },
+    segBtn: { height: 32, paddingHorizontal: 16, borderRadius: 16, justifyContent: 'center' },
+    segOn: { backgroundColor: U.accent },
+    segText: { color: U.dim, fontSize: 14, fontWeight: '700' },
+    segTextOn: { color: U.accentText },
     chip: { height: 32, paddingHorizontal: 13, borderRadius: 16, backgroundColor: U.panel, borderWidth: 1, borderColor: U.hair, justifyContent: 'center' },
     chipOn: { backgroundColor: U.accent, borderColor: U.accent },
     chipText: { color: U.text, fontSize: 13, fontWeight: '600' },

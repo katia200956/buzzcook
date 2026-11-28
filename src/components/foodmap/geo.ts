@@ -8,6 +8,7 @@ export type Place = {
   status: 'confirmed' | 'review' | 'none';
   type?: string; cuisine?: string; address?: string; menu_url?: string; price_range?: string;
   dishes?: Dish[];
+  chain?: string;
 };
 export type Dish = { name: string; category?: string; price_uah?: number; weight?: string; description?: string };
 
@@ -100,4 +101,21 @@ export function buildTrees(parks: GeoJSON.Feature[], bounds: [number, number, nu
     }
   }
   return { type: 'FeatureCollection', features: out };
+}
+
+// ---- магазини (окремий шар, перемикач "Заклади / Магазини") ----
+export type Store = { id: string; name: string; lat: number; lon: number; chain?: string | null; kind?: 'supermarket' | 'convenience' };
+export type PriceItem = { basket_id?: string; name: string; price_uah: number; promo?: boolean; until?: string };
+export type ChainPrices = { name?: string; updated?: string; source?: string; items: PriceItem[] };
+
+/** Магазини у формі Place, щоб карта малювала їх тими ж шарами:
+ *  confirmed = мережа з цінами (біла точка), review = супермаркет без цін (кільце), none = маленький магазин. */
+export function storesToPlaces(stores: Store[], prices: Record<string, ChainPrices> = {}): Place[] {
+  return stores.map((s) => ({
+    id: s.id, name: s.name, lat: s.lat, lon: s.lon,
+    status: s.chain && prices[s.chain]?.items?.length ? 'confirmed' : s.kind === 'convenience' ? 'none' : 'review',
+    type: s.kind === 'convenience' ? 'магазин' : 'супермаркет',
+    cuisine: undefined, menu_url: undefined,
+    chain: s.chain ?? undefined,
+  })) as Place[];
 }

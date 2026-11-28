@@ -2,7 +2,7 @@
 import { Stack } from 'expo-router';
 
 import { FoodMap } from '../components/foodmap/FoodMap';
-import type { Place } from '../components/foodmap/geo';
+import type { ChainPrices, Place, Store } from '../components/foodmap/geo';
 
 // Усі міста з map-export; нове місто = новий рядок тут.
 const PLACES: Place[] = [
@@ -19,11 +19,21 @@ const PLACES: Place[] = [
   ...(require('../data/map/zaporizhzhia-slim.json') as Place[]),
 ];
 
+// Магазини (уся Україна) і ціни кошика: оновлюються скриптом scripts/slim-stores.py.
+const RAW = require('../data/map/stores-slim.json') as { chains: string[]; s: [number, number, string, number, number][] };
+const STORES: Store[] = RAW.s.map(([lat, lon, name, c, sup], i) => ({
+  id: 's' + i, lat, lon,
+  chain: c >= 0 ? RAW.chains[c] : null,
+  name: name || (c >= 0 ? RAW.chains[c] : sup ? 'Супермаркет' : 'Магазин'),
+  kind: sup ? 'supermarket' : 'convenience',
+}));
+const PRICES = require('../data/map/prices.json') as Record<string, ChainPrices>;
+
 export default function FoodMapScreen() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <FoodMap places={PLACES} />
+      <FoodMap places={PLACES} stores={STORES} chainPrices={PRICES} />
     </>
   );
 }

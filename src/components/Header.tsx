@@ -28,6 +28,19 @@ export function Header({
     <>
     {/* The money saved so far, glowing quietly under the menu button on every main screen. */}
     <SavedBadge top={top + 74 * k} right={18 * k} />
+    {/* The map of places nearby, right under the calorie button. */}
+    <Pressable
+      onPress={() => router.push('/map')}
+      accessibilityRole="button"
+      accessibilityLabel="Карта закладів поруч"
+      style={({ pressed }) => ({ position: 'absolute', zIndex: 10, top: top + 60 * k, left: 22 * k, transform: [{ scale: pressed ? 0.94 : 1 }] })}
+    >
+      <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
+        <View style={[s.ring, { width: 35 * k, height: 35 * k }]}>
+          <Image source={require('../../assets/icons/map.svg')} style={{ width: 17 * k, height: 17 * k }} tintColor="#FFFFFF" />
+        </View>
+      </View>
+    </Pressable>
     <View style={[s.row, { top, left: 18 * k, width: 368 * k, height: 52 * k }]} pointerEvents="box-none">
       {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
       <Pressable

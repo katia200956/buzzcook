@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PhotoFx } from '../../../components/PhotoFx';
 import { byId, heroPhoto, Recipe } from '../../../data';
 import { fmtQty, haveOf, INGREDIENTS, needsOf } from '../../../data/pantry';
-import { font, fontMedium, sage, useTheme } from '../../../theme';
+import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../../../theme';
 
 // Recipe: the dish cover large, the name with a heart, then calories, cost, ingredients (with what is
 // at home), time and tools, and one "готувати" button. Colours follow the app theme.
@@ -36,8 +36,8 @@ function NowPlaying({ r }: { r: Recipe }) {
   const white = t.text;
   const soft = t.textSoft;
   const line = t.mode === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.1)';
-  const txt = { fontFamily: font, fontSize: 19 * k, lineHeight: 23 * k, color: white };
-  const head = { fontFamily: fontMedium, fontSize: 15 * k, letterSpacing: 1.2 * k, color: soft, marginTop: 22 * k, marginBottom: 6 * k };
+  const txt = { fontFamily: font, fontSize: 13.7 * k, lineHeight: 16.6 * k, color: white };
+  const head = { fontFamily: fontMedium, fontSize: 10.8 * k, letterSpacing: 1.2 * k, color: soft, marginTop: 22 * k, marginBottom: 6 * k };
   const steps = r.steps?.length ?? 0;
   const canCook = steps > 0;
   const progress = Math.min(done[r.id] ?? 0, steps);
@@ -58,9 +58,9 @@ function NowPlaying({ r }: { r: Recipe }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable onPress={back} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад"
             style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, color: white, marginTop: -3 * k }}>←</Text>
+            <Text style={{ fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, color: white, marginTop: -3 * k }}>←</Text>
           </Pressable>
-          <Text style={{ fontFamily: font, fontSize: 17 * k, color: soft, minWidth: 30 * k, textAlign: 'right' }}>{r.cat.toLowerCase()}</Text>
+          <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, color: soft, minWidth: 30 * k, textAlign: 'right' }}>{r.cat.toLowerCase()}</Text>
         </View>
 
         <View style={{ alignItems: 'center', marginTop: 18 * k, boxShadow: '0px 18px 40px rgba(0,0,0,0.55)' } as any}>
@@ -69,14 +69,14 @@ function NowPlaying({ r }: { r: Recipe }) {
 
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 24 * k, gap: 12 * k }}>
           <View style={{ flex: 1 }}>
-            <Text numberOfLines={2} style={{ fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, color: white }}>{r.name}</Text>
-            <Text style={{ fontFamily: font, fontSize: 19 * k, color: soft }}>
+            <Text numberOfLines={2} style={{ fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, color: white }}>{r.name}</Text>
+            <Text style={{ fontFamily: fontLight, fontSize: 13.7 * k, color: soft }}>
               {r.total} хв · {r.diff.toLowerCase()} · {r.serv} порц.
             </Text>
           </View>
           <Pressable onPress={() => toggleSaved(r.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={isSaved ? 'Прибрати зі збережених' : 'Зберегти рецепт'}
             style={{ width: 36 * k, height: 36 * k, borderRadius: 100, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 18 * k, color: white }}>{isSaved ? '♥' : '♡'}</Text>
+            <Text style={{ fontSize: 13 * k, color: white }}>{isSaved ? '♥' : '♡'}</Text>
           </Pressable>
         </View>
 
@@ -90,8 +90,8 @@ function NowPlaying({ r }: { r: Recipe }) {
               ['жири', r.f],
             ].map(([label, g]) => (
               <View key={label} style={{ flex: 1, borderRadius: 12 * k, paddingVertical: 8 * k, alignItems: 'center', backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }}>
-                <Text style={[txt, { fontFamily: fontMedium, fontSize: 22 * k, lineHeight: 24 * k }]}>{g}</Text>
-                <Text style={{ fontFamily: font, fontSize: 14 * k, color: soft }}>{label}</Text>
+                <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k, lineHeight: 17.3 * k }]}>{g}</Text>
+                <Text style={{ fontFamily: fontLight, fontSize: 10.1 * k, color: soft }}>{label}</Text>
               </View>
             ))}
           </View>
@@ -144,7 +144,7 @@ function NowPlaying({ r }: { r: Recipe }) {
         style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, opacity: canCook ? 1 : 0.5, transform: [{ scale: pressed ? 0.96 : 1 }] })}
       >
         <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: sage, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
-          <Text style={{ fontFamily: fontMedium, fontSize: 32 * k, lineHeight: 38 * k, color: '#FFFFFF' }}>
+          <Text style={{ fontFamily: fontBold, fontSize: 23 * k, lineHeight: 27.4 * k, color: '#FFFFFF' }}>
             {canCook ? (progress > 0 && progress < steps ? 'далі' : 'готувати') : 'скоро'}
           </Text>
         </View>
@@ -166,9 +166,9 @@ function PhotoRecipe({ r }: { r: Recipe }) {
   const bg = dark ? '#000000' : '#FFFFFF';
   const soft = dark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)';
   const line = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.1)';
-  const txt = { fontFamily: font, fontSize: 19 * k, lineHeight: 22 * k, color: t.text };
-  const label = { fontFamily: fontMedium, fontSize: 13 * k, letterSpacing: 1.2 * k, color: soft };
-  const value = { fontFamily: fontMedium, fontSize: 24 * k, lineHeight: 26 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 13.7 * k, lineHeight: 15.8 * k, color: t.text };
+  const label = { fontFamily: fontMedium, fontSize: 9.4 * k, letterSpacing: 1.2 * k, color: soft };
+  const value = { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: t.text };
   const steps = r.steps?.length ?? 0;
   const progress = done[r.id] ?? 0;
   const isSaved = saved.includes(r.id);
@@ -187,11 +187,11 @@ function PhotoRecipe({ r }: { r: Recipe }) {
       <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
         <Pressable onPress={back} accessibilityLabel="Назад" hitSlop={8}
           style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, color: t.text, marginTop: -3 * k }}>←</Text>
+          <Text style={{ fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, color: t.text, marginTop: -3 * k }}>←</Text>
         </Pressable>
-        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fontMedium, fontSize: 26 * k, lineHeight: 27 * k, color: t.text }}>{r.name}</Text>
+        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 19.4 * k, color: t.text }}>{r.name}</Text>
         <Pressable onPress={() => toggleSaved(r.id)} hitSlop={8} accessibilityLabel={isSaved ? 'Прибрати зі збережених' : 'Зберегти рецепт'}>
-          <Text style={{ fontFamily: font, fontSize: 30 * k, color: t.text }}>{isSaved ? '♥' : '♡'}</Text>
+          <Text style={{ fontFamily: font, fontSize: 21.6 * k, color: t.text }}>{isSaved ? '♥' : '♡'}</Text>
         </Pressable>
       </View>
 
@@ -203,14 +203,14 @@ function PhotoRecipe({ r }: { r: Recipe }) {
           <View style={{ flex: 1, paddingLeft: 10 * k, paddingRight: 16 * k }}>
             {fact('ЧАС', <>
               <Text style={value}>{r.total} хв</Text>
-              <Text style={[txt, { fontSize: 15 * k, lineHeight: 17 * k, color: soft }]}>{r.prep} підготовка · {r.cook} смаження</Text>
+              <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>{r.prep} підготовка · {r.cook} смаження</Text>
             </>)}
             {fact('СКЛАДНІСТЬ', <>
               <Text style={value}>{r.diff.toLowerCase()}</Text>
             </>)}
             {fact('ПОРЦІЯ ВДОМА', <>
               <Text style={value}>{cost.home} грн</Text>
-              <Text style={[txt, { fontSize: 15 * k, lineHeight: 17 * k, color: soft }]}>{cost.place.at} {cost.out} грн</Text>
+              <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>{cost.place.at} {cost.out} грн</Text>
             </>)}
             {fact('ПОРЦІЇ', <>
               <Text style={value}>{r.serv}</Text>
@@ -219,7 +219,7 @@ function PhotoRecipe({ r }: { r: Recipe }) {
               {premium ? (
                 <>
                   <Text style={value}>{r.kcal} ккал</Text>
-                  <Text style={[txt, { fontSize: 15 * k, lineHeight: 17 * k, color: soft }]}>б {r.p} · ж {r.f} · в {r.c}</Text>
+                  <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>б {r.p} · ж {r.f} · в {r.c}</Text>
                 </>
               ) : (
                 <Lock label="калорії і бжу" size={14} color={soft} />
@@ -260,7 +260,7 @@ function PhotoRecipe({ r }: { r: Recipe }) {
         style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, transform: [{ scale: pressed ? 0.96 : 1 }] })}
       >
         <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: sage, boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
-          <Text style={{ fontFamily: fontMedium, fontSize: 32 * k, lineHeight: 38 * k, color: '#FFFFFF' }}>
+          <Text style={{ fontFamily: fontBold, fontSize: 23 * k, lineHeight: 27.4 * k, color: '#FFFFFF' }}>
             {progress > 0 && progress < steps ? 'далі' : 'готувати'}
           </Text>
         </View>

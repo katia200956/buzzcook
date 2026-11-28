@@ -79,7 +79,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                 style={{ width: slot, height: 52 * k, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}
               >
                 <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k, opacity: on ? 1 : 0.55 }} />
-                <Text style={{ fontFamily: font, fontSize: 14 * k, lineHeight: 15 * k, color: tint, opacity: on ? 1 : 0.55 }}>
+                <Text style={{ fontFamily: font, fontSize: 7.6 * k, lineHeight: 9 * k, letterSpacing: -0.2 * k, color: tint, opacity: on ? 1 : 0.55 }}>
                   {labels[name]}
                 </Text>
               </Pressable>

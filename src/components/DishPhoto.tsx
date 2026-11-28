@@ -28,11 +28,11 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
   const cur = meal ?? last;
   if (!cur) return null;
 
-  const txt = { fontFamily: font, fontSize: 21 * k, lineHeight: 25 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
   const soft = { color: t.textSoft };
-  const small = [txt, soft, { fontSize: 14 * k, lineHeight: 17 * k }];
+  const small = [txt, soft, { fontSize: 10.1 * k, lineHeight: 12.2 * k }];
   const pill = [s.pill, { height: 52 * k, backgroundColor: sage }];
-  const pillT = [s.pillT, { fontSize: 24 * k }];
+  const pillT = [s.pillT, { fontSize: 17.3 * k }];
   const field = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 12 * k, height: 44 * k, paddingHorizontal: 12 * k, outlineStyle: 'none' } as any;
 
   const read = async (from: 'camera' | 'library') => {
@@ -64,7 +64,7 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
   return (
     <Sheet open={!!meal && !hidden} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={[txt, soft, { fontSize: 18 * k }]}>фото страви · {cur.toLowerCase()}</Text>
+        <Text style={[txt, soft, { fontSize: 13 * k }]}>фото страви · {cur.toLowerCase()}</Text>
 
         {mode.at === 'pick' && (
           <View style={{ gap: 10 * k, marginTop: 8 * k }}>
@@ -97,7 +97,7 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
 
         {mode.at === 'draft' && (
           <View style={{ marginTop: 8 * k }}>
-            <Text style={[txt, { color: '#E0A060', fontSize: 17 * k }]}>чернетка · {SURE[mode.guess.sure]}</Text>
+            <Text style={[txt, { color: '#E0A060', fontSize: 12.2 * k }]}>чернетка · {SURE[mode.guess.sure]}</Text>
             <TextInput
               value={mode.v.name}
               onChangeText={(name) => setMode({ ...mode, v: { ...mode.v, name } })}
@@ -115,19 +115,19 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
                 ] as const
               ).map(([key, label]) => (
                 <View key={key} style={{ width: key === 'grams' || key === 'kcal' ? '48%' : '31%' }}>
-                  <Text style={[txt, soft, { fontSize: 15 * k }]}>{label}</Text>
+                  <Text style={[txt, soft, { fontSize: 10.8 * k }]}>{label}</Text>
                   <TextInput
                     value={mode.v[key]}
                     onChangeText={(x) => setMode({ ...mode, v: { ...mode.v, [key]: x } })}
                     keyboardType="decimal-pad"
                     selectTextOnFocus
                     accessibilityLabel={label}
-                    style={[txt, field, { fontSize: 22 * k }]}
+                    style={[txt, field, { fontSize: 15.8 * k }]}
                   />
                 </View>
               ))}
             </View>
-            {!!mode.guess.note && <Text style={[txt, soft, { fontSize: 16 * k, lineHeight: 19 * k, marginTop: 8 * k }]}>{mode.guess.note}</Text>}
+            {!!mode.guess.note && <Text style={[txt, soft, { fontSize: 11.5 * k, lineHeight: 13.7 * k, marginTop: 8 * k }]}>{mode.guess.note}</Text>}
             <Pressable
               disabled={!valid}
               onPress={() => {

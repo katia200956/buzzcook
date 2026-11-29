@@ -4,9 +4,11 @@ import { bakes } from './swipeBake';
 import { mains } from './swipeMains';
 import { sweet } from './swipeSweet';
 import { tendersRecipes } from './swipeTenders';
+import { old1Recipes } from './swipeOld1';
+import { old2Recipes } from './swipeOld2';
 // Generated from the approved web prototypes (artifacts) of the swipe recipes. Edit texts here.
 // Photos have a flat #222222 background, so the screen behind them must be exactly that grey.
-export type Equip = 'pan' | 'oven' | 'toaster' | 'pot';
+export type Equip = 'pan' | 'oven' | 'toaster' | 'pot' | 'bowl';
 // `v`, `c`: the part of the photo worth showing (its height and centre, as fractions of the photo),
 // measured from the picture; cook mode zooms so that part fills the picture box. Cropped photos have none.
 export type SwipeFrame = { src: number; heat?: number; glow?: boolean; v?: number; c?: number };
@@ -1278,6 +1280,6 @@ const shortribs: SwipeRecipe = {
   ],
 };
 
-const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra, ...tendersRecipes };
+const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra, ...tendersRecipes, ...old1Recipes, ...old2Recipes };
 export const swipeRecipe = (id?: string): SwipeRecipe | undefined => (id ? all[id] : undefined);
 export const swipeSteps = (r: SwipeRecipe, mode: Equip): SwipeStep[] => [...r.base, ...(r.byMode[mode] ?? []), ...r.end];

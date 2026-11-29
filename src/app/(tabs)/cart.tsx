@@ -23,7 +23,6 @@ const buzz = () => Haptics.selectionAsync().catch(() => {});
 const ease = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 // 1 продукт, 3 продукти, 5 продуктів, 21 продукт.
 const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'продукт' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'продукти' : 'продуктів');
-const secOf = (x: FridgeItem): Section => (x.key ? INGREDIENTS[x.key].sec : 'інше');
 
 // "Холодильник" tab: what is at home, and the shopping list counted from the week plan minus the fridge.
 // "Холодильник" tab: what is at home. The shopping list has its own tab now.
@@ -67,10 +66,9 @@ function FridgeList() {
   const byExpiry = (a: FridgeItem, b: FridgeItem) => (a.expires ?? '9999').localeCompare(b.expires ?? '9999') || a.name.localeCompare(b.name, 'uk');
   const soon = fridge.filter((x) => expiryLabel(x.expires)?.soon).sort(byExpiry);
   const rest = fridge.filter((x) => !soon.includes(x));
-  const groups: [string, FridgeItem[]][] = [
-    ['скоро зіпсується', soon],
-    ...SECTIONS.map((sec): [string, FridgeItem[]] => [sec, rest.filter((x) => secOf(x) === sec).sort(byExpiry)]),
-  ];
+  // The fridge picture above already shows what spoils soon and the list of everything in it; here
+  // only what came from the shopping list, receipts or the scanner, in one list by expiry.
+  const groups: [string, FridgeItem[]][] = [['з покупок і чеків', [...soon, ...rest.sort(byExpiry)]]];
 
   return (
     <>
@@ -85,9 +83,11 @@ function FridgeList() {
         </Pressable>
       </View>
       <ModelSheet open={models} onClose={() => setModels(false)} />
-      <Text style={[txt, { opacity: 0.6 }]}>
-        {fridge.length ? `${fridge.length} ${plural(fridge.length)}${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}` : 'поки порожньо'}
-      </Text>
+      {fridge.length > 0 && (
+        <Text style={[txt, { opacity: 0.6 }]}>
+          {`${fridge.length} ${plural(fridge.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
+        </Text>
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 12 * k }}>
         <Button label="+ Додати" onPress={() => setEdit('new')} />
         <Button label="▥ Штрихкод" ghost onPress={() => setScan(true)} />
@@ -96,14 +96,11 @@ function FridgeList() {
 
       <FridgeStage />
 
-      {!fridge.length && (
-        <Text style={[txt, { opacity: 0.6, marginTop: 16 * k }]}>тут буде все, що є вдома. постав галочку в покупках, і продукт з’явиться тут сам.</Text>
-      )}
 
       {groups.map(([title, list]) =>
         list.length ? (
           <View key={title} style={{ marginTop: 18 * k }}>
-            <Text style={[txt, { opacity: 0.6, marginBottom: 2 * k }, title === 'скоро зіпсується' && { color: warn, opacity: 1 }]}>{cap(title)}</Text>
+            <Text style={[txt, { opacity: 0.6, marginBottom: 2 * k }]}>{cap(title)}</Text>
             {list.map((x) => {
               const exp = expiryLabel(x.expires);
               return (
@@ -494,7 +491,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               accessibilityState={{ selected: on }}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, padding: 10 * k, borderRadius: 16 * k, borderWidth: 1.5, borderColor: on ? t.text : 'rgba(127,127,127,0.35)', opacity: pressed ? 0.7 : 1 })}
             >
-              <Image source={MODEL_IMG[m]} style={{ width: 72 * k, height: 76 * k, borderRadius: 10 * k }} contentFit="cover" />
+              <Image source={MODEL_IMG[m]} style={{ width: 72 * k, height: 76 * k }} contentFit="contain" />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fontMedium, fontSize: 15.5 * k, color: t.text }}>{name}</Text>
                 <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 2 * k }}>{line}</Text>

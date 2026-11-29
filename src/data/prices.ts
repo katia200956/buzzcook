@@ -1,21 +1,30 @@
 import { byId } from '.';
 import { FridgeItem, haveOf, INGREDIENTS, needsOf } from './pantry';
 
-// Rough store prices (АТБ/Сільпо level, November 2026). Per kilogram for 'г', per litre for 'мл',
-// per piece for 'шт'. A staple ('є': salt, oil, spices, sauces) costs a few hryvnias per dish.
+// Store prices in Kyiv, late November 2026, checked against the АТБ and Varus catalogs (storePrices.ts)
+// and set between the two. Per kilogram for 'г', per litre for 'мл', per piece for 'шт'. A staple ('є': salt, oil, spices, sauces) costs a few hryvnias per dish.
 // These are estimates to be replaced by a weekly price table before launch.
 export const PRICE_DATE = '2026-11';
 const STAPLE = 3;
 
 const PRICE: Record<string, number> = {
-  shrimp: 520, chicken: 170, salmon: 900, avocado: 45, tomato: 12, cherry: 160, lettuce: 220, spinach: 280,
-  pumpkin: 25, onion: 3, redonion: 4, garlic: 2, broccoli: 120, cucumber: 10, radish: 2, sweetpotato: 30,
-  carrot: 2, zucchini: 15, raspberry: 450, blueberry: 400, strawberry: 6, edamame: 300, egg: 6.5, feta: 360,
-  yogurt: 180, cream: 120, parmesan: 900, bread: 90, granola: 220, rice: 70, quinoa: 300, spaghetti: 80,
-  chickpeas: 90, broth: 40, cottage: 190, sourcream: 140, milk: 45, tofu: 260, chickenbreast: 230,
-  chickenmince: 190, turkey: 330, hake: 260, tuna: 450, banana: 9, bellpepper: 18, beet: 4, cabbage: 18,
-  potato: 3, eggplant: 25, olives: 300, greenbeans: 160, tomatocan: 120, oats: 50, flour: 30, walnut: 380,
-  buckwheat: 60, bulgur: 90, lentils: 110, beans: 80, lavash: 18, ricenoodles: 240,
+  // Meat and fish, per kg.
+  shrimp: 620, chicken: 190, salmon: 1000, chickenbreast: 200, chickenmince: 230, turkey: 350, hake: 240, tuna: 300,
+  beef: 480, beefribs: 420, trout: 950, smokedtrout: 1100, tunasteak: 900, turkeyham: 420,
+  // Vegetables and fruit: per piece for 'шт', per kg otherwise.
+  avocado: 65, tomato: 16, cherry: 180, lettuce: 260, spinach: 450, pumpkin: 25, onion: 2, redonion: 3, garlic: 1.5,
+  broccoli: 160, cucumber: 20, radish: 2, sweetpotato: 45, carrot: 2, zucchini: 35, raspberry: 650, blueberry: 850,
+  strawberry: 7, edamame: 350, banana: 8, bellpepper: 28, beet: 3.5, cabbage: 18, potato: 2.5, eggplant: 55,
+  olives: 200, greenbeans: 140, tomatocan: 110, mango: 85, orange: 16, lime: 15, pear: 12, shallot: 6, mushrooms: 120, stirfry: 125,
+  // Dairy and eggs: per kg, per litre, per egg.
+  egg: 6, feta: 400, yogurt: 150, cream: 125, parmesan: 1100, cottage: 220, sourcream: 120, milk: 45, tofu: 330, butter: 450,
+  creamcheese: 450, cream33: 330, plantcream: 150, mascarpone: 550, mozzarella: 400, hardcheese: 420, kefir: 55,
+  // Grains, bread, tins, baking: per kg or litre (a lavash or tortilla per piece).
+  bread: 100, granola: 440, rice: 55, quinoa: 480, spaghetti: 95, chickpeas: 100, broth: 40, oats: 50, flour: 22,
+  walnut: 350, buckwheat: 75, bulgur: 60, lentils: 100, beans: 100, lavash: 18, ricenoodles: 450, semolina: 40, poppy: 230,
+  chocolate: 700, cocoa: 700, pistachiopaste: 1500, pistachioflour: 1200, driedraspberry: 3000, coconutflakes: 600,
+  tapioca: 150, ricefloursticky: 250, riceflour: 120, puffpastry: 130, breadcrumbs: 120, cornflakes: 200, udon: 300,
+  tortilla: 12, coconutmilk: 200, orangejuice: 90, mayo: 180,
 };
 
 // Where the person eats when they don't cook, and the prices they typed in themselves. The store
@@ -47,10 +56,19 @@ export const priceUnit = (key: string) => {
   return u === 'шт' ? 'грн/шт' : u === 'мл' ? 'грн/л' : 'грн/кг';
 };
 
+// Staples bought by the bottle or jar: what the grams a dish uses of them cost (per kg or litre).
+// A pinch of salt or spice stays at the flat few hryvnias.
+const STAPLE_KG: Record<string, number> = {
+  oil: 150, honey: 280, sugar: 35, teriyaki: 150, soy: 70, tahini: 400, peanutbutter: 500, mustard: 120, curry: 800,
+  doubanjiang: 400, oyster: 500, sesameoil: 600, chiliOil: 500, hotsauce: 400, caesar: 150, mushroomsauce: 150, maple: 900,
+  sesame: 450, pumpkinseeds: 500, tomatopaste: 120,
+};
+const stapleCost = (key: string, n: number) => Math.max(STAPLE, STAPLE_KG[key] ? (n / 1000) * STAPLE_KG[key] : 0);
+
 export const lineCost = (key: string, n: number) => {
   const ing = INGREDIENTS[key];
   if (!ing) return 0;
-  if (ing.unit === 'є') return STAPLE;
+  if (ing.unit === 'є') return stapleCost(key, n);
   const p = priceOf(key);
   return ing.unit === 'шт' ? n * p : (n / 1000) * p;
 };
@@ -64,7 +82,7 @@ export function dishCostLeft(recipe: string, fridge: FridgeItem[]) {
     const ing = INGREDIENTS[key];
     if (!ing) return a;
     const have = haveOf(fridge, key);
-    if (ing.unit === 'є') return a + (have > 0 ? 0 : STAPLE);
+    if (ing.unit === 'є') return a + (have > 0 ? 0 : stapleCost(key, n));
     return a + lineCost(key, Math.max(0, n - have));
   }, 0);
 }

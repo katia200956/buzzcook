@@ -1,6 +1,7 @@
 import { DAYS, MEALS, PlanItem, Recipe, recipes } from '.';
 import { macroNorm, Profile } from './profile';
 import { allowed } from './recommend';
+import { dishCost } from './prices';
 
 // A random week built around the day's calories and macros (КБЖУ): every day gets a breakfast,
 // a lunch and a dinner whose sum lands close to the norm, and the same dish rarely repeats.
@@ -25,9 +26,18 @@ function rnd(seed: number) {
   };
 }
 
-export function makeKbjuWeek(target: Target, o: { profile?: Profile; seed?: number; list?: Recipe[] } = {}): KbjuWeek {
+// `pref`: how much this person likes each dish (recommend.ts: liked, saved, cooked, eaten, bought, at home,
+// minus what they took out of plans). `dayBudget`: what a day of food may cost; `maxTime`: minutes per dish.
+export function makeKbjuWeek(
+  target: Target,
+  o: { profile?: Profile; seed?: number; list?: Recipe[]; pref?: Record<string, number>; dayBudget?: number; maxTime?: number } = {},
+): KbjuWeek {
   const rand = rnd(o.seed ?? Date.now());
-  const ok = (o.list ?? recipes).filter((r) => !DESSERTS.has(r.id) && (!o.profile || allowed(r, o.profile)));
+  const fits = (o.list ?? recipes).filter((r) => !DESSERTS.has(r.id) && (!o.profile || allowed(r, o.profile)));
+  // Too slow dishes go, unless that leaves too few to build a week from.
+  const quick = o.maxTime ? fits.filter((r) => r.total <= o.maxTime!) : fits;
+  const ok = quick.filter((r) => r.cat === 'Сніданок').length >= 2 && quick.filter((r) => r.cat !== 'Сніданок').length >= 4 ? quick : fits;
+  const portion = (r: Recipe) => dishCost(r.id) / Math.max(1, r.serv);
   const breakfasts = ok.filter((r) => r.cat === 'Сніданок');
   const mains = ok.filter((r) => r.cat === 'Обід' || r.cat === 'Вечеря');
   const plan: PlanItem[] = [];
@@ -47,7 +57,11 @@ export function makeKbjuWeek(target: Target, o: { profile?: Profile; seed?: numb
           const sum = meals.reduce((a, r) => ({ kcal: a.kcal + r.kcal, p: a.p + r.p, c: a.c + r.c, f: a.f + r.f }), { kcal: 0, p: 0, c: 0, f: 0 });
           // Calories matter most, then protein; carbs and fat follow.
           let score = off(sum.kcal, target.kcal) * 8 + off(sum.p, target.p) * 1.5 + off(sum.c, target.c) + off(sum.f, target.f);
-          for (const r of meals) score += (uses[r.id] ?? 0) * 0.3 + (prev.includes(r.id) ? 0.4 : 0);
+          for (const r of meals) score += (uses[r.id] ?? 0) * 0.3 + (prev.includes(r.id) ? 0.4 : 0) - (o.pref?.[r.id] ?? 0) * 0.12;
+          if (o.dayBudget) {
+            const cost = meals.reduce((a, r) => a + portion(r), 0);
+            if (cost > o.dayBudget) score += ((cost - o.dayBudget) / o.dayBudget) * 2;
+          }
           options.push({ meals, score });
         }
     options.sort((a, b) => a.score - b.score);

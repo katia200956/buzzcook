@@ -1,5 +1,6 @@
 import { INGREDIENTS, SECTIONS, ShopItem, fmtQty } from './pantry';
 import { lineCost, uah } from './prices';
+import { Store, STORE_PRICES, STORES } from './storePrices';
 
 // Calories per 100 g (per 100 ml for liquids), rounded, USDA FoodData Central level. Approximate.
 // Pieces are counted through the ingredient's weight of one piece (`g`). Staples have no calories here.
@@ -61,4 +62,43 @@ export function shareText(list: ShopItem[]) {
   const t = totals(left);
   if (t.left > 0) lines.push(`Разом приблизно ${uah(t.left)}`);
   return lines.join('\n').trim();
+}
+
+// Where to buy: the same line at each supermarket's real shelf price (storePrices.ts).
+export function storeLine(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>, store: Store): number | null {
+  if (!x.key || x.unit === 'є' || !INGREDIENTS[x.key]) return null;
+  const p = STORE_PRICES[x.key]?.[store];
+  if (p === undefined) return null;
+  return x.unit === 'шт' ? x.qty * p : (x.qty / 1000) * p;
+}
+
+// The cheapest store for one line, when at least one store has a price for it.
+export function cheapest(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>): { store: Store; cost: number } | null {
+  let best: { store: Store; cost: number } | null = null;
+  for (const store of STORES) {
+    const cost = storeLine(x, store);
+    if (cost !== null && (!best || cost < best.cost)) best = { store, cost };
+  }
+  return best;
+}
+
+// The whole list per store (lines it has, and how many it lacks), and the cheapest way to split it.
+// Lines no store has a price for keep our estimate in the split, so the sums stay comparable.
+export function storeTotals(list: ShopItem[]) {
+  const priced = list.filter((x) => !x.done && itemPrice(x) !== null);
+  const per = STORES.map((store) => {
+    const have = priced.filter((x) => storeLine(x, store) !== null);
+    return { store, sum: sum(have, (x) => storeLine(x, store)), have: have.length, missing: priced.length - have.length };
+  });
+  const split: Partial<Record<Store, number>> = {};
+  let splitSum = 0;
+  for (const x of priced) {
+    const c = cheapest(x);
+    if (c) split[c.store] = (split[c.store] ?? 0) + 1;
+    splitSum += c?.cost ?? itemPrice(x) ?? 0;
+  }
+  // Fair comparison on the lines both stores have.
+  const both = priced.filter((x) => STORES.every((s) => storeLine(x, s) !== null));
+  const bothSums = STORES.map((store) => ({ store, sum: sum(both, (x) => storeLine(x, store)) })).sort((a, b) => a.sum - b.sum);
+  return { per, split, splitSum, both: both.length, bothSums, count: priced.length };
 }

@@ -14,7 +14,7 @@ import { dayKey } from '../../data';
 import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, Section, SECTIONS, ShopItem, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
 import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
-import { STORE_DATE } from '../../data/storePrices';
+import { SHOW_STORE_PRICES, STORE_DATE } from '../../data/storePrices';
 import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
 
 const white = '#FFFFFF';
@@ -422,7 +422,7 @@ export function ShopList() {
         </Glass>
       )}
 
-      {shop.length > 0 && <WhereToBuy />}
+      {shop.length > 0 && SHOW_STORE_PRICES && <WhereToBuy />}
       <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} />
     </>
   );

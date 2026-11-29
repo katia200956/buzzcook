@@ -2,6 +2,9 @@
 // per kilogram, litre or piece, in the same units as prices.ts. Unit prices that looked broken
 // (a pack read as a kilogram, say) were dropped, so a missing store means "no reliable price".
 // Source: /mnt/project-files/basket_prices.csv, collected 2026-11-29.
+// Store prices stay off the site until the data is checked and the АТБ terms are settled (АТБ allows
+// copying its catalog only for personal, non-commercial use; some Varus unit prices were off by 1000×).
+export const SHOW_STORE_PRICES = false;
 export const STORE_DATE = '2026-11-29';
 export const STORES = ['АТБ', 'Varus'] as const;
 export type Store = (typeof STORES)[number];

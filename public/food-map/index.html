@@ -322,12 +322,14 @@ function menuHtml(p) {
       `<div class="dish"><div><div class="dname">${esc(d.name)}</div>${d.weight || d.description ? `<div class="ddesc">${esc([d.weight, d.description].filter(Boolean).join(' · '))}</div>` : ''}</div>${d.price_uah != null ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</div>`).join('')).join('')
     + site;
 }
+// Store locations come from OpenStreetMap (ODbL), so every store card names the source.
+const OSM_NOTE = '<p class="note">Адреси магазинів: © учасники <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>';
 function priceHtml(chain) {
-  if (!chain?.items?.length) return '<p class="empty">Для цього магазину цін поки немає.</p>';
+  if (!chain?.items?.length) return '<p class="empty">Для цього магазину цін поки немає.</p>' + OSM_NOTE;
   const items = [...chain.items].sort((a, b) => a.name.localeCompare(b.name, 'uk'));
   return `<div class="cat">ЦІНИ КОШИКА · ${items.length}</div>` + items.map((d) =>
     `<div class="dish"><div><div class="dname">${esc(d.name)}</div>${d.promo ? `<div class="ddesc">${d.until ? `Акція до ${esc(d.until)}` : 'Акція'}</div>` : ''}</div><span class="dprice">${d.price_uah.toFixed(2).replace('.', ',')} ₴</span></div>`).join('')
-    + `<p class="note">${esc([chain.updated && `Оновлено ${chain.updated}`, chain.source].filter(Boolean).join(' · '))}</p>`;
+    + `<p class="note">${esc([chain.updated && `Оновлено ${chain.updated}`, chain.source].filter(Boolean).join(' · '))}</p>` + OSM_NOTE;
 }
 $('x').onclick = close;
 $('b-open').onclick = () => { if (mode === 'food' && sel?.status === 'none' && sel.menu_url) window.open(sel.menu_url, '_blank', 'noopener'); else go('full'); };

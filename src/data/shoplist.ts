@@ -1,6 +1,6 @@
 import { INGREDIENTS, SECTIONS, ShopItem, fmtQty } from './pantry';
 import { lineCost, uah } from './prices';
-import { Store, STORE_PRICES, STORES } from './storePrices';
+import { SHOW_STORE_PRICES, Store, STORE_PRICES, STORES } from './storePrices';
 
 // Calories per 100 g (per 100 ml for liquids), rounded, USDA FoodData Central level. Approximate.
 // Pieces are counted through the ingredient's weight of one piece (`g`). Staples have no calories here.
@@ -66,6 +66,7 @@ export function shareText(list: ShopItem[]) {
 
 // Where to buy: the same line at each supermarket's real shelf price (storePrices.ts).
 export function storeLine(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>, store: Store): number | null {
+  if (!SHOW_STORE_PRICES) return null;
   if (!x.key || x.unit === 'є' || !INGREDIENTS[x.key]) return null;
   const p = STORE_PRICES[x.key]?.[store];
   if (p === undefined) return null;

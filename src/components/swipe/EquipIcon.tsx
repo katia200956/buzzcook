@@ -25,6 +25,16 @@ export function EquipIcon({ kind, fill, face, size = 34 }: { kind: Equip; fill: 
       </View>
     );
   }
+  if (kind === 'bowl') {
+    return (
+      <View style={{ width: size, height: size }}>
+        {/* no-cook dish: a deep bowl from the side with its rim */}
+        <View style={{ position: 'absolute', left: 4 * u, top: 13 * u, width: 26 * u, height: 15 * u, borderBottomLeftRadius: 13 * u, borderBottomRightRadius: 13 * u, backgroundColor: face, borderWidth: 2.2 * u, borderColor: fill }} />
+        <View style={{ position: 'absolute', left: 2 * u, top: 11 * u, width: 30 * u, height: 3.4 * u, borderRadius: 2 * u, backgroundColor: fill }} />
+        <View style={{ position: 'absolute', left: 12 * u, top: 28 * u, width: 10 * u, height: 2.6 * u, borderRadius: 1.3 * u, backgroundColor: fill }} />
+      </View>
+    );
+  }
   if (kind === 'toaster') {
     return (
       <View style={{ width: size, height: size }}>

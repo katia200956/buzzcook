@@ -1,4 +1,5 @@
 import raw from './recipes.json';
+import { swipeRecipe } from './swipe';
 
 export type Step = {
   title: string;
@@ -130,13 +131,16 @@ const tools: Record<string, string[]> = {
   nut: ['деко', 'ніж', 'миска'],
 };
 
-export const recipes = (raw.recipes as unknown as Recipe[]).map((r) => ({ ...r, tools: tools[r.id] ?? [] }));
+// Every recipe ever shipped, so old saves (diary, cook log) still find their dish.
+export const allRecipes = (raw.recipes as unknown as Recipe[]).map((r) => ({ ...r, tools: tools[r.id] ?? [] }));
+// What the app shows: only dishes in the new photo style (step-by-step photos you swipe through).
+export const recipes = allRecipes.filter((r) => !!swipeRecipe(r.id));
+export const isShown = (id: string) => !!swipeRecipe(id);
 
 // The week grid: rows are days, columns are meals. A day may skip a meal, which leaves its cell empty.
 export const DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота', 'Неділя'];
 export const MEALS = ['Сніданок', 'Обід', 'Вечеря'];
-export const defaultPlan = raw.plan as PlanItem[];
-export const byId = (id: string) => recipes.find((r) => r.id === id);
+export const byId = (id: string) => allRecipes.find((r) => r.id === id);
 
 // Plan entries in day order, then meal order.
 export const sortPlan = (plan: PlanItem[]) =>

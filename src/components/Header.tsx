@@ -3,9 +3,8 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayKey } from '../data';
-import { font, sage } from '../theme';
+import { font, sage, useTheme } from '../theme';
 import { SavedBadge } from './Cost';
-import { Glass } from './Glass';
 import { Plaque } from './Plaque';
 import { Ring } from './Ring';
 import { useScale } from './scale';
@@ -20,72 +19,76 @@ export function Header({
   onQuery?: (q: string) => void;
 }) {
   const k = useScale();
+  const t = useTheme();
   const insets = useSafeAreaInsets();
-  const top = Math.max(insets.top + 6, 59 * k);
+  const top = Math.max(insets.top + 6, 14 * k);
   const { premium, showPaywall, diary, goal } = useStore();
   const eaten = (diary[dayKey(new Date())] ?? []).reduce((a, e) => a + e.kcal, 0);
 
+  // The header is a block of its own above the feed, on the page colour: the feed scrolls under it
+  // and the header stays put.
   return (
-    <>
-    {/* The money saved so far, glowing quietly under the menu button on every main screen. */}
-    <SavedBadge top={top + 74 * k} right={18 * k} />
-    {/* The map of places nearby, right under the calorie button. */}
-    <Pressable
-      onPress={() => router.push('/map')}
-      accessibilityRole="button"
-      accessibilityLabel="Карта закладів поруч"
-      style={({ pressed }) => ({ position: 'absolute', zIndex: 10, top: top + 60 * k, left: 22 * k, transform: [{ scale: pressed ? 0.94 : 1 }] })}
-    >
-      <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
-        <View style={[s.ring, { width: 35 * k, height: 35 * k }]}>
-          <Image source={require('../../assets/icons/map.svg')} style={{ width: 17 * k, height: 17 * k }} tintColor="#FFFFFF" />
-        </View>
+    <View style={{ paddingTop: top, paddingHorizontal: 18 * k, paddingBottom: 10 * k, backgroundColor: t.bg[0], zIndex: 10 }}>
+      <View style={s.row}>
+        {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
+        <Pressable
+          onPress={() => (premium ? router.push('/diary') : showPaywall(true))}
+          accessibilityRole="button"
+          accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в Buzzcook+'}
+          style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
+        >
+          <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
+            {/* Just the ring: a light grey track that fills green as today's calories are added. */}
+            <Ring size={40 * k} width={3 * k} value={eaten / Math.max(goal, 1)} />
+            {!premium && (
+              <View style={[s.badge, { width: 20 * k, height: 20 * k, top: -2 * k, right: -2 * k }]}>
+                <Image source={require('../../assets/icons/lock.svg')} style={{ width: 11 * k, height: 11 * k }} tintColor="#FFFFFF" />
+              </View>
+            )}
+          </View>
+        </Pressable>
+        {/* The search sits on the dark plaque so the white text reads on any background. */}
+        <Plaque radius={100} style={{ flex: 1, marginHorizontal: 12 * k, height: 40 * k, flexDirection: 'row', alignItems: 'center' }}>
+          <Image source={require('../../assets/figma/search.svg')} style={{ width: 19 * k, height: 19 * k, marginLeft: 10 * k }} />
+          <TextInput
+            value={query}
+            onChangeText={onQuery}
+            placeholder="Пошук..."
+            placeholderTextColor="rgba(255,255,255,0.7)"
+            style={[s.input, { fontSize: 14.4 * k, marginLeft: 8 * k }]}
+            returnKeyType="search"
+          />
+        </Plaque>
+        {/* Gear = settings (meals, budget, time, reminders, account). */}
+        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Налаштування" style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+          <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
+            <Image source={require('../../assets/icons/settings.svg')} style={{ width: 26 * k, height: 26 * k }} />
+          </View>
+        </Pressable>
       </View>
-    </Pressable>
-    <View style={[s.row, { top, left: 18 * k, width: 368 * k, height: 52 * k }]} pointerEvents="box-none">
-      {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
-      <Pressable
-        onPress={() => (premium ? router.push('/diary') : showPaywall(true))}
-        accessibilityRole="button"
-        accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в Buzzcook+'}
-        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
-      >
-        <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
-          {/* Just the ring: a light grey track that fills green as today's calories are added. */}
-          <Ring size={40 * k} width={3 * k} value={eaten / Math.max(goal, 1)} />
-          {!premium && (
-            <View style={[s.badge, { width: 20 * k, height: 20 * k, top: -2 * k, right: -2 * k }]}>
-              <Image source={require('../../assets/icons/lock.svg')} style={{ width: 11 * k, height: 11 * k }} tintColor="#FFFFFF" />
+      <View style={[s.row, { marginTop: 10 * k }]}>
+        {/* The map of places nearby, under the calorie button. */}
+        <Pressable
+          onPress={() => router.push('/map')}
+          accessibilityRole="button"
+          accessibilityLabel="Карта закладів поруч"
+          style={({ pressed }) => ({ marginLeft: 4 * k, transform: [{ scale: pressed ? 0.94 : 1 }] })}
+        >
+          <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
+            <View style={[s.ring, { width: 35 * k, height: 35 * k }]}>
+              <Image source={require('../../assets/icons/map.svg')} style={{ width: 17 * k, height: 17 * k }} tintColor="#FFFFFF" />
             </View>
-          )}
-        </View>
-      </Pressable>
-      {/* v2: the search sits on the dark plaque so the white text reads on any background. */}
-      <Plaque radius={100} style={{ width: 224 * k, height: 38 * k, flexDirection: 'row', alignItems: 'center' }}>
-        <Image source={require('../../assets/figma/search.svg')} style={{ width: 19 * k, height: 19 * k, marginLeft: 8 * k }} />
-        <TextInput
-          value={query}
-          onChangeText={onQuery}
-          placeholder="пошук..."
-          placeholderTextColor="rgba(255,255,255,0.7)"
-          style={[s.input, { fontSize: 14.4 * k, marginLeft: 8 * k }]}
-          returnKeyType="search"
-        />
-      </Plaque>
-
-      {/* Three lines = settings (everything that used to sit under the profile). */}
-      <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Налаштування">
-        <Glass ink radius={15} style={{ width: 52 * k, height: 52 * k, alignItems: 'center', justifyContent: 'center' }}>
-          <Image source={require('../../assets/figma/menu.svg')} style={{ width: 35 * k, height: 35 * k }} />
-        </Glass>
-      </Pressable>
+          </View>
+        </Pressable>
+        {/* The money saved so far; tap for the savings screen. */}
+        <SavedBadge />
+      </View>
     </View>
-    </>
   );
 }
 
 const s = StyleSheet.create({
-  row: { position: 'absolute', zIndex: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kcal: { borderRadius: 100, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', boxShadow: '0px 2px 8px 2px rgba(0,0,0,0.15)' },
   ring: { borderRadius: 100, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center' },

@@ -1,0 +1,73 @@
+import { DAYS, MEALS, PlanItem, Recipe, recipes } from '.';
+import { macroNorm, Profile } from './profile';
+import { allowed } from './recommend';
+
+// A random week built around the day's calories and macros (КБЖУ): every day gets a breakfast,
+// a lunch and a dinner whose sum lands close to the norm, and the same dish rarely repeats.
+// Desserts and baking stay out of the plan; they live on the home screen.
+const DESSERTS = new Set(['cookies', 'mochi', 'chococheese', 'tatin', 'poppybuns']);
+
+export type Target = { kcal: number; p: number; c: number; f: number };
+export type DayTotal = Target & { day: string };
+export type KbjuWeek = { plan: PlanItem[]; days: DayTotal[]; target: Target };
+
+export const targetFor = (p: Profile, kcal: number): Target => ({ kcal, ...macroNorm(p, kcal) });
+
+// Small seeded random, so the same seed gives the same week (the default plan) and a new seed a new one.
+function rnd(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function makeKbjuWeek(target: Target, o: { profile?: Profile; seed?: number; list?: Recipe[] } = {}): KbjuWeek {
+  const rand = rnd(o.seed ?? Date.now());
+  const ok = (o.list ?? recipes).filter((r) => !DESSERTS.has(r.id) && (!o.profile || allowed(r, o.profile)));
+  const breakfasts = ok.filter((r) => r.cat === 'Сніданок');
+  const mains = ok.filter((r) => r.cat === 'Обід' || r.cat === 'Вечеря');
+  const plan: PlanItem[] = [];
+  const days: DayTotal[] = [];
+  const uses: Record<string, number> = {};
+  if (!breakfasts.length || mains.length < 2) return { plan, days, target };
+
+  const off = (v: number, want: number) => Math.abs(v - want) / Math.max(1, want);
+  let prev: string[] = [];
+  for (const day of DAYS) {
+    const options: { meals: Recipe[]; score: number }[] = [];
+    for (const b of breakfasts)
+      for (const l of mains)
+        for (const d of mains) {
+          if (l.id === d.id) continue;
+          const meals = [b, l, d];
+          const sum = meals.reduce((a, r) => ({ kcal: a.kcal + r.kcal, p: a.p + r.p, c: a.c + r.c, f: a.f + r.f }), { kcal: 0, p: 0, c: 0, f: 0 });
+          // Calories matter most, then protein; carbs and fat follow.
+          let score = off(sum.kcal, target.kcal) * 8 + off(sum.p, target.p) * 1.5 + off(sum.c, target.c) + off(sum.f, target.f);
+          for (const r of meals) score += (uses[r.id] ?? 0) * 0.3 + (prev.includes(r.id) ? 0.4 : 0);
+          options.push({ meals, score });
+        }
+    options.sort((a, b) => a.score - b.score);
+    // Any of the few best fits, so pressing the button again gives another week.
+    const pick = options[Math.floor(rand() * Math.min(4, options.length))];
+    pick.meals.forEach((r, i) => {
+      plan.push({ day, meal: MEALS[i], recipe: r.id });
+      uses[r.id] = (uses[r.id] ?? 0) + 1;
+    });
+    prev = pick.meals.map((r) => r.id);
+    days.push({
+      day,
+      kcal: pick.meals.reduce((a, r) => a + r.kcal, 0),
+      p: pick.meals.reduce((a, r) => a + r.p, 0),
+      c: pick.meals.reduce((a, r) => a + r.c, 0),
+      f: pick.meals.reduce((a, r) => a + r.f, 0),
+    });
+  }
+  return { plan, days, target };
+}
+
+// The week everyone starts with, until they build their own: 2000 kcal, always the same dishes.
+export const defaultPlan = makeKbjuWeek({ kcal: 2000, p: 90, c: 250, f: 67 }, { seed: 7 }).plan;

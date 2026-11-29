@@ -190,7 +190,7 @@ export function MealTimeFields() {
         const m = times[meal];
         return (
           <View key={meal} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 * k }}>
-            <Text style={[st.txt, { flex: 1 }]}>{meal.toLowerCase()}</Text>
+            <Text style={[st.txt, { flex: 1 }]}>{meal}</Text>
             <Pressable
               onPress={() => {
                 buzz();

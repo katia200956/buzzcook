@@ -8,15 +8,16 @@ import Animated, { FadeIn, FadeInDown, SharedValue, useAnimatedStyle, useSharedV
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Plaque } from '../../components/Plaque';
-import { Plate } from '../../components/Plate';
+import { Dish } from '../../components/Cover';
 import { Lock } from '../../components/Premium';
 import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { useScale } from '../../components/scale';
 import { Slot, useStore } from '../../components/store';
-import { byId, DAYS, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
+import { byId, DAYS, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
 import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../../theme';
 import { uah } from '../../data/prices';
+import { KbjuWeek } from '../../data/kbju';
 
 const SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 const HEADS = ['сніданок', 'обід', 'вечеря'];
@@ -38,6 +39,7 @@ const buzz = () => Haptics.selectionAsync().catch(() => {});
 const sameSlot = (a: Slot | null, b: Slot) => !!a && a.week === b.week && a.day === b.day && a.meal === b.meal;
 
 type Drag = { slot: Slot; recipe: Recipe } | null;
+const avg = (w: KbjuWeek, key: 'kcal' | 'p' | 'c' | 'f') => Math.round(w.days.reduce((a, d) => a + d[key], 0) / w.days.length);
 
 // The week as a table: a row per day (with its date), a column per meal; a skipped meal is an empty cell.
 // Arrows or a horizontal swipe switch between last, this and next week.
@@ -48,7 +50,8 @@ export default function Plan() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
-  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, toggleLiked, saved, toggleSaved, planWeek, profile } = useStore();
+  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, toggleLiked, saved, toggleSaved, planWeek, profile, kbjuWeek } = useStore();
+  const [fit, setFit] = useState<KbjuWeek | null>(null);
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<{ slot: Slot; pick: boolean } | null>(null);
   const [swapFrom, setSwapFrom] = useState<Slot | null>(null);
@@ -59,7 +62,10 @@ export default function Plan() {
   const week = weekKey(offset);
   const dates = weekDates(offset);
   const plan = planOf(week);
-  const at = (day: string, meal: string) => byId(plan.find((p) => p.day === day && p.meal === meal)?.recipe ?? '');
+  const at = (day: string, meal: string) => {
+    const id = plan.find((p) => p.day === day && p.meal === meal)?.recipe;
+    return id && isShown(id) ? byId(id) : undefined;
+  };
   const fromRecipe = swapFrom && at(swapFrom.day, swapFrom.meal);
   const selRecipe = selected && at(selected.day, selected.meal);
 
@@ -300,6 +306,24 @@ export default function Plan() {
           </Animated.View>
         </GestureDetector>
 
+        {/* A random week that fits the day's calories and macros. Press again for another one. */}
+        <Pressable
+          onPress={() => {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+            setFit(kbjuWeek(week));
+          }}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ alignSelf: 'stretch', marginTop: 18 * k, backgroundColor: t.text, borderRadius: 100, height: 50 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+        >
+          <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.bg[0] }}>🎲  Скласти Випадково За КБЖУ</Text>
+        </Pressable>
+        {fit && fit.days.length > 0 && (
+          <Animated.View entering={FadeIn.duration(200)} style={{ alignItems: 'center', marginTop: 10 * k, paddingHorizontal: 10 * k }}>
+            <Text style={{ fontFamily: fontLight, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, textAlign: 'center' }}>
+              {`Ціль на день ${fit.target.kcal} ккал · Б ${fit.target.p} · Ж ${fit.target.f} · В ${fit.target.c}\nвийшло в середньому ${avg(fit, 'kcal')} ккал · Б ${avg(fit, 'p')} · Ж ${avg(fit, 'f')} · В ${avg(fit, 'c')}`}
+            </Text>
+          </Animated.View>
+        )}
         {offset === 0 && (
           <Pressable
             onPress={() => {
@@ -307,20 +331,20 @@ export default function Plan() {
               planWeek();
             }}
             accessibilityRole="button"
-            style={({ pressed }) => ({ alignSelf: 'center', marginTop: 18 * k, backgroundColor: sage, borderRadius: 100, paddingHorizontal: 22 * k, height: 46 * k, justifyContent: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
+            style={({ pressed }) => ({ alignSelf: 'stretch', marginTop: 10 * k, borderWidth: 1.5, borderColor: t.text, borderRadius: 100, height: 46 * k, justifyContent: 'center', alignItems: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
           >
-            <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: '#FFFFFF' }}>скласти вечері в {uah(profile.budget)} з того, що вдома</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.text }}>Вечері В {uah(profile.budget)} З Того, Що Вдома</Text>
           </Pressable>
         )}
         <Pressable onPress={() => resetPlan(week)} hitSlop={8} style={{ alignSelf: 'center', marginTop: 14 * k }} accessibilityRole="button">
-          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>повернути план за замовчуванням</Text>
+          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>Повернути План За Замовчуванням</Text>
         </Pressable>
       </ScrollView>
 
       {/* The held dish follows the finger. */}
       {drag && (
         <Animated.View pointerEvents="none" style={[s.ghost, ghost]}>
-          <Plate recipe={drag.recipe} size={72 * k} />
+          <Dish recipe={drag.recipe} size={72 * k} />
         </Animated.View>
       )}
 
@@ -483,7 +507,7 @@ function PlanCell(props: {
       >
         {r ? (
           <>
-            <Plate recipe={r} size={52 * k} />
+            <Dish recipe={r} size={52 * k} />
             <Text numberOfLines={2} style={[s.name, { fontSize: 10.1 * k, lineHeight: 10.8 * k, marginTop: 4 * k }]}>
               {r.name}
             </Text>
@@ -552,7 +576,7 @@ function CellSheet({ slot, pick, onClose, onSwap }: { slot: Slot | null; pick: b
       </Text>
       {r && !showPicker && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k, marginTop: 6 * k, marginBottom: 14 * k }}>
-          <Plate recipe={r} size={64 * k} />
+          <Dish recipe={r} size={64 * k} />
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{r.name}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
@@ -596,7 +620,7 @@ function CellSheet({ slot, pick, onClose, onSwap }: { slot: Slot | null; pick: b
                     accessibilityRole="button"
                     accessibilityLabel={`вибрати: ${o.name}`}
                   >
-                    <Plate recipe={o} size={44 * k} />
+                    <Dish recipe={o} size={44 * k} />
                     <View style={{ flex: 1 }}>
                       <Text style={txt} numberOfLines={1}>{o.name}</Text>
                       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft }]}>

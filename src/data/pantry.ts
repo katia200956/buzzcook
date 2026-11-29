@@ -1,4 +1,5 @@
 import { byId, DAYS, PlanItem } from '.';
+import { NEW_ING, NEW_NEEDS } from './newMeta';
 
 // Ingredients as the fridge and the shopping list count them. Recipe texts say "1 ст. л." or "жменя",
 // so each recipe also lists what it takes in grams, millilitres or pieces. Things nobody weighs
@@ -19,6 +20,7 @@ const DRY: Section = 'крупи, хліб, бобові';
 const HERB: Section = 'зелень, соуси, спеції';
 
 export const INGREDIENTS: Record<string, Ing> = {
+  ...(NEW_ING as Record<string, Ing>),
   shrimp: { name: 'креветки', unit: 'г', sec: MEAT, alias: ['кревет'] },
   chicken: { name: 'куряче стегно', unit: 'г', sec: MEAT, alias: ['курк', 'куряч', 'стегн'] },
   salmon: { name: 'філе лосося', unit: 'г', sec: MEAT, alias: ['лосос', 'сьомг'] },
@@ -176,6 +178,7 @@ export const INGREDIENTS: Record<string, Ing> = {
 // What each dish takes, as cooked by the photo recipe (all its portions), line by line in the order of its ingredients.
 // A staple ('є') is only checked for being at home and costs a few hryvnias; its number is the grams that count for calories.
 const NEEDS: Record<string, [string, number][]> = {
+  ...NEW_NEEDS,
   salat: [['shrimp', 200], ['avocado', 1], ['tomato', 1], ['lettuce', 50], ['oil', 3], ['mustard', 15], ['lemon', 0], ['honey', 7], ['salt', 0], ['pepper', 0], ['dill', 0]],
   tost: [['avocado', 1], ['bread', 80], ['lemon', 0], ['cherry', 75], ['salt', 0], ['chili', 0], ['oil', 5]],
   omlet: [['egg', 3], ['spinach', 40], ['feta', 30], ['cherry', 75], ['butter', 5], ['chives', 0], ['salt', 0], ['pepper', 0]],

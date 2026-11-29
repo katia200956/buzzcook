@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
 import { portionCost, uah } from '../data/prices';
 import { swipeRecipe } from '../data/swipe';
+import { NEW_ASPECT, NEW_CUT } from '../data/swipeNew';
 import { display, fontMedium, shelf, useTheme, fontLight } from '../theme';
 import { Plate } from './Plate';
 import { useScale } from './scale';
@@ -43,6 +44,7 @@ export function Dish({ recipe, size }: { recipe: Recipe; size: number }) {
 }
 
 const HERO_CUT: Record<string, number> = {
+  ...NEW_CUT,
   borshch: require('../../assets/recipes/borshch/plcut.webp'),
   bowl: require('../../assets/recipes/bowl/plcut.webp'),
   bulgur: require('../../assets/recipes/bulgur/plcut.webp'),
@@ -104,7 +106,7 @@ const HERO_CUT: Record<string, number> = {
   cookies: require('../../assets/recipes/cookies/cut.webp'),
 };
 // Height of each cut-out plate against its width (the photo plates are seen at a slight angle).
-const HERO_ASPECT: Record<string, number> = { pasta: 1, syrnyky: 0.92, tost: 0.93, omlet: 1, oatmeal: 0.98, salmonmango: 0.97, eggplanttofu: 0.92, carrotrings: 0.93, crepes: 0.95, shortribs: 0.93, syrvanilla: 0.97, syrchoc: 0.97, syrlemon: 0.97, syrpist: 0.97, syrberry: 0.97, syrblue: 0.97, pankamer: 0.94, pankjapan: 0.95, udon: 0.93, tuna: 0.93, pita: 0.93, alfredo: 0.9, tomatopasta: 0.93, troutbake: 0.93, tatin: 0.93, poppybuns: 0.93, pizzacaesar: 0.93, pizzamush: 0.93, pizzaphila: 0.93, chococheese: 0.93, mochi: 0.93, tortillasoup: 0.93, cookies: 0.93, borshch: 0.93, bowl: 0.95, bulgur: 1.01, chickenbuck: 0.93, chickpeasalad: 1.01, greek: 0.95, hake: 1.01, lentilsoup: 0.92, meatballs: 1.02, noodles: 1.02, nut: 0.94, pancakes: 0.92, peppers: 1.01, ragout: 1.02, salat: 0.94, salmonpotato: 1.02, shakshuka: 0.9, smoothie: 0.93, soup: 0.92, tenders: 0.93, teriyaki: 0.94, tofu: 1.01, tunasalad: 0.93, turkey: 1.01, wrap: 0.94, yogurt: 0.94 };
+const HERO_ASPECT: Record<string, number> = { ...NEW_ASPECT, pasta: 1, syrnyky: 0.92, tost: 0.93, omlet: 1, oatmeal: 0.98, salmonmango: 0.97, eggplanttofu: 0.92, carrotrings: 0.93, crepes: 0.95, shortribs: 0.93, syrvanilla: 0.97, syrchoc: 0.97, syrlemon: 0.97, syrpist: 0.97, syrberry: 0.97, syrblue: 0.97, pankamer: 0.94, pankjapan: 0.95, udon: 0.93, tuna: 0.93, pita: 0.93, alfredo: 0.9, tomatopasta: 0.93, troutbake: 0.93, tatin: 0.93, poppybuns: 0.93, pizzacaesar: 0.93, pizzamush: 0.93, pizzaphila: 0.93, chococheese: 0.93, mochi: 0.93, tortillasoup: 0.93, cookies: 0.93, borshch: 0.93, bowl: 0.95, bulgur: 1.01, chickenbuck: 0.93, chickpeasalad: 1.01, greek: 0.95, hake: 1.01, lentilsoup: 0.92, meatballs: 1.02, noodles: 1.02, nut: 0.94, pancakes: 0.92, peppers: 1.01, ragout: 1.02, salat: 0.94, salmonpotato: 1.02, shakshuka: 0.9, smoothie: 0.93, soup: 0.92, tenders: 0.93, teriyaki: 0.94, tofu: 1.01, tunasalad: 0.93, turkey: 1.01, wrap: 0.94, yogurt: 0.94 };
 
 const LEVEL: Record<string, number> = { легко: 1, середньо: 3, складно: 5 };
 

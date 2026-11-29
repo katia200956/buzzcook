@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeFrame, SwipeRecipe, SwipeStep, swipeSteps } from '../../data/swipe';
 import { display } from '../../theme';
@@ -21,6 +21,8 @@ const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const GAP = 8; // the tiny gap between steps while swiping (Петя's choice)
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+const WEB = Platform.OS === 'web';
 
 // Cook mode: back arrow + dish name, then a carousel of steps. Picture and text move together,
 // the next step follows the finger right behind the current one, "Далі" does the same.
@@ -89,7 +91,9 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       <ScrollView
         ref={pager}
         horizontal
-        style={{ flex: 1 }}
+        // On the web snapToInterval does nothing, so the steps scrolled as one ribbon. CSS snapping with
+        // snap-stop "always" lands every swipe on exactly the next (or previous) step, like on the phone.
+        style={[{ flex: 1 }, WEB && ({ scrollSnapType: 'x mandatory', scrollPaddingLeft: 16 * k } as any)]}
         showsHorizontalScrollIndicator={false}
         snapToInterval={PW}
         decelerationRate="fast"
@@ -99,7 +103,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
         contentContainerStyle={{ paddingHorizontal: 16 * k }}
       >
         {steps.map((s, i) => (
-          <View key={i} style={{ width: PW, paddingRight: GAP }}>
+          <View key={i} style={[{ width: PW, paddingRight: GAP }, WEB && ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as any)]}>
             <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH} />
           </View>
         ))}

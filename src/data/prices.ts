@@ -1,5 +1,6 @@
 import { byId } from '.';
 import { FridgeItem, haveOf, INGREDIENTS, needsOf } from './pantry';
+import { NEW_MENU, NEW_PRICE } from './newMeta';
 
 // Store prices in Kyiv, late November 2026, checked against the АТБ and Varus catalogs (storePrices.ts)
 // and set between the two. Per kilogram for 'г', per litre for 'мл', per piece for 'шт'. A staple ('є': salt, oil, spices, sauces) costs a few hryvnias per dish.
@@ -8,6 +9,7 @@ export const PRICE_DATE = '2026-11';
 const STAPLE = 3;
 
 const PRICE: Record<string, number> = {
+  ...NEW_PRICE,
   // Meat and fish, per kg.
   shrimp: 620, chicken: 190, salmon: 1000, chickenbreast: 200, chickenmince: 230, turkey: 350, hake: 240, tuna: 300,
   beef: 480, beefribs: 420, trout: 950, smokedtrout: 1100, tunasteak: 900, turkeyham: 420,
@@ -97,6 +99,7 @@ export const portionCost = (recipe: string) => {
 // Estimates anchored on Пузата хата in Glovo (борщ 125 грн, солянка 140 грн); check before launch.
 export const DELIVERY_FEE = 45;
 const MENU: Record<string, number> = {
+  ...NEW_MENU,
   salat: 260, tost: 190, omlet: 170, yogurt: 160, soup: 150, teriyaki: 260, bowl: 360, pasta: 220, nut: 210,
   syrnyky: 150, oatmeal: 110, shakshuka: 190, smoothie: 120, pancakes: 150, borshch: 125, lentilsoup: 130,
   greek: 190, tunasalad: 200, chickenbuck: 180, wrap: 170, bulgur: 150, hake: 220, turkey: 240, tofu: 220,

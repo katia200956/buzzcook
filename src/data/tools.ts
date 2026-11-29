@@ -1,3 +1,4 @@
+import { NEW_TOOLS } from './newMeta';
 // Kitchen equipment each photo recipe needs, shown under the ingredients on the recipe card.
 const syrBase = ['М’ясорубка з дрібною решіткою або сито', 'Залізна миска', 'Лопатка або ложка', 'Харчова плівка', 'Дошка', 'Сковорідка з кришкою', 'Лопатка для перевертання'];
 
@@ -78,6 +79,7 @@ const serve: Record<string, string> = {
   syrnyky: SWEET, crepes: SWEET, pankamer: SWEET, pankjapan: SWEET, pancakes: SWEET, tatin: SWEET, chococheese: SWEET, mochi: 'Тарілка',
   poppybuns: 'Тарілка', cookies: 'Тарілка', pizzacaesar: 'Тарілка', pizzamush: 'Тарілка', pizzaphila: 'Тарілка', wrap: 'Тарілка',
 };
-export const TOOLS: Record<string, string[]> = Object.fromEntries(
-  Object.entries(BASE).map(([id, list]) => [id, [...list, serve[id] ?? 'Тарілка, виделка і ніж']]),
-);
+export const TOOLS: Record<string, string[]> = {
+  ...Object.fromEntries(Object.entries(BASE).map(([id, list]) => [id, [...list, serve[id] ?? 'Тарілка, виделка і ніж']])),
+  ...NEW_TOOLS,
+};

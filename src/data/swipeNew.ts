@@ -1091,7 +1091,459 @@ const kholodnyk: SwipeRecipe = {
   ],
 };
 
-export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk };
+const chickenfillet: SwipeRecipe = {
+  id: "chickenfillet",
+  name: "Соковите куряче філе на сковорідці",
+  hero: require('../../assets/recipes/chickenfillet/plate.webp'),
+  portion: "2 порції",
+  price: "≈130 ₴",
+  lead: "Філе, яке не буває сухим: відбити до рівної товщини, обсмажити і дати відпочити.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "20 хв" }],
+  ing: [{ name: "Куряче філе", qty: "2 шт (500 г)" }, { name: "Олія", qty: "1 ст. л." }, { name: "Масло вершкове", qty: "20 г" }, { name: "Часник", qty: "2 зубчики" }, { name: "Чебрець", qty: "2 гілочки" }, { name: "Паприка", qty: "½ ч. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Сухе", "Філе пересмажили. Всередині має бути 72 °C, або сік прозорий при надрізі."], ["Не рум’яниться", "Сковорідка холодна або філе мокре. Обсуши його паперовим рушником."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/chickenfillet/cut.webp') },
+    pan1: { src: require('../../assets/recipes/chickenfillet/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/chickenfillet/pan2.webp'), heat: 0.7 },
+    plate: { src: require('../../assets/recipes/chickenfillet/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Відбий і приправ", p: "Філе накрий плівкою і відбий товстий край до 2 см. Обсуши, посоли, поперчи, посип паприкою.", d: "**Готово, коли** філе рівне по товщині.", tip: "Рівна товщина означає, що край не пересохне, поки середина готується." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "На розігрітій олії, середньо-сильний вогонь, 5 хвилин з одного боку. Переверни.", d: "**Готово, коли** знизу рум’яна скоринка.", tip: "Не рухай філе, поки скоринка не сформується.", timer: 300, jolt: true },
+      { f: "pan2", t: "Масло і часник", p: "Додай масло, часник і чебрець. Ще 4–5 хвилин, поливаючи філе маслом ложкою.", d: "**Готово, коли** сік прозорий при надрізі.", tip: "Масло з часником робить філе соковитим.", timer: 300 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Дай відпочити і подавай", p: "Поклади філе на дошку на 3 хвилини, потім наріж.", d: "**Смачного!**", tip: "Після відпочинку сік лишається всередині." },
+  ],
+};
+
+const thighsbake: SwipeRecipe = {
+  id: "thighsbake",
+  name: "Курячі стегна з картоплею в духовці",
+  hero: require('../../assets/recipes/thighsbake/plate.webp'),
+  portion: "4 порції",
+  price: "≈240 ₴",
+  lead: "Одне деко на всю сім’ю: хрусткі стегна, рум’яна картопля і часник.",
+  modes: [{ key: "oven", label: "Духовка", time: "60 хв" }],
+  ing: [{ name: "Курячі стегна", qty: "1 кг" }, { name: "Картопля", qty: "8 шт" }, { name: "Цибуля", qty: "2 шт" }, { name: "Часник", qty: "6 зубчиків" }, { name: "Олія", qty: "3 ст. л." }, { name: "Паприка", qty: "2 ч. л." }, { name: "Сушені трави", qty: "1 ч. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Шкірка не хрустка", "Стегна були мокрі. Обсуши їх і не накривай фольгою."], ["Картопля сира", "Шматки завеликі. Ріж на 4 частини."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/thighsbake/cut.webp') },
+    bowl: { src: require('../../assets/recipes/thighsbake/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/thighsbake/tray1.webp') },
+    oven: { src: require('../../assets/recipes/thighsbake/oven.webp') },
+    tray2: { src: require('../../assets/recipes/thighsbake/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/thighsbake/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Картоплю на 4 частини, цибулю часточками, часник не чисть. Стегна обсуши.", d: "**Готово, коли** усе нарізано.", tip: "Часник у шкірці не підгорить, а стане м’яким, як паста." },
+    { f: "bowl", t: "Приправ", p: "Усе в миску з олією, паприкою, травами, сіллю і перцем. Перемішай руками.", d: "**Готово, коли** усе рівно вкрито спеціями.", tip: "Перемішувати руками найшвидше." },
+    { f: "tray1", t: "Виклади на деко", p: "Картоплю і цибулю вниз, стегна зверху шкіркою догори.", d: "**Готово, коли** стегна лежать в один шар.", tip: "Сік із курки стікає на картоплю і робить її смачнішою." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Запікай", p: "У розігріту до 200 °C духовку на 45 хвилин.", d: "**Готово, коли** шкірка рум’яна і хрустка, картопля м’яка.", tip: "Наприкінці можна ввімкнути гриль на 3 хвилини для хрусткості.", timer: 2700 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Дістань", p: "Дай постояти 5 хвилин.", d: "**Готово, коли** сік прозорий біля кістки.", tip: "Полий картоплю соком з дека." },
+    { f: "plate", t: "Подавай", p: "Із зеленню.", d: "**Смачного!**", tip: "Холодні стегна смачні наступного дня." },
+  ],
+};
+
+const chickenchops: SwipeRecipe = {
+  id: "chickenchops",
+  name: "Курячі відбивні в паніровці",
+  hero: require('../../assets/recipes/chickenchops/plate.webp'),
+  portion: "3 порції",
+  price: "≈140 ₴",
+  lead: "Тонкі хрусткі відбивні з філе: борошно, яйце, сухарі і золота скоринка.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "30 хв" }],
+  ing: [{ name: "Куряче філе", qty: "2 шт (500 г)" }, { name: "Яйця", qty: "2 шт" }, { name: "Борошно", qty: "50 г" }, { name: "Панірувальні сухарі", qty: "100 г" }, { name: "Олія для смаження", qty: "80 мл" }, { name: "Лимон", qty: "для подачі" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Паніровка відпадає", "Філе було мокре. Обсуши і спершу добре вкрий борошном."], ["Зверху горить, всередині сире", "Відбивна товста. Відбий до 7–8 мм."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/chickenchops/cut.webp') },
+    bowl: { src: require('../../assets/recipes/chickenchops/bowl.webp') },
+    pan1: { src: require('../../assets/recipes/chickenchops/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/chickenchops/pan2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/chickenchops/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж і відбий", p: "Кожне філе розріж уздовж на 2 тонкі пластини, накрий плівкою і відбий до 7–8 мм. Посоли, поперчи.", d: "**Готово, коли** пластини тонкі і рівні.", tip: "Плівка не дає м’ясу рватися і бризкати." },
+    { f: "bowl", t: "Запаніруй", p: "Кожну відбивну в борошно, потім в яйце, потім у сухарі. Притисни сухарі долонею.", d: "**Готово, коли** відбивні рівно вкриті.", tip: "Одна рука для сухого, друга для яйця, і пальці не злипаються." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Смаж", p: "Олії на 3–4 мм, середньо-сильний вогонь. По 3 хвилини з кожного боку.", d: "**Готово, коли** скоринка золота з обох боків.", tip: "Не клади багато відразу, бо олія охолоне.", timer: 360, jolt: true },
+      { f: "pan2", t: "Обсуши", p: "Переклади на паперовий рушник на хвилину.", d: "**Готово, коли** зайва олія стекла.", tip: "На решітці скоринка лишається хрусткою.", timer: 60 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З лимоном і пюре або салатом.", d: "**Смачного!**", tip: "Розігрівай у духовці, не в мікрохвильовці." },
+  ],
+};
+
+const wings: SwipeRecipe = {
+  id: "wings",
+  name: "Курячі крильця в медово-соєвому соусі",
+  hero: require('../../assets/recipes/wings/plate.webp'),
+  portion: "3 порції",
+  price: "≈180 ₴",
+  lead: "Липкі глянцеві крильця з медом, соєвим соусом і часником, запечені в духовці.",
+  modes: [{ key: "oven", label: "Духовка", time: "55 хв" }],
+  ing: [{ name: "Курячі крильця", qty: "1 кг" }, { name: "Мед", qty: "3 ст. л." }, { name: "Соєвий соус", qty: "4 ст. л." }, { name: "Часник", qty: "3 зубчики" }, { name: "Імбир", qty: "1 см" }, { name: "Олія", qty: "1 ст. л." }, { name: "Кунжут", qty: "1 ч. л." }, { name: "Зелена цибуля", qty: "для подачі" }],
+  warn: [["Соус підгорів", "Мед горить. Застели деко пергаментом і поливай соусом у другій половині."], ["Крильця бліді", "Додай 5 хвилин на верхньому рівні або гриль."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/wings/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/wings/tray1.webp') },
+    oven: { src: require('../../assets/recipes/wings/oven.webp') },
+    tray2: { src: require('../../assets/recipes/wings/tray2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/wings/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "bowl", t: "Замаринуй", p: "Мед, соєвий соус, олія, часник і натертий імбир. Крильця в маринад на 15 хвилин або на ніч.", d: "**Готово, коли** крильця вкриті маринадом.", tip: "Довше маринування дає глибший смак.", timer: 900 },
+    { f: "tray1", t: "Виклади", p: "На деко з пергаментом в один шар. Маринад залиш.", d: "**Готово, коли** крильця не торкаються одне одного.", tip: "Між крильцями має бути місце, тоді вони рум’яняться." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Запікай", p: "При 200 °C 40 хвилин. Через 20 хвилин переверни і змасти рештою маринаду.", d: "**Готово, коли** крильця темно-золоті і липкі.", tip: "Пергамент врятує деко від карамелі.", timer: 2400 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Посип кунжутом", p: "Одразу після духовки.", d: "**Готово, коли** кунжут прилип до глазурі.", tip: "Дай охолонути 3 хвилини, глазур загусне." },
+    { f: "plate", t: "Подавай", p: "Із зеленою цибулею і серветками.", d: "**Смачного!**", tip: "Смачні й холодними." },
+  ],
+};
+
+const creamchicken: SwipeRecipe = {
+  id: "creamchicken",
+  name: "Курка в сметані з часником",
+  hero: require('../../assets/recipes/creamchicken/plate.webp'),
+  portion: "4 порції",
+  price: "≈180 ₴",
+  lead: "Ніжні шматочки курки, тушковані в сметанному соусі з часником і кропом.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "45 хв" }],
+  ing: [{ name: "Куряче стегно без кістки", qty: "700 г" }, { name: "Сметана", qty: "250 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Часник", qty: "4 зубчики" }, { name: "Вода", qty: "100 мл" }, { name: "Олія", qty: "1 ст. л." }, { name: "Борошно", qty: "1 ч. л." }, { name: "Кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Сметана згорнулась", "Соус кипів сильно. Сметану додавай на слабкому вогні, з ложкою борошна."], ["Соус рідкий", "Потуши без кришки ще 5 хвилин."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/creamchicken/cut.webp') },
+    pan1: { src: require('../../assets/recipes/creamchicken/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/creamchicken/pan2.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/creamchicken/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Курку шматками 4 см, цибулю дрібно, часник подрібни.", d: "**Готово, коли** усе нарізано.", tip: "Стегно не пересихає, на відміну від філе." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "Курку на олії 7 хвилин, додай цибулю ще на 4.", d: "**Готово, коли** курка рум’яна, цибуля м’яка.", tip: "Рум’янець дає соусу смак.", timer: 660, jolt: true },
+      { f: "pan2", t: "Туши в сметані", p: "Сметану змішай з борошном, водою і часником, влий. Під кришкою на слабкому вогні 20 хвилин. Посоли, додай кріп.", d: "**Готово, коли** курка м’яка, соус кремовий.", tip: "Слабкий вогонь, і сметана не згорнеться.", timer: 1200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З пюре, гречкою або рисом.", d: "**Смачного!**", tip: "Соусу вистачить на гарнір." },
+  ],
+};
+
+const golubtsi: SwipeRecipe = {
+  id: "golubtsi",
+  name: "Голубці з м’ясом і рисом",
+  hero: require('../../assets/recipes/golubtsi/plate.webp'),
+  portion: "5 порцій",
+  price: "≈210 ₴",
+  lead: "Класичні голубці: капустяне листя, фарш з рисом і томатно-сметанний соус.",
+  modes: [{ key: "pot", label: "Каструля", time: "100 хв" }],
+  ing: [{ name: "Капуста", qty: "1 качан (1,5 кг)" }, { name: "Фарш свинно-яловичий", qty: "500 г" }, { name: "Рис", qty: "120 г" }, { name: "Цибуля", qty: "2 шт" }, { name: "Морква", qty: "1 шт" }, { name: "Томатна паста", qty: "2 ст. л." }, { name: "Сметана", qty: "200 г" }, { name: "Олія", qty: "2 ст. л." }, { name: "Лавровий лист", qty: "2 шт" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Листя рветься", "Капусту недоварили. Листок має гнутись, не ламаючись."], ["Голубці розгорнулись", "Клади їх щільно, швом донизу."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/golubtsi/pot1.webp'), heat: 0.7 },
+    bowl: { src: require('../../assets/recipes/golubtsi/bowl.webp') },
+    shape: { src: require('../../assets/recipes/golubtsi/shape.webp') },
+    pan1: { src: require('../../assets/recipes/golubtsi/pan1.webp'), heat: 0.6 },
+    pot2: { src: require('../../assets/recipes/golubtsi/pot2.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/golubtsi/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "pot1", t: "Розм’якши капусту", p: "Вирізай качан, опусти капусту в окріп. Знімай листя по мірі того, як воно м’якне, 2–3 хвилини кожне.", d: "**Готово, коли** листки гнучкі.", tip: "Товсту жилку зріж ножем, тоді лист легко загорнеться.", timer: 600 },
+    { f: "bowl", t: "Начинка", p: "Рис відвари 7 хвилин. Цибулю і моркву обсмаж, половину додай у фарш з рисом, посоли і поперчи.", d: "**Готово, коли** начинка однорідна.", tip: "Рис доходить уже в голубцях." },
+    { f: "shape", t: "Загорни", p: "На лист 2 ст. л. начинки, загорни низ, боки і скрути.", d: "**Готово, коли** голубці щільні.", tip: "Порване листя постели на дно каструлі." },
+  ],
+  byMode: {
+    pot: [
+      { f: "pan1", t: "Соус", p: "Решту засмажки з томатною пастою 3 хвилини, додай сметану і 400 мл води, посоли.", d: "**Готово, коли** соус однорідний.", tip: "Соус має бути трохи солонішим, ніж хочеться.", timer: 180 },
+      { f: "pot2", t: "Туши", p: "Голубці щільно в каструлю, залий соусом, лавровий лист. Під кришкою на слабкому вогні 50 хвилин.", d: "**Готово, коли** рис м’який, капуста ніжна.", tip: "Соус має ледь покривати голубці.", timer: 3000 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Із соусом, сметаною і кропом.", d: "**Смачного!**", tip: "Голубці добре заморожуються." },
+  ],
+};
+
+const goulash: SwipeRecipe = {
+  id: "goulash",
+  name: "Гуляш зі свинини",
+  hero: require('../../assets/recipes/goulash/plate.webp'),
+  portion: "4 порції",
+  price: "≈220 ₴",
+  lead: "Густий паприковий соус і м’ясо, що розпадається: подавай з пюре або гречкою.",
+  modes: [{ key: "pot", label: "Каструля з товстим дном", time: "90 хв" }],
+  ing: [{ name: "Свиняча лопатка", qty: "700 г" }, { name: "Цибуля", qty: "2 шт" }, { name: "Морква", qty: "1 шт" }, { name: "Болгарський перець", qty: "1 шт" }, { name: "Томатна паста", qty: "2 ст. л." }, { name: "Паприка", qty: "1 ст. л." }, { name: "Борошно", qty: "1 ст. л." }, { name: "Часник", qty: "3 зубчики" }, { name: "Олія", qty: "2 ст. л." }, { name: "Лавровий лист", qty: "2 шт" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["М’ясо жорстке", "Гуляш тушкувався мало. Лопатці треба 60–75 хвилин."], ["Паприка гірчить", "Вона підгоріла. Додавай її разом із томатом, не на суху сковорідку."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/goulash/cut.webp') },
+    pot1: { src: require('../../assets/recipes/goulash/pot1.webp'), heat: 0.9 },
+    pot2: { src: require('../../assets/recipes/goulash/pot2.webp'), heat: 0.7 },
+    pot3: { src: require('../../assets/recipes/goulash/pot3.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/goulash/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "М’ясо кубиками 3 см, цибулю, моркву і перець кубиками.", d: "**Готово, коли** усе нарізано.", tip: "Обсуши м’ясо, тоді воно рум’яниться, а не вариться." },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Обсмаж м’ясо", p: "На сильному вогні у дві партії по 5 хвилин.", d: "**Готово, коли** м’ясо в рум’яній скоринці.", tip: "Не клади все одразу: м’ясо пустить сік.", timer: 600, jolt: true },
+      { f: "pot2", t: "Овочі і томат", p: "Додай овочі на 5 хвилин, потім томатну пасту, паприку, борошно і часник ще на 2 хвилини.", d: "**Готово, коли** густа червона суміш.", tip: "Борошно загустить соус.", timer: 420 },
+      { f: "pot3", t: "Туши", p: "Влий 500 мл гарячої води, додай лавровий лист, посоли. Під кришкою на слабкому вогні 60 хвилин.", d: "**Готово, коли** м’ясо легко ламається ложкою.", tip: "Якщо соус загустів, долий трохи води.", timer: 3600 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З пюре, гречкою або макаронами.", d: "**Смачного!**", tip: "Наступного дня гуляш ще смачніший." },
+  ],
+};
+
+const pechenya: SwipeRecipe = {
+  id: "pechenya",
+  name: "Печеня в горщиках",
+  hero: require('../../assets/recipes/pechenya/plate.webp'),
+  portion: "4 порції",
+  price: "≈200 ₴",
+  lead: "Свинина з картоплею, цибулею і морквою, томлена в глиняних горщиках до м’якості.",
+  modes: [{ key: "oven", label: "Духовка", time: "90 хв" }],
+  ing: [{ name: "Свиняча лопатка", qty: "600 г" }, { name: "Картопля", qty: "6 шт" }, { name: "Цибуля", qty: "2 шт" }, { name: "Морква", qty: "2 шт" }, { name: "Часник", qty: "3 зубчики" }, { name: "Сметана", qty: "120 г" }, { name: "Олія", qty: "2 ст. л." }, { name: "Лавровий лист", qty: "4 шт" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Горщик тріснув", "Глиняний горщик ставлять у холодну духовку, не в розігріту."], ["Картопля сира", "Наріж дрібніше і долий воду до половини горщика."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/pechenya/cut.webp') },
+    pan1: { src: require('../../assets/recipes/pechenya/pan1.webp'), heat: 0.9 },
+    shape: { src: require('../../assets/recipes/pechenya/shape.webp') },
+    oven: { src: require('../../assets/recipes/pechenya/oven.webp') },
+    plate: { src: require('../../assets/recipes/pechenya/plate.webp'), heat: 0.4 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "М’ясо кубиками 3 см, картоплю великими кубиками, цибулю півкільцями, моркву кружальцями.", d: "**Готово, коли** усе нарізано.", tip: "Картоплю ріж більшою, ніж м’ясо, вона не розвариться." },
+    { f: "pan1", t: "Обсмаж м’ясо", p: "М’ясо на олії 6 хвилин, потім цибулю і моркву на 4.", d: "**Готово, коли** м’ясо рум’яне.", tip: "Обсмажене м’ясо дає горщикам насичений смак.", timer: 600, jolt: true },
+    { f: "shape", t: "Склади горщики", p: "У кожен горщик м’ясо, картоплю, часник, лавровий лист, сіль, перець. Долий гарячої води до половини, зверху ложку сметани.", d: "**Готово, коли** горщики заповнені на ¾.", tip: "Не наливай до верху, бо закипить і виллється." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Томи", p: "Горщики з кришками в холодну духовку, увімкни 190 °C і томи 70 хвилин.", d: "**Готово, коли** картопля і м’ясо м’які.", tip: "Холодна духовка береже глину.", timer: 4200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "У горщику, з кропом.", d: "**Смачного!**", tip: "Горщик гарячий довго, став його на дошку." },
+  ],
+};
+
+const porkchops: SwipeRecipe = {
+  id: "porkchops",
+  name: "Відбивні зі свинини",
+  hero: require('../../assets/recipes/porkchops/plate.webp'),
+  portion: "4 порції",
+  price: "≈180 ₴",
+  lead: "Тонкі соковиті відбивні з корейки в яйці й борошні, як удома в мами.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "25 хв" }],
+  ing: [{ name: "Свиняча корейка", qty: "600 г" }, { name: "Яйця", qty: "2 шт" }, { name: "Борошно", qty: "60 г" }, { name: "Олія", qty: "60 мл" }, { name: "Часник", qty: "1 зубчик" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Відбивна скрутилась", "Надріж плівку по краю в кількох місцях."], ["Жорстка", "Відбивна тонка, їй вистачить 3 хвилин з кожного боку."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/porkchops/cut.webp') },
+    bowl: { src: require('../../assets/recipes/porkchops/bowl.webp') },
+    pan1: { src: require('../../assets/recipes/porkchops/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/porkchops/pan2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/porkchops/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж і відбий", p: "Корейку скибками 1,5 см, накрий плівкою і відбий до 5–6 мм. Посоли, поперчи, натри часником.", d: "**Готово, коли** скибки тонкі і рівні.", tip: "Надріж жир по краю, щоб відбивна не скручувалась." },
+    { f: "bowl", t: "Панірування", p: "Кожну відбивну в борошно, потім в яйце.", d: "**Готово, коли** відбивні вкриті.", tip: "Обмочи в яйце безпосередньо перед сковорідкою." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Смаж", p: "На добре розігрітій олії по 3 хвилини з кожного боку.", d: "**Готово, коли** золотиста скоринка.", tip: "Гаряча олія схоплює яйце відразу, і сік лишається всередині.", timer: 360, jolt: true },
+      { f: "pan2", t: "Дай відпочити", p: "Переклади на тарілку на 2 хвилини.", d: "**Готово, коли** сік розійшовся по м’ясу.", tip: "Не ріж одразу.", timer: 120 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З картоплею і свіжим салатом.", d: "**Смачного!**", tip: "Холодні відбивні смачні в бутерброді." },
+  ],
+};
+
+const frenchmeat: SwipeRecipe = {
+  id: "frenchmeat",
+  name: "М’ясо по-французьки",
+  hero: require('../../assets/recipes/frenchmeat/plate.webp'),
+  portion: "4 порції",
+  price: "≈280 ₴",
+  lead: "Відбита свинина під цибулею, помідорами і сирною скоринкою, запечена на деку.",
+  modes: [{ key: "oven", label: "Духовка", time: "60 хв" }],
+  ing: [{ name: "Свиняча корейка", qty: "600 г" }, { name: "Цибуля", qty: "2 шт" }, { name: "Помідори", qty: "2 шт" }, { name: "Твердий сир", qty: "150 г" }, { name: "Сметана", qty: "80 г" }, { name: "Часник", qty: "2 зубчики" }, { name: "Олія", qty: "1 ст. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["М’ясо сухе", "Шар цибулі і сметани захищає м’ясо. Не економ на них."], ["Сир підгорів", "Перестав деко на рівень нижче."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/frenchmeat/cut.webp') },
+    tray1: { src: require('../../assets/recipes/frenchmeat/tray1.webp') },
+    oven: { src: require('../../assets/recipes/frenchmeat/oven.webp') },
+    tray2: { src: require('../../assets/recipes/frenchmeat/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/frenchmeat/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Підготуй", p: "Корейку скибками 1,5 см, відбий до 7 мм. Цибулю кільцями, помідори кружальцями, сир натри.", d: "**Готово, коли** усе нарізано.", tip: "Тонкі кільця цибулі встигнуть стати м’якими." },
+    { f: "tray1", t: "Збери", p: "М’ясо на змащене деко, посоли, поперчи. Змасти сметаною з часником, зверху цибуля, помідор, сир.", d: "**Готово, коли** кожен шматок вкритий шарами.", tip: "Сир щедро, до країв, щоб м’ясо не сохло." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Запікай", p: "У розігріту до 190 °C духовку на 35–40 хвилин.", d: "**Готово, коли** сир рум’яний і пузириться.", tip: "Не відкривай духовку перші 20 хвилин.", timer: 2400 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Дістань", p: "Дай постояти 5 хвилин.", d: "**Готово, коли** сир трохи схопився.", tip: "Так шматки легко підняти лопаткою." },
+    { f: "plate", t: "Подавай", p: "З пюре і зеленню.", d: "**Смачного!**", tip: "Розігрівай у духовці." },
+  ],
+};
+
+const kyivcutlet: SwipeRecipe = {
+  id: "kyivcutlet",
+  name: "Котлета по-київськи",
+  hero: require('../../assets/recipes/kyivcutlet/plate.webp'),
+  portion: "4 порції",
+  price: "≈260 ₴",
+  lead: "Хрустка котлета з філе, всередині якої вершкове масло з кропом, що витікає при розрізі.",
+  modes: [{ key: "pan", label: "Сковорідка / Духовка", time: "70 хв", uses: ["pan", "oven"] }],
+  ing: [{ name: "Куряче філе", qty: "4 шт (800 г)" }, { name: "Масло вершкове", qty: "100 г" }, { name: "Кріп", qty: "пучок" }, { name: "Часник", qty: "1 зубчик" }, { name: "Яйця", qty: "2 шт" }, { name: "Борошно", qty: "60 г" }, { name: "Панірувальні сухарі", qty: "150 г" }, { name: "Олія для смаження", qty: "300 мл" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Масло витекло при смаженні", "Котлету погано загорнули або паніровка в один шар. Паніруй двічі."], ["Масло тверде всередині", "Котлету недопекли. 10 хвилин у духовці обов’язкові."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/kyivcutlet/bowl.webp') },
+    cut: { src: require('../../assets/recipes/kyivcutlet/cut.webp') },
+    shape: { src: require('../../assets/recipes/kyivcutlet/shape.webp') },
+    pan1: { src: require('../../assets/recipes/kyivcutlet/pan1.webp'), heat: 0.9 },
+    oven: { src: require('../../assets/recipes/kyivcutlet/oven.webp') },
+    plate: { src: require('../../assets/recipes/kyivcutlet/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "bowl", t: "Масло з кропом", p: "М’яке масло змішай з кропом, часником і сіллю, сформуй 4 палички і заморозь на 20 хвилин.", d: "**Готово, коли** палички тверді.", tip: "Заморожене масло не тече під час загортання.", timer: 1200 },
+    { f: "cut", t: "Відбий і загорни", p: "Філе накрий плівкою і відбий до 4–5 мм. Посоли, поклади паличку масла і щільно загорни конвертом.", d: "**Готово, коли** масло повністю всередині.", tip: "Краї філе мають перекривати одне одного." },
+    { f: "shape", t: "Запаніруй двічі", p: "Борошно, яйце, сухарі. Потім ще раз яйце і сухарі. Охолоди 10 хвилин.", d: "**Готово, коли** котлети в щільній скоринці.", tip: "Подвійна паніровка не дає маслу витекти.", timer: 600 },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "В олії на 2 см по 2–3 хвилини з кожного боку.", d: "**Готово, коли** скоринка золота.", tip: "Перевертай обережно двома лопатками.", timer: 300, jolt: true },
+      { f: "oven", t: "Доведи в духовці", p: "Переклади на деко і в духовку на 180 °C на 12 хвилин.", d: "**Готово, коли** котлета пружна при натисканні.", tip: "Духовка готує м’ясо всередині, не пересушуючи скоринку.", timer: 720 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Одразу, з пюре і горошком. Розріж за столом.", d: "**Смачного!**", tip: "Тримай котлету вертикально при розрізі, щоб масло не бризнуло." },
+  ],
+};
+
+const chickenrice: SwipeRecipe = {
+  id: "chickenrice",
+  name: "Курка з рисом в одній сковорідці",
+  hero: require('../../assets/recipes/chickenrice/plate.webp'),
+  portion: "4 порції",
+  price: "≈180 ₴",
+  lead: "Рис вбирає сік курки, паприку і овочі: одна сковорідка, мінімум посуду.",
+  modes: [{ key: "pan", label: "Глибока сковорідка", time: "40 хв" }],
+  ing: [{ name: "Куряче стегно без кістки", qty: "600 г" }, { name: "Рис", qty: "250 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Морква", qty: "1 шт" }, { name: "Болгарський перець", qty: "1 шт" }, { name: "Часник", qty: "3 зубчики" }, { name: "Паприка", qty: "2 ч. л." }, { name: "Куркума", qty: "½ ч. л." }, { name: "Олія", qty: "2 ст. л." }, { name: "Вода або бульйон", qty: "550 мл" }, { name: "Петрушка", qty: "для подачі" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Рис пригорів", "Вогонь сильний. Після закипання тільки найслабший."], ["Рис твердий", "Води мало. Долий 50 мл і потримай під кришкою ще 5 хвилин."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/chickenrice/cut.webp') },
+    pan1: { src: require('../../assets/recipes/chickenrice/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/chickenrice/pan2.webp'), heat: 0.7 },
+    pan3: { src: require('../../assets/recipes/chickenrice/pan3.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/chickenrice/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Курку шматками 3 см, овочі кубиками, часник подрібни. Рис промий до прозорої води.", d: "**Готово, коли** усе нарізано.", tip: "Промитий рис буде розсипчастим." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж курку", p: "З паприкою на олії 6 хвилин.", d: "**Готово, коли** курка рум’яна.", tip: "Паприку додавай з олією, вона розкриє колір.", timer: 360, jolt: true },
+      { f: "pan2", t: "Овочі і рис", p: "Додай овочі на 4 хвилини, потім рис і куркуму ще на 2 хвилини.", d: "**Готово, коли** рис став прозорим по краях.", tip: "Підсмажений рис не злипнеться.", timer: 360 },
+      { f: "pan3", t: "Залий і томи", p: "Влий 550 мл гарячої води, посоли. Після закипання під кришкою на найслабшому вогні 18 хвилин.", d: "**Готово, коли** вода вбралась, рис м’який.", tip: "Не відкривай кришку, поки готується.", timer: 1080 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Дай постояти 5 хвилин, розпуш виделкою і посип петрушкою.", d: "**Смачного!**", tip: "Чудово заходить на обід наступного дня." },
+  ],
+};
+
+const steamcutlets: SwipeRecipe = {
+  id: "steamcutlets",
+  name: "Курячі котлети на пару",
+  hero: require('../../assets/recipes/steamcutlets/plate.webp'),
+  portion: "4 порції",
+  price: "≈170 ₴",
+  lead: "Ніжні легкі котлети з курячого фаршу, приготовані на парі над каструлею.",
+  modes: [{ key: "pot", label: "Каструля з паровим кошиком", time: "35 хв" }],
+  ing: [{ name: "Курячий фарш", qty: "600 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Кабачок або морква", qty: "150 г" }, { name: "Яйця", qty: "1 шт" }, { name: "Вівсяні пластівці", qty: "30 г" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Котлети розпливаються", "Фарш рідкий. Додай ще ложку пластівців і дай постояти 10 хвилин."], ["Прісні", "На парі смак м’якший, тож солі трохи більше, ніж для смажених."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/steamcutlets/cut.webp') },
+    bowl: { src: require('../../assets/recipes/steamcutlets/bowl.webp') },
+    shape: { src: require('../../assets/recipes/steamcutlets/shape.webp') },
+    pot1: { src: require('../../assets/recipes/steamcutlets/pot1.webp'), heat: 0.7 },
+    plate: { src: require('../../assets/recipes/steamcutlets/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Натри", p: "Кабачок і цибулю натри дрібно, кабачок відтисни. Кріп порубай.", d: "**Готово, коли** усе готово.", tip: "Відтиснутий кабачок не зробить фарш рідким." },
+    { f: "bowl", t: "Зміси фарш", p: "Фарш, овочі, яйце, пластівці, кріп, сіль і перець. Дай постояти 10 хвилин.", d: "**Готово, коли** пластівці набухли, фарш тримає форму.", tip: "Пластівці роблять котлети соковитими.", timer: 600 },
+    { f: "shape", t: "Сформуй", p: "Мокрими руками 8 котлет.", d: "**Готово, коли** котлети рівні.", tip: "Однаковий розмір, однаковий час." },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Готуй на парі", p: "У каструлю 3 см води, на кошик котлети. Під кришкою після закипання 20 хвилин.", d: "**Готово, коли** котлети пружні, сік прозорий.", tip: "Вода не має торкатися кошика.", timer: 1200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З гречкою і овочами.", d: "**Смачного!**", tip: "Добре підходять для ланч-боксу." },
+  ],
+};
+
+const hrechanyky: SwipeRecipe = {
+  id: "hrechanyky",
+  name: "Гречаники з фаршем",
+  hero: require('../../assets/recipes/hrechanyky/plate.webp'),
+  portion: "4 порції",
+  price: "≈130 ₴",
+  lead: "Котлети з гречки і фаршу: ситно, дешево і смачно з томатним соусом.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "40 хв" }],
+  ing: [{ name: "Гречка варена", qty: "300 г (100 г сухої)" }, { name: "Фарш свинно-яловичий", qty: "300 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Яйця", qty: "1 шт" }, { name: "Часник", qty: "1 зубчик" }, { name: "Панірувальні сухарі", qty: "50 г" }, { name: "Олія", qty: "3 ст. л." }, { name: "Томатна паста", qty: "2 ст. л." }, { name: "Сметана", qty: "100 г" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Розвалюються", "Гречка гаряча або суха. Охолоди її і зміси фарш довше."], ["Сирі всередині", "Після обсмажування потуши під кришкою в соусі 10 хвилин."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/hrechanyky/pot1.webp'), heat: 0.5 },
+    bowl: { src: require('../../assets/recipes/hrechanyky/bowl.webp') },
+    shape: { src: require('../../assets/recipes/hrechanyky/shape.webp') },
+    pan1: { src: require('../../assets/recipes/hrechanyky/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/hrechanyky/pan2.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/hrechanyky/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "pot1", t: "Звари гречку", p: "100 г гречки на 200 мл води, 15 хвилин. Охолоди.", d: "**Готово, коли** гречка розсипчаста і холодна.", tip: "Можна взяти вчорашню гречку.", timer: 900 },
+    { f: "bowl", t: "Зміси", p: "Гречку, фарш, дрібно порізану цибулю, яйце, часник, сіль і перець. Вимішуй 2 хвилини.", d: "**Готово, коли** маса липка і тримає форму.", tip: "Частину гречки можна розім’яти, тоді маса краще злипається." },
+    { f: "shape", t: "Сформуй", p: "Мокрими руками 8 котлет, обваляй у сухарях.", d: "**Готово, коли** котлети рівні.", tip: "Сухарі дають хрустку скоринку." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "На олії по 4 хвилини з кожного боку.", d: "**Готово, коли** золотиста скоринка.", tip: "Середній вогонь, щоб гречка не підгоріла.", timer: 480, jolt: true },
+      { f: "pan2", t: "Потуши в соусі", p: "Томатну пасту і сметану розведи 150 мл води, посоли, влий. Під кришкою 10 хвилин.", d: "**Готово, коли** соус загус, гречаники м’які.", tip: "Соус робить гречаники соковитими.", timer: 600 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Із соусом і свіжим огірком.", d: "**Смачного!**", tip: "Холодні гречаники смачні в ланч-боксі." },
+  ],
+};
+
+export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky };
 
 // Transparent plate cut-outs for the home tiles, and their height / width.
 export const NEW_CUT: Record<string, number> = {
@@ -1129,5 +1581,19 @@ export const NEW_CUT: Record<string, number> = {
   fishsoup: require('../../assets/recipes/fishsoup/plcut.webp'),
   okroshka: require('../../assets/recipes/okroshka/plcut.webp'),
   kholodnyk: require('../../assets/recipes/kholodnyk/plcut.webp'),
+  chickenfillet: require('../../assets/recipes/chickenfillet/plcut.webp'),
+  thighsbake: require('../../assets/recipes/thighsbake/plcut.webp'),
+  chickenchops: require('../../assets/recipes/chickenchops/plcut.webp'),
+  wings: require('../../assets/recipes/wings/plcut.webp'),
+  creamchicken: require('../../assets/recipes/creamchicken/plcut.webp'),
+  golubtsi: require('../../assets/recipes/golubtsi/plcut.webp'),
+  goulash: require('../../assets/recipes/goulash/plcut.webp'),
+  pechenya: require('../../assets/recipes/pechenya/plcut.webp'),
+  porkchops: require('../../assets/recipes/porkchops/plcut.webp'),
+  frenchmeat: require('../../assets/recipes/frenchmeat/plcut.webp'),
+  kyivcutlet: require('../../assets/recipes/kyivcutlet/plcut.webp'),
+  chickenrice: require('../../assets/recipes/chickenrice/plcut.webp'),
+  steamcutlets: require('../../assets/recipes/steamcutlets/plcut.webp'),
+  hrechanyky: require('../../assets/recipes/hrechanyky/plcut.webp'),
 };
-export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01 };
+export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01 };

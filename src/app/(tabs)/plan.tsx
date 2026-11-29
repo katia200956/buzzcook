@@ -339,7 +339,9 @@ export default function Plan() {
         {fit && fit.days.length > 0 && (
           <Animated.View entering={FadeIn.duration(200)} style={{ alignItems: 'center', marginTop: 10 * k, paddingHorizontal: 10 * k }}>
             <Text style={{ fontFamily: fontLight, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, textAlign: 'center' }}>
-              {`Ціль на день ${fit.target.kcal} ккал · Б ${fit.target.p} · Ж ${fit.target.f} · В ${fit.target.c}\nвийшло в середньому ${avg(fit, 'kcal')} ккал · Б ${avg(fit, 'p')} · Ж ${avg(fit, 'f')} · В ${avg(fit, 'c')}`}
+              {premium
+                ? `Ціль на день ${fit.target.kcal} ккал · Б ${fit.target.p} · Ж ${fit.target.f} · В ${fit.target.c}\nвийшло в середньому ${avg(fit, 'kcal')} ккал · Б ${avg(fit, 'p')} · Ж ${avg(fit, 'f')} · В ${avg(fit, 'c')}`
+                : 'План складено під твою норму. Калорії і БЖУ видно в Buzzcook+'}
             </Text>
           </Animated.View>
         )}
@@ -456,10 +458,14 @@ function DayView({ week, dayIdx, date, onClose }: { week: string; dayIdx: number
       {got.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginBottom: 4 * k }}>
           {[
-            [`${total((r, a) => r.kcal + plus(a).kcal)}`, 'ккал'],
-            [`${total((r, a) => r.p + plus(a).p)} г`, 'білки'],
-            [`${total((r, a) => r.f + plus(a).f)} г`, 'жири'],
-            [`${total((r, a) => r.c + plus(a).c)} г`, 'вуглеводи'],
+            ...(premium
+              ? [
+                  [`${total((r, a) => r.kcal + plus(a).kcal)}`, 'ккал'],
+                  [`${total((r, a) => r.p + plus(a).p)} г`, 'білки'],
+                  [`${total((r, a) => r.f + plus(a).f)} г`, 'жири'],
+                  [`${total((r, a) => r.c + plus(a).c)} г`, 'вуглеводи'],
+                ]
+              : []),
             [uah(total(portion)), 'продукти'],
           ].map(([v, l]) => (
             <View key={l} style={{ paddingHorizontal: 12 * k, paddingVertical: 8 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: t.textSoft, minWidth: 74 * k }}>

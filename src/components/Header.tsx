@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ComponentRef, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayKey } from '../data';
 import { font, sage } from '../theme';
@@ -28,6 +29,15 @@ export function Header({
   const top = headerTop(insets.top, k);
   const { premium, showPaywall, diary, goal } = useStore();
   const eaten = (diary[dayKey(new Date())] ?? []).reduce((a, e) => a + e.kcal, 0);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const [focused, setFocused] = useState(false);
+  // While searching, the magnifier turns into a back arrow: one tap leaves the search, whatever is typed.
+  const searching = focused || !!query;
+  const leave = () => {
+    onQuery?.('');
+    input.current?.blur();
+    setFocused(false);
+  };
 
   // The header stays put over the feed; the feed scrolls under a see-through, slightly blurred edge.
   return (
@@ -53,8 +63,18 @@ export function Header({
         </Pressable>
         {/* The search sits on the dark plaque so the white text reads on any background. */}
         <Plaque radius={100} style={{ flex: 1, marginHorizontal: 12 * k, height: 40 * k, flexDirection: 'row', alignItems: 'center' }}>
-          <Image source={require('../../assets/figma/search.svg')} style={{ width: 19 * k, height: 19 * k, marginLeft: 10 * k }} />
+          {searching ? (
+            <Pressable onPress={leave} hitSlop={10} accessibilityRole="button" accessibilityLabel="Вийти з пошуку"
+              style={({ pressed }) => ({ width: 19 * k, marginLeft: 10 * k, alignItems: 'center', opacity: pressed ? 0.5 : 1 })}>
+              <Text style={{ fontFamily: font, fontSize: 26 * k, lineHeight: 28 * k, marginTop: -3 * k, color: '#FFFFFF' }}>‹</Text>
+            </Pressable>
+          ) : (
+            <Image source={require('../../assets/figma/search.svg')} style={{ width: 19 * k, height: 19 * k, marginLeft: 10 * k }} />
+          )}
           <TextInput
+            ref={input}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             value={query}
             onChangeText={onQuery}
             placeholder="Пошук..."

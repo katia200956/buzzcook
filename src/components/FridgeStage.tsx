@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
@@ -69,6 +70,29 @@ const SPRITE: Record<string, number> = {
   water: require("../../assets/fridge/sp/water.webp"),
   yogurt: require("../../assets/fridge/sp/yogurt.webp"),
   ...RACK_SPRITE,
+};
+
+// Inside the fridge picture: the same sprites with the leftover shelf background cut away around them.
+const IN: Record<string, number> = {
+  ...SPRITE,
+  berries: require('../../assets/fridge/in/berries.webp'),
+  butter: require('../../assets/fridge/in/butter.webp'),
+  carrot: require('../../assets/fridge/in/carrot.webp'),
+  cheese: require('../../assets/fridge/in/cheese.webp'),
+  chicken: require('../../assets/fridge/in/chicken.webp'),
+  cucumber: require('../../assets/fridge/in/cucumber.webp'),
+  dill: require('../../assets/fridge/in/dill.webp'),
+  eggs: require('../../assets/fridge/in/eggs.webp'),
+  fish: require('../../assets/fridge/in/fish.webp'),
+  icecream: require('../../assets/fridge/in/icecream.webp'),
+  lemon: require('../../assets/fridge/in/lemon.webp'),
+  mustard: require('../../assets/fridge/in/mustard.webp'),
+  oil: require('../../assets/fridge/in/oil.webp'),
+  onion: require('../../assets/fridge/in/onion.webp'),
+  peas: require('../../assets/fridge/in/peas.webp'),
+  potato: require('../../assets/fridge/in/potato.webp'),
+  tomato: require('../../assets/fridge/in/tomato.webp'),
+  varenyky: require('../../assets/fridge/in/varenyky.webp'),
 };
 
 // Clean cut-outs for everywhere outside the fridge picture (the spoil-soon strip, the product card,
@@ -386,7 +410,7 @@ export function FridgeStage() {
           const b = boxOf(slots, it);
           return (
             <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
-              <Image source={SPRITE[it.key]} style={{ width: '100%', height: '100%' }} contentFit="contain" contentPosition="bottom" />
+              <Image source={IN[it.key]} style={{ width: '100%', height: '100%' }} contentFit="contain" contentPosition="bottom" />
             </Pressable>
           );
         })}
@@ -412,8 +436,10 @@ export function FridgeStage() {
           <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
             {late.map((it) => (
-              <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 78 * k, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.6 : 1 })}>
-                <Image source={ICON[it.key]} style={{ width: 64 * k, height: 56 * k }} contentFit="contain" />
+              <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 96 * k, alignItems: 'center', gap: 4 * k, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+                <BrownTile size={96 * k}>
+                  <Image source={ICON[it.key]} style={{ width: 78 * k, height: 70 * k }} contentFit="contain" />
+                </BrownTile>
                 <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
                 <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
               </Pressable>
@@ -524,6 +550,18 @@ function Btn({ label, onPress, main, danger }: { label: string; onPress: () => v
 }
 
 // The product itself, cut out, with no tile behind it.
+// A warm brown square under a product, like the dish cards on the home screen: a soft light from
+// the top-left and a shadow under the product so it sits on the tile instead of floating.
+function BrownTile({ size, children }: { size: number; children: React.ReactNode }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+      <LinearGradient colors={['#9A6B47', '#6E4A31', '#553823']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={{ position: 'absolute', bottom: size * 0.12, width: size * 0.66, height: size * 0.1, borderRadius: size, backgroundColor: 'rgba(0,0,0,0.28)', filter: 'blur(6px)' } as any} />
+      {children}
+    </View>
+  );
+}
+
 function Cutout({ k: key, size }: { k: string; size: number }) {
   return <Image source={ICON[key]} style={{ width: size, height: size }} contentFit="contain" />;
 }

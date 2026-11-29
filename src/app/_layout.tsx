@@ -41,6 +41,8 @@ function Root() {
         <Stack.Screen name="cook/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="diary" />
         <Stack.Screen name="map" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="savings" />
         <Stack.Screen name="login" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
       </Stack>

@@ -7,8 +7,6 @@ import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-g
 import Animated, { FadeIn, FadeInDown, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Header } from '../../components/Header';
-import { Menu } from '../../components/Menu';
 import { Plaque } from '../../components/Plaque';
 import { Plate } from '../../components/Plate';
 import { Lock } from '../../components/Premium';
@@ -47,7 +45,6 @@ type Drag = { slot: Slot; recipe: Recipe } | null;
 // actions appears. Hold and drag to move it onto another cell (they swap; an empty cell takes it).
 export default function Plan() {
   const k = useScale();
-  const [menu, setMenu] = useState(false);
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
@@ -168,8 +165,8 @@ export default function Plan() {
 
   const actions: { label: string; icon: number; run: () => void }[] = selRecipe
     ? [
-        { label: 'вподобати', icon: liked.includes(selRecipe.id) ? icon.heartFill : icon.heart, run: () => toggleLiked(selRecipe.id) },
-        { label: 'зберегти', icon: saved.includes(selRecipe.id) ? icon.bookmarkFill : icon.bookmark, run: () => toggleSaved(selRecipe.id) },
+        { label: 'Вподобати', icon: liked.includes(selRecipe.id) ? icon.heartFill : icon.heart, run: () => toggleLiked(selRecipe.id) },
+        { label: 'Зберегти', icon: saved.includes(selRecipe.id) ? icon.bookmarkFill : icon.bookmark, run: () => toggleSaved(selRecipe.id) },
         {
           label: 'змінити',
           icon: icon.replace,
@@ -206,11 +203,11 @@ export default function Plan() {
         }}
         scrollEventThrottle={32}
         scrollEnabled={!drag}
-        contentContainerStyle={{ paddingTop: 128 * k, paddingBottom: (selected ? 260 : 150) * k, paddingHorizontal: 14 * k }}
+        contentContainerStyle={{ paddingTop: Math.max(insets.top, 12 * k) + 24 * k, paddingBottom: (selected ? 260 : 150) * k, paddingHorizontal: 14 * k }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ paddingHorizontal: 6 * k, marginBottom: 10 * k }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 25.9 * k, color: t.text }}>план тижня</Text>
+          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 25.9 * k, color: t.text }}>План тижня</Text>
           <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>натисни або затисни страву, щоб змінити її</Text>
         </View>
 
@@ -231,13 +228,14 @@ export default function Plan() {
                 обери клітинку, з якою поміняти «{fromRecipe?.name.toLowerCase()}»
               </Text>
               <Pressable onPress={() => setSwapFrom(null)} hitSlop={10} accessibilityRole="button">
-                <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, opacity: 0.8 }]}>скасувати</Text>
+                <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, opacity: 0.8 }]}>Скасувати</Text>
               </Pressable>
             </View>
           </Plaque>
         )}
 
-        <GestureDetector gesture={weekSwipe}>
+        {/* touchAction pan-y: on the web the swipe and the cells must still let the page scroll up and down. */}
+        <GestureDetector gesture={weekSwipe} touchAction="pan-y">
           <Animated.View key={week} entering={FadeIn.duration(180)}>
             <Plaque radius={20 * k}>
               <View style={[s.row, { borderBottomWidth: 1, borderColor: line }]}>
@@ -360,8 +358,6 @@ export default function Plan() {
         </Animated.View>
       )}
 
-      <Header onMenu={() => setMenu(true)} />
-      <Menu open={menu} onClose={() => setMenu(false)} />
       <CellSheet
         slot={open?.slot ?? null}
         pick={open?.pick ?? false}
@@ -471,7 +467,7 @@ function PlanCell(props: {
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction="pan-y">
       <Animated.View
         ref={cellRef as any}
         accessible
@@ -489,7 +485,7 @@ function PlanCell(props: {
           <>
             <Plate recipe={r} size={52 * k} />
             <Text numberOfLines={2} style={[s.name, { fontSize: 10.1 * k, lineHeight: 10.8 * k, marginTop: 4 * k }]}>
-              {r.name.toLowerCase()}
+              {r.name}
             </Text>
             {liked && <Image source={icon.heartFill} style={{ position: 'absolute', top: 6 * k, right: 6 * k, width: 13 * k, height: 13 * k }} />}
           </>
@@ -498,7 +494,7 @@ function PlanCell(props: {
             <View style={[s.empty, { width: 52 * k, height: 52 * k, borderRadius: 26 * k }]}>
               <Text style={[s.name, { fontSize: 17.3 * k, opacity: 0.45 }]}>+</Text>
             </View>
-            <Text style={[s.name, { fontSize: 10.1 * k, opacity: 0.65, marginTop: 4 * k }]}>пропуск</Text>
+            <Text style={[s.name, { fontSize: 10.1 * k, opacity: 0.65, marginTop: 4 * k }]}>Пропуск</Text>
           </>
         )}
       </Animated.View>

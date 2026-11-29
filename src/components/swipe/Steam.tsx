@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { useEffect, useMemo } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
-const puff = require('../../../assets/recipes/fx/puff.png');
-const glowImg = require('../../../assets/recipes/fx/glow.png');
+const puff = require('../../../assets/recipes/fx/puff.webp');
+const glowImg = require('../../../assets/recipes/fx/glow.webp');
 // Stable pseudo-random numbers in 0..1, so each puff keeps its own path between renders.
 const rnd = (i: number, salt: number) => { const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); };
 

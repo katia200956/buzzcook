@@ -49,7 +49,7 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600, marginTop: 8 * k }} />
 
         <View style={{ flexDirection: 'row', gap: 18 * k, marginTop: 4 * k }}>
-          <Text style={[body, { color: MUTED }]}><Text style={{ color: FG, fontFamily: body700 }}>{m.time}</Text> всього</Text>
+          <Text style={[body, { color: MUTED }]}><Text style={{ color: FG, fontFamily: body700 }}>{m.time}</Text> Всього</Text>
           <Text style={[body, { color: MUTED }]}>{r.portion}</Text>
           <Text style={[body, { color: FG, fontFamily: body700 }]}>{r.price}</Text>
         </View>

@@ -2,40 +2,40 @@ import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { font } from '../theme';
-import { Glass } from './Glass';
+import { font, fontMedium } from '../theme';
 import { useScale } from './scale';
 
 const icons: Record<string, number> = {
-  index: require('../../assets/figma/home.svg'),
-  plan: require('../../assets/icons/table.svg'),
-  process: require('../../assets/figma/cart.svg'),
-  cart: require('../../assets/icons/fridge.svg'),
-  profile: require('../../assets/figma/user.svg'),
+  index: require('../../assets/tabs/home.svg'),
+  plan: require('../../assets/tabs/plan.svg'),
+  process: require('../../assets/tabs/cart.svg'),
+  cart: require('../../assets/tabs/fridge.svg'),
+  profile: require('../../assets/tabs/user.svg'),
 };
-const labels: Record<string, string> = { index: 'головна', plan: 'план', process: 'покупки', cart: 'холодильник', profile: 'профіль' };
-const MAIN = ['index', 'plan', 'process', 'cart'];
+const labels: Record<string, string> = { index: 'Головна', plan: 'План', process: 'Покупки', cart: 'Холодильник', profile: 'Профіль' };
+const TABS = ['index', 'plan', 'process', 'cart', 'profile'];
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-// Tab bar in the Apple Music layout that the Figma bar already hints at: a glass capsule
-// with the main tabs (icon over label, a soft pill slides under the active one) and a
-// separate round glass button for the profile, like Apple Music's search bubble.
+// One solid near-black capsule with all five tabs in equal slots (icon over label); a soft pill
+// slides under the active one. Same icon set, size and stroke for every tab, so they line up.
 export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const k = useScale();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const focused = state.routes[state.index]?.name;
   const active = icons[focused] ? focused : 'index';
   const routeOf = (name: string) => state.routes.find((r) => r.name === name)!;
 
-  const barW = 296 * k;
-  const slot = (barW - 12 * k) / MAIN.length;
-  const idx = Math.max(0, MAIN.indexOf(active));
+  const pad = 6 * k;
+  const barW = Math.min(width - 24 * k, 380 * k);
+  const slot = (barW - pad * 2) / TABS.length;
+  const idx = Math.max(0, TABS.indexOf(active));
   const [pill] = useState(() => new Animated.Value(idx));
   useEffect(() => {
-    Animated.spring(pill, { toValue: MAIN.indexOf(active), useNativeDriver: true, damping: 18, stiffness: 220, mass: 0.8 }).start();
+    Animated.spring(pill, { toValue: TABS.indexOf(active), useNativeDriver: Platform.OS !== 'web', damping: 20, stiffness: 260, mass: 0.7 }).start();
   }, [active, pill]);
 
   const press = (name: string) => {
@@ -43,55 +43,63 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (!e.defaultPrevented && focused !== name) navigateToTab(route.key);
   };
-  const tint = '#FFFFFF';
 
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom - 4 * k, 18 * k), alignItems: 'center' }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom - 4 * k, 16 * k), alignItems: 'center' }}
     >
-      <View role="tablist" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
-        <Glass ink radius={100} style={{ width: barW, height: 62 * k, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 * k }}>
-          {MAIN.includes(active) && (
-            <Animated.View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: 6 * k,
-                top: 5 * k,
-                width: slot,
-                height: 52 * k,
-                borderRadius: 100,
-                backgroundColor: 'rgba(255,255,255,0.20)',
-                transform: [{ translateX: Animated.multiply(pill, slot) }],
-              }}
-            />
-          )}
-          {MAIN.map((name) => {
-            const on = name === active;
-            return (
-              <Pressable
-                key={name}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={labels[name]}
-                onPress={() => press(name)}
-                style={{ width: slot, height: 52 * k, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}
+      <View
+        role="tablist"
+        style={{
+          width: barW,
+          height: 64 * k,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: pad,
+          borderRadius: 100,
+          backgroundColor: '#141414',
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.12)',
+          boxShadow: '0px 8px 24px rgba(0,0,0,0.22)',
+        }}
+      >
+        {TABS.includes(active) && (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: pad,
+              top: 6 * k,
+              width: slot,
+              height: 50 * k,
+              borderRadius: 100,
+              backgroundColor: 'rgba(255,255,255,0.16)',
+              transform: [{ translateX: Animated.multiply(pill, slot) }],
+            }}
+          />
+        )}
+        {TABS.map((name) => {
+          const on = name === active;
+          return (
+            <Pressable
+              key={name}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={labels[name]}
+              onPress={() => press(name)}
+              style={{ width: slot, height: 50 * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k }}
+            >
+              <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k, opacity: on ? 1 : 0.6 }} contentFit="contain" />
+              <Text
+                numberOfLines={1}
+                style={{ fontFamily: on ? fontMedium : font, fontSize: 8.2 * k, lineHeight: 10 * k, letterSpacing: -0.2 * k, color: '#FFFFFF', opacity: on ? 1 : 0.6, textAlign: 'center' }}
               >
-                <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k, opacity: on ? 1 : 0.55 }} />
-                <Text style={{ fontFamily: font, fontSize: 7.6 * k, lineHeight: 9 * k, letterSpacing: -0.2 * k, color: tint, opacity: on ? 1 : 0.55 }}>
-                  {labels[name]}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </Glass>
-
-        <Pressable accessibilityRole="tab" accessibilityState={{ selected: active === 'profile' }} accessibilityLabel={labels.profile} onPress={() => press('profile')}>
-          <Glass ink radius={100} strong={active === 'profile'} style={{ width: 62 * k, height: 62 * k, alignItems: 'center', justifyContent: 'center' }}>
-            <Image source={icons.profile} style={{ width: 24 * k, height: 24 * k, opacity: active === 'profile' ? 1 : 0.55 }} />
-          </Glass>
-        </Pressable>
+                {labels[name]}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );

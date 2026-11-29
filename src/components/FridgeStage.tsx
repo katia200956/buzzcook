@@ -213,7 +213,7 @@ export function FridgeStage() {
           {late.length ? <Text style={{ color: LOW }}>{late.length} скоро зіпсу{late.length === 1 ? 'ється' : 'ються'}</Text> : null}
         </Text>
         <Pressable onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
-          <Text style={[txt, { fontSize: 13 * k }]}>+ свій продукт</Text>
+          <Text style={[txt, { fontSize: 13 * k }]}>+ Свій продукт</Text>
         </Pressable>
       </View>
       <View style={{ flexDirection: 'row', gap: 14 * k, marginTop: 6 * k }}>
@@ -427,13 +427,13 @@ function Picker({ slot, freeSlots, taken, onClose, onPick }: { slot: string | nu
     <Sheet open={slot !== null} onClose={() => (setQ(''), onClose())}>
       {!target ? (
         <View style={{ gap: 12 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>немає вільного місця</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>Немає вільного місця</Text>
           <Text style={[txt, { opacity: 0.6 }]}>прибери або заміни якийсь продукт, і на його місці з’явиться «+».</Text>
           <Btn label="зрозуміло" main onPress={onClose} />
         </View>
       ) : (
         <View style={{ gap: 12 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>що в тебе є?</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>Що в тебе є?</Text>
           <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{freezer ? 'місце в морозилці' : 'місце в холодильнику'} · вибери продукт, і він стане сюди з типовим терміном</Text>
           <TextInput
             value={q}

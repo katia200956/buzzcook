@@ -99,7 +99,7 @@ function Cook() {
             onPress={() => (premium ? setAudio((a) => !a) : showPaywall(true))}
             role="switch"
             aria-checked={audio}
-            accessibilityLabel={premium ? 'Озвучувати кроки' : 'Озвучування кроків: доступно в premium'}
+            accessibilityLabel={premium ? 'Озвучувати кроки' : 'Озвучування кроків: доступно в Buzzcook+'}
           >
             <Glass radius={100} strong={audio} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
               <Image source={require('../../../assets/icons/speaker.svg')} style={{ width: 22 * k, height: 22 * k, opacity: premium ? (audio ? 1 : 0.6) : 0.35 }} />
@@ -218,7 +218,7 @@ function Cook() {
 
             <View style={{ height: pageH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 * k, paddingBottom: 90 * k, gap: 10 * k }}>
               <Plate recipe={r} size={200 * k} />
-              <Text style={[txt, { fontFamily: fontBold, fontSize: 40.3 * k, lineHeight: 43.2 * k, marginTop: 12 * k }]}>смачного!</Text>
+              <Text style={[txt, { fontFamily: fontBold, fontSize: 40.3 * k, lineHeight: 43.2 * k, marginTop: 12 * k }]}>Смачного!</Text>
               <Text style={txt}>{r.name.toLowerCase()} готовий.</Text>
               {mine && (
                 <Text style={[txt, { textAlign: 'center' }]}>

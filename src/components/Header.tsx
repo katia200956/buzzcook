@@ -1,28 +1,29 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { font, fontMedium, sage } from '../theme';
+import { dayKey } from '../data';
+import { font, sage } from '../theme';
 import { SavedBadge } from './Cost';
 import { Glass } from './Glass';
 import { Plaque } from './Plaque';
+import { Ring } from './Ring';
 import { useScale } from './scale';
 import { useStore } from './store';
 
-// Top row from the Figma frames: round calorie button (in place of the logo), search pill, square menu button.
+// Home screen only. Top row from the Figma frames: round calorie button (in place of the logo), search pill, square menu button.
 export function Header({
   query,
   onQuery,
-  onMenu,
 }: {
   query?: string;
   onQuery?: (q: string) => void;
-  onMenu?: () => void;
 }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
   const top = Math.max(insets.top + 6, 59 * k);
-  const { premium, showPaywall } = useStore();
+  const { premium, showPaywall, diary, goal } = useStore();
+  const eaten = (diary[dayKey(new Date())] ?? []).reduce((a, e) => a + e.kcal, 0);
 
   return (
     <>
@@ -46,13 +47,12 @@ export function Header({
       <Pressable
         onPress={() => (premium ? router.push('/diary') : showPaywall(true))}
         accessibilityRole="button"
-        accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в premium'}
+        accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в Buzzcook+'}
         style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
       >
         <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
-          <View style={[s.ring, { width: 42 * k, height: 42 * k }]}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 12.2 * k, lineHeight: 13 * k, color: '#FFFFFF' }}>ккал</Text>
-          </View>
+          {/* Just the ring: a light grey track that fills green as today's calories are added. */}
+          <Ring size={40 * k} width={3 * k} value={eaten / Math.max(goal, 1)} />
           {!premium && (
             <View style={[s.badge, { width: 20 * k, height: 20 * k, top: -2 * k, right: -2 * k }]}>
               <Image source={require('../../assets/icons/lock.svg')} style={{ width: 11 * k, height: 11 * k }} tintColor="#FFFFFF" />
@@ -66,7 +66,6 @@ export function Header({
         <TextInput
           value={query}
           onChangeText={onQuery}
-          onFocus={() => !onQuery && router.navigate('/')}
           placeholder="пошук..."
           placeholderTextColor="rgba(255,255,255,0.7)"
           style={[s.input, { fontSize: 14.4 * k, marginLeft: 8 * k }]}
@@ -74,7 +73,8 @@ export function Header({
         />
       </Plaque>
 
-      <Pressable onPress={onMenu} accessibilityRole="button" accessibilityLabel="Меню">
+      {/* Three lines = settings (everything that used to sit under the profile). */}
+      <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Налаштування">
         <Glass ink radius={15} style={{ width: 52 * k, height: 52 * k, alignItems: 'center', justifyContent: 'center' }}>
           <Image source={require('../../assets/figma/menu.svg')} style={{ width: 35 * k, height: 35 * k }} />
         </Glass>

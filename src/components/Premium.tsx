@@ -25,7 +25,7 @@ export function Lock({ label, size = 14, color = 'rgba(255,255,255,0.7)', still 
       onPress={() => showPaywall(true)}
       hitSlop={10}
       accessibilityRole="button"
-      accessibilityLabel={`${label ?? 'Premium'}: доступно в premium`}
+      accessibilityLabel={`${label ?? 'Premium'}: доступно в Buzzcook+`}
       style={({ pressed }) => [s.lock, { gap: 4 * k, opacity: pressed ? 0.6 : 1 }]}
     >
       <Image source={lock} style={{ width: size * k, height: size * k }} tintColor={color} />
@@ -34,12 +34,17 @@ export function Lock({ label, size = 14, color = 'rgba(255,255,255,0.7)', still 
   );
 }
 
-const perks: [string, string][] = [
-  ['калорії', 'щоденник їжі за день, ккал і білки, жири, вуглеводи для кожної страви'],
-  ['аудіо', 'озвучення кроків, поки руки зайняті готуванням'],
+// Everything Buzzcook+ adds, listed on the purchase sheet (what the app actually locks today).
+export const PERKS: [string, string][] = [
+  ['Щоденник калорій', 'кільце на головній заповнюється за день, ккал і білки, жири, вуглеводи для кожної страви'],
+  ['Калорії в плані', 'скільки ккал у кожному дні плану тижня і в кожному рецепті'],
+  ['Чек замість ручного вводу', 'сфоткай чек, і куплене саме потрапить у холодильник'],
+  ['Калорії в списку покупок', 'бачиш ккал кожного продукту ще в магазині'],
+  ['Озвучення кроків', 'рецепт читає кроки вголос, поки руки зайняті'],
 ];
 
-// What premium unlocks. Payments are not wired yet, so the button flips a local flag.
+// The Buzzcook+ purchase sheet: price, then the list of what is included. Payments are not
+// wired yet, so the button flips a local flag.
 export function Paywall() {
   const k = useScale();
   const t = useTheme();
@@ -48,29 +53,30 @@ export function Paywall() {
 
   return (
     <Sheet open={paywall} onClose={() => showPaywall(false)}>
-      <View style={[s.badge, { width: 52 * k, height: 52 * k, borderRadius: 16 * k, marginBottom: 12 * k }]}>
-        <Image source={lock} style={{ width: 26 * k, height: 26 * k }} />
-      </View>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 23 * k, lineHeight: 24.5 * k }]}>buzzcook premium</Text>
-      <Text style={[txt, { color: t.textSoft, marginBottom: 16 * k }]}>все, що вже є, лишається безкоштовним. premium додає:</Text>
-      {perks.map(([title, body]) => (
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 25 * k, lineHeight: 30 * k }]}>Buzzcook+</Text>
+      <Text style={[txt, { color: t.textSoft, marginTop: 4 * k }]}>99 ₴ на місяць або 699 ₴ на рік</Text>
+      <Text style={[txt, { fontFamily: fontMedium, marginTop: 18 * k, marginBottom: 10 * k }]}>Що входить</Text>
+      {PERKS.map(([title, body]) => (
         <View key={title} style={{ flexDirection: 'row', gap: 12 * k, marginBottom: 12 * k }}>
-          <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: sage, marginTop: 8 * k }} />
+          <View style={[s.tick, { width: 22 * k, height: 22 * k, borderRadius: 11 * k, marginTop: 1 * k }]}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 14 * k, color: '#FFFFFF' }}>✓</Text>
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium }]}>{title}</Text>
-            <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, lineHeight: 15.8 * k }]}>{body}</Text>
+            <Text style={[txt, { color: t.textSoft, fontSize: 12.2 * k, lineHeight: 15.8 * k }]}>{body}</Text>
           </View>
         </View>
       ))}
+      <Text style={[txt, { fontSize: 12.2 * k, lineHeight: 15.8 * k, color: t.textSoft, marginTop: 2 * k }]}>Усе інше в Buzzcook лишається безкоштовним.</Text>
       <Pressable
         onPress={() => {
           setPremium(!premium);
           showPaywall(false);
         }}
         accessibilityRole="button"
-        style={({ pressed }) => [s.cta, { height: 54 * k, marginTop: 8 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+        style={({ pressed }) => [s.cta, { height: 54 * k, marginTop: 16 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
       >
-        <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>{premium ? 'вимкнути premium' : 'увімкнути premium'}</Text>
+        <Text style={{ fontFamily: fontMedium, fontSize: 17 * k, color: '#FFFFFF' }}>{premium ? 'Вимкнути Buzzcook+' : 'Купити Buzzcook+'}</Text>
       </Pressable>
       <Text style={[txt, { fontSize: 10.8 * k, color: t.textSoft, textAlign: 'center', marginTop: 8 * k }]}>демо: оплати поки немає, це перемикач</Text>
     </Sheet>
@@ -79,6 +85,6 @@ export function Paywall() {
 
 const s = StyleSheet.create({
   lock: { flexDirection: 'row', alignItems: 'center' },
-  badge: { backgroundColor: sage, alignItems: 'center', justifyContent: 'center' },
+  tick: { backgroundColor: sage, alignItems: 'center', justifyContent: 'center' },
   cta: { borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center' },
 });

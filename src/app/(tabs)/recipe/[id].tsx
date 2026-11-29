@@ -96,7 +96,7 @@ function NowPlaying({ r }: { r: Recipe }) {
             ))}
           </View>
         ) : (
-          <Lock label="калорії і бжу в premium" size={15} color={white} />
+          <Lock label="Калорії і БЖУ в Buzzcook+" size={15} color={white} />
         )}
 
         <View style={{ marginTop: 18 * k }}>

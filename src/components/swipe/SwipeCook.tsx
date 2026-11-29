@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe, SwipeStep, swipeSteps } from '../../data/swipe';
 import { display } from '../../theme';
@@ -27,64 +27,81 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '
 export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const steps = useMemo(() => swipeSteps(r, mode), [r, mode]);
   const [idx, setIdx] = useState(0);
   const [arrived, setArrived] = useState(0); // bumps on each forward arrival to replay step motion
+  const [textH, setTextH] = useState(0); // tallest step text, measured, so every picture is the same size
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [x] = useState(() => new Animated.Value(0));
+  const idxRef = useRef(0);
   const PW = width - 32 * k + GAP;
   const IW = width - 32 * k;
-  const IH = IW * (955 / 720);
+  // The picture shrinks so picture + text + "Далі" fit on one screen: only swipe sideways, never scroll down.
+  const headH = insets.top + 8 * k + 40 * k + 10 * k + 3 + 14 * k;
+  const footH = insets.bottom + 16 * k + 48 * k + 14 * k;
+  const room = height - headH - footH - (textH || 230 * k) - 12 * k;
+  const IH = Math.max(160 * k, Math.min(IW * (955 / 720), room));
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
 
-  const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const n = Math.round(e.nativeEvent.contentOffset.x / PW);
-    if (n !== idx) {
-      if (n > idx) setArrived((a) => a + 1);
+  // The bar follows the finger: the scroll position drives it directly, frame by frame.
+  const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: false }), [x]);
+  useEffect(() => {
+    const id = x.addListener(({ value }) => {
+      const n = Math.round(value / PW);
+      if (n === idxRef.current) return;
+      if (n > idxRef.current) setArrived((a) => a + 1);
+      idxRef.current = n;
       setIdx(n);
-    }
-  };
+    });
+    return () => x.removeListener(id);
+  }, [x, PW]);
   const next = () => {
     if (idx >= steps.length - 1) return back();
     pager.current?.scrollTo({ x: (idx + 1) * PW, animated: true });
-    setArrived((a) => a + 1);
-    setIdx(idx + 1);
   };
+  const measure = (h: number) => setTextH((cur) => (h > cur + 1 ? h : cur));
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, gap: 10 * k }}>
+      <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, gap: 10 * k, paddingBottom: 14 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
           <Pressable onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
             style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Pressable>
-          <Text style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
+          <Text numberOfLines={1} style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 4 }}>
-          {steps.map((_, i) => (
-            <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i <= idx ? FG : LINE }} />
-          ))}
+          {steps.map((_, i) => {
+            // Segment i is full once step i is reached and fills smoothly while dragging towards it.
+            const fill = i === 0 ? 1 : x.interpolate({ inputRange: [(i - 1) * PW, i * PW], outputRange: [0, 1], extrapolate: 'clamp' });
+            return (
+              <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: LINE, overflow: 'hidden' }}>
+                <Animated.View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', backgroundColor: FG, transformOrigin: 'left', transform: [{ scaleX: fill }] }} />
+              </View>
+            );
+          })}
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 110 * k }} showsVerticalScrollIndicator={false}>
-        <ScrollView
-          ref={pager}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={PW}
-          decelerationRate="fast"
-          disableIntervalMomentum
-          onMomentumScrollEnd={onEnd}
-          contentContainerStyle={{ paddingHorizontal: 16 * k }}
-        >
-          {steps.map((s, i) => (
-            <View key={i} style={{ width: PW, paddingRight: GAP }}>
-              <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} />
-            </View>
-          ))}
-        </ScrollView>
+      <ScrollView
+        ref={pager}
+        horizontal
+        style={{ flex: 1 }}
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={PW}
+        decelerationRate="fast"
+        disableIntervalMomentum
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingHorizontal: 16 * k }}
+      >
+        {steps.map((s, i) => (
+          <View key={i} style={{ width: PW, paddingRight: GAP }}>
+            <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} onText={measure} />
+          </View>
+        ))}
       </ScrollView>
 
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k }}>
@@ -97,7 +114,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   );
 }
 
-function StepPane({ r, s, prev, i, n, w, h, cur, arrived }: { r: SwipeRecipe; s: SwipeStep; prev?: SwipeStep; i: number; n: number; w: number; h: number; cur: boolean; arrived: number }) {
+function StepPane({ r, s, prev, i, n, w, h, cur, arrived, onText }: { r: SwipeRecipe; s: SwipeStep; prev?: SwipeStep; i: number; n: number; w: number; h: number; cur: boolean; arrived: number; onText: (h: number) => void }) {
   const k = useScale();
   const frame = r.frames[s.f];
   // Steps with `dur` (browning) start on the previous photo and slowly turn into the new one.
@@ -153,19 +170,26 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived }: { r: SwipeRecipe; s:
   );
   const cy = s.f.startsWith('t') && !s.f.startsWith('tray') ? 0.34 : 0.45;
 
+  // When the screen is short the photo keeps its shape and gets narrower, centred on the grey
+  // (the photos' own background is the same grey, so the sides are invisible).
+  const pw = Math.min(w, h * (720 / 955));
+  const box = { w: pw, h };
   return (
     <View style={{ gap: 12 * k }}>
-      <View style={{ width: w, height: h, overflow: 'hidden', backgroundColor: BG }}>
-        <Animated.View style={{ width: w, height: h, transform: [{ translateY: ty }, { scale }] }}>
-          <Image source={base.src} style={{ position: 'absolute', width: w, height: h }} contentFit="cover" />
+      <View style={{ width: w, height: h, alignItems: 'center', backgroundColor: BG }}>
+      <View style={{ width: box.w, height: box.h, overflow: 'hidden', backgroundColor: BG }}>
+        <Animated.View style={{ width: box.w, height: box.h, transform: [{ translateY: ty }, { scale }] }}>
+          <Image source={base.src} style={{ position: 'absolute', width: box.w, height: box.h }} contentFit="cover" />
           {!!s.dur && (
-            <Animated.View style={{ position: 'absolute', width: w, height: h, opacity: top }}>
-              <Image source={frame.src} style={{ width: w, height: h }} contentFit="cover" />
+            <Animated.View style={{ position: 'absolute', width: box.w, height: box.h, opacity: top }}>
+              <Image source={frame.src} style={{ width: box.w, height: box.h }} contentFit="cover" />
             </Animated.View>
           )}
         </Animated.View>
-        <Steam width={w} height={h} heat={frame.heat ?? 0} glow={frame.glow} active={cur} cy={cy} />
+        <Steam width={box.w} height={box.h} heat={frame.heat ?? 0} glow={frame.glow} active={cur} cy={cy} />
       </View>
+      </View>
+      <View style={{ gap: 12 * k }} onLayout={(e) => onText(e.nativeEvent.layout.height)}>
       <View style={{ gap: 4 * k }}>
         <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
         <Text style={{ fontFamily: display, fontSize: 18 * k, lineHeight: 23 * k, color: FG }}>{s.t}</Text>
@@ -183,6 +207,7 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived }: { r: SwipeRecipe; s:
           <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>НА ЩО ДИВИТИСЬ</Text>
           <Text style={[body, { color: FG }]}>{s.tip}</Text>
         </View>
+      </View>
       </View>
     </View>
   );

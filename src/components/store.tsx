@@ -56,6 +56,7 @@ type State = {
   myPrices: Record<string, number>; // ingredient prices the person typed in, per kg / litre / piece
   myOut: Record<string, number>; // what one portion of a dish costs them out, typed in
   remind: boolean; // all reminders: before each meal, the evening shopping one and the Sunday summary
+  me: { nick: string; avatar?: string }; // the profile page: nickname and avatar photo (a data/file uri)
 };
 
 type Store = State & {
@@ -98,11 +99,12 @@ type Store = State & {
   setMyPrice: (key: string, price?: number) => void; // undefined goes back to our price
   setMyOut: (recipe: string, price?: number) => void;
   resetMyPrices: (recipe: string, keys: string[]) => void;
+  setMe: (patch: Partial<State['me']>) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false };
+const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' } };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -326,6 +328,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return week;
     },
     setRemind: (remind) => setState((s) => ({ ...s, remind })),
+    setMe: (patch) => setState((s) => ({ ...s, me: { ...s.me, ...patch } })),
     savedSince: (from) => {
       const list = state.savings.filter((x) => x.at >= from);
       return { saved: list.reduce((a, x) => a + Math.max(0, x.delivery - x.home), 0), dinners: list.reduce((a, x) => a + x.portions, 0) };

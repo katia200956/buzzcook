@@ -17,7 +17,7 @@ export default function MapScreen() {
           <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>‹</Text>
         </Pressable>
         <View>
-          <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, color: '#FFFFFF' }}>карта поруч</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, color: '#FFFFFF' }}>Карта поруч</Text>
           <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: 'rgba(255,255,255,0.6)' }}>заклади з меню й цінами · магазини</Text>
         </View>
       </View>

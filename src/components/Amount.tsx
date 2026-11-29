@@ -61,7 +61,7 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
         accessibilityRole="button"
         style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
       >
-        <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>додати</Text>
+        <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>Додати</Text>
       </Pressable>
       <Pressable onPress={onBack} style={{ alignSelf: 'center', marginTop: 12 * k }} hitSlop={8} accessibilityRole="button">
         <Text style={[txt, { color: t.textSoft }]}>{backLabel}</Text>

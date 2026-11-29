@@ -70,7 +70,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
 
   return (
     <Sheet open={open && !hidden} onClose={onClose}>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>чек у холодильник</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>Чек у холодильник</Text>
 
       {mode.at === 'pick' && (
         <View style={{ gap: 10 * k }}>

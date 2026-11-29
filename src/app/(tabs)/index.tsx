@@ -4,7 +4,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '../../components/Header';
 import { CoverTile, Dish, StripDish } from '../../components/Cover';
-import { Menu } from '../../components/Menu';
 import { Screen } from '../../components/Screen';
 import { useStore } from '../../components/store';
 import { useScale } from '../../components/scale';
@@ -14,9 +13,9 @@ import { swipeRecipe } from '../../data/swipe';
 import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 
 const CATS: [string, string][] = [
-  ['Сніданок', 'сніданки'],
-  ['Обід', 'на обід'],
-  ['Вечеря', 'на вечерю'],
+  ['Сніданок', 'Сніданки'],
+  ['Обід', 'На обід'],
+  ['Вечеря', 'На вечерю'],
 ];
 
 // Home in the Apple Music layout: a big bold title with round buttons, a search field, then
@@ -25,7 +24,6 @@ export default function Home() {
   const k = useScale();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const [menu, setMenu] = useState(false);
   const [q, setQ] = useState('');
   const { rank, fridge, saved } = useStore();
 
@@ -74,30 +72,30 @@ export default function Home() {
           </View>
         ) : (
           <>
-            <Shelf title="найкраще для тебе" sub="за твоїм профілем і холодильником" band>
+            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band>
               {top.map(({ r }) => (
                 <StripDish key={r.id} recipe={r} width={big} />
               ))}
             </Shelf>
             {!!photo.length && (
-              <Shelf title="нове: фото-рецепти" sub="кожен крок як на фото, з таймерами">
+              <Shelf title="Нове: фото-рецепти" sub="кожен крок як на фото, з таймерами">
                 {photo.map((r) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
                 ))}
               </Shelf>
             )}
             <Pressable onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
-              <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>карта поруч ›</Text>
+              <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>Карта поруч ›</Text>
               <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
             </Pressable>
             {!!fromHome.length && (
-              <Shelf title="з того, що вдома" sub="більшість продуктів уже є">
+              <Shelf title="З того, що вдома" sub="більшість продуктів уже є">
                 {fromHome.map(({ r, have, all }) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={`вдома ${have} з ${all}`} />
                 ))}
               </Shelf>
             )}
-            <Shelf title="швидко, до 20 хв">
+            <Shelf title="Швидко, до 20 хв">
               {quick.map((r) => (
                 <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
               ))}
@@ -113,7 +111,7 @@ export default function Home() {
               ) : null;
             })}
             {!!liked.length && (
-              <Shelf title="збережене">
+              <Shelf title="Збережене">
                 {liked.map((r) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
                 ))}
@@ -122,8 +120,7 @@ export default function Home() {
           </>
         )}
       </ScrollView>
-      <Header query={q} onQuery={setQ} onMenu={() => setMenu(true)} />
-      <Menu open={menu} onClose={() => setMenu(false)} />
+      <Header query={q} onQuery={setQ} />
     </Screen>
   );
 }

@@ -1,0 +1,34 @@
+import { router } from 'expo-router';
+import { ReactNode } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { fontBold, fontMedium, useTheme } from '../theme';
+import { Screen } from './Screen';
+import { useScale } from './scale';
+
+// A screen opened from home (settings, savings): a round back button, a title, then the content.
+export function SubPage({ title, children }: { title: string; children: ReactNode }) {
+  const k = useScale();
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  return (
+    <Screen>
+      <View style={{ paddingTop: Math.max(insets.top, 12 * k) + 8 * k, paddingHorizontal: 20 * k, paddingBottom: 8 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
+        <Pressable
+          onPress={back}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Назад"
+          style={({ pressed }) => ({ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+        >
+          <Text style={{ fontFamily: fontMedium, fontSize: 20 * k, lineHeight: 22 * k, color: t.text, marginTop: -2 * k }}>‹</Text>
+        </Pressable>
+        <Text style={{ flex: 1, fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 26 * k, color: t.text }}>{title}</Text>
+      </View>
+      <ScrollView contentContainerStyle={{ paddingTop: 12 * k, paddingBottom: 60 * k, paddingHorizontal: 20 * k }} showsVerticalScrollIndicator={false}>
+        {children}
+      </ScrollView>
+    </Screen>
+  );
+}

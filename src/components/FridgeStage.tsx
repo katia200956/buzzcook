@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import { useEffect, useMemo, useState } from 'react';
+import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
+import { useStore } from './store';
+import { Pantry, RACK_H, RACK_W } from './Pantry';
 
 // The open fridge from the "Розробити холодильник" prototype: an empty fridge photo with metal trim,
 // every product its own cut-out layer standing in a slot. Tap a product to set how much is left,
@@ -66,7 +68,6 @@ const SPRITE: Record<string, number> = {
   water: require("../../assets/fridge/sp/water.webp"),
   yogurt: require("../../assets/fridge/sp/yogurt.webp"),
 };
-const EMPTY = require('../../assets/fridge/empty.webp');
 
 type Box = [number, number, number, number];
 const SLOTS: Record<string, Box> = {
@@ -77,7 +78,39 @@ const SLOTS: Record<string, Box> = {
   fish: [129, 904, 186, 103], icecream: [319, 901, 94, 110], door1: [600, 150, 150, 80], door2: [600, 530, 150, 95],
 };
 const ICETRAY: Box = [423, 909, 114, 96];
-const inFreezer = (slot: string) => SLOTS[slot][1] > 720;
+
+// Three fridges to choose from. The other two are built from the same photo (see assets/fridge),
+// so every product slot is the classic one moved to where that shelf now is.
+export type Model = 'classic' | 'french' | 'side';
+type Spec = { img: number; W: number; H: number; slots: Record<string, Box>; ice?: Box; freezer: (slot: string) => boolean };
+const move = (b: Box, dx: number, sx = 1, dy = 0): Box => [dx + b[0] * sx, b[1] + dy, b[2] * sx, b[3]];
+const mirrorDoor = (b: Box): Box => [880 - b[0] - b[2], b[1], b[2], b[3]];
+const frenchSlots: Record<string, Box> = Object.fromEntries(Object.entries(SLOTS).map(([k, b]) => [k, move(b, 228)]));
+frenchSlots.door3 = mirrorDoor(SLOTS.door1);
+frenchSlots.door4 = mirrorDoor(SLOTS.door2);
+// Side by side: both halves are the body squeezed to 62%; the freezer half (left) gets the freezer
+// products on its shelves, the fridge half (right) the rest.
+const SX = 0.62;
+const sideSlots: Record<string, Box> = {};
+for (const [k, b] of Object.entries(SLOTS)) {
+  if (k.startsWith('door')) sideSlots[k] = [b[0] - 572 + 918, b[1], b[2], b[3]];
+  else if (b[1] > 720) sideSlots[k] = move(b, 299 - 66 * SX, SX, b[1] < 850 ? -562 : -569);
+  else sideSlots[k] = move(b, 606 - 66 * SX, SX);
+}
+sideSlots.door3 = mirrorDoor(SLOTS.door1);
+sideSlots.door4 = mirrorDoor(SLOTS.door2);
+const MODELS: Record<Model, Spec> = {
+  classic: { img: require('../../assets/fridge/empty.webp'), W, H, slots: SLOTS, ice: ICETRAY, freezer: (s) => SLOTS[s][1] > 720 },
+  french: { img: require('../../assets/fridge/french.webp'), W: 1108, H, slots: frenchSlots, ice: move(ICETRAY, 228), freezer: (s) => frenchSlots[s][1] > 720 },
+  side: { img: require('../../assets/fridge/side.webp'), W: 1226, H, slots: sideSlots, freezer: (s) => sideSlots[s][0] + sideSlots[s][2] / 2 < 606 },
+};
+export const MODEL_NAMES: [Model, string, string][] = [
+  ['classic', 'Звичайний', 'холодильник зверху, морозилка знизу'],
+  ['french', 'Двостулковий', 'дві дверцята, внизу висувні шухляди морозилки'],
+  ['side', 'Двокамерний', 'зліва вся морозилка, справа холодильник'],
+];
+export const MODEL_IMG: Record<Model, number> = { classic: MODELS.classic.img, french: MODELS.french.img, side: MODELS.side.img };
+const inFreezer = (spec: Spec, slot: string) => !!spec.slots[slot] && spec.freezer(slot);
 
 type Cat = { n: string; s: string; q: number | null; u: string; step: number; d: number };
 const CAT: Record<string, Cat> = {
@@ -161,9 +194,9 @@ const fmt = (it: Item) => (it.q == null ? 'є' : `${String(it.q).replace('.', ',
 const buzz = () => Haptics.selectionAsync().catch(() => {});
 
 // Where a product stands on the photo: its own slot fits exactly, anything else is scaled in, standing on the shelf.
-function boxOf(it: Item): Box {
-  const r = SLOTS[it.slot];
-  if (it.key === it.slot) return r;
+function boxOf(spec: Spec, it: Item): Box {
+  const r = spec.slots[it.slot];
+  if (it.key === it.slot && r[2] === SLOTS[it.slot]?.[2]) return r;
   const [cw, ch] = sizeOf(it.key);
   const s = Math.min((r[2] * 1.1) / cw, (r[3] * 1.15) / ch);
   const w = cw * s;
@@ -174,6 +207,8 @@ function boxOf(it: Item): Box {
 export function FridgeStage() {
   const k = useScale();
   const t = useTheme();
+  const { fridgeModel } = useStore();
+  const spec = MODELS[fridgeModel] ?? MODELS.classic;
   const [items, setItems] = useState<Item[]>(startItems);
   const [ready, setReady] = useState(false);
   const [width, setWidth] = useState(0);
@@ -191,8 +226,8 @@ export function FridgeStage() {
     if (ready) AsyncStorage.setItem(KEY, JSON.stringify(items)).catch(() => {});
   }, [items, ready]);
 
-  const have = items.filter((it) => it.st !== 'none');
-  const freeSlots = Object.keys(SLOTS).filter((s) => !items.some((it) => it.slot === s && it.st !== 'none'));
+  const have = items.filter((it) => it.st !== 'none' && spec.slots[it.slot]);
+  const freeSlots = Object.keys(spec.slots).filter((s) => !items.some((it) => it.slot === s && it.st !== 'none'));
   const late = have.filter(soon);
   const current = items.find((it) => it.id === open) ?? null;
   const patch = (id: number, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
@@ -202,7 +237,15 @@ export function FridgeStage() {
     setItems((xs) => [...xs.filter((x) => !(x.slot === slot && x.st === 'none')), { id: Date.now(), slot, key, st: 'ok', q: c.q, exp: today() + c.d * DAY }]);
   };
 
-  const scale = width / W;
+  const scale = width / spec.W;
+  const fridgeH = (width * spec.H) / spec.W;
+  const rackW = (fridgeH * RACK_W) / RACK_H;
+  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const centred = useRef(false);
+  useEffect(() => {
+    centred.current = false;
+    pager.current?.scrollTo({ x: rackW + 10 * k, animated: false });
+  }, [fridgeModel, rackW, k]);
   const at = (b: Box) => ({ position: 'absolute' as const, left: b[0] * scale, top: b[1] * scale, width: b[2] * scale, height: b[3] * scale });
 
   return (
@@ -225,13 +268,30 @@ export function FridgeStage() {
         ))}
       </View>
 
-      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: W / H, marginTop: 10 * k, borderRadius: 18 * k, overflow: 'hidden', backgroundColor: '#1a1a1a' }}>
+      {/* The fridge between two pantry racks; swipe sideways to see the racks. */}
+      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%', marginTop: 10 * k }} />
+      {width > 0 && (
+      <ScrollView
+        horizontal
+        ref={pager}
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -20 * k }}
+        contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 10 * k }}
+        onContentSizeChange={() => {
+          if (!centred.current) {
+            centred.current = true;
+            pager.current?.scrollTo({ x: rackW + 10 * k, animated: false });
+          }
+        }}
+      >
+      <Pantry side="left" height={fridgeH} />
+      <View style={{ width, height: fridgeH, borderRadius: 18 * k, overflow: 'hidden', backgroundColor: '#1f1f1f' }}>
         {width > 0 && (
           <>
-            <Image source={EMPTY} style={{ position: 'absolute', left: 0, top: 0, width, height: (width * H) / W }} contentFit="cover" accessibilityLabel="Відкритий холодильник з металевою окантовкою" />
-            <Image source={SPRITE.icetray} style={at(ICETRAY)} contentFit="contain" />
+            <Image source={spec.img} style={{ position: 'absolute', left: 0, top: 0, width, height: fridgeH }} contentFit="cover" accessibilityLabel="Відкритий холодильник з металевою окантовкою" />
+            {spec.ice && <Image source={SPRITE.icetray} style={at(spec.ice)} contentFit="contain" />}
             {have.map((it) => {
-              const b = boxOf(it);
+              const b = boxOf(spec, it);
               return (
                 <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
                   <Image source={SPRITE[it.key]} style={{ width: '100%', height: '100%' }} contentFit="contain" contentPosition="bottom" />
@@ -239,7 +299,7 @@ export function FridgeStage() {
               );
             })}
             {have.map((it) => {
-              const b = boxOf(it);
+              const b = boxOf(spec, it);
               const d = 12 * k;
               return (
                 <View
@@ -250,7 +310,7 @@ export function FridgeStage() {
               );
             })}
             {freeSlots.map((s) => {
-              const r = SLOTS[s];
+              const r = spec.slots[s];
               const d = 30 * k;
               return (
                 <Pressable
@@ -267,14 +327,18 @@ export function FridgeStage() {
           </>
         )}
       </View>
+      <Pantry side="right" height={fridgeH} />
+      </ScrollView>
+      )}
       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
-        торкнись продукту: скільки лишилось, прибрати або замінити на свій. «+» ставить продукт на вільне місце.
+        торкнись продукту: скільки лишилось, прибрати або замінити на свій. «+» ставить продукт на вільне місце. Гортай убік: там полиці з крупами й хлібом.
       </Text>
       <Pressable onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
         <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>повернути як було</Text>
       </Pressable>
 
       <ItemSheet
+        spec={spec}
         item={current}
         onClose={() => setOpen(null)}
         onPatch={(p) => current && patch(current.id, p)}
@@ -288,6 +352,7 @@ export function FridgeStage() {
         }}
       />
       <Picker
+        spec={spec}
         slot={picker}
         freeSlots={freeSlots}
         taken={have.map((x) => x.key)}
@@ -323,7 +388,7 @@ function Tile({ k: key, size, ring }: { k: string; size: number; ring?: string }
   );
 }
 
-function ItemSheet({ item, onClose, onPatch, onRemove, onSwap }: { item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {
+function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: Spec; item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {
   const k = useScale();
   const t = useTheme();
   const [last, setLast] = useState<Item | null>(item);
@@ -347,7 +412,7 @@ function ItemSheet({ item, onClose, onPatch, onRemove, onSwap }: { item: Item | 
           <Tile k={it.key} size={60 * k} ring={COLOR[it.st]} />
           <View>
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{c.n}</Text>
-            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{inFreezer(it.slot) ? 'морозилка' : c.s}</Text>
+            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{inFreezer(spec, it.slot) ? 'морозилка' : c.s}</Text>
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
@@ -407,12 +472,12 @@ function Round({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function Picker({ slot, freeSlots, taken, onClose, onPick }: { slot: string | null; freeSlots: string[]; taken: string[]; onClose: () => void; onPick: (slot: string, key: string) => void }) {
+function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec; slot: string | null; freeSlots: string[]; taken: string[]; onClose: () => void; onPick: (slot: string, key: string) => void }) {
   const k = useScale();
   const t = useTheme();
   const [q, setQ] = useState('');
   const target = slot === '' ? freeSlots[0] : slot;
-  const freezer = target ? inFreezer(target) : false;
+  const freezer = target ? inFreezer(spec, target) : false;
   const keys = useMemo(
     () =>
       Object.keys(CAT)

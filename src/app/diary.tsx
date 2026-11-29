@@ -14,7 +14,8 @@ import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { useScale } from '../components/scale';
 import { Entry, useStore } from '../components/store';
-import { byId, DAYS, DIARY_MEALS, dayKey, MONTHS, Recipe, recipes, weekKey } from '../data';
+import { allRecipes, byId, DAYS, DIARY_MEALS, dayKey, MONTHS, Recipe, weekKey } from '../data';
+import { searchByName } from '../data/find';
 import { Food, searchFoods } from '../data/foods';
 import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../theme';
 
@@ -291,7 +292,7 @@ function AddSheet({
   const choose = setPick;
 
   const mine = Object.values(products).reverse();
-  const list = tab === 'food' ? searchFoods(query, mine) : recipes.filter((r) => r.name.toLowerCase().includes(query.toLowerCase().trim()));
+  const list = tab === 'food' ? searchFoods(query, mine) : searchByName(allRecipes, query);
 
   return (
     <Sheet open={!!meal} onClose={onClose}>
@@ -349,7 +350,7 @@ function AddSheet({
               <View style={group}>
                 {list.length === 0 && <Text style={[txt, { padding: 16 * k, color: t.textSoft }]}>нічого не знайшлося</Text>}
                 {tab === 'food'
-                  ? (list as Food[]).map((x, i) => (
+                  ? (list as Food[]).slice(0, 80).map((x, i) => (
                       <View key={x.id}>
                         {i > 0 && <View style={sep} />}
                         <Pressable onPress={() => choose({ kind: 'food', x })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${x.name}`}>
@@ -372,6 +373,9 @@ function AddSheet({
                       </View>
                     ))}
               </View>
+              {tab === 'food' && list.length > 80 && (
+                <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft, textAlign: 'center', marginTop: 8 * k }]}>ще {list.length - 80} · введіть назву, щоб знайти</Text>
+              )}
             </ScrollView>
           </>
         ) : (

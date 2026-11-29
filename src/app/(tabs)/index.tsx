@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '../../components/Header';
 import { CoverTile, Dish, StripDish } from '../../components/Cover';
 import { Screen } from '../../components/Screen';
@@ -23,7 +22,6 @@ const CATS: [string, string][] = [
 export default function Home() {
   const k = useScale();
   const t = useTheme();
-  const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const { rank, fridge, saved } = useStore();
 
@@ -54,7 +52,8 @@ export default function Home() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingTop: Math.max(insets.top + 6, 59 * k) + 112 * k, paddingBottom: 160 * k }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <Header query={q} onQuery={setQ} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 4 * k, paddingBottom: 160 * k }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {n ? (
           <View style={{ paddingHorizontal: side, marginTop: 14 * k }}>
             {found.map(({ r }) => (
@@ -120,7 +119,6 @@ export default function Home() {
           </>
         )}
       </ScrollView>
-      <Header query={q} onQuery={setQ} />
     </Screen>
   );
 }

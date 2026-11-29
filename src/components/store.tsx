@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { byId, DAYS, defaultPlan, PlanItem, Recipe, recipes, sortPlan, weekKey } from '../data';
+import { byId, DAYS, isShown, PlanItem, Recipe, recipes, sortPlan, weekKey } from '../data';
+import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
 import { Pick, rank } from '../data/recommend';
 import { buildList, FridgeItem, guessKey, haveOf, INGREDIENTS, mealsAhead, needOf, ShopItem, slotId, takeOut } from '../data/pantry';
@@ -94,6 +95,7 @@ type Store = State & {
   addBought: (items: Omit<FridgeItem, 'id'>[]) => void;
   previewWeek: () => Week; // dinners for this week from the profile's budget, time and the fridge
   planWeek: () => Week; // the same, written into this week's plan with a fresh shopping list
+  kbjuWeek: (week: string) => KbjuWeek; // a random week of three meals a day that fits the calorie and macro norm
   setRemind: (on: boolean) => void;
   savedSince: (from: number) => { saved: number; dinners: number };
   setMyPrice: (key: string, price?: number) => void; // undefined goes back to our price
@@ -131,7 +133,13 @@ function load(raw: any): State {
   if (raw.plan && !raw.plans) s.plans = { [weekKey(0)]: raw.plan };
   delete (s as any).plan;
   const oldest = weekKey(-1);
-  s.plans = Object.fromEntries(Object.entries(s.plans).filter(([k]) => k >= oldest));
+  // Dishes in the old style are gone from the app: drop them from saved plans (a week left empty starts over).
+  s.plans = Object.fromEntries(
+    Object.entries(s.plans as Record<string, PlanItem[]>)
+      .filter(([k]) => k >= oldest)
+      .map(([k, plan]) => [k, plan.filter((p) => isShown(p.recipe))] as const)
+      .filter(([, plan]) => plan.length),
+  );
   s.cooked = Object.fromEntries(Object.entries(s.cooked).filter(([k]) => k >= oldest));
   delete (s as any).checked;
   s.profile = { ...emptyProfile, ...raw.profile };
@@ -326,6 +334,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return withList({ ...s, plans: { ...s.plans, [w]: [...past, ...week.plan] } }, 0);
       });
       return week;
+    },
+    kbjuWeek: (week) => {
+      const kcal = dailyNorm(state.profile) ?? state.goal ?? 2000;
+      const result = makeKbjuWeek(targetFor(state.profile, kcal), { profile: state.profile });
+      setState((s) => {
+        // In this week the days that have passed keep what was on them.
+        const today = week === weekKey(0) ? (new Date().getDay() + 6) % 7 : 0;
+        const past = weekPlan(s, week).filter((p) => DAYS.indexOf(p.day) < today);
+        const fresh = result.plan.filter((p) => DAYS.indexOf(p.day) >= today);
+        const next = { ...s, plans: { ...s.plans, [week]: [...past, ...fresh] } };
+        return week === weekKey(0) ? withList(next, 0) : week === weekKey(1) ? withList(next, 1) : next;
+      });
+      return result;
     },
     setRemind: (remind) => setState((s) => ({ ...s, remind })),
     setMe: (patch) => setState((s) => ({ ...s, me: { ...s.me, ...patch } })),

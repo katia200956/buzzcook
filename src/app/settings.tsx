@@ -2,17 +2,18 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import { SubPage } from '../components/SubPage';
-import { Plate } from '../components/Plate';
+import { Slider } from '../components/Slider';
 import { Lock } from '../components/Premium';
 import { useScale } from '../components/scale';
 import { Chip, MealTimeFields, NormCard } from '../components/ProfileForm';
 import { askReminders } from '../components/reminders';
 import { PLACES, uah } from '../data/prices';
-import { BUDGETS, TIMES } from '../data/weekplan';
 import { ThemeMode, useStore } from '../components/store';
 import { ALLERGIES, DIETS } from '../data/profile';
-import { byId } from '../data';
 import { font, sage, useTheme } from '../theme';
+
+// The time slider's last notch means "no limit" (stored as 0).
+const NO_LIMIT = 125;
 
 const themes: [ThemeMode, string][] = [
   ['system', 'Авто'],
@@ -20,30 +21,32 @@ const themes: [ThemeMode, string][] = [
   ['dark', 'Темна'],
 ];
 
-// Settings, opened from the three lines on the home screen: everything that used to sit on the profile tab.
+// Settings, opened from the gear on the home screen: everything that used to sit on the profile tab.
 export default function Settings() {
   const k = useScale();
   const t = useTheme();
-  const { saved, themeMode, setThemeMode, user, signOut, premium, showPaywall, profile, setProfile, remind, setRemind } = useStore();
+  const { themeMode, setThemeMode, user, signOut, premium, showPaywall, profile, setProfile, remind, setRemind } = useStore();
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
-  const list = saved.map(byId).filter((r) => !!r);
 
   return (
     <SubPage title="Налаштування">
-      <Text style={[txt, { opacity: 0.6, marginBottom: 8 * k }]}>Вечері</Text>
-      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>бюджет на тиждень</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 4 * k }}>
-        {BUDGETS.map((b) => (
-          <Chip key={b} on={profile.budget === b} label={uah(b)} onPress={() => setProfile({ budget: b })} />
-        ))}
-      </View>
-      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 10 * k }]}>час на вечерю</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 4 * k }}>
-        {TIMES.map(([m, label]) => (
-          <Chip key={m} on={profile.maxTime === m} label={label} onPress={() => setProfile({ maxTime: m })} />
-        ))}
-      </View>
-      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 10 * k }]}>коли не готую, зазвичай їм</Text>
+      <Text style={[txt, { opacity: 0.6, marginBottom: 8 * k }]}>Прийоми Їжі</Text>
+      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>Бюджет на всю їжу за тиждень</Text>
+      <Slider min={200} max={3000} step={50} value={profile.budget} onChange={(budget) => setProfile({ budget })} format={uah} ends={[uah(200), uah(3000)]} label="Бюджет на тиждень" />
+      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 16 * k }]}>Скільки часу готувати одну страву</Text>
+      <Slider
+        min={10}
+        max={NO_LIMIT}
+        step={5}
+        value={profile.maxTime || NO_LIMIT}
+        onChange={(m) => setProfile({ maxTime: m >= NO_LIMIT ? 0 : m })}
+        format={(m) => (m >= NO_LIMIT ? 'Без Обмежень' : `До ${m} хв`)}
+        ends={['10 хв', 'без обмежень']}
+        label="Час на страву"
+      />
+      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 16 * k }]}>Години сніданку, обіду й вечері</Text>
+      <MealTimeFields />
+      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 16 * k }]}>Коли не готую, зазвичай їм</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 4 * k }}>
         {PLACES.map((p) => (
           <Chip key={p.id} on={profile.eatOut === p.id} label={p.label} onPress={() => setProfile({ eatOut: p.id })} />
@@ -61,7 +64,6 @@ export default function Settings() {
       <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft, marginTop: 6 * k }]}>
         перед кожною їжею, що готувати; о 17:00, що купити на завтра; у неділю, скільки зекономлено.
       </Text>
-      <MealTimeFields />
 
       <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Акаунт</Text>
       <Text style={txt}>{user ? `увійшла через ${user.name}` : 'ти ще не увійшла'}</Text>
@@ -114,14 +116,6 @@ export default function Settings() {
         ))}
       </View>
 
-      <Text style={[txt, { opacity: 0.6, marginTop: 24 * k, marginBottom: 8 * k }]}>Збережені страви</Text>
-      {list.length === 0 && <Text style={txt}>поки порожньо. на сторінці страви натисни «зберегти».</Text>}
-      {list.map((r) => (
-        <Pressable key={r!.id} onPress={() => router.push(`/recipe/${r!.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k, marginBottom: 10 * k }}>
-          <Plate recipe={r!} size={56 * k} />
-          <Text style={[txt, { flex: 1 }]}>{r!.name}</Text>
-        </Pressable>
-      ))}
     </SubPage>
   );
 }

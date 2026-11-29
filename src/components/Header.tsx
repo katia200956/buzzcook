@@ -3,12 +3,17 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayKey } from '../data';
-import { font, sage, useTheme } from '../theme';
+import { font, sage } from '../theme';
 import { SavedBadge } from './Cost';
+import { EdgeFade } from './EdgeFade';
 import { Plaque } from './Plaque';
 import { Ring } from './Ring';
 import { useScale } from './scale';
 import { useStore } from './store';
+
+// Where the header row starts, and how much room the feed leaves above its first item.
+export const headerTop = (inset: number, k: number) => Math.max(inset + 6, 14 * k);
+export const headerRoom = (inset: number, k: number) => headerTop(inset, k) + 116 * k;
 
 // Home screen only. Top row from the Figma frames: round calorie button (in place of the logo), search pill, square menu button.
 export function Header({
@@ -19,16 +24,15 @@ export function Header({
   onQuery?: (q: string) => void;
 }) {
   const k = useScale();
-  const t = useTheme();
   const insets = useSafeAreaInsets();
-  const top = Math.max(insets.top + 6, 14 * k);
+  const top = headerTop(insets.top, k);
   const { premium, showPaywall, diary, goal } = useStore();
   const eaten = (diary[dayKey(new Date())] ?? []).reduce((a, e) => a + e.kcal, 0);
 
-  // The header is a block of its own above the feed, on the page colour: the feed scrolls under it
-  // and the header stays put.
+  // The header stays put over the feed; the feed scrolls under a see-through, slightly blurred edge.
   return (
-    <View style={{ paddingTop: top, paddingHorizontal: 18 * k, paddingBottom: 10 * k, backgroundColor: t.bg[0], zIndex: 10 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: top, paddingHorizontal: 18 * k, zIndex: 10 }}>
+      <EdgeFade edge="top" height={top + 136 * k} />
       <View style={s.row}>
         {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
         <Pressable

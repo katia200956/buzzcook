@@ -99,11 +99,17 @@ const IN: Record<string, number> = {
 // the picker): no fridge-shelf background around them and no wooden board under the rack products.
 const ICON: Record<string, number> = {
   ...SPRITE,
+  apples: require('../../assets/fridge/ic/apples.webp'),
   apples_r: require('../../assets/fridge/ic/apples_r.webp'),
+  avocado: require('../../assets/fridge/ic/avocado.webp'),
   baguette: require('../../assets/fridge/ic/baguette.webp'),
+  bananas: require('../../assets/fridge/ic/bananas.webp'),
+  beets: require('../../assets/fridge/ic/beets.webp'),
   berries: require('../../assets/fridge/ic/berries.webp'),
+  broccoli: require('../../assets/fridge/ic/broccoli.webp'),
   buckwheat: require('../../assets/fridge/ic/buckwheat.webp'),
   butter: require('../../assets/fridge/ic/butter.webp'),
+  cabbage: require('../../assets/fridge/ic/cabbage.webp'),
   cans: require('../../assets/fridge/ic/cans.webp'),
   carrot: require('../../assets/fridge/ic/carrot.webp'),
   cheese: require('../../assets/fridge/ic/cheese.webp'),
@@ -116,13 +122,23 @@ const ICON: Record<string, number> = {
   eggs: require('../../assets/fridge/ic/eggs.webp'),
   fish: require('../../assets/fridge/ic/fish.webp'),
   flour: require('../../assets/fridge/ic/flour.webp'),
+  garlic: require('../../assets/fridge/ic/garlic.webp'),
   garlic_r: require('../../assets/fridge/ic/garlic_r.webp'),
+  greenonion: require('../../assets/fridge/ic/greenonion.webp'),
+  ham: require('../../assets/fridge/ic/ham.webp'),
   honey: require('../../assets/fridge/ic/honey.webp'),
+  hotdogs: require('../../assets/fridge/ic/hotdogs.webp'),
   icecream: require('../../assets/fridge/ic/icecream.webp'),
+  icetray: require('../../assets/fridge/ic/icetray.webp'),
+  juice: require('../../assets/fridge/ic/juice.webp'),
   kefir: require('../../assets/fridge/ic/kefir.webp'),
+  ketchup: require('../../assets/fridge/ic/ketchup.webp'),
   lemon: require('../../assets/fridge/ic/lemon.webp'),
   lentils: require('../../assets/fridge/ic/lentils.webp'),
+  mayo: require('../../assets/fridge/ic/mayo.webp'),
   milk: require('../../assets/fridge/ic/milk.webp'),
+  mince: require('../../assets/fridge/ic/mince.webp'),
+  mushrooms: require('../../assets/fridge/ic/mushrooms.webp'),
   mustard: require('../../assets/fridge/ic/mustard.webp'),
   oats: require('../../assets/fridge/ic/oats.webp'),
   oil: require('../../assets/fridge/ic/oil.webp'),
@@ -130,11 +146,14 @@ const ICON: Record<string, number> = {
   onion_r: require('../../assets/fridge/ic/onion_r.webp'),
   pasta: require('../../assets/fridge/ic/pasta.webp'),
   peas: require('../../assets/fridge/ic/peas.webp'),
+  pelmeni: require('../../assets/fridge/ic/pelmeni.webp'),
+  pepper: require('../../assets/fridge/ic/pepper.webp'),
   potato: require('../../assets/fridge/ic/potato.webp'),
   potato_r: require('../../assets/fridge/ic/potato_r.webp'),
   rice: require('../../assets/fridge/ic/rice.webp'),
   ryebread: require('../../assets/fridge/ic/ryebread.webp'),
   salt: require('../../assets/fridge/ic/salt.webp'),
+  sausage: require('../../assets/fridge/ic/sausage.webp'),
   sourcream: require('../../assets/fridge/ic/sourcream.webp'),
   spaghetti: require('../../assets/fridge/ic/spaghetti.webp'),
   spices: require('../../assets/fridge/ic/spices.webp'),
@@ -145,6 +164,7 @@ const ICON: Record<string, number> = {
   tvorog: require('../../assets/fridge/ic/tvorog.webp'),
   varenyky: require('../../assets/fridge/ic/varenyky.webp'),
   walnuts: require('../../assets/fridge/ic/walnuts.webp'),
+  water: require('../../assets/fridge/ic/water.webp'),
   yogurt: require('../../assets/fridge/ic/yogurt.webp'),
 };
 
@@ -590,7 +610,11 @@ function BrownTile({ size, children }: { size: number; children: React.ReactNode
 }
 
 function Cutout({ k: key, size }: { k: string; size: number }) {
-  return <Image source={ICON[key]} style={{ width: size, height: size }} contentFit="contain" />;
+  return (
+    <BrownTile size={size}>
+      <Image source={ICON[key]} style={{ width: size * 0.8, height: size * 0.74 }} contentFit="contain" />
+    </BrownTile>
+  );
 }
 
 function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: Spec; item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {

@@ -13,7 +13,7 @@ import { dayKey } from '../../data';
 import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, Section, SECTIONS, ShopItem, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
 import { itemKcal, itemPrice, shareText, totals } from '../../data/shoplist';
-import { font, fontMedium, sage, useTheme, fontBold } from '../../theme';
+import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
 
 const white = '#FFFFFF';
 const warn = '#E0803C';
@@ -71,14 +71,14 @@ function FridgeList() {
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>холодильник</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
       <Text style={[txt, { opacity: 0.6 }]}>
         {fridge.length ? `${fridge.length} ${plural(fridge.length)}${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}` : 'поки порожньо'}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 12 * k }}>
-        <Button label="+ додати" onPress={() => setEdit('new')} />
-        <Button label="▥ штрихкод" ghost onPress={() => setScan(true)} />
-        <Button label="чек" ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
+        <Button label="+ Додати" onPress={() => setEdit('new')} />
+        <Button label="▥ Штрихкод" ghost onPress={() => setScan(true)} />
+        <Button label="Чек" ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
       </View>
 
       <FridgeStage />
@@ -90,7 +90,7 @@ function FridgeList() {
       {groups.map(([title, list]) =>
         list.length ? (
           <View key={title} style={{ marginTop: 18 * k }}>
-            <Text style={[txt, { opacity: 0.6, marginBottom: 2 * k }, title === 'скоро зіпсується' && { color: warn, opacity: 1 }]}>{title}</Text>
+            <Text style={[txt, { opacity: 0.6, marginBottom: 2 * k }, title === 'скоро зіпсується' && { color: warn, opacity: 1 }]}>{cap(title)}</Text>
             {list.map((x) => {
               const exp = expiryLabel(x.expires);
               return (
@@ -300,14 +300,14 @@ export function ShopList() {
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>список покупок</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Список покупок</Text>
       <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
 
       <View style={{ flexDirection: 'row', gap: 6 * k, marginTop: 12 * k }}>
         {(
           [
-            [0, 'цей тиждень'],
-            [1, 'наступний'],
+            [0, 'Цей тиждень'],
+            [1, 'Наступний'],
           ] as const
         ).map(([w, label]) => (
           <Pressable key={w} onPress={() => setWeek(w)} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
@@ -317,7 +317,7 @@ export function ShopList() {
       </View>
       <View style={{ flexDirection: 'row', marginTop: 10 * k }}>
         <Button
-          label={shop.some((x) => x.key) ? 'перерахувати' : 'згенерувати список'}
+          label={shop.some((x) => x.key) ? 'Перерахувати' : 'Згенерувати список'}
           onPress={() => {
             ease();
             makeList(week);
@@ -345,15 +345,15 @@ export function ShopList() {
             <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
-            <Button label="поділитися" onPress={share} />
-            <Button label={premium ? 'сфоткати чек' : 'чек · Buzzcook+'} ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
+            <Button label="Поділитися" onPress={share} />
+            <Button label={premium ? 'Сфоткати чек' : 'Чек · Buzzcook+'} ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
           </View>
         </Glass>
       )}
 
       {groups.map(([sec, list]) => (
         <View key={sec} style={{ marginTop: 18 * k }}>
-          <Text style={[txt, { opacity: 0.6 }]}>{sec}</Text>
+          <Text style={[txt, { opacity: 0.6 }]}>{cap(sec)}</Text>
           {list.map((x) => (
             <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
               <Pressable

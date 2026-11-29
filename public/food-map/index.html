@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Карта поруч · Buzzcook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  /* The web version of the approved map design (thread "Розробити дизайн карти ресторанів"):
+     cream 3D buildings with thin outlines, blue water, green parks with 3D trees by day;
+     dark with lit windows by night. UI and markers use only white and near-black. */
+  :root { --bg:#ece8dc; --panel:#16181b; --raised:#22252a; --text:#fff; --dim:rgba(255,255,255,.62); --hair:rgba(255,255,255,.10); --accent:#fff; --accentText:#0d0e10; --label:rgba(22,24,27,.6); }
+  body.night { --bg:#0d0e10; --panel:#17181b; --raised:#212327; --label:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); font-family:Unbounded,system-ui,sans-serif; color:var(--text); }
+  #map { position:absolute; inset:0; }
+  button { font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer; }
+  .panel { background:var(--panel); border:1px solid var(--hair); box-shadow:0 6px 14px rgba(0,0,0,.35); }
+  #top { position:absolute; left:0; right:0; top:0; padding:calc(env(safe-area-inset-top) + 10px) 16px 0; display:flex; flex-direction:column; gap:10px; pointer-events:none; z-index:3; }
+  #top > * { pointer-events:auto; }
+  .row { display:flex; align-items:center; gap:8px; }
+  #back { width:46px; height:46px; border-radius:23px; flex:none; font-size:24px; line-height:1; display:flex; align-items:center; justify-content:center; padding-bottom:3px; }
+  #search { flex:1; height:46px; border-radius:23px; display:flex; align-items:center; gap:10px; padding:0 16px; }
+  #search span { color:var(--dim); font-size:18px; }
+  #q { flex:1; min-width:0; background:none; border:0; outline:none; color:var(--text); font:400 14px Unbounded,system-ui; }
+  #q::placeholder { color:var(--dim); }
+  #seg { display:flex; align-self:flex-start; border-radius:20px; padding:3px; }
+  #seg button { height:32px; padding:0 16px; border-radius:16px; font-size:12px; font-weight:500; color:var(--dim); }
+  #seg button.on { background:var(--accent); color:var(--accentText); }
+  #results { border-radius:18px; overflow:hidden; display:none; }
+  #results button { display:flex; width:100%; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--hair); text-align:left; }
+  #results button:first-child { border-top:0; }
+  .rname { flex:1; font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rdist { color:var(--dim); font-size:11px; font-variant-numeric:tabular-nums; }
+  #chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+  #chips::-webkit-scrollbar { display:none; }
+  .chip { height:32px; padding:0 13px; border-radius:16px; font-size:11px; font-weight:500; white-space:nowrap; flex:none; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:var(--accentText); }
+  .dot { width:9px; height:9px; border-radius:5px; background:var(--text); flex:none; }
+  .dot.r { background:none; border:2px solid var(--text); width:10px; height:10px; }
+  .dot.n { opacity:.4; width:7px; height:7px; }
+  #fabs { position:absolute; right:16px; display:flex; flex-direction:column; gap:10px; z-index:3; transition:bottom .25s; }
+  .fab { width:44px; height:44px; border-radius:22px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  #near { position:absolute; left:0; right:0; bottom:0; padding-bottom:calc(env(safe-area-inset-bottom) + 14px); z-index:2; }
+  #near h4 { margin:0 0 10px; padding-left:16px; font-size:10px; font-weight:600; letter-spacing:1.3px; color:var(--label); }
+  #cards { display:flex; gap:10px; overflow-x:auto; padding:0 16px; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  #cards::-webkit-scrollbar { display:none; }
+  .card { width:200px; flex:none; border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:8px; text-align:left; scroll-snap-align:start; }
+  .card b { font-size:13px; font-weight:500; min-height:34px; line-height:17px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .big { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .small { color:var(--dim); font-size:11px; font-weight:400; }
+  .meta { color:var(--dim); font-size:11px; }
+  #sheet { position:absolute; left:0; right:0; bottom:0; height:88%; border-radius:26px 26px 0 0; z-index:4; transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; }
+  #grab { display:flex; justify-content:center; padding:10px 0 6px; touch-action:none; }
+  #grab i { width:40px; height:5px; border-radius:3px; background:rgba(255,255,255,.28); }
+  #head { padding:0 16px 14px; display:flex; flex-direction:column; gap:10px; }
+  #title { flex:1; font-size:18px; font-weight:600; line-height:23px; }
+  #x { width:34px; height:34px; border-radius:17px; background:var(--raised); font-size:13px; flex:none; }
+  #sub { color:var(--dim); font-size:12px; line-height:18px; white-space:pre-line; }
+  #facts { display:flex; flex-wrap:wrap; gap:6px; }
+  .fact { display:flex; align-items:center; gap:7px; height:30px; padding:0 11px; border-radius:15px; background:var(--raised); font-size:11px; font-weight:500; font-variant-numeric:tabular-nums; }
+  #acts { display:flex; gap:8px; }
+  .btn { flex:1; height:46px; border-radius:23px; background:var(--raised); border:1px solid var(--hair); font-size:13px; font-weight:500; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accentText); }
+  .btn:disabled { opacity:.4; }
+  #body { flex:1; overflow-y:auto; padding:0 16px 40px; border-top:1px solid var(--hair); -webkit-overflow-scrolling:touch; }
+  .cat { color:rgba(255,255,255,.38); font-size:10px; font-weight:600; letter-spacing:1.3px; margin:18px 0 4px; }
+  .dish { display:flex; gap:14px; padding:11px 0; border-bottom:1px solid var(--hair); }
+  .dish div { flex:1; }
+  .dname { font-size:13px; font-weight:500; line-height:18px; }
+  .ddesc { color:var(--dim); font-size:11px; line-height:16px; margin-top:3px; font-weight:300; }
+  .dprice { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .note { color:var(--dim); font-size:12px; line-height:18px; margin:14px 0; font-weight:300; }
+  .note a { color:var(--text); }
+  .empty { color:var(--dim); font-size:12px; text-align:center; padding:28px; font-weight:300; }
+  .maplibregl-ctrl-attrib { font-family:system-ui,sans-serif; font-size:10px; }
+  #toast { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); padding:12px 16px; border-radius:16px; font-size:12px; display:none; z-index:5; text-align:center; max-width:80%; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="top">
+  <div class="row">
+    <button id="back" class="panel" aria-label="Назад">‹</button>
+    <label id="search" class="panel"><span>⌕</span><input id="q" placeholder="Де поїсти?" autocomplete="off" enterkeyhint="search"></label>
+  </div>
+  <div id="seg" class="panel"><button data-m="food" class="on">Заклади</button><button data-m="stores">Магазини</button></div>
+  <div id="results" class="panel"></div>
+  <div id="chips">
+    <button class="chip panel on" id="c-only">З меню</button>
+    <button class="chip panel" id="c-all">Усі заклади</button>
+    <button class="chip panel on" id="c-heat">Де людно з їжею</button>
+  </div>
+</div>
+
+<div id="fabs">
+  <button class="fab panel" id="f-theme" aria-label="День або ніч">☾</button>
+  <button class="fab panel" id="f-3d" aria-label="3D або 2D">2D</button>
+  <button class="fab panel" id="f-me" aria-label="Де я">➤</button>
+</div>
+
+<div id="near"><h4 id="near-t">ПОРУЧ</h4><div id="cards"></div></div>
+
+<div id="sheet" class="panel">
+  <div id="grab"><i></i></div>
+  <div id="head">
+    <div class="row"><div id="title"></div><button id="x" aria-label="Закрити">✕</button></div>
+    <div id="sub"></div>
+    <div id="facts"></div>
+    <div id="acts"><button class="btn primary" id="b-open">Відкрити меню</button><button class="btn" id="b-route">Маршрут</button></div>
+  </div>
+  <div id="body"></div>
+</div>
+<div id="toast" class="panel"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module">
+import { buildStyle, PALETTES, PARK_LAYERS } from './style.js';
+import { buildTrees, cuisineText, distance, distText, walkText, placesToGeoJSON, storesToPlaces } from './geo.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const EMPTY = { type: 'FeatureCollection', features: [] };
+const TXT = {
+  food: { yes: 'Меню є', review: 'Меню на перевірці', none: 'Меню ще немає', yesShort: 'меню є', reviewShort: 'меню на перевірці', open: 'Відкрити меню', search: 'Де поїсти?', all: 'Усі заклади', only: 'З меню', heat: 'Де людно з їжею' },
+  stores: { yes: 'Ціни є', review: 'Цін поки немає', none: 'Маленький магазин', yesShort: 'ціни є', reviewShort: 'без цін', open: 'Подивитись ціни', search: 'Знайти магазин', all: 'Усі магазини', only: 'Супермаркети', heat: 'Де багато магазинів' },
+};
+const PEEK = 300;
+const params = new URLSearchParams(location.search);
+
+let theme = params.has('day') ? 'day' : params.has('night') ? 'night' : ((h) => (h >= 18 || h < 7 ? 'night' : 'day'))(new Date().getHours());
+let mode = 'food', showAll = false, showHeat = true, is3d = true, me = null, sel = null, sheet = 'hidden';
+let food = [], stores = null, prices = {}, places = [];
+const C = () => PALETTES[theme];
+
+// Back to the app (the page runs inside the app's map screen, or on its own).
+$('back').onclick = () => { if (window.parent !== window) window.parent.postMessage('buzzcook:back', '*'); else history.back(); };
+
+const map = new maplibregl.Map({
+  container: 'map', style: buildStyle(theme), center: [30.5236, 50.4503], zoom: 15.3, pitch: 58, bearing: -24,
+  minZoom: 5, maxZoom: 18.5, attributionControl: { compact: true }, maxPitch: 70,
+});
+const win = new Image();
+win.src = './win.png';
+
+function addOverlays() {
+  const P = C();
+  if (!map.hasImage('win') && win.complete) map.addImage('win', win);
+  map.addSource('trees', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'tree-parts', type: 'fill-extrusion', source: 'trees', minzoom: 14.5,
+    paint: { 'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-vertical-gradient': true } });
+  map.addSource('venues', { type: 'geojson', data: placesToGeoJSON(places) });
+  const glow = (a) => `rgba(${P.glow},${a})`;
+  map.addLayer({ id: 'heat', type: 'heatmap', source: 'venues', maxzoom: 16, filter: ['!=', ['get', 'k'], 'n'], layout: { visibility: showHeat ? 'visible' : 'none' },
+    paint: { 'heatmap-weight': ['match', ['get', 'k'], 'c', 1, 0.6], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 15, 1.6],
+      'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 14, 13, 26, 15, 44],
+      'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, glow(0), 0.15, glow(0.05), 0.4, glow(0.12), 0.7, glow(0.22), 1, glow(0.38)],
+      'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 11, 1, 14, 0.55, 15.5, 0] } });
+  map.addLayer({ id: 'v-none', type: 'circle', source: 'venues', minzoom: 13.5, filter: ['==', ['get', 'k'], 'n'], layout: { visibility: showAll ? 'visible' : 'none' },
+    paint: { 'circle-color': P.dot, 'circle-opacity': 0.35, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 1.8, 17, 4], 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'v-glow', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'c'],
+    paint: { 'circle-color': P.dot, 'circle-opacity': 0.16, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 22], 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'v-review', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'r'],
+    paint: { 'circle-color': P.ring, 'circle-stroke-color': P.dot, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 17, 2.4], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2, 17, 7], 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'v-menu', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'c'],
+    paint: { 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 2.5], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.6, 17, 9], 'circle-pitch-alignment': 'viewport' } });
+  map.addSource('sel', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': P.dot, 'circle-pitch-alignment': 'viewport' } });
+  map.addSource('me', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 16, 'circle-color': '#2f7cf6', 'circle-opacity': 0.18, 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'me-dot', type: 'circle', source: 'me', paint: { 'circle-radius': 7, 'circle-color': '#2f7cf6', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5, 'circle-pitch-alignment': 'viewport' } });
+  refreshMe(); refreshSel(); rebuildTrees();
+}
+win.onload = () => { if (map.isStyleLoaded() && !map.hasImage('win')) map.addImage('win', win); };
+// The night style asks for the window texture before it is added; supply it on demand.
+map.on('styleimagemissing', (e) => { if (e.id === 'win' && win.complete && !map.hasImage('win')) map.addImage('win', win); });
+map.on('style.load', addOverlays);
+
+// 3D trees in parks, rebuilt when the map stops moving (only close up).
+function rebuildTrees() {
+  const src = map.getSource('trees'); if (!src) return;
+  if (map.getZoom() < 14.5) { src.setData(EMPTY); return; }
+  const b = map.getBounds();
+  const parks = map.queryRenderedFeatures({ layers: PARK_LAYERS.filter((l) => map.getLayer(l)) });
+  src.setData(buildTrees(parks, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], C()));
+}
+map.on('moveend', () => { rebuildTrees(); renderNear(); });
+map.on('idle', () => { if (!map.__treesOnce) { map.__treesOnce = true; rebuildTrees(); } });
+
+// ---- data ----
+async function loadFood() {
+  food = await (await fetch('./data/places.json')).json();
+  setMode('food');
+}
+async function loadStores() {
+  if (stores) return;
+  toast('Завантажую магазини…');
+  const [raw, pr] = await Promise.all([fetch('./data/stores.json').then((r) => r.json()), fetch('./data/prices.json').then((r) => r.json())]);
+  prices = pr;
+  stores = storesToPlaces(raw.s.map(([lat, lon, name, c, sup], i) => ({
+    id: 's' + i, lat, lon, chain: c >= 0 ? raw.chains[c] : null,
+    name: name || (c >= 0 ? raw.chains[c] : sup ? 'Супермаркет' : 'Магазин'), kind: sup ? 'supermarket' : 'convenience',
+  })), prices);
+  toast('');
+}
+async function setMode(m) {
+  if (m === 'stores') await loadStores();
+  mode = m; places = m === 'food' ? food : stores;
+  document.querySelectorAll('#seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  const T = TXT[m];
+  $('q').placeholder = T.search; $('c-only').textContent = T.only; $('c-all').textContent = T.all; $('c-heat').textContent = T.heat;
+  $('q').value = ''; renderResults();
+  close();
+  map.getSource('venues')?.setData(placesToGeoJSON(places));
+  renderNear();
+}
+document.querySelectorAll('#seg button').forEach((b) => (b.onclick = () => b.dataset.m !== mode && setMode(b.dataset.m)));
+
+// ---- geolocation ----
+const ref = () => me ?? (({ lng, lat }) => [lng, lat])(map.getCenter());
+function refreshMe() { map.getSource('me')?.setData(me ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: me } } : EMPTY); }
+let centered = false;
+if ('geolocation' in navigator) {
+  navigator.geolocation.watchPosition((p) => {
+    me = [p.coords.longitude, p.coords.latitude]; refreshMe();
+    if (!centered) { centered = true; map.jumpTo({ center: me, zoom: 15.3, pitch: is3d ? 58 : 0, bearing: is3d ? -24 : 0 }); renderNear(); }
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+}
+
+// ---- nearby strip ----
+function renderNear() {
+  const show = sheet === 'hidden' && places.length;
+  $('near').style.display = show ? '' : 'none';
+  $('fabs').style.bottom = sheet === 'peek' ? `calc(${PEEK}px + 12px)` : sheet === 'full' ? '-200px' : 'calc(env(safe-area-inset-bottom) + 190px)';
+  if (!show) return;
+  const r = ref(), T = TXT[mode];
+  const list = places.map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).filter((x) => x.p.status !== 'none').sort((a, b) => a.m - b.m).slice(0, 14);
+  $('near-t').textContent = me ? 'ПОРУЧ З ТОБОЮ' : 'ПОРУЧ';
+  $('cards').innerHTML = list.map(({ p, m }) => {
+    const [n, u] = distText(m).split(' ');
+    return `<button class="card panel" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="big">${n}<span class="small"> ${u} · ${Math.max(1, Math.round(m / 80))} хв</span></span><span class="row"><i class="dot ${p.status === 'review' ? 'r' : ''}"></i><span class="meta">${p.status === 'confirmed' ? T.yesShort : T.reviewShort}</span></span></button>`;
+  }).join('');
+}
+$('cards').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) open(places.find((p) => p.id === b.dataset.id)); };
+
+// ---- search ----
+function renderResults() {
+  const s = $('q').value.trim().toLowerCase(), el = $('results');
+  if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const r = ref();
+  const res = places.filter((p) => p.name.toLowerCase().includes(s)).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) }))
+    .sort((a, b) => Number(a.p.status === 'none') - Number(b.p.status === 'none') || a.m - b.m).slice(0, 6);
+  el.style.display = res.length ? '' : 'none';
+  el.innerHTML = res.map(({ p, m }) => `<button data-id="${esc(p.id)}"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i><span class="rname">${esc(p.name)}</span><span class="rdist">${distText(m)}</span></button>`).join('');
+}
+$('q').oninput = renderResults;
+$('results').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) { $('q').value = ''; renderResults(); $('q').blur(); open(places.find((p) => p.id === b.dataset.id)); } };
+
+// ---- chips ----
+function setVis(id, on) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }
+$('c-only').onclick = () => { showAll = false; $('c-only').classList.add('on'); $('c-all').classList.remove('on'); setVis('v-none', false); };
+$('c-all').onclick = () => { showAll = !showAll; $('c-all').classList.toggle('on', showAll); $('c-only').classList.toggle('on', !showAll); setVis('v-none', showAll); };
+$('c-heat').onclick = () => { showHeat = !showHeat; $('c-heat').classList.toggle('on', showHeat); setVis('heat', showHeat); };
+
+// ---- buttons ----
+function applyTheme() {
+  document.body.classList.toggle('night', theme === 'night');
+  $('f-theme').textContent = theme === 'day' ? '☾' : '☀';
+  map.__treesOnce = false;
+  map.setStyle(buildStyle(theme));
+}
+$('f-theme').onclick = () => { theme = theme === 'day' ? 'night' : 'day'; applyTheme(); };
+$('f-3d').onclick = () => { is3d = !is3d; $('f-3d').textContent = is3d ? '2D' : '3D'; map.easeTo({ pitch: is3d ? 58 : 0, bearing: is3d ? -24 : 0, duration: 600 }); };
+$('f-me').onclick = () => {
+  close();
+  if (me) map.flyTo({ center: me, zoom: 15.3, pitch: is3d ? 58 : 0, bearing: is3d ? -24 : 0, duration: 1100 });
+  else toast('Дозволь сайту бачити, де ти, щоб показати заклади поруч');
+};
+
+// ---- place sheet ----
+function go(s) {
+  sheet = s;
+  $('sheet').style.transform = s === 'full' ? 'translateY(0)' : s === 'peek' ? `translateY(calc(100% - ${PEEK}px))` : 'translateY(100%)';
+  renderNear();
+}
+function refreshSel() { map.getSource('sel')?.setData(sel ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [sel.lon, sel.lat] } } : EMPTY); }
+function median(menu) {
+  const p = menu.map((d) => d.price_uah ?? 0).filter((x) => x > 0).sort((a, b) => a - b);
+  return p.length ? Math.round(p[Math.floor(p.length / 2)] / 10) * 10 : '—';
+}
+function open(p) {
+  if (!p) return;
+  sel = p; refreshSel();
+  const T = TXT[mode];
+  $('title').textContent = p.name;
+  $('sub').textContent = [p.type, cuisineText(p.cuisine)].filter(Boolean).join(' · ') + (p.address ? `\n${p.address}` : '');
+  const facts = [`<span class="fact"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i>${p.status === 'confirmed' ? T.yes : p.status === 'review' ? T.review : T.none}</span>`];
+  if (me) { const m = distance(me, [p.lon, p.lat]); facts.push(`<span class="fact">${distText(m)} · ${walkText(m)}</span>`); }
+  if (p.price_range) facts.push(`<span class="fact">${esc(p.price_range)}</span>`);
+  if (mode === 'food' && p.dishes?.length) facts.push(`<span class="fact">Страва ≈ ${median(p.dishes)} ₴</span>`);
+  $('facts').innerHTML = facts.join('');
+  $('b-open').textContent = T.open;
+  $('b-open').disabled = p.status === 'none' && !(mode === 'food' && p.menu_url);
+  $('body').innerHTML = mode === 'food' ? menuHtml(p) : priceHtml(p.chain ? prices[p.chain] : null);
+  $('body').scrollTop = 0;
+  go('peek');
+  map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 16), duration: 900, padding: { top: 80, bottom: PEEK, left: 0, right: 0 } });
+}
+function close() { sel = null; refreshSel(); go('hidden'); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
+function menuHtml(p) {
+  const site = p.menu_url ? `<p class="note"><a href="${esc(p.menu_url)}" target="_blank" rel="noopener">Повне меню на сайті закладу ›</a></p>` : '';
+  if (p.status === 'none') return `<p class="empty">Для цього закладу ми ще не знайшли меню.</p>${site}`;
+  const menu = p.dishes ?? [];
+  if (!menu.length) return `<p class="empty">Меню є, але страви ще не вивантажені.</p>${site}`;
+  const groups = [];
+  for (const d of menu) { const c = d.category || 'Меню'; const g = groups.find((x) => x[0] === c); if (g) g[1].push(d); else groups.push([c, [d]]); }
+  return (p.status === 'review' ? '<p class="note">Це меню ще перевіряємо: ціни могли змінитися.</p>' : '')
+    + groups.map(([cat, list]) => `<div class="cat">${esc(cat.toUpperCase())}</div>` + list.map((d) =>
+      `<div class="dish"><div><div class="dname">${esc(d.name)}</div>${d.weight || d.description ? `<div class="ddesc">${esc([d.weight, d.description].filter(Boolean).join(' · '))}</div>` : ''}</div>${d.price_uah != null ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</div>`).join('')).join('')
+    + site;
+}
+function priceHtml(chain) {
+  if (!chain?.items?.length) return '<p class="empty">Для цього магазину цін поки немає.</p>';
+  const items = [...chain.items].sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  return `<div class="cat">ЦІНИ КОШИКА · ${items.length}</div>` + items.map((d) =>
+    `<div class="dish"><div><div class="dname">${esc(d.name)}</div>${d.promo ? `<div class="ddesc">${d.until ? `Акція до ${esc(d.until)}` : 'Акція'}</div>` : ''}</div><span class="dprice">${d.price_uah.toFixed(2).replace('.', ',')} ₴</span></div>`).join('')
+    + `<p class="note">${esc([chain.updated && `Оновлено ${chain.updated}`, chain.source].filter(Boolean).join(' · '))}</p>`;
+}
+$('x').onclick = close;
+$('b-open').onclick = () => { if (mode === 'food' && sel?.status === 'none' && sel.menu_url) window.open(sel.menu_url, '_blank', 'noopener'); else go('full'); };
+$('b-route').onclick = () => { if (sel) window.open(`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lon}&travelmode=walking`, '_blank', 'noopener'); };
+$('grab').onclick = () => go(sheet === 'full' ? 'peek' : 'full');
+// Drag the handle up or down to open or lower the sheet.
+let y0 = null;
+$('grab').addEventListener('pointerdown', (e) => { y0 = e.clientY; });
+window.addEventListener('pointerup', (e) => {
+  if (y0 == null) return; const dy = e.clientY - y0; y0 = null;
+  if (dy < -30) go('full'); else if (dy > 30) sheet === 'full' ? go('peek') : close();
+});
+
+// Tap a place on the map to open it; tap empty map to close the sheet.
+const HIT = ['v-menu', 'v-review', 'v-none'];
+map.on('click', (e) => {
+  const box = [[e.point.x - 18, e.point.y - 18], [e.point.x + 18, e.point.y + 18]];
+  const f = map.queryRenderedFeatures(box, { layers: HIT.filter((l) => map.getLayer(l)) })[0];
+  if (f) open(places[f.properties.i]); else if (sheet !== 'hidden') close();
+});
+
+let toastT;
+function toast(t) { const el = $('toast'); clearTimeout(toastT); el.textContent = t; el.style.display = t ? 'block' : 'none'; if (t) toastT = setTimeout(() => (el.style.display = 'none'), 3500); }
+
+document.body.classList.toggle('night', theme === 'night');
+$('f-theme').textContent = theme === 'day' ? '☾' : '☀';
+loadFood();
+</script>
+</body>
+</html>

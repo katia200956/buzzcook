@@ -1,24 +1,22 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { ScrollView } from 'react-native';
-import { Header } from './Header';
-import { Menu } from './Menu';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from './Screen';
 import { useScale } from './scale';
 
-// Plain page without the belt (Figma "recipe process"): header on top, text column from x78.
+// Plain scrolling page for the tabs other than home. The header row (calories, search, map,
+// settings, savings) lives only on the home screen, so here the content starts near the top.
 export function Page({ children }: { children: ReactNode }) {
   const k = useScale();
-  const [menu, setMenu] = useState(false);
+  const insets = useSafeAreaInsets();
   return (
     <Screen>
       <ScrollView
-        contentContainerStyle={{ paddingTop: 166 * k, paddingBottom: 230 * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
+        contentContainerStyle={{ paddingTop: Math.max(insets.top, 12 * k) + 24 * k, paddingBottom: 150 * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
         showsVerticalScrollIndicator={false}
       >
         {children}
       </ScrollView>
-      <Header onMenu={() => setMenu(true)} />
-      <Menu open={menu} onClose={() => setMenu(false)} />
     </Screen>
   );
 }

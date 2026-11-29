@@ -1,16 +1,12 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Belt } from '../components/Belt';
-import { Plate } from '../components/Plate';
 import { Screen } from '../components/Screen';
 import { useScale } from '../components/scale';
 import { Provider, useStore } from '../components/store';
-import { byId } from '../data';
-import { font, fontMedium, useTheme, fontBold, fontLight } from '../theme';
+import { font, fontMedium, useTheme, fontBold } from '../theme';
 
 // Sign-in: Apple, Google or e-mail, or skip for now. Sign-in is a stub until real keys exist:
 // the button waits a beat and stores the chosen provider locally.
@@ -26,7 +22,6 @@ export default function Login() {
   const insets = useSafeAreaInsets();
   const { signIn, continueAsGuest } = useStore();
   const [busy, setBusy] = useState<Provider | null>(null);
-  const hero = byId('salat')!;
 
   const go = (p: Provider) => {
     if (busy) return;
@@ -37,28 +32,11 @@ export default function Login() {
     }, 700);
   };
 
+  // Only the name in the middle of the screen, and the sign-in buttons under it.
   return (
     <Screen>
-      <Belt />
-      <View style={{ position: 'absolute', left: 31 * k, top: insets.top + 90 * k }}>
-        <Plate recipe={hero} size={199 * k} />
-      </View>
-
-      {/* Fade the belt out behind the text so the title and buttons read cleanly. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[`${t.bg[1]}00`, `${t.bg[1]}E6`, t.bg[1]]}
-        locations={[0, 0.45, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }}
-      />
-      <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 22 * k, paddingBottom: insets.bottom + 28 * k }}>
-        <View style={[s.logo, { width: 56 * k, height: 56 * k, marginBottom: 14 * k }]}>
-          <Image source={require('../../assets/figma/target.svg')} style={{ width: 38 * k, height: 38 * k }} />
-        </View>
-        <Text style={{ fontFamily: fontBold, fontSize: 37.4 * k, lineHeight: 38.9 * k, color: t.text }}>buzzcook</Text>
-        <Text style={{ fontFamily: fontLight, fontSize: 15.8 * k, lineHeight: 18.7 * k, color: t.textSoft, marginBottom: 24 * k }}>
-          план на тиждень і готування крок за кроком
-        </Text>
+      <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 22 * k, paddingTop: insets.top, paddingBottom: insets.bottom + 20 * k }}>
+        <Text style={{ fontFamily: fontBold, fontSize: 40 * k, lineHeight: 48 * k, color: t.text, textAlign: 'center', marginBottom: 36 * k }}>Buzzcook</Text>
 
         <View style={{ gap: 10 * k }}>
           {buttons.map((b) => (
@@ -95,7 +73,7 @@ export default function Login() {
           style={{ alignSelf: 'center', marginTop: 16 * k }}
           accessibilityRole="button"
         >
-          <Text style={{ fontFamily: font, fontSize: 14.4 * k, color: t.text, textDecorationLine: 'underline' }}>пізніше</Text>
+          <Text style={{ fontFamily: font, fontSize: 14.4 * k, color: t.text, textDecorationLine: 'underline' }}>Пізніше</Text>
         </Pressable>
       </View>
     </Screen>
@@ -103,6 +81,5 @@ export default function Login() {
 }
 
 const s = StyleSheet.create({
-  logo: { borderRadius: 100, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   btn: { borderRadius: 100, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', boxShadow: '0px 6px 16px rgba(0,0,0,0.18)' },
 });

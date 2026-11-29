@@ -3,11 +3,10 @@ import { TabBar } from '../../components/TabBar';
 import { useStore } from '../../components/store';
 
 export default function TabsLayout() {
-  const { ready, user, guest, onboarded } = useStore();
+  const { ready, user, guest } = useStore();
   // First launch: sign in (or choose "пізніше") before the app opens.
   if (ready && !user && !guest) return <Redirect href="/login" />;
-  // Then a few questions for the calorie norm and food rules (skippable).
-  if (ready && !onboarded) return <Redirect href="/onboarding" />;
+  // The first-launch questions are switched off for now (Петя will say what they should ask).
 
   return (
     <Tabs

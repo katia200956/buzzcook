@@ -115,7 +115,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
     <Sheet open={open} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={{ maxHeight: height * 0.72 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23.8 * k }]}>свої ціни</Text>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23.8 * k }]}>Свої ціни</Text>
           <Text style={soft}>{r?.name.toLowerCase()} · впиши, скільки платиш ти, або лиши нашу ціну (сіра цифра)</Text>
 
           <Text style={[soft, { marginTop: 16 * k }]}>коли не готую, зазвичай їм</Text>
@@ -161,7 +161,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
 }
 
 // The little glowing counter at the side of the screen: all the money saved so far. It pulses when
-// the sum grows (after a dinner) and opens the profile with the weekly card.
+// the sum grows (after a dinner) and opens its own savings screen.
 export function SavedBadge({ top, right }: { top: number; right: number }) {
   const k = useScale();
   const { savedSince } = useStore();
@@ -181,7 +181,7 @@ export function SavedBadge({ top, right }: { top: number; right: number }) {
 
   return (
     <Animated.View style={{ position: 'absolute', top, right, zIndex: 11, transform: [{ scale: pulse }] }}>
-      <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
+      <Pressable onPress={() => router.push('/savings')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
         <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 32 * k, paddingLeft: 8 * k, paddingRight: 12 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` } as any}>
           <View style={{ width: 18 * k, height: 18 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 0px ${8 * k}px ${sage}` }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 9.4 * k, lineHeight: 10.8 * k, color: '#FFFFFF' }}>₴</Text>

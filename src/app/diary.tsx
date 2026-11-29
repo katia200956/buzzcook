@@ -75,7 +75,7 @@ export default function Diary() {
     <Screen>
       <ScrollView contentContainerStyle={{ paddingTop: top + 64 * k, paddingBottom: insets.bottom + 40 * k, paddingHorizontal: 14 * k }} showsVerticalScrollIndicator={false}>
         <View style={{ paddingHorizontal: 6 * k, marginBottom: 10 * k }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 25.9 * k, color: t.text }}>щоденник калорій</Text>
+          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 25.9 * k, color: t.text }}>Щоденник калорій</Text>
           <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>що ти з’їла за день</Text>
         </View>
 
@@ -84,7 +84,7 @@ export default function Diary() {
             <Lock still size={22} color={white} />
             <Text style={[txt, { fontSize: 15.1 * k, lineHeight: 18 * k }]}>щоденник калорій доступний у premium</Text>
             <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.pill, { height: 46 * k, paddingHorizontal: 22 * k }]}>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>відкрити premium</Text>
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>Відкрити Buzzcook+</Text>
             </Pressable>
           </Plaque>
         ) : (
@@ -332,7 +332,7 @@ function AddSheet({
                   accessibilityRole="button"
                   style={({ pressed }) => [s.pill, { flex: 1, height: 48 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
                 >
-                  <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: white }}>фото страви</Text>
+                  <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: white }}>Фото страви</Text>
                 </Pressable>
               </View>
             )}
@@ -411,7 +411,7 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>ціль на день</Text>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Ціль на день</Text>
         <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginBottom: 12 * k }]}>скільки ккал на день ти плануєш</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           <TextInput
@@ -434,7 +434,7 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           accessibilityRole="button"
           style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
         >
-          <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>зберегти</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>Зберегти</Text>
         </Pressable>
       </KeyboardAvoidingView>
     </Sheet>

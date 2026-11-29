@@ -64,3 +64,6 @@ export function useTheme(): Palette {
   if (forced) return stage;
   return mode === 'dark' ? dark : light;
 }
+
+// Headings and titles start with a capital letter (Петя's rule); the rest of the text stays lower-case.
+export const cap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);

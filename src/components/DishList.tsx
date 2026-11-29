@@ -6,11 +6,13 @@ import { Recipe } from '../data';
 import { display, fontLight, fontMedium, fontBold, shelf, useTheme } from '../theme';
 import { Dish } from './Cover';
 import { useScale } from './scale';
+import { useStore } from './store';
 
 // One dish as a wide card on the dark strip: the plate photo on the left, the name and its numbers
 // on the right. `label` is a small line above the name (a meal and its time, say).
 export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; label?: string; extra?: string; onPress?: () => void }) {
   const k = useScale();
+  const { premium } = useStore();
   const pic = 124 * k;
   return (
     <Pressable
@@ -26,12 +28,13 @@ export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; la
           {recipe.name}
         </Text>
         <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: 'rgba(255,255,255,0.7)' }}>
-          {recipe.total} хв · {recipe.diff.toLowerCase()} · {recipe.kcal} ккал
+          {recipe.total} хв · {recipe.diff.toLowerCase()}{premium ? ` · ${recipe.kcal} ккал` : ''}
         </Text>
-        <Text style={{ fontFamily: fontLight, fontSize: 11 * k, lineHeight: 13 * k, color: 'rgba(255,255,255,0.55)' }}>
-          Б {recipe.p} · Ж {recipe.f} · В {recipe.c}
-          {extra ? ` · ${extra}` : ''}
-        </Text>
+        {(premium || !!extra) && (
+          <Text style={{ fontFamily: fontLight, fontSize: 11 * k, lineHeight: 13 * k, color: 'rgba(255,255,255,0.55)' }}>
+            {[premium ? `Б ${recipe.p} · Ж ${recipe.f} · В ${recipe.c}` : '', extra ?? ''].filter(Boolean).join(' · ')}
+          </Text>
+        )}
       </View>
     </Pressable>
   );

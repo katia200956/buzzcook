@@ -130,6 +130,7 @@ export default function Profile() {
 function Shelf({ title, ids, empty }: { title: string; ids: string[]; empty: string }) {
   const k = useScale();
   const t = useTheme();
+  const { premium } = useStore();
   const list = ids.filter(isShown).map(byId).filter(Boolean) as Recipe[];
   return (
     <View style={{ marginTop: 30 * k }}>
@@ -139,7 +140,7 @@ function Shelf({ title, ids, empty }: { title: string; ids: string[]; empty: str
       {list.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 12 * k }}>
           {list.map((r) => (
-            <CoverTile key={r.id} recipe={r} size={130 * k} sub={`${r.total} хв · ${r.kcal} ккал`} />
+            <CoverTile key={r.id} recipe={r} size={130 * k} sub={premium ? `${r.total} хв · ${r.kcal} ккал` : `${r.total} хв`} />
           ))}
         </ScrollView>
       ) : (

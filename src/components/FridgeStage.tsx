@@ -7,16 +7,17 @@ import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
-import { Pantry, RACK_H, RACK_W } from './Pantry';
+import { RACKS, RACK_SPRITE } from './Pantry';
 
-// The open fridge from the "Розробити холодильник" prototype: an empty fridge photo with metal trim,
-// every product its own cut-out layer standing in a slot. Tap a product to set how much is left,
-// remove it, or swap it for one of yours from the catalog; a "+" on a free slot puts a product there.
+// The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
+// The fridge and racks are photos cut out of their studio background, so they stand right on the app
+// background; every product is its own cut-out layer standing in a slot. Tap a product to see how much
+// is left (and its calories with Buzzcook+), remove it or swap it; tap an empty spot to put one there.
 // Demo data, kept on the phone between launches; "повернути як було" resets it.
 
 const W = 880;
 const H = 1168;
-const KEY = 'buzzcook-fridge-stage-v1';
+const KEY = 'buzzcook-fridge-stage-v2';
 const DAY = 864e5;
 const OK = '#4FC27A';
 const LOW = '#F2C14E';
@@ -67,6 +68,60 @@ const SPRITE: Record<string, number> = {
   varenyky: require("../../assets/fridge/sp/varenyky.webp"),
   water: require("../../assets/fridge/sp/water.webp"),
   yogurt: require("../../assets/fridge/sp/yogurt.webp"),
+  ...RACK_SPRITE,
+};
+
+// Clean cut-outs for everywhere outside the fridge picture (the spoil-soon strip, the product card,
+// the picker): no fridge-shelf background around them and no wooden board under the rack products.
+const ICON: Record<string, number> = {
+  ...SPRITE,
+  apples_r: require('../../assets/fridge/ic/apples_r.webp'),
+  baguette: require('../../assets/fridge/ic/baguette.webp'),
+  berries: require('../../assets/fridge/ic/berries.webp'),
+  buckwheat: require('../../assets/fridge/ic/buckwheat.webp'),
+  butter: require('../../assets/fridge/ic/butter.webp'),
+  cans: require('../../assets/fridge/ic/cans.webp'),
+  carrot: require('../../assets/fridge/ic/carrot.webp'),
+  cheese: require('../../assets/fridge/ic/cheese.webp'),
+  chicken: require('../../assets/fridge/ic/chicken.webp'),
+  chocolate: require('../../assets/fridge/ic/chocolate.webp'),
+  coffee: require('../../assets/fridge/ic/coffee.webp'),
+  cookies: require('../../assets/fridge/ic/cookies.webp'),
+  cucumber: require('../../assets/fridge/ic/cucumber.webp'),
+  dill: require('../../assets/fridge/ic/dill.webp'),
+  eggs: require('../../assets/fridge/ic/eggs.webp'),
+  fish: require('../../assets/fridge/ic/fish.webp'),
+  flour: require('../../assets/fridge/ic/flour.webp'),
+  garlic_r: require('../../assets/fridge/ic/garlic_r.webp'),
+  honey: require('../../assets/fridge/ic/honey.webp'),
+  icecream: require('../../assets/fridge/ic/icecream.webp'),
+  kefir: require('../../assets/fridge/ic/kefir.webp'),
+  lemon: require('../../assets/fridge/ic/lemon.webp'),
+  lentils: require('../../assets/fridge/ic/lentils.webp'),
+  milk: require('../../assets/fridge/ic/milk.webp'),
+  mustard: require('../../assets/fridge/ic/mustard.webp'),
+  oats: require('../../assets/fridge/ic/oats.webp'),
+  oil: require('../../assets/fridge/ic/oil.webp'),
+  onion: require('../../assets/fridge/ic/onion.webp'),
+  onion_r: require('../../assets/fridge/ic/onion_r.webp'),
+  pasta: require('../../assets/fridge/ic/pasta.webp'),
+  peas: require('../../assets/fridge/ic/peas.webp'),
+  potato: require('../../assets/fridge/ic/potato.webp'),
+  potato_r: require('../../assets/fridge/ic/potato_r.webp'),
+  rice: require('../../assets/fridge/ic/rice.webp'),
+  ryebread: require('../../assets/fridge/ic/ryebread.webp'),
+  salt: require('../../assets/fridge/ic/salt.webp'),
+  sourcream: require('../../assets/fridge/ic/sourcream.webp'),
+  spaghetti: require('../../assets/fridge/ic/spaghetti.webp'),
+  spices: require('../../assets/fridge/ic/spices.webp'),
+  sugar: require('../../assets/fridge/ic/sugar.webp'),
+  sunoil: require('../../assets/fridge/ic/sunoil.webp'),
+  tea: require('../../assets/fridge/ic/tea.webp'),
+  tomato: require('../../assets/fridge/ic/tomato.webp'),
+  tvorog: require('../../assets/fridge/ic/tvorog.webp'),
+  varenyky: require('../../assets/fridge/ic/varenyky.webp'),
+  walnuts: require('../../assets/fridge/ic/walnuts.webp'),
+  yogurt: require('../../assets/fridge/ic/yogurt.webp'),
 };
 
 type Box = [number, number, number, number];
@@ -82,7 +137,8 @@ const ICETRAY: Box = [423, 909, 114, 96];
 // Three fridges to choose from. The other two are built from the same photo (see assets/fridge),
 // so every product slot is the classic one moved to where that shelf now is.
 export type Model = 'classic' | 'french' | 'side';
-type Spec = { img: number; W: number; H: number; slots: Record<string, Box>; ice?: Box; freezer: (slot: string) => boolean };
+// body: where the fridge itself starts and ends across the photo, so the racks can stand right against it.
+type Spec = { img: number; W: number; H: number; slots: Record<string, Box>; ice?: Box; freezer: (slot: string) => boolean; body: [number, number] };
 const move = (b: Box, dx: number, sx = 1, dy = 0): Box => [dx + b[0] * sx, b[1] + dy, b[2] * sx, b[3]];
 const mirrorDoor = (b: Box): Box => [880 - b[0] - b[2], b[1], b[2], b[3]];
 const frenchSlots: Record<string, Box> = Object.fromEntries(Object.entries(SLOTS).map(([k, b]) => [k, move(b, 228)]));
@@ -100,9 +156,9 @@ for (const [k, b] of Object.entries(SLOTS)) {
 sideSlots.door3 = mirrorDoor(SLOTS.door1);
 sideSlots.door4 = mirrorDoor(SLOTS.door2);
 const MODELS: Record<Model, Spec> = {
-  classic: { img: require('../../assets/fridge/empty.webp'), W, H, slots: SLOTS, ice: ICETRAY, freezer: (s) => SLOTS[s][1] > 720 },
-  french: { img: require('../../assets/fridge/french.webp'), W: 1108, H, slots: frenchSlots, ice: move(ICETRAY, 228), freezer: (s) => frenchSlots[s][1] > 720 },
-  side: { img: require('../../assets/fridge/side.webp'), W: 1226, H, slots: sideSlots, freezer: (s) => sideSlots[s][0] + sideSlots[s][2] / 2 < 606 },
+  classic: { img: require('../../assets/fridge/empty.webp'), W, H, slots: SLOTS, ice: ICETRAY, freezer: (s) => SLOTS[s][1] > 720, body: [78, 841] },
+  french: { img: require('../../assets/fridge/french.webp'), W: 1108, H, slots: frenchSlots, ice: move(ICETRAY, 228), freezer: (s) => frenchSlots[s][1] > 720, body: [38, 1069] },
+  side: { img: require('../../assets/fridge/side.webp'), W: 1226, H, slots: sideSlots, freezer: (s) => sideSlots[s][0] + sideSlots[s][2] / 2 < 606, body: [38, 1187] },
 };
 export const MODEL_NAMES: [Model, string, string][] = [
   ['classic', 'Звичайний', 'холодильник зверху, морозилка знизу'],
@@ -112,50 +168,78 @@ export const MODEL_NAMES: [Model, string, string][] = [
 export const MODEL_IMG: Record<Model, number> = { classic: MODELS.classic.img, french: MODELS.french.img, side: MODELS.side.img };
 const inFreezer = (spec: Spec, slot: string) => !!spec.slots[slot] && spec.freezer(slot);
 
-type Cat = { n: string; s: string; q: number | null; u: string; step: number; d: number };
+// n name, s where it usually lives, q/u/step the usual pack, d typical shelf life in days,
+// kcal per 100 g (100 ml), g grams in one piece / bunch / litre, to show amounts in grams.
+type Cat = { n: string; s: string; q: number | null; u: string; step: number; d: number; kcal: number; g?: number };
+const SHELF = 'полиці';
 const CAT: Record<string, Cat> = {
-  eggs: { n: 'яйця', s: 'молочне й яйця', q: 10, u: 'шт', step: 1, d: 18 },
-  milk: { n: 'молоко', s: 'молочне й яйця', q: 1, u: 'л', step: 0.5, d: 5 },
-  butter: { n: 'вершкове масло', s: 'молочне й яйця', q: 180, u: 'г', step: 20, d: 20 },
-  cheese: { n: 'твердий сир', s: 'молочне й яйця', q: 250, u: 'г', step: 50, d: 12 },
-  chicken: { n: 'куряче філе', s: 'м’ясо й риба', q: 600, u: 'г', step: 100, d: 2 },
-  sourcream: { n: 'сметана', s: 'молочне й яйця', q: 300, u: 'г', step: 50, d: 5 },
-  yogurt: { n: 'грецький йогурт', s: 'молочне й яйця', q: 2, u: 'шт', step: 1, d: 6 },
-  tomato: { n: 'помідори', s: 'овочі й фрукти', q: 3, u: 'шт', step: 1, d: 5 },
-  cucumber: { n: 'огірки', s: 'овочі й фрукти', q: 2, u: 'шт', step: 1, d: 5 },
-  dill: { n: 'кріп', s: 'зелень, соуси, спеції', q: 1, u: 'пучок', step: 1, d: 4 },
-  lemon: { n: 'лимон', s: 'овочі й фрукти', q: 1, u: 'шт', step: 0.5, d: 14 },
-  carrot: { n: 'морква', s: 'овочі й фрукти', q: 500, u: 'г', step: 100, d: 21 },
-  onion: { n: 'цибуля', s: 'овочі й фрукти', q: 4, u: 'шт', step: 1, d: 30 },
-  potato: { n: 'картопля', s: 'овочі й фрукти', q: 1.5, u: 'кг', step: 0.5, d: 30 },
-  oil: { n: 'соняшникова олія', s: 'зелень, соуси, спеції', q: 1, u: 'л', step: 0.25, d: 180 },
-  mustard: { n: 'гірчиця', s: 'зелень, соуси, спеції', q: null, u: '', step: 0, d: 60 },
-  kefir: { n: 'кефір', s: 'молочне й яйця', q: 900, u: 'мл', step: 100, d: 5 },
-  peas: { n: 'зелений горошок', s: 'морозилка', q: 400, u: 'г', step: 100, d: 240 },
-  varenyky: { n: 'вареники з картоплею', s: 'морозилка', q: 12, u: 'шт', step: 2, d: 60 },
-  berries: { n: 'ягідна суміш', s: 'морозилка', q: 300, u: 'г', step: 100, d: 240 },
-  fish: { n: 'філе хека', s: 'морозилка', q: 500, u: 'г', step: 100, d: 90 },
-  icecream: { n: 'пломбір', s: 'морозилка', q: 1, u: 'шт', step: 1, d: 120 },
-  sausage: { n: 'варена ковбаса', s: 'м’ясо й риба', q: 500, u: 'г', step: 100, d: 7 },
-  hotdogs: { n: 'сосиски', s: 'м’ясо й риба', q: 6, u: 'шт', step: 1, d: 10 },
-  tvorog: { n: 'кисломолочний сир', s: 'молочне й яйця', q: 400, u: 'г', step: 100, d: 5 },
-  apples: { n: 'яблука', s: 'овочі й фрукти', q: 4, u: 'шт', step: 1, d: 21 },
-  bananas: { n: 'банани', s: 'овочі й фрукти', q: 5, u: 'шт', step: 1, d: 5 },
-  beets: { n: 'буряк', s: 'овочі й фрукти', q: 3, u: 'шт', step: 1, d: 30 },
-  cabbage: { n: 'капуста', s: 'овочі й фрукти', q: 1, u: 'шт', step: 1, d: 30 },
-  pepper: { n: 'болгарський перець', s: 'овочі й фрукти', q: 2, u: 'шт', step: 1, d: 7 },
-  garlic: { n: 'часник', s: 'зелень, соуси, спеції', q: 1, u: 'головка', step: 1, d: 60 },
-  mushrooms: { n: 'печериці', s: 'овочі й фрукти', q: 300, u: 'г', step: 100, d: 4 },
-  mayo: { n: 'майонез', s: 'зелень, соуси, спеції', q: 300, u: 'г', step: 50, d: 30 },
-  ketchup: { n: 'кетчуп', s: 'зелень, соуси, спеції', q: 350, u: 'г', step: 50, d: 60 },
-  mince: { n: 'фарш', s: 'м’ясо й риба', q: 500, u: 'г', step: 100, d: 2 },
-  ham: { n: 'шинка', s: 'м’ясо й риба', q: 200, u: 'г', step: 50, d: 5 },
-  juice: { n: 'апельсиновий сік', s: 'інше', q: 1, u: 'л', step: 0.5, d: 7 },
-  pelmeni: { n: 'пельмені', s: 'морозилка', q: 800, u: 'г', step: 100, d: 90 },
-  avocado: { n: 'авокадо', s: 'овочі й фрукти', q: 2, u: 'шт', step: 1, d: 4 },
-  broccoli: { n: 'броколі', s: 'овочі й фрукти', q: 400, u: 'г', step: 100, d: 6 },
-  greenonion: { n: 'зелена цибуля', s: 'зелень, соуси, спеції', q: 1, u: 'пучок', step: 1, d: 5 },
-  water: { n: 'вода', s: 'інше', q: 1.5, u: 'л', step: 0.5, d: 180 },
+  eggs: { n: 'яйця', s: 'молочне й яйця', q: 10, u: 'шт', step: 1, d: 18, kcal: 155, g: 55 },
+  milk: { n: 'молоко', s: 'молочне й яйця', q: 1, u: 'л', step: 0.5, d: 5, kcal: 52, g: 1030 },
+  butter: { n: 'вершкове масло', s: 'молочне й яйця', q: 180, u: 'г', step: 20, d: 20, kcal: 717 },
+  cheese: { n: 'твердий сир', s: 'молочне й яйця', q: 250, u: 'г', step: 50, d: 12, kcal: 356 },
+  chicken: { n: 'куряче філе', s: 'м’ясо й риба', q: 600, u: 'г', step: 100, d: 2, kcal: 110 },
+  sourcream: { n: 'сметана', s: 'молочне й яйця', q: 300, u: 'г', step: 50, d: 5, kcal: 158 },
+  yogurt: { n: 'грецький йогурт', s: 'молочне й яйця', q: 2, u: 'шт', step: 1, d: 6, kcal: 97, g: 140 },
+  tomato: { n: 'помідори', s: 'овочі й фрукти', q: 3, u: 'шт', step: 1, d: 5, kcal: 18, g: 120 },
+  cucumber: { n: 'огірки', s: 'овочі й фрукти', q: 2, u: 'шт', step: 1, d: 5, kcal: 15, g: 120 },
+  dill: { n: 'кріп', s: 'зелень, соуси, спеції', q: 1, u: 'пучок', step: 1, d: 4, kcal: 43, g: 50 },
+  lemon: { n: 'лимон', s: 'овочі й фрукти', q: 1, u: 'шт', step: 0.5, d: 14, kcal: 29, g: 120 },
+  carrot: { n: 'морква', s: 'овочі й фрукти', q: 500, u: 'г', step: 100, d: 21, kcal: 41 },
+  onion: { n: 'цибуля', s: 'овочі й фрукти', q: 4, u: 'шт', step: 1, d: 30, kcal: 40, g: 80 },
+  potato: { n: 'картопля', s: 'овочі й фрукти', q: 1.5, u: 'кг', step: 0.5, d: 30, kcal: 77 },
+  oil: { n: 'соняшникова олія', s: 'зелень, соуси, спеції', q: 1, u: 'л', step: 0.25, d: 180, kcal: 884, g: 920 },
+  mustard: { n: 'гірчиця', s: 'зелень, соуси, спеції', q: null, u: '', step: 0, d: 60, kcal: 66 },
+  kefir: { n: 'кефір', s: 'молочне й яйця', q: 900, u: 'мл', step: 100, d: 5, kcal: 51 },
+  peas: { n: 'зелений горошок', s: 'морозилка', q: 400, u: 'г', step: 100, d: 240, kcal: 81 },
+  varenyky: { n: 'вареники з картоплею', s: 'морозилка', q: 12, u: 'шт', step: 2, d: 60, kcal: 200, g: 30 },
+  berries: { n: 'ягідна суміш', s: 'морозилка', q: 300, u: 'г', step: 100, d: 240, kcal: 50 },
+  fish: { n: 'філе хека', s: 'морозилка', q: 500, u: 'г', step: 100, d: 90, kcal: 86 },
+  icecream: { n: 'пломбір', s: 'морозилка', q: 1, u: 'шт', step: 1, d: 120, kcal: 230, g: 80 },
+  sausage: { n: 'варена ковбаса', s: 'м’ясо й риба', q: 500, u: 'г', step: 100, d: 7, kcal: 257 },
+  hotdogs: { n: 'сосиски', s: 'м’ясо й риба', q: 6, u: 'шт', step: 1, d: 10, kcal: 266, g: 50 },
+  tvorog: { n: 'кисломолочний сир', s: 'молочне й яйця', q: 400, u: 'г', step: 100, d: 5, kcal: 121 },
+  apples: { n: 'яблука', s: 'овочі й фрукти', q: 4, u: 'шт', step: 1, d: 21, kcal: 52, g: 180 },
+  bananas: { n: 'банани', s: 'овочі й фрукти', q: 5, u: 'шт', step: 1, d: 5, kcal: 89, g: 120 },
+  beets: { n: 'буряк', s: 'овочі й фрукти', q: 3, u: 'шт', step: 1, d: 30, kcal: 43, g: 200 },
+  cabbage: { n: 'капуста', s: 'овочі й фрукти', q: 1, u: 'шт', step: 1, d: 30, kcal: 25, g: 1500 },
+  pepper: { n: 'болгарський перець', s: 'овочі й фрукти', q: 2, u: 'шт', step: 1, d: 7, kcal: 26, g: 150 },
+  garlic: { n: 'часник', s: 'зелень, соуси, спеції', q: 1, u: 'головка', step: 1, d: 60, kcal: 149, g: 50 },
+  mushrooms: { n: 'печериці', s: 'овочі й фрукти', q: 300, u: 'г', step: 100, d: 4, kcal: 22 },
+  mayo: { n: 'майонез', s: 'зелень, соуси, спеції', q: 300, u: 'г', step: 50, d: 30, kcal: 680 },
+  ketchup: { n: 'кетчуп', s: 'зелень, соуси, спеції', q: 350, u: 'г', step: 50, d: 60, kcal: 100 },
+  mince: { n: 'фарш', s: 'м’ясо й риба', q: 500, u: 'г', step: 100, d: 2, kcal: 263 },
+  ham: { n: 'шинка', s: 'м’ясо й риба', q: 200, u: 'г', step: 50, d: 5, kcal: 145 },
+  juice: { n: 'апельсиновий сік', s: 'інше', q: 1, u: 'л', step: 0.5, d: 7, kcal: 45, g: 1000 },
+  pelmeni: { n: 'пельмені', s: 'морозилка', q: 800, u: 'г', step: 100, d: 90, kcal: 275 },
+  avocado: { n: 'авокадо', s: 'овочі й фрукти', q: 2, u: 'шт', step: 1, d: 4, kcal: 160, g: 200 },
+  broccoli: { n: 'броколі', s: 'овочі й фрукти', q: 400, u: 'г', step: 100, d: 6, kcal: 34 },
+  greenonion: { n: 'зелена цибуля', s: 'зелень, соуси, спеції', q: 1, u: 'пучок', step: 1, d: 5, kcal: 32, g: 50 },
+  water: { n: 'вода', s: 'інше', q: 1.5, u: 'л', step: 0.5, d: 180, kcal: 0, g: 1000 },
+  // On the racks.
+  pasta: { n: 'макарони пене', s: SHELF, q: 500, u: 'г', step: 100, d: 365, kcal: 350 },
+  rice: { n: 'рис', s: SHELF, q: 900, u: 'г', step: 100, d: 365, kcal: 344 },
+  buckwheat: { n: 'гречка', s: SHELF, q: 900, u: 'г', step: 100, d: 365, kcal: 330 },
+  oats: { n: 'вівсяні пластівці', s: SHELF, q: 500, u: 'г', step: 100, d: 180, kcal: 366 },
+  lentils: { n: 'червона сочевиця', s: SHELF, q: 500, u: 'г', step: 100, d: 365, kcal: 330 },
+  flour: { n: 'борошно', s: SHELF, q: 1000, u: 'г', step: 100, d: 180, kcal: 364 },
+  ryebread: { n: 'житній хліб', s: SHELF, q: 1, u: 'шт', step: 0.5, d: 5, kcal: 210, g: 700 },
+  baguette: { n: 'багет', s: SHELF, q: 1, u: 'шт', step: 0.5, d: 2, kcal: 262, g: 250 },
+  spaghetti: { n: 'спагеті', s: SHELF, q: 500, u: 'г', step: 100, d: 365, kcal: 350 },
+  potato_r: { n: 'картопля в кошику', s: SHELF, q: 2, u: 'кг', step: 0.5, d: 30, kcal: 77 },
+  onion_r: { n: 'цибуля в кошику', s: SHELF, q: 6, u: 'шт', step: 1, d: 30, kcal: 40, g: 80 },
+  garlic_r: { n: 'часник', s: SHELF, q: 2, u: 'головка', step: 1, d: 60, kcal: 149, g: 50 },
+  coffee: { n: 'кава в зернах', s: SHELF, q: 250, u: 'г', step: 50, d: 180, kcal: 2 },
+  tea: { n: 'чорний чай', s: SHELF, q: 100, u: 'г', step: 25, d: 365, kcal: 1 },
+  honey: { n: 'мед', s: SHELF, q: 400, u: 'г', step: 50, d: 365, kcal: 304 },
+  sugar: { n: 'цукор', s: SHELF, q: 1000, u: 'г', step: 100, d: 730, kcal: 398 },
+  spices: { n: 'спеції', s: SHELF, q: 4, u: 'шт', step: 1, d: 365, kcal: 280, g: 40 },
+  salt: { n: 'сіль', s: SHELF, q: 1000, u: 'г', step: 100, d: 1000, kcal: 0 },
+  cookies: { n: 'печиво', s: SHELF, q: 300, u: 'г', step: 50, d: 60, kcal: 450 },
+  chocolate: { n: 'чорний шоколад', s: SHELF, q: 2, u: 'шт', step: 1, d: 180, kcal: 540, g: 90 },
+  walnuts: { n: 'волоські горіхи', s: SHELF, q: 200, u: 'г', step: 50, d: 90, kcal: 654 },
+  cans: { n: 'консерви', s: SHELF, q: 3, u: 'шт', step: 1, d: 730, kcal: 200, g: 240 },
+  sunoil: { n: 'нерафінована олія', s: SHELF, q: 1, u: 'л', step: 0.25, d: 180, kcal: 884, g: 920 },
+  apples_r: { n: 'яблука в кошику', s: SHELF, q: 6, u: 'шт', step: 1, d: 21, kcal: 52, g: 180 },
 };
 // Natural size of the catalog cut-outs, to scale them into someone else's slot.
 const SIZE: Record<string, [number, number]> = {
@@ -163,26 +247,38 @@ const SIZE: Record<string, [number, number]> = {
   pepper: [169, 188], garlic: [131, 154], mushrooms: [176, 160], mayo: [101, 223], ketchup: [98, 219], mince: [175, 155], ham: [175, 159],
   juice: [106, 230], pelmeni: [174, 197], avocado: [158, 146], broccoli: [166, 192], greenonion: [171, 227], water: [85, 233],
 };
-const sizeOf = (key: string): [number, number] => SIZE[key] ?? (SLOTS[key] ? [SLOTS[key][2], SLOTS[key][3]] : [150, 150]);
+const rackBox = (key: string) => RACKS.L.slots[`L:${key}`] ?? RACKS.R.slots[`R:${key}`];
+const sizeOf = (key: string): [number, number] => {
+  const b = SLOTS[key] ?? rackBox(key);
+  return SIZE[key] ?? (b ? [b[2], b[3]] : [150, 150]);
+};
 
 type St = 'ok' | 'low' | 'none';
 type Item = { id: number; slot: string; key: string; st: St; q: number | null; exp: number; manual?: boolean };
 const COLOR: Record<St, string> = { ok: OK, low: LOW, none: NONE };
 const ST: Record<St, string> = { ok: 'є', low: 'мало', none: 'немає' };
 
+// [slot, status, amount, days left]; the slot names the product that stands there.
 const START: [string, St, number | null, number][] = [
   ['eggs', 'ok', 10, 18], ['milk', 'low', 0.25, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 250, 12], ['chicken', 'ok', 600, 1],
   ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 3, 2], ['cucumber', 'ok', 2, 5], ['dill', 'low', 1, 3],
   ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 500, 21], ['onion', 'ok', 4, 30], ['potato', 'ok', 1.5, 30], ['oil', 'low', 0.25, 180],
   ['mustard', 'ok', null, 60], ['kefir', 'ok', 900, 5], ['peas', 'ok', 400, 240], ['varenyky', 'low', 6, 60], ['berries', 'ok', 300, 240],
   ['fish', 'ok', 500, 90], ['icecream', 'ok', 1, 120],
+  ['L:pasta', 'ok', 500, 300], ['L:rice', 'low', 200, 300], ['L:buckwheat', 'ok', 900, 300], ['L:oats', 'ok', 400, 150], ['L:lentils', 'ok', 500, 300],
+  ['L:flour', 'low', 200, 120], ['L:ryebread', 'ok', 1, 3], ['L:baguette', 'ok', 0.5, 1], ['L:spaghetti', 'ok', 500, 300], ['L:potato_r', 'ok', 2, 25],
+  ['L:onion_r', 'ok', 6, 28], ['L:garlic_r', 'ok', 2, 50],
+  ['R:coffee', 'low', 50, 120], ['R:tea', 'ok', 100, 300], ['R:honey', 'ok', 400, 300], ['R:sugar', 'ok', 1000, 600], ['R:spices', 'ok', 4, 300],
+  ['R:salt', 'ok', 1000, 900], ['R:cookies', 'ok', 300, 40], ['R:chocolate', 'ok', 2, 150], ['R:walnuts', 'ok', 200, 80], ['R:cans', 'ok', 3, 600],
+  ['R:sunoil', 'ok', 1, 150], ['R:apples_r', 'ok', 6, 14],
 ];
 const today = () => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 };
-const startItems = (): Item[] => START.map(([key, st, q, d], i) => ({ id: i + 1, slot: key, key, st, q, exp: today() + d * DAY }));
+const keyOf = (slot: string) => (slot[1] === ':' ? slot.slice(2) : slot);
+const startItems = (): Item[] => START.map(([slot, st, q, d], i) => ({ id: i + 1, slot, key: keyOf(slot), st, q, exp: today() + d * DAY }));
 
 const daysLeft = (it: Item) => Math.round((it.exp - today()) / DAY);
 const soon = (it: Item) => it.st !== 'none' && daysLeft(it) <= 2;
@@ -190,13 +286,28 @@ const expText = (it: Item) => {
   const d = daysLeft(it);
   return d < 0 ? 'прострочено' : d === 0 ? 'сьогодні останній день' : d === 1 ? 'до завтра' : d <= 4 ? `ще ${d} дні` : d >= 60 ? `ще ~${Math.round(d / 30)} міс.` : `ще ${d} дн.`;
 };
-const fmt = (it: Item) => (it.q == null ? 'є' : `${String(it.q).replace('.', ',')} ${CAT[it.key].u}`);
+const num = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
+const fmt = (it: Item) => (it.q == null ? 'є' : `${num(it.q)} ${CAT[it.key].u}`);
+// The amount in grams (millilitres for drinks), or null when there is no amount to count.
+const gramsOf = (it: Item) => {
+  const c = CAT[it.key];
+  if (it.q == null) return null;
+  if (c.u === 'г' || c.u === 'мл') return it.q;
+  if (c.u === 'кг') return it.q * 1000;
+  return c.g ? it.q * c.g : null;
+};
 const buzz = () => Haptics.selectionAsync().catch(() => {});
 
-// Where a product stands on the photo: its own slot fits exactly, anything else is scaled in, standing on the shelf.
-function boxOf(spec: Spec, it: Item): Box {
-  const r = spec.slots[it.slot];
-  if (it.key === it.slot && r[2] === SLOTS[it.slot]?.[2]) return r;
+// Which picture a slot belongs to: a rack ("L:..", "R:..") or the fridge.
+type Unit = 'L' | 'F' | 'R';
+const unitOf = (slot: string): Unit => (slot.startsWith('L:') ? 'L' : slot.startsWith('R:') ? 'R' : 'F');
+const placeOf = (spec: Spec, slot: string) => (unitOf(slot) !== 'F' ? 'полиця' : inFreezer(spec, slot) ? 'морозилка' : 'холодильник');
+
+// Where a product stands on its picture: its own slot fits exactly, anything else is scaled in, standing on the shelf.
+function boxOf(slots: Record<string, Box>, it: Item): Box {
+  const r = slots[it.slot];
+  const own = it.key === keyOf(it.slot);
+  if (own && (unitOf(it.slot) !== 'F' || r[2] === SLOTS[it.slot]?.[2])) return r;
   const [cw, ch] = sizeOf(it.key);
   const s = Math.min((r[2] * 1.1) / cw, (r[3] * 1.15) / ch);
   const w = cw * s;
@@ -226,9 +337,13 @@ export function FridgeStage() {
     if (ready) AsyncStorage.setItem(KEY, JSON.stringify(items)).catch(() => {});
   }, [items, ready]);
 
-  const have = items.filter((it) => it.st !== 'none' && spec.slots[it.slot]);
-  const freeSlots = Object.keys(spec.slots).filter((s) => !items.some((it) => it.slot === s && it.st !== 'none'));
-  const late = have.filter(soon);
+  const slotsOf = (u: Unit) => (u === 'F' ? spec.slots : RACKS[u].slots);
+  const exists = (slot: string) => !!slotsOf(unitOf(slot))[slot];
+  const have = items.filter((it) => it.st !== 'none' && exists(it.slot));
+  const taken = (slot: string) => items.some((it) => it.slot === slot && it.st !== 'none');
+  const freeSlots = [...Object.keys(spec.slots), ...Object.keys(RACKS.L.slots), ...Object.keys(RACKS.R.slots)].filter((s) => !taken(s));
+  const late = have.filter(soon).sort((a, b) => a.exp - b.exp);
+  const all = [...have].sort((a, b) => CAT[a.key].n.localeCompare(CAT[b.key].n, 'uk'));
   const current = items.find((it) => it.id === open) ?? null;
   const patch = (id: number, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const remove = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
@@ -237,24 +352,77 @@ export function FridgeStage() {
     setItems((xs) => [...xs.filter((x) => !(x.slot === slot && x.st === 'none')), { id: Date.now(), slot, key, st: 'ok', q: c.q, exp: today() + c.d * DAY }]);
   };
 
-  const scale = width / spec.W;
-  const fridgeH = (width * spec.H) / spec.W;
-  const rackW = (fridgeH * RACK_W) / RACK_H;
+  // The fridge body fills the screen minus a strip on each side where the racks peek in; the racks
+  // stand right against it (4 pt apart) and come into view with a sideways swipe. All three pictures
+  // are 1168 tall, so they share one scale.
+  const peek = 26 * k;
+  const gap = 2 * k;
+  const [bx0, bx1] = spec.body;
+  const sc = width > 0 ? (width - 2 * peek) / (bx1 - bx0) : 0;
+  const stageH = spec.H * sc;
+  const scrollTo = RACKS.L.W * sc + gap - peek;
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const centred = useRef(false);
   useEffect(() => {
     centred.current = false;
-    pager.current?.scrollTo({ x: rackW + 10 * k, animated: false });
-  }, [fridgeModel, rackW, k]);
-  const at = (b: Box) => ({ position: 'absolute' as const, left: b[0] * scale, top: b[1] * scale, width: b[2] * scale, height: b[3] * scale });
+    pager.current?.scrollTo({ x: scrollTo, animated: false });
+  }, [fridgeModel, scrollTo]);
+  const at = (b: Box) => ({ position: 'absolute' as const, left: b[0] * sc, top: b[1] * sc, width: b[2] * sc, height: b[3] * sc });
+
+  // One picture (a rack or the fridge) with its products and invisible tap areas on the free spots.
+  const unit = (u: Unit, img: number, W: number, extra?: object) => {
+    const slots = slotsOf(u);
+    const mine = have.filter((it) => unitOf(it.slot) === u);
+    return (
+      <View key={u} pointerEvents="box-none" style={[{ width: W * sc, height: stageH }, extra]}>
+        <Image source={img} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: W * sc, height: stageH }} contentFit="contain" accessibilityLabel={u === 'F' ? 'Відкритий холодильник' : 'Полиці з продуктами'} />
+        {u === 'F' && spec.ice && <Image source={SPRITE.icetray} pointerEvents="none" style={at(spec.ice)} contentFit="contain" />}
+        {Object.keys(slots)
+          .filter((s) => !taken(s))
+          .map((s) => (
+            <Pressable key={`s${s}`} onPress={() => (buzz(), setPicker(s))} accessibilityRole="button" accessibilityLabel="поставити сюди продукт" style={at(slots[s])} />
+          ))}
+        {mine.map((it) => {
+          const b = boxOf(slots, it);
+          return (
+            <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
+              <Image source={SPRITE[it.key]} style={{ width: '100%', height: '100%' }} contentFit="contain" contentPosition="bottom" />
+            </Pressable>
+          );
+        })}
+        {mine.map((it) => {
+          const b = boxOf(slots, it);
+          const d = 11 * k;
+          return (
+            <View
+              key={`p${it.id}`}
+              pointerEvents="none"
+              style={{ position: 'absolute', left: (b[0] + b[2] / 2) * sc - d / 2, top: (b[1] + b[3] * 0.45) * sc - d / 2, width: d, height: d, borderRadius: d, backgroundColor: COLOR[it.st], borderWidth: 2, borderColor: '#fff', ...(soon(it) ? { shadowColor: LOW, shadowOpacity: 1, shadowRadius: 6 } : null) }}
+            />
+          );
+        })}
+      </View>
+    );
+  };
 
   return (
     <View style={{ marginTop: 16 * k }}>
+      {late.length > 0 && (
+        <View style={{ marginBottom: 12 * k }}>
+          <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
+            {late.map((it) => (
+              <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 78 * k, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.6 : 1 })}>
+                <Image source={ICON[it.key]} style={{ width: 64 * k, height: 56 * k }} contentFit="contain" />
+                <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      )}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={[txt, { opacity: 0.7 }]}>
-          {have.length} на полицях{late.length ? ` · ` : ''}
-          {late.length ? <Text style={{ color: LOW }}>{late.length} скоро зіпсу{late.length === 1 ? 'ється' : 'ються'}</Text> : null}
-        </Text>
+        <Text style={[txt, { opacity: 0.7 }]}>{have.length} продуктів удома</Text>
         <Pressable onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
           <Text style={[txt, { fontSize: 13 * k }]}>+ Свій продукт</Text>
         </Pressable>
@@ -268,74 +436,49 @@ export function FridgeStage() {
         ))}
       </View>
 
-      {/* The fridge between two pantry racks; swipe sideways to see the racks. */}
+      {/* Rack, fridge, rack, side by side; the fridge photo's empty margins tuck under the racks. */}
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%', marginTop: 10 * k }} />
       {width > 0 && (
-      <ScrollView
-        horizontal
-        ref={pager}
-        showsHorizontalScrollIndicator={false}
-        style={{ marginHorizontal: -20 * k }}
-        contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 10 * k }}
-        onContentSizeChange={() => {
-          if (!centred.current) {
-            centred.current = true;
-            pager.current?.scrollTo({ x: rackW + 10 * k, animated: false });
-          }
-        }}
-      >
-      <Pantry side="left" height={fridgeH} />
-      <View style={{ width, height: fridgeH, borderRadius: 18 * k, overflow: 'hidden', backgroundColor: '#1f1f1f' }}>
-        {width > 0 && (
-          <>
-            <Image source={spec.img} style={{ position: 'absolute', left: 0, top: 0, width, height: fridgeH }} contentFit="cover" accessibilityLabel="Відкритий холодильник з металевою окантовкою" />
-            {spec.ice && <Image source={SPRITE.icetray} style={at(spec.ice)} contentFit="contain" />}
-            {have.map((it) => {
-              const b = boxOf(spec, it);
-              return (
-                <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
-                  <Image source={SPRITE[it.key]} style={{ width: '100%', height: '100%' }} contentFit="contain" contentPosition="bottom" />
-                </Pressable>
-              );
-            })}
-            {have.map((it) => {
-              const b = boxOf(spec, it);
-              const d = 12 * k;
-              return (
-                <View
-                  key={`p${it.id}`}
-                  pointerEvents="none"
-                  style={{ position: 'absolute', left: (b[0] + b[2] / 2) * scale - d / 2, top: (b[1] + b[3] * 0.45) * scale - d / 2, width: d, height: d, borderRadius: d, backgroundColor: COLOR[it.st], borderWidth: 2, borderColor: '#fff', ...(soon(it) ? { shadowColor: LOW, shadowOpacity: 1, shadowRadius: 6 } : null) }}
-                />
-              );
-            })}
-            {freeSlots.map((s) => {
-              const r = spec.slots[s];
-              const d = 30 * k;
-              return (
-                <Pressable
-                  key={`s${s}`}
-                  onPress={() => (buzz(), setPicker(s))}
-                  accessibilityRole="button"
-                  accessibilityLabel="поставити свій продукт сюди"
-                  style={{ position: 'absolute', left: (r[0] + r[2] / 2) * scale - d / 2, top: (r[1] + r[3] / 2) * scale - d / 2, width: d, height: d, borderRadius: d, borderWidth: 2, borderStyle: 'dashed', borderColor: '#8d8d8b', backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: '#3a3a3c', lineHeight: 15.8 * k }}>+</Text>
-                </Pressable>
-              );
-            })}
-          </>
-        )}
-      </View>
-      <Pantry side="right" height={fridgeH} />
-      </ScrollView>
+        <ScrollView
+          horizontal
+          ref={pager}
+          showsHorizontalScrollIndicator={false}
+          style={{ marginHorizontal: -20 * k }}
+          contentContainerStyle={{ paddingHorizontal: 20 * k, alignItems: 'flex-start' }}
+          onContentSizeChange={() => {
+            if (!centred.current) {
+              centred.current = true;
+              pager.current?.scrollTo({ x: scrollTo, animated: false });
+            }
+          }}
+        >
+          {unit('L', RACKS.L.img, RACKS.L.W)}
+          {unit('F', spec.img, spec.W, { marginLeft: gap - bx0 * sc, marginRight: gap - (spec.W - bx1) * sc })}
+          {unit('R', RACKS.R.img, RACKS.R.W)}
+        </ScrollView>
       )}
       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
-        торкнись продукту: скільки лишилось, прибрати або замінити на свій. «+» ставить продукт на вільне місце. Гортай убік: там полиці з крупами й хлібом.
+        торкнись продукту: скільки лишилось, прибрати або замінити. Торкнись порожнього місця, щоб поставити туди продукт. Гортай убік: там полиці.
       </Text>
       <Pressable onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
         <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>повернути як було</Text>
       </Pressable>
+
+      <View style={{ marginTop: 18 * k }}>
+        <Text style={[txt, { opacity: 0.6, marginBottom: 4 * k }]}>Усі продукти · {all.length}</Text>
+        {all.map((it) => (
+          <Pressable
+            key={it.id}
+            onPress={() => (buzz(), setOpen(it.id))}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: 'rgba(127,127,127,0.2)', opacity: pressed ? 0.5 : 1 })}
+          >
+            <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: COLOR[it.st] }} />
+            <Text style={[txt, { flex: 1 }]}>{CAT[it.key].n}</Text>
+            <Text style={[txt, { opacity: 0.6 }, soon(it) && { color: LOW, opacity: 1 }]}>{soon(it) ? expText(it) : fmt(it)}</Text>
+          </Pressable>
+        ))}
+      </View>
 
       <ItemSheet
         spec={spec}
@@ -380,17 +523,15 @@ function Btn({ label, onPress, main, danger }: { label: string; onPress: () => v
   );
 }
 
-function Tile({ k: key, size, ring }: { k: string; size: number; ring?: string }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.27, backgroundColor: '#F1F1EF', padding: size * 0.11, borderWidth: ring ? 2 : 0, borderColor: ring }}>
-      <Image source={SPRITE[key]} style={{ width: '100%', height: '100%' }} contentFit="contain" />
-    </View>
-  );
+// The product itself, cut out, with no tile behind it.
+function Cutout({ k: key, size }: { k: string; size: number }) {
+  return <Image source={ICON[key]} style={{ width: size, height: size }} contentFit="contain" />;
 }
 
 function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: Spec; item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {
   const k = useScale();
   const t = useTheme();
+  const { premium, showPaywall } = useStore();
   const [last, setLast] = useState<Item | null>(item);
   // Keep the last item while the sheet slides away, so it does not go blank mid-animation.
   if (item && item !== last) setLast(item);
@@ -398,6 +539,9 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
   if (!it) return null;
   const c = CAT[it.key];
+  const grams = gramsOf(it);
+  const liquid = c.u === 'л' || c.u === 'мл';
+  const kcal = grams == null ? null : Math.round((grams * c.kcal) / 100);
   const step = (dir: number) => {
     if (it.q == null) return;
     const q = Math.max(0, Math.round((it.q + dir * c.step) * 100) / 100);
@@ -405,14 +549,34 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
     onPatch(q === 0 ? { q, st: 'none' } : { q });
   };
   const shift = (days: number) => onPatch({ exp: it.exp + days * DAY, manual: true });
+  const line = { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const };
   return (
     <Sheet open={!!item} onClose={onClose}>
       <View style={{ gap: 14 * k }}>
-        <View style={{ flexDirection: 'row', gap: 14 * k, alignItems: 'center' }}>
-          <Tile k={it.key} size={60 * k} ring={COLOR[it.st]} />
-          <View>
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{c.n}</Text>
-            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{inFreezer(spec, it.slot) ? 'морозилка' : c.s}</Text>
+        <View style={{ flexDirection: 'row', gap: 16 * k, alignItems: 'center' }}>
+          <Cutout k={it.key} size={110 * k} />
+          <View style={{ flex: 1, gap: 4 * k }}>
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 20.2 * k, lineHeight: 23 * k }]}>{c.n}</Text>
+            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{placeOf(spec, it.slot)}</Text>
+            {it.st !== 'none' && <Text style={[txt, { fontSize: 12.2 * k }, soon(it) ? { color: LOW } : { opacity: 0.6 }]}>{expText(it)}</Text>}
+          </View>
+        </View>
+        <View style={{ gap: 8 * k, paddingVertical: 4 * k, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(127,127,127,0.25)' }}>
+          <View style={[line, { marginTop: 6 * k }]}>
+            <Text style={[txt, { opacity: 0.6 }]}>у тебе</Text>
+            <Text style={[txt, { fontFamily: fontMedium }]}>
+              {it.st === 'none' ? 'закінчилось' : grams == null ? fmt(it) : c.u === 'г' || c.u === 'мл' ? fmt(it) : `${fmt(it)} · ≈${Math.round(grams)} ${liquid ? 'мл' : 'г'}`}
+            </Text>
+          </View>
+          <View style={[line, { marginBottom: 6 * k }]}>
+            <Text style={[txt, { opacity: 0.6 }]}>калорії</Text>
+            {premium ? (
+              <Text style={[txt, { fontFamily: fontMedium }]}>{kcal == null || it.st === 'none' ? `${c.kcal} ккал на 100 ${liquid ? 'мл' : 'г'}` : `${kcal} ккал · ${c.kcal} на 100 ${liquid ? 'мл' : 'г'}`}</Text>
+            ) : (
+              <Pressable onPress={() => (onClose(), setTimeout(() => showPaywall(true), 300))} accessibilityRole="button">
+                <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>у Buzzcook+ →</Text>
+              </Pressable>
+            )}
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
@@ -430,7 +594,7 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
           ))}
         </View>
         {it.q != null && it.st !== 'none' && (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={line}>
             <Text style={[txt, { opacity: 0.6 }]}>скільки</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
               <Round label="−" onPress={() => step(-1)} />
@@ -440,7 +604,7 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
           </View>
         )}
         {it.st !== 'none' && (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={line}>
             <Text style={[txt, { opacity: 0.6 }]}>термін</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
               <Round label="−" onPress={() => shift(-1)} />
@@ -477,13 +641,13 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
   const t = useTheme();
   const [q, setQ] = useState('');
   const target = slot === '' ? freeSlots[0] : slot;
-  const freezer = target ? inFreezer(spec, target) : false;
+  const where = target ? placeOf(spec, target) : 'холодильник';
+  // Show first what usually lives where the spot is: freezer food for the freezer, pantry food for the racks.
+  const fits = (key: string) => (where === 'морозилка' ? CAT[key].s === 'морозилка' : where === 'полиця' ? CAT[key].s === SHELF : CAT[key].s !== 'морозилка' && CAT[key].s !== SHELF);
   const keys = useMemo(
-    () =>
-      Object.keys(CAT)
-        .filter((x) => !taken.includes(x))
-        .sort((a, b) => Number((CAT[b].s === 'морозилка') === freezer) - Number((CAT[a].s === 'морозилка') === freezer) || CAT[a].n.localeCompare(CAT[b].n, 'uk')),
-    [taken, freezer],
+    () => Object.keys(CAT).filter((x) => !taken.includes(x)).sort((a, b) => Number(fits(b)) - Number(fits(a)) || CAT[a].n.localeCompare(CAT[b].n, 'uk')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [taken, where],
   );
   const shown = keys.filter((x) => !q.trim() || CAT[x].n.includes(q.trim().toLowerCase()));
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
@@ -493,13 +657,13 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
       {!target ? (
         <View style={{ gap: 12 * k }}>
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>Немає вільного місця</Text>
-          <Text style={[txt, { opacity: 0.6 }]}>прибери або заміни якийсь продукт, і на його місці з’явиться «+».</Text>
+          <Text style={[txt, { opacity: 0.6 }]}>прибери або заміни якийсь продукт, і його місце звільниться.</Text>
           <Btn label="зрозуміло" main onPress={onClose} />
         </View>
       ) : (
         <View style={{ gap: 12 * k }}>
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>Що в тебе є?</Text>
-          <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{freezer ? 'місце в морозилці' : 'місце в холодильнику'} · вибери продукт, і він стане сюди з типовим терміном</Text>
+          <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{where === 'полиця' ? 'місце на полиці' : `місце в ${where === 'морозилка' ? 'морозилці' : 'холодильнику'}`} · вибери продукт, і він стане сюди з типовим терміном</Text>
           <TextInput
             value={q}
             onChangeText={setQ}
@@ -512,7 +676,7 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 * k }}>
               {shown.map((x) => (
                 <Pressable key={x} onPress={() => (buzz(), setQ(''), onPick(target, x))} accessibilityRole="button" style={({ pressed }) => ({ width: tile, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.5 : 1 })}>
-                  <Tile k={x} size={tile} />
+                  <Cutout k={x} size={tile} />
                   <Text numberOfLines={2} style={[txt, { fontSize: 10.8 * k, lineHeight: 11.5 * k, textAlign: 'center' }]}>{CAT[x].n}</Text>
                 </Pressable>
               ))}

@@ -1,85 +1,63 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
-import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { fontMedium } from '../theme';
-import { useScale } from './scale';
+// The two pantry racks that stand right beside the fridge: black steel frame, light oak shelves and
+// real product photos (jars of pasta and grains, bread, baskets of potatoes; coffee, honey, spices,
+// sweets, tins). Each rack picture is cut out of its studio background, and every product is its own
+// cut-out layer standing in a slot, exactly like the products inside the fridge.
+// Both pictures are 1168 tall, the same as the fridge photos, so one scale fits all three.
 
-// A pantry rack beside the fridge: black steel uprights, light board shelves, and what does not
-// go in the fridge (bread, grains, pasta, tea, tins...). Tap an item to switch є → мало → немає.
-export const RACK_W = 420;
-export const RACK_H = 1168;
-const RACK = require('../../assets/fridge/rack.webp');
-const SHELVES = [390, 630, 870, 1090]; // shelf tops in the rack picture, items stand on them
+type Box = [number, number, number, number];
+export type Rack = { img: number; W: number; H: number; slots: Record<string, Box> };
 
-type Thing = { id: string; e: string; n: string };
-const LEFT: Thing[][] = [
-  [{ id: 'bread', e: '🍞', n: 'хліб' }, { id: 'baguette', e: '🥖', n: 'багет' }, { id: 'crackers', e: '🥨', n: 'сухарі' }],
-  [{ id: 'rice', e: '🍚', n: 'рис' }, { id: 'buckwheat', e: '🌾', n: 'гречка' }, { id: 'oats', e: '🥣', n: 'вівсянка' }],
-  [{ id: 'pasta', e: '🍝', n: 'макарони' }, { id: 'flour', e: '🥡', n: 'борошно' }, { id: 'lentils', e: '🫘', n: 'сочевиця' }],
-  [{ id: 'potato', e: '🥔', n: 'картопля' }, { id: 'onion', e: '🧅', n: 'цибуля' }, { id: 'garlic', e: '🧄', n: 'часник' }],
-];
-const RIGHT: Thing[][] = [
-  [{ id: 'tea', e: '🫖', n: 'чай' }, { id: 'coffee', e: '☕', n: 'кава' }, { id: 'honey', e: '🍯', n: 'мед' }],
-  [{ id: 'tins', e: '🥫', n: 'консерви' }, { id: 'nuts', e: '🥜', n: 'горіхи' }, { id: 'oil', e: '🫒', n: 'олія' }],
-  [{ id: 'cookies', e: '🍪', n: 'печиво' }, { id: 'choco', e: '🍫', n: 'шоколад' }, { id: 'sugar', e: '🍬', n: 'цукор' }],
-  [{ id: 'salt', e: '🧂', n: 'сіль' }, { id: 'spices', e: '🌶️', n: 'спеції' }, { id: 'water', e: '💧', n: 'вода' }],
-];
-type St = 'ok' | 'low' | 'none';
-const NEXT: Record<St, St> = { ok: 'low', low: 'none', none: 'ok' };
-const COLOR: Record<St, string> = { ok: '#4FC27A', low: '#F2C14E', none: '#EF5B52' };
-const NAME: Record<St, string> = { ok: 'є', low: 'мало', none: 'немає' };
-const KEY = 'buzzcook-pantry-v1';
+export const RACK_SPRITE: Record<string, number> = {
+  pasta: require('../../assets/fridge/rack/pasta.webp'),
+  rice: require('../../assets/fridge/rack/rice.webp'),
+  buckwheat: require('../../assets/fridge/rack/buckwheat.webp'),
+  oats: require('../../assets/fridge/rack/oats.webp'),
+  lentils: require('../../assets/fridge/rack/lentils.webp'),
+  flour: require('../../assets/fridge/rack/flour.webp'),
+  ryebread: require('../../assets/fridge/rack/ryebread.webp'),
+  baguette: require('../../assets/fridge/rack/baguette.webp'),
+  spaghetti: require('../../assets/fridge/rack/spaghetti.webp'),
+  potato_r: require('../../assets/fridge/rack/potato_r.webp'),
+  onion_r: require('../../assets/fridge/rack/onion_r.webp'),
+  garlic_r: require('../../assets/fridge/rack/garlic_r.webp'),
+  coffee: require('../../assets/fridge/rack/coffee.webp'),
+  tea: require('../../assets/fridge/rack/tea.webp'),
+  honey: require('../../assets/fridge/rack/honey.webp'),
+  sugar: require('../../assets/fridge/rack/sugar.webp'),
+  spices: require('../../assets/fridge/rack/spices.webp'),
+  salt: require('../../assets/fridge/rack/salt.webp'),
+  cookies: require('../../assets/fridge/rack/cookies.webp'),
+  chocolate: require('../../assets/fridge/rack/chocolate.webp'),
+  walnuts: require('../../assets/fridge/rack/walnuts.webp'),
+  cans: require('../../assets/fridge/rack/cans.webp'),
+  sunoil: require('../../assets/fridge/rack/sunoil.webp'),
+  apples_r: require('../../assets/fridge/rack/apples_r.webp'),
+};
 
-export function Pantry({ side, height }: { side: 'left' | 'right'; height: number }) {
-  const k = useScale();
-  const [st, setSt] = useState<Record<string, St>>({});
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((s) => s && setSt(JSON.parse(s)))
-      .catch(() => {})
-      .finally(() => setReady(true));
-  }, []);
-  const flip = (id: string) => {
-    Haptics.selectionAsync().catch(() => {});
-    setSt((cur) => {
-      const next = { ...cur, [id]: NEXT[cur[id] ?? 'ok'] };
-      if (ready) AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
-      return next;
-    });
-  };
-  const sc = height / RACK_H;
-  const width = RACK_W * sc;
-  const rows = side === 'left' ? LEFT : RIGHT;
-  const slotW = (RACK_W - 90) / 3;
-  return (
-    <View style={{ width, height }} accessibilityLabel={side === 'left' ? 'Полиці: хліб і крупи' : 'Полиці: чай, консерви, солодке'}>
-      <Image source={RACK} style={{ position: 'absolute', width, height }} contentFit="cover" />
-      <Text style={{ position: 'absolute', top: 70 * sc, left: 0, right: 0, textAlign: 'center', fontFamily: fontMedium, fontSize: 10.5 * k, color: 'rgba(255,255,255,0.6)' }}>
-        {side === 'left' ? 'Хліб і крупи' : 'Чай, консерви, солодке'}
-      </Text>
-      {rows.map((row, r) =>
-        row.map((th, i) => {
-          const s = st[th.id] ?? 'ok';
-          const left = (45 + i * slotW) * sc;
-          const bottom = SHELVES[r] - 18;
-          const h = 150 * sc;
-          return (
-            <Pressable
-              key={th.id}
-              onPress={() => flip(th.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`${th.n}: ${NAME[s]}`}
-              style={({ pressed }) => ({ position: 'absolute', left, top: bottom * sc - h, width: slotW * sc, height: h, alignItems: 'center', justifyContent: 'flex-end', opacity: s === 'none' ? 0.35 : pressed ? 0.7 : 1 })}
-            >
-              <Text style={{ fontSize: 84 * sc, lineHeight: 100 * sc }}>{th.e}</Text>
-              <View style={{ position: 'absolute', top: 8 * sc, right: 10 * sc, width: 9 * k, height: 9 * k, borderRadius: 5 * k, backgroundColor: COLOR[s], borderWidth: 1.5, borderColor: '#fff' }} />
-            </Pressable>
-          );
-        }),
-      )}
-    </View>
-  );
-}
+// Slot ids carry the rack letter ("L:pasta") so they never clash with the fridge's slots.
+const pre = (side: string, o: Record<string, Box>) => Object.fromEntries(Object.entries(o).map(([k, b]) => [`${side}:${k}`, b]));
+
+export const RACKS: Record<'L' | 'R', Rack> = {
+  L: {
+    img: require('../../assets/fridge/rack/rackL.webp'),
+    W: 545,
+    H: 1168,
+    slots: pre('L', {
+      pasta: [22, 146, 164, 158], rice: [189, 159, 164, 148], buckwheat: [357, 159, 130, 145],
+      oats: [22, 388, 164, 153], lentils: [189, 388, 164, 153], flour: [357, 388, 167, 153],
+      ryebread: [32, 679, 167, 91], baguette: [203, 682, 186, 88], spaghetti: [393, 588, 124, 182],
+      potato_r: [37, 871, 165, 121], onion_r: [205, 872, 166, 120], garlic_r: [374, 923, 140, 70],
+    }),
+  },
+  R: {
+    img: require('../../assets/fridge/rack/rackR.webp'),
+    W: 523,
+    H: 1168,
+    slots: pre('R', {
+      coffee: [21, 147, 160, 149], tea: [185, 171, 145, 123], honey: [333, 170, 151, 128],
+      sugar: [21, 376, 129, 132], spices: [155, 404, 193, 104], salt: [351, 376, 133, 132],
+      cookies: [38, 563, 131, 163], chocolate: [172, 658, 161, 68], walnuts: [337, 563, 146, 163],
+      cans: [54, 819, 114, 150], sunoil: [172, 772, 96, 197], apples_r: [272, 820, 211, 149],
+    }),
+  },
+};

@@ -3,7 +3,7 @@ import type { SwipeRecipe, SwipeStep } from './swipe';
 // Batch 4 from Петя's screenshots and video: three pizzas without dough, chocolate cheesecake, blueberry mochi.
 // Oven steps carry no fade animation (no `dur`, no `glow`).
 
-const oven = { src: require('../../assets/recipes/pizzacaesar/oven.webp') };
+const oven = { src: require('../../assets/recipes/pizzacaesar/oven.webp'), v: 0.762, c: 0.477 };
 
 const ovenStep = (t: string, p: string, min: number, d: string, tip: string): SwipeStep => ({ f: 'oven', t, p, d, tip, timer: min * 60 });
 
@@ -31,12 +31,12 @@ const pizzacaesar: SwipeRecipe = {
     ['Салат зів’яв', 'Заправляй і викладай салат на вже трохи охолоджену основу, перед самою подачею.'],
   ],
   frames: {
-    mix: { src: require('../../assets/recipes/pizzacaesar/mix.webp') },
-    spread: { src: require('../../assets/recipes/pizzacaesar/spread.webp') },
+    mix: { src: require('../../assets/recipes/pizzacaesar/mix.webp'), v: 0.76, c: 0.484 },
+    spread: { src: require('../../assets/recipes/pizzacaesar/spread.webp'), v: 0.76, c: 0.502 },
     oven,
-    base: { src: require('../../assets/recipes/pizzacaesar/base.webp'), heat: 0.5 },
-    salad: { src: require('../../assets/recipes/pizzacaesar/salad.webp') },
-    plate: { src: require('../../assets/recipes/pizzacaesar/plate.webp') },
+    base: { src: require('../../assets/recipes/pizzacaesar/base.webp'), v: 0.76, c: 0.499, heat: 0.5 },
+    salad: { src: require('../../assets/recipes/pizzacaesar/salad.webp'), v: 0.76, c: 0.499 },
+    plate: { src: require('../../assets/recipes/pizzacaesar/plate.webp'), v: 0.76, c: 0.503 },
   },
   base: [
     { f: 'mix', t: 'Змішай основу', p: 'Увімкни духовку на 180 °C. 450 г фаршу, 1 яйце, 90 г сиру і 1 ч. л. солі. Перемішай до однорідності.', d: '**Готово, коли** маса рівна, без шматочків сиру.', tip: 'Нема готового фаршу? Подрібни 2 курячі філе блендером.' },
@@ -81,9 +81,9 @@ const pizzamush: SwipeRecipe = {
   frames: {
     mix: { src: require('../../assets/recipes/pizzamush/mix.webp') },
     oven,
-    base: { src: require('../../assets/recipes/pizzamush/base.webp'), heat: 0.5 },
-    topped: { src: require('../../assets/recipes/pizzamush/topped.webp') },
-    plate: { src: require('../../assets/recipes/pizzamush/plate.webp'), heat: 0.3 },
+    base: { src: require('../../assets/recipes/pizzamush/base.webp'), v: 0.76, c: 0.5, heat: 0.5 },
+    topped: { src: require('../../assets/recipes/pizzamush/topped.webp'), v: 0.76, c: 0.516 },
+    plate: { src: require('../../assets/recipes/pizzamush/plate.webp'), v: 0.76, c: 0.503, heat: 0.3 },
   },
   base: [
     { f: 'mix', t: 'Змішай основу', p: 'Увімкни духовку на 180 °C. 180 г сиру, 1 яйце, 2–3 ст. л. рисового борошна, сіль і ½ ч. л. розпушувача. Розподіли тонким колом на силіконізованому пергаменті.', d: '**Готово, коли** маса густа, а коло рівне, близько 0,7 см.', tip: 'Рисове борошно робить основу щільнішою і без глютену.' },
@@ -123,11 +123,11 @@ const pizzaphila: SwipeRecipe = {
     ['Форель стала сухою', 'Довго в духовці. Після форелі досить 5–10 хвилин.'],
   ],
   frames: {
-    mix: { src: require('../../assets/recipes/pizzaphila/mix.webp') },
+    mix: { src: require('../../assets/recipes/pizzaphila/mix.webp'), v: 0.76, c: 0.482 },
     oven,
-    base: { src: require('../../assets/recipes/pizzaphila/base.webp'), heat: 0.5 },
-    topped: { src: require('../../assets/recipes/pizzaphila/topped.webp') },
-    plate: { src: require('../../assets/recipes/pizzaphila/plate.webp'), heat: 0.3 },
+    base: { src: require('../../assets/recipes/pizzaphila/base.webp'), v: 0.76, c: 0.505, heat: 0.5 },
+    topped: { src: require('../../assets/recipes/pizzaphila/topped.webp'), v: 0.76, c: 0.512 },
+    plate: { src: require('../../assets/recipes/pizzaphila/plate.webp'), v: 0.76, c: 0.506, heat: 0.3 },
   },
   base: [
     { f: 'mix', t: 'Зроби кабачкову основу', p: 'Увімкни духовку на 180 °C. Натри 2 кабачки на крупній тертці, віджми, додай 2 яйця, 3–4 ст. л. борошна і сіль. Розподіли колом на силіконізованому пергаменті.', d: '**Готово, коли** маса тримається купкою, а коло рівне, близько 1 см.', tip: 'Віджимай кабачки щосили: від води залежить, чи буде основа хрусткою.' },
@@ -166,11 +166,11 @@ const chococheese: SwipeRecipe = {
   ],
   frames: {
     cheese: { src: require('../../assets/recipes/chococheese/cheese.webp') },
-    batter: { src: require('../../assets/recipes/chococheese/batter.webp') },
-    pan: { src: require('../../assets/recipes/chococheese/pan.webp') },
-    oven: { src: require('../../assets/recipes/chococheese/oven.webp') },
-    baked: { src: require('../../assets/recipes/chococheese/baked.webp'), heat: 0.4 },
-    plate: { src: require('../../assets/recipes/chococheese/plate.webp') },
+    batter: { src: require('../../assets/recipes/chococheese/batter.webp'), v: 0.76, c: 0.491 },
+    pan: { src: require('../../assets/recipes/chococheese/pan.webp'), v: 0.76, c: 0.513 },
+    oven: { src: require('../../assets/recipes/chococheese/oven.webp'), v: 0.762, c: 0.477 },
+    baked: { src: require('../../assets/recipes/chococheese/baked.webp'), v: 0.76, c: 0.512, heat: 0.4 },
+    plate: { src: require('../../assets/recipes/chococheese/plate.webp'), v: 0.76, c: 0.504 },
   },
   base: [
     { f: 'cheese', t: 'Сир з цукром', p: 'Увімкни духовку на 190 °C. 500 г м’якого вершкового сиру і 100 г цукру, перемішай лопаткою.', d: '**Готово, коли** цукор розійшовся, а маса гладка.', tip: 'Мішай лопаткою, не міксером: повітря в масі дає тріщини при випіканні.' },
@@ -213,14 +213,14 @@ const mochi: SwipeRecipe = {
     ['Крем тече', 'Вершки недобиті або теплі. Збивай холодні до стійких піків.'],
   ],
   frames: {
-    sauce: { src: require('../../assets/recipes/mochi/sauce.webp'), heat: 0.8 },
-    batter: { src: require('../../assets/recipes/mochi/batter.webp') },
-    steamed: { src: require('../../assets/recipes/mochi/steamed.webp'), heat: 0.6 },
-    dough: { src: require('../../assets/recipes/mochi/dough.webp') },
-    sheets: { src: require('../../assets/recipes/mochi/sheets.webp') },
-    cream: { src: require('../../assets/recipes/mochi/cream.webp') },
-    fill: { src: require('../../assets/recipes/mochi/fill.webp') },
-    plate: { src: require('../../assets/recipes/mochi/plate.webp') },
+    sauce: { src: require('../../assets/recipes/mochi/sauce.webp'), v: 0.798, c: 0.453, heat: 0.8 },
+    batter: { src: require('../../assets/recipes/mochi/batter.webp'), v: 0.76, c: 0.549 },
+    steamed: { src: require('../../assets/recipes/mochi/steamed.webp'), v: 0.76, c: 0.557, heat: 0.6 },
+    dough: { src: require('../../assets/recipes/mochi/dough.webp'), v: 0.76, c: 0.511 },
+    sheets: { src: require('../../assets/recipes/mochi/sheets.webp'), v: 0.76, c: 0.513 },
+    cream: { src: require('../../assets/recipes/mochi/cream.webp'), v: 0.988, c: 0.494 },
+    fill: { src: require('../../assets/recipes/mochi/fill.webp'), v: 0.76, c: 0.504 },
+    plate: { src: require('../../assets/recipes/mochi/plate.webp'), v: 0.76, c: 0.504 },
   },
   base: [
     { f: 'sauce', t: 'Звари чорничний соус', p: '250 г чорниці, 60 г цукру і 15 мл лимонного соку. Середній вогонь, помішуй, поки ягоди не лопнуть, а сік не загусне. Перелий у миску, остуди, накрий і в холодильник.', d: '**Готово, коли** соус густий, як варення.', tip: 'Соус густішає, коли холоне, тож знімай трохи раніше, ніж здається.' },

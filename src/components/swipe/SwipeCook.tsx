@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Equip, SwipeRecipe, SwipeStep, swipeSteps } from '../../data/swipe';
+import { Equip, SwipeFrame, SwipeRecipe, SwipeStep, swipeSteps } from '../../data/swipe';
 import { display } from '../../theme';
 
 import { useScale } from '../scale';
@@ -31,7 +31,6 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   const steps = useMemo(() => swipeSteps(r, mode), [r, mode]);
   const [idx, setIdx] = useState(0);
   const [arrived, setArrived] = useState(0); // bumps on each forward arrival to replay step motion
-  const [textH, setTextH] = useState(0); // tallest step text, measured, so every picture is the same size
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [x] = useState(() => new Animated.Value(0));
   const idxRef = useRef(0);
@@ -40,8 +39,11 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   // The picture shrinks so picture + text + "Далі" fit on one screen: only swipe sideways, never scroll down.
   const headH = insets.top + 8 * k + 40 * k + 10 * k + 3 + 14 * k;
   const footH = insets.bottom + 16 * k + 48 * k + 14 * k;
-  const room = height - headH - footH - (textH || 230 * k) - 12 * k;
+  // Fixed sizes, the same in every recipe and every step: the picture always has the same height
+  // and the step text always starts at the same line. Longer text scrolls inside its own area.
+  const room = height - headH - footH - 250 * k - 12 * k;
   const IH = Math.max(160 * k, Math.min(IW * (955 / 720), room));
+  const TH = Math.max(120 * k, height - headH - footH - IH - 12 * k);
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
 
   // The bar follows the finger: the scroll position drives it directly, frame by frame.
@@ -60,7 +62,6 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
     if (idx >= steps.length - 1) return back();
     pager.current?.scrollTo({ x: (idx + 1) * PW, animated: true });
   };
-  const measure = (h: number) => setTextH((cur) => (h > cur + 1 ? h : cur));
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
@@ -99,7 +100,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       >
         {steps.map((s, i) => (
           <View key={i} style={{ width: PW, paddingRight: GAP }}>
-            <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} onText={measure} />
+            <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH} />
           </View>
         ))}
       </ScrollView>
@@ -114,7 +115,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   );
 }
 
-function StepPane({ r, s, prev, i, n, w, h, cur, arrived, onText }: { r: SwipeRecipe; s: SwipeStep; prev?: SwipeStep; i: number; n: number; w: number; h: number; cur: boolean; arrived: number; onText: (h: number) => void }) {
+function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH }: { r: SwipeRecipe; s: SwipeStep; prev?: SwipeStep; i: number; n: number; w: number; h: number; cur: boolean; arrived: number; textH: number }) {
   const k = useScale();
   const frame = r.frames[s.f];
   // Steps with `dur` (browning) start on the previous photo and slowly turn into the new one.
@@ -170,26 +171,31 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, onText }: { r: SwipeRe
   );
   const cy = s.f.startsWith('t') && !s.f.startsWith('tray') ? 0.34 : 0.45;
 
-  // When the screen is short the photo keeps its shape and gets narrower, centred on the grey
-  // (the photos' own background is the same grey, so the sides are invisible).
-  const pw = Math.min(w, h * (720 / 955));
-  const box = { w: pw, h };
+  // Every picture box has the same size. Inside it the photo is zoomed so its useful part (the
+  // dish, pan or bowl with its shadow) fills the box; the empty grey around it may be cut, the dish
+  // never. Photos without that measurement (already cropped ones) are shown whole.
+  const place = (f: SwipeFrame) => {
+    const span = f.v ?? 1;
+    const c = f.c ?? 0.5;
+    const sc = Math.min(w / 720, h / (span * 955));
+    const iw = 720 * sc;
+    const ih = 955 * sc;
+    return { position: 'absolute' as const, width: iw, height: ih, left: (w - iw) / 2, top: h / 2 - c * ih };
+  };
   return (
     <View style={{ gap: 12 * k }}>
-      <View style={{ width: w, height: h, alignItems: 'center', backgroundColor: BG }}>
-      <View style={{ width: box.w, height: box.h, overflow: 'hidden', backgroundColor: BG }}>
-        <Animated.View style={{ width: box.w, height: box.h, transform: [{ translateY: ty }, { scale }] }}>
-          <Image source={base.src} style={{ position: 'absolute', width: box.w, height: box.h }} contentFit="cover" />
+      <View style={{ width: w, height: h, overflow: 'hidden', backgroundColor: BG }}>
+        <Animated.View style={{ width: w, height: h, transform: [{ translateY: ty }, { scale }] }}>
+          <Image source={base.src} style={place(base)} contentFit="cover" />
           {!!s.dur && (
-            <Animated.View style={{ position: 'absolute', width: box.w, height: box.h, opacity: top }}>
-              <Image source={frame.src} style={{ width: box.w, height: box.h }} contentFit="cover" />
+            <Animated.View style={{ position: 'absolute', width: w, height: h, opacity: top }}>
+              <Image source={frame.src} style={place(frame)} contentFit="cover" />
             </Animated.View>
           )}
         </Animated.View>
-        <Steam width={box.w} height={box.h} heat={frame.heat ?? 0} glow={frame.glow} active={cur} cy={cy} />
+        <Steam width={w} height={h} heat={frame.heat ?? 0} glow={frame.glow} active={cur} cy={cy} />
       </View>
-      </View>
-      <View style={{ gap: 12 * k }} onLayout={(e) => onText(e.nativeEvent.layout.height)}>
+      <ScrollView style={{ height: textH, flexGrow: 0 }} contentContainerStyle={{ gap: 12 * k, paddingBottom: 8 * k }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
       <View style={{ gap: 4 * k }}>
         <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
         <Text style={{ fontFamily: display, fontSize: 18 * k, lineHeight: 23 * k, color: FG }}>{s.t}</Text>
@@ -208,7 +214,7 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, onText }: { r: SwipeRe
           <Text style={[body, { color: FG }]}>{s.tip}</Text>
         </View>
       </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }

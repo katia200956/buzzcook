@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font, fontMedium } from '../theme';
+import { EdgeFade } from './EdgeFade';
 import { useScale } from './scale';
 
 const icons: Record<string, number> = {
@@ -44,10 +45,14 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     if (!e.defaultPrevented && focused !== name) navigateToTab(route.key);
   };
 
+  const bottom = Math.max(insets.bottom - 4 * k, 16 * k);
   return (
+    <>
+    {/* Content scrolls under a see-through, slightly blurred edge around the bar. */}
+    <EdgeFade edge="bottom" height={bottom + 64 * k + 40 * k} />
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom - 4 * k, 16 * k), alignItems: 'center' }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom, alignItems: 'center' }}
     >
       <View
         role="tablist"
@@ -102,5 +107,6 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
         })}
       </View>
     </View>
+    </>
   );
 }

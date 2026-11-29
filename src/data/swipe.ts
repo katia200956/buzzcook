@@ -3,6 +3,7 @@ import { ovens } from './swipeOven';
 import { bakes } from './swipeBake';
 import { mains } from './swipeMains';
 import { sweet } from './swipeSweet';
+import { tendersRecipes } from './swipeTenders';
 // Generated from the approved web prototypes (artifacts) of the swipe recipes. Edit texts here.
 // Photos have a flat #222222 background, so the screen behind them must be exactly that grey.
 export type Equip = 'pan' | 'oven' | 'toaster' | 'pot';
@@ -1277,6 +1278,6 @@ const shortribs: SwipeRecipe = {
   ],
 };
 
-const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra };
+const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra, ...tendersRecipes };
 export const swipeRecipe = (id?: string): SwipeRecipe | undefined => (id ? all[id] : undefined);
 export const swipeSteps = (r: SwipeRecipe, mode: Equip): SwipeStep[] => [...r.base, ...(r.byMode[mode] ?? []), ...r.end];

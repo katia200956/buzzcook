@@ -39,6 +39,11 @@ const BASE: Record<string, string[]> = {
   turkey: ['Кухарський ніж і дошка', 'Сковорідка', 'Лопатка'],
   tofu: ['Каструля з кришкою', 'Кухарський ніж і дошка', 'Тертка', 'Сковорідка', 'Лопатка'],
   peppers: ['Кухарський ніж і дошка', 'Тертка', 'Залізна миска', 'Каструля з кришкою'],
+  ragout: ['Кухарський ніж і дошка', 'Каструля з кришкою', 'Лопатка'],
+  meatballs: ['Кухарський ніж і дошка', 'Залізна миска', 'Сковорідка з кришкою', 'Лопатка'],
+  salmonpotato: ['Каструля', 'Кухарський ніж і дошка', 'Сковорідка', 'Лопатка'],
+  noodles: ['Каструля', 'Друшляк', 'Кухарський ніж і дошка', 'Маленька залізна миска', 'Залізна миска', 'Щипці або палички'],
+  chickpeasalad: ['Кухарський ніж і дошка', 'Сковорідка', 'Лопатка'],
   greek: ['Кухарський ніж і дошка', 'Залізна миска'],
   tunasalad: ['Каструлька', 'Кухарський ніж і дошка', 'Мала залізна миска і виделка', 'Залізна миска для салату'],
   chickenbuck: ['Каструля з кришкою', 'Кухарський ніж і дошка', 'Сковорідка', 'Лопатка'],
@@ -68,7 +73,7 @@ const SOUP = 'Глибока тарілка і ложка';
 const SPOON = 'Тарілка і ложка';
 const SWEET = 'Тарілка і виделка';
 const serve: Record<string, string> = {
-  soup: SOUP, lentilsoup: SOUP, borshch: SOUP, tortillasoup: SOUP,
+  soup: SOUP, lentilsoup: SOUP, borshch: SOUP, tortillasoup: SOUP, ragout: SOUP,
   yogurt: SPOON, smoothie: SPOON, oatmeal: SPOON,
   syrnyky: SWEET, crepes: SWEET, pankamer: SWEET, pankjapan: SWEET, pancakes: SWEET, tatin: SWEET, chococheese: SWEET, mochi: 'Тарілка',
   poppybuns: 'Тарілка', cookies: 'Тарілка', pizzacaesar: 'Тарілка', pizzamush: 'Тарілка', pizzaphila: 'Тарілка', wrap: 'Тарілка',

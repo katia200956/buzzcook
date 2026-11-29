@@ -29,9 +29,12 @@ export type Recipe = {
   ing: [string, string][];
   steps?: Step[];
   tools?: string[];
+  needs?: [string, number][]; // only for a dish the person put together themselves (custom.ts)
+  own?: boolean;
 };
 
-export type PlanItem = { day: string; meal: string; recipe: string };
+// `add`: what the person adds to the dish for themselves (an egg on the toast), as [ingredient, amount].
+export type PlanItem = { day: string; meal: string; recipe: string; add?: [string, number][] };
 
 const images: Record<string, number> = {
   'assets/plan-salat.jpg': require('../../assets/food/plan-salat.jpg'),
@@ -135,12 +138,17 @@ const tools: Record<string, string[]> = {
 export const allRecipes = (raw.recipes as unknown as Recipe[]).map((r) => ({ ...r, tools: tools[r.id] ?? [] }));
 // What the app shows: only dishes in the new photo style (step-by-step photos you swipe through).
 export const recipes = allRecipes.filter((r) => !!swipeRecipe(r.id));
-export const isShown = (id: string) => !!swipeRecipe(id);
+// Dishes the person put together from their own products. The store pushes them in on every change.
+let custom: Record<string, Recipe> = {};
+export function setCustom(list: Recipe[]) {
+  custom = Object.fromEntries(list.map((r) => [r.id, r]));
+}
+export const isShown = (id: string) => !!swipeRecipe(id) || !!custom[id];
 
 // The week grid: rows are days, columns are meals. A day may skip a meal, which leaves its cell empty.
 export const DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота', 'Неділя'];
 export const MEALS = ['Сніданок', 'Обід', 'Вечеря'];
-export const byId = (id: string) => allRecipes.find((r) => r.id === id);
+export const byId = (id: string): Recipe | undefined => allRecipes.find((r) => r.id === id) ?? custom[id];
 
 // Plan entries in day order, then meal order.
 export const sortPlan = (plan: PlanItem[]) =>

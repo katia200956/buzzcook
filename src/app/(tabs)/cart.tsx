@@ -13,7 +13,8 @@ import { useStore } from '../../components/store';
 import { dayKey } from '../../data';
 import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, Section, SECTIONS, ShopItem, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
-import { itemKcal, itemPrice, shareText, totals } from '../../data/shoplist';
+import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
+import { STORE_DATE } from '../../data/storePrices';
 import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
 
 const white = '#FFFFFF';
@@ -298,6 +299,11 @@ export function ShopList() {
   const [typed, setTyped] = useState('');
   const [receipt, setReceipt] = useState(false);
   const sum = totals(shop);
+  const recount = (w: 0 | 1 = week) => {
+    ease();
+    makeList(w);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  };
   const share = () => {
     buzz();
     // The system share sheet lists Telegram, Viber, WhatsApp, Messages and the rest.
@@ -322,45 +328,20 @@ export function ShopList() {
             [1, 'Наступний'],
           ] as const
         ).map(([w, label]) => (
-          <Pressable key={w} onPress={() => setWeek(w)} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
+          <Pressable key={w} onPress={() => (setWeek(w), shop.length > 0 && w !== week && recount(w))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
             <Text style={[txt, { fontSize: 13 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
           </Pressable>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', marginTop: 10 * k }}>
-        <Button
-          label={shop.some((x) => x.key) ? 'Перерахувати' : 'Згенерувати список'}
-          onPress={() => {
-            ease();
-            makeList(week);
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-          }}
-        />
-      </View>
-      <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
-        страви, які ще попереду, мінус те, що вже є в холодильнику
-      </Text>
-
-      {shop.length > 0 && (
-        <Glass radius={22} style={{ marginTop: 16 * k, padding: 16 * k, gap: 4 * k }}>
-          <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
-          <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k }]}>~{uah(sum.left)}</Text>
-          {sum.left < sum.all && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
-          {premium ? (
-            sum.kcal > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
-          ) : (
-            <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
-              <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
-            </Pressable>
-          )}
-          {sum.unpriced > 0 && (
-            <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
-          )}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
-            <Button label="Поділитися" onPress={share} />
-            <Button label={premium ? 'Сфоткати чек' : 'Чек · Buzzcook+'} ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
+      {shop.length === 0 && (
+        <>
+          <View style={{ flexDirection: 'row', marginTop: 10 * k }}>
+            <Button label="Згенерувати список" onPress={() => recount()} />
           </View>
-        </Glass>
+          <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
+            страви, які ще попереду, мінус те, що вже є в холодильнику
+          </Text>
+        </>
       )}
 
       {groups.map(([sec, list]) => (
@@ -388,7 +369,9 @@ export function ShopList() {
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={[txt, { opacity: x.done ? 0.45 : 0.8 }]}>{fmtQty(x.qty, x.unit)}</Text>
                   {itemPrice(x) !== null && (
-                    <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 13 * k, opacity: x.done ? 0.35 : 0.55 }]}>~{uah(itemPrice(x)!)}</Text>
+                    <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 13 * k, opacity: x.done ? 0.35 : 0.55 }]}>
+                      {cheapest(x) ? `${cheapest(x)!.store} ~${uah(cheapest(x)!.cost)}` : `~${uah(itemPrice(x)!)}`}
+                    </Text>
                   )}
                 </View>
               </Pressable>
@@ -418,8 +401,69 @@ export function ShopList() {
         style={[txt, { marginTop: 18 * k, height: 40 * k, outlineStyle: 'none' } as any]}
       />
       {bought > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, marginTop: 6 * k }]}>куплене вже в холодильнику</Text>}
+
+      {shop.length > 0 && (
+        <Glass radius={22} style={{ marginTop: 16 * k, padding: 16 * k, gap: 4 * k }}>
+          <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k }]}>~{uah(sum.left)}</Text>
+          {sum.left < sum.all && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
+          {premium ? (
+            sum.kcal > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
+          ) : (
+            <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
+              <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
+            </Pressable>
+          )}
+          {sum.unpriced > 0 && (
+            <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
+          )}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
+            <Button label="Перерахувати" onPress={() => recount()} />
+            <Button label="Поділитися" ghost onPress={share} />
+            <Button label={premium ? 'Сфоткати чек' : 'Чек · Buzzcook+'} ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
+          </View>
+        </Glass>
+      )}
+
+      {shop.length > 0 && <WhereToBuy />}
       <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} />
     </>
+  );
+}
+
+// Where the list is cheapest: each supermarket's sum on the lines both have, and the cheapest split.
+function WhereToBuy() {
+  const k = useScale();
+  const t = useTheme();
+  const { shop } = useStore();
+  const st = storeTotals(shop);
+  if (!st.count) return null;
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18.7 * k, color: t.text };
+  const small = [txt, { fontSize: 11.5 * k, lineHeight: 14 * k, opacity: 0.6 }];
+  const [best, other] = st.bothSums;
+  const splitText = Object.entries(st.split)
+    .map(([store, n]) => `${store}: ${n} ${plural(n!)}`)
+    .join(' · ');
+  return (
+    <Glass radius={22} style={{ marginTop: 12 * k, padding: 16 * k, gap: 6 * k }}>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 16.6 * k }]}>Де купити найдешевше</Text>
+      {st.both > 0 && best && other && (
+        <Text style={txt}>
+          {best.store} дешевше на ~{uah(other.sum - best.sum)}: {uah(best.sum)} проти {uah(other.sum)} за {st.both} {plural(st.both)}, які є в обох
+        </Text>
+      )}
+      {st.per.map((p) => (
+        <View key={p.store} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 * k }}>
+          <Text style={[txt, { fontFamily: fontMedium }]}>{p.store}</Text>
+          <Text style={[txt, { opacity: 0.8 }]}>
+            ~{uah(p.sum)} · є {p.have} з {st.count}
+          </Text>
+        </View>
+      ))}
+      <Text style={[txt, { marginTop: 4 * k }]}>Найвигідніше розділити: ~{uah(st.splitSum)}</Text>
+      {!!splitText && <Text style={small}>{splitText}. Біля кожного продукту написано, де він дешевший.</Text>}
+      <Text style={[...small, { fontSize: 10.1 * k }]}>ціни з каталогів АТБ і Varus у Києві на {STORE_DATE.split('-').reverse().join('.')}</Text>
+    </Glass>
   );
 }
 

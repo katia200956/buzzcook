@@ -1,0 +1,88 @@
+import { router } from 'expo-router';
+import { ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Recipe } from '../data';
+import { display, fontLight, fontMedium, fontBold, shelf, useTheme } from '../theme';
+import { Dish } from './Cover';
+import { useScale } from './scale';
+
+// One dish as a wide card on the dark strip: the plate photo on the left, the name and its numbers
+// on the right. `label` is a small line above the name (a meal and its time, say).
+export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; label?: string; extra?: string; onPress?: () => void }) {
+  const k = useScale();
+  const pic = 124 * k;
+  return (
+    <Pressable
+      onPress={onPress ?? (() => router.push(`/recipe/${recipe.id}`))}
+      accessibilityRole="button"
+      accessibilityLabel={label ? `${label}: ${recipe.name}` : recipe.name}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 12 * k, borderRadius: 18 * k, backgroundColor: shelf, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+    >
+      <Dish recipe={recipe} size={pic} />
+      <View style={{ flex: 1, gap: 3 * k }}>
+        {!!label && <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.4 * k }}>{label}</Text>}
+        <Text numberOfLines={3} style={{ fontFamily: display, fontSize: 15.5 * k, lineHeight: 19 * k, color: '#FFFFFF' }}>
+          {recipe.name}
+        </Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: 'rgba(255,255,255,0.7)' }}>
+          {recipe.total} хв · {recipe.diff.toLowerCase()} · {recipe.kcal} ккал
+        </Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 11 * k, lineHeight: 13 * k, color: 'rgba(255,255,255,0.55)' }}>
+          Б {recipe.p} · Ж {recipe.f} · В {recipe.c}
+          {extra ? ` · ${extra}` : ''}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+// A full-screen page over the current one, with a back arrow and a title. Used for "all dishes of a
+// shelf" on home and for one day of the plan.
+export function FullPage({ open, title, sub, onClose, children }: { open: boolean; title: string; sub?: string; onClose: () => void; children: ReactNode }) {
+  const k = useScale();
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={open} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
+      <View style={{ flex: 1, backgroundColor: t.bg[0] }}>
+        <View style={{ paddingTop: Math.max(insets.top, 12 * k) + 8 * k, paddingHorizontal: 16 * k, paddingBottom: 10 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Назад" style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, paddingRight: 6 * k })}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, color: t.text }}>‹</Text>
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 25 * k, color: t.text }}>
+              {title}
+            </Text>
+            {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, color: t.textSoft }}>{sub}</Text>}
+          </View>
+        </View>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16 * k, paddingTop: 6 * k, paddingBottom: Math.max(insets.bottom, 16 * k) + 40 * k, gap: 12 * k }} showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+// Every dish of a home shelf, as a list to scroll top to bottom.
+export function ShelfPage({ shelfOf, onClose }: { shelfOf: { title: string; list: Recipe[] } | null; onClose: () => void }) {
+  return (
+    <FullPage open={!!shelfOf} title={shelfOf?.title ?? ''} sub={shelfOf ? `${shelfOf.list.length} ${count(shelfOf.list.length)}` : undefined} onClose={onClose}>
+      {shelfOf?.list.map((r) => (
+        <DishCard
+          key={r.id}
+          recipe={r}
+          label={r.cat.toLowerCase()}
+          onPress={() => {
+            onClose();
+            router.push(`/recipe/${r.id}`);
+          }}
+        />
+      ))}
+    </FullPage>
+  );
+}
+
+// 1 страва, 3 страви, 5 страв.
+const count = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'страва' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'страви' : 'страв');

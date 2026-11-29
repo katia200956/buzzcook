@@ -11,6 +11,7 @@ import { Recipe, recipes } from '../../data';
 import { haveOf, needsOf } from '../../data/pantry';
 import { passes, searchByName, searchByProducts } from '../../data/find';
 import { FilterChips } from '../../components/FilterChips';
+import { ShelfPage } from '../../components/DishList';
 import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 
 const CATS: [string, string][] = [
@@ -26,6 +27,8 @@ export default function Home() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
+  const [more, setMore] = useState<{ title: string; list: Recipe[] } | null>(null);
+  const open = (title: string, list: Recipe[]) => () => setMore({ title, list });
   const { rank, fridge, saved, filters } = useStore();
 
   const ranked = rank(recipes.filter((r) => passes(r, filters)));
@@ -74,13 +77,13 @@ export default function Home() {
           </View>
         ) : (
           <>
-            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band first>
+            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
               {top.map(({ r }) => (
                 <StripDish key={r.id} recipe={r} width={big} />
               ))}
             </Shelf>
             {!!photo.length && (
-              <Shelf title="Нове: фото-рецепти" sub="кожен крок як на фото, з таймерами">
+              <Shelf title="Нове: фото-рецепти" sub="кожен крок як на фото, з таймерами" onMore={open('Нове: фото-рецепти', photo)}>
                 {photo.map((r) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
                 ))}
@@ -91,13 +94,13 @@ export default function Home() {
               <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
             </Pressable>
             {!!fromHome.length && (
-              <Shelf title="З того, що вдома" sub="більшість продуктів уже є">
+              <Shelf title="З того, що вдома" sub="більшість продуктів уже є" onMore={open('З того, що вдома', fromHome.map((x) => x.r))}>
                 {fromHome.map(({ r, have, all }) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={`вдома ${have} з ${all}`} />
                 ))}
               </Shelf>
             )}
-            <Shelf title="Швидко, до 20 хв">
+            <Shelf title="Швидко, до 20 хв" onMore={open('Швидко, до 20 хв', quick)}>
               {quick.map((r) => (
                 <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
               ))}
@@ -105,7 +108,7 @@ export default function Home() {
             {CATS.map(([cat, title]) => {
               const list = ranked.filter(({ r }) => r.cat === cat).map(({ r }) => r);
               return list.length ? (
-                <Shelf key={cat} title={title}>
+                <Shelf key={cat} title={title} onMore={open(title, list)}>
                   {list.map((r) => (
                     <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
                   ))}
@@ -113,7 +116,7 @@ export default function Home() {
               ) : null;
             })}
             {!!liked.length && (
-              <Shelf title="Збережене">
+              <Shelf title="Збережене" onMore={open('Збережене', liked)}>
                 {liked.map((r) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
                 ))}
@@ -123,23 +126,24 @@ export default function Home() {
         )}
       </ScrollView>
       <Header query={q} onQuery={setQ} />
+      <ShelfPage shelfOf={more} onClose={() => setMore(null)} />
     </Screen>
   );
 }
 
 // A titled shelf that scrolls sideways, like Apple Music's rows.
 // `band`: the shelf rides on a black strip across the whole screen width, so the dishes swipe along it.
-function Shelf({ title, sub, band, first, children }: { title: string; sub?: string; band?: boolean; first?: boolean; children: ReactNode }) {
+function Shelf({ title, sub, band, first, onMore, children }: { title: string; sub?: string; band?: boolean; first?: boolean; onMore?: () => void; children: ReactNode }) {
   const k = useScale();
   const t = useTheme();
   return (
     <View style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
-      <View style={{ paddingHorizontal: 20 * k, marginBottom: 10 * k }}>
+      <Pressable onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 10 * k, opacity: pressed ? 0.6 : 1 })}>
         <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 21.6 * k, color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
         {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, lineHeight: 13.7 * k, color: t.textSoft }}>{sub}</Text>}
-      </View>
+      </Pressable>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

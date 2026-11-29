@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { byId, DAYS, isShown, PlanItem, Recipe, recipes, sortPlan, weekKey } from '../data';
+import { byId, DAYS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, weekKey } from '../data';
 import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
 import { Filter, passes } from '../data/find';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
@@ -40,6 +40,7 @@ type State = {
   plans: Record<string, PlanItem[]>; // per week (keyed by its Monday); a missing day+meal is a skipped meal
   liked: string[];
   fridgeModel: 'classic' | 'french' | 'side'; // which fridge the fridge tab shows
+  custom: Recipe[]; // dishes the person put together themselves
   filters: Filter[]; // food filters picked on the home screen (sweet, savoury, meat, fish, no meat)
   premium: boolean; // calories and audio; a local flag until real payments exist
   user?: { provider: Provider; name: string };
@@ -73,6 +74,9 @@ type Store = State & {
   setDone: (id: string, n: number) => void;
   setThemeMode: (m: ThemeMode) => void;
   setMeal: (slot: Slot, recipe: string | null) => void;
+  setAdd: (slot: Slot, add: [string, number][]) => void; // what the person adds to a planned dish
+  custom: Recipe[]; // dishes the person put together from their own products
+  addCustom: (slot: Slot, dish: Recipe) => void;
   swapMeals: (a: Slot, b: Slot) => void;
   resetPlan: (week: string) => void;
   setPremium: (on: boolean) => void;
@@ -111,7 +115,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic' };
+const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [] };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -138,6 +142,8 @@ function load(raw: any): State {
   if (raw.plan && !raw.plans) s.plans = { [weekKey(0)]: raw.plan };
   delete (s as any).plan;
   const oldest = weekKey(-1);
+  s.custom = Array.isArray(raw.custom) ? raw.custom : [];
+  setCustom(s.custom); // before the filter below, so the person's own dishes stay in the plan
   // Dishes in the old style are gone from the app: drop them from saved plans (a week left empty starts over).
   s.plans = Object.fromEntries(
     Object.entries(s.plans as Record<string, PlanItem[]>)
@@ -207,6 +213,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // The price functions read where the person eats and their own prices from here, so every sum
   // on screen (recipe, week plan, savings) follows them. Same values every time: safe to repeat.
   applyPrices(state.profile.eatOut, state.myPrices, state.myOut);
+  setCustom(state.custom);
 
   const store: Store = {
     ...state,
@@ -225,20 +232,36 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const cur = weekPlan(s, slot.week);
         const old = cur.find((p) => same(p, slot))?.recipe;
         const rest = cur.filter((p) => !same(p, slot));
-        const next = recipe ? [...rest, { day: slot.day, meal: slot.meal, recipe }] : rest;
+        const keep = cur.find((p) => same(p, slot) && p.recipe === recipe)?.add;
+        const next = recipe ? [...rest, { day: slot.day, meal: slot.meal, recipe, ...(keep?.length ? { add: keep } : {}) }] : rest;
         // Taking a dish out of the plan is a quiet "not this one".
         const skipped = old && old !== recipe ? { ...s.skipped, [old]: (s.skipped[old] ?? 0) + 1 } : s.skipped;
         return { ...s, plans: { ...s.plans, [slot.week]: next }, skipped };
+      }),
+    addCustom: (slot, dish) =>
+      setState((s) => {
+        const w = slot.week;
+        const plan = [...weekPlan(s, w).filter((p) => !same(p, slot)), { day: slot.day, meal: slot.meal, recipe: dish.id }];
+        setCustom([...s.custom, dish]);
+        const next = { ...s, custom: [...s.custom, dish].slice(-200), plans: { ...s.plans, [w]: plan } };
+        return w === weekKey(0) ? withList(next, 0) : w === weekKey(1) ? withList(next, 1) : next;
+      }),
+    setAdd: (slot, add) =>
+      setState((s) => {
+        const w = slot.week;
+        const plan = weekPlan(s, w).map((p) => (same(p, slot) ? { ...p, add: add.filter(([, n]) => n > 0) } : p));
+        const next = { ...s, plans: { ...s.plans, [w]: plan } };
+        return w === weekKey(0) ? withList(next, 0) : w === weekKey(1) ? withList(next, 1) : next;
       }),
     // Swapping with an empty cell simply moves the dish there. Both slots are in the same week.
     swapMeals: (a, b) =>
       setState((s) => {
         const cur = weekPlan(s, a.week);
-        const ra = cur.find((p) => same(p, a))?.recipe;
-        const rb = cur.find((p) => same(p, b))?.recipe;
+        const pa = cur.find((p) => same(p, a));
+        const pb = cur.find((p) => same(p, b));
         const rest = cur.filter((p) => !same(p, a) && !same(p, b));
-        if (ra) rest.push({ day: b.day, meal: b.meal, recipe: ra });
-        if (rb) rest.push({ day: a.day, meal: a.meal, recipe: rb });
+        if (pa) rest.push({ ...pa, day: b.day, meal: b.meal });
+        if (pb) rest.push({ ...pb, day: a.day, meal: a.meal });
         return { ...s, plans: { ...s.plans, [a.week]: rest } };
       }),
     resetPlan: (week) =>
@@ -303,7 +326,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const saving: Saving = { at: Date.now(), recipe, portions, home: portionCost(recipe) * portions, delivery: outPrice(recipe) * portions, place: s.profile.eatOut };
         return {
           ...s,
-          fridge: takeOut(s.fridge, recipe),
+          fridge: takeOut(s.fridge, recipe, slots[0]?.add),
           cooked: slots.length ? { ...s.cooked, [w]: [...done, ...slots.map(slotId)] } : s.cooked,
           cookLog: [...s.cookLog, { id: recipe, at: Date.now() }].slice(-100),
           savings: [...s.savings, saving].slice(-500),
@@ -344,7 +367,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const kcal = dailyNorm(state.profile) ?? state.goal ?? 2000;
       const picked = recipes.filter((r) => passes(r, state.filters));
       // With too few dishes left after the filters, the week ignores them rather than repeating three dishes.
-      const result = makeKbjuWeek(targetFor(state.profile, kcal), { profile: state.profile, list: picked.length >= 6 ? picked : undefined });
+      const list = picked.length >= 6 ? picked : recipes;
+      // Personal: what this person likes, cooks and keeps at home pulls dishes up, their budget
+      // (a week of dinners, so a whole day is about 2.5 dinners) and time limit hold the week in.
+      const pref = Object.fromEntries(rankFor(state, list).map((x) => [x.r.id, x.score]));
+      const result = makeKbjuWeek(targetFor(state.profile, kcal), {
+        profile: state.profile,
+        list,
+        pref,
+        dayBudget: state.profile.budget ? (state.profile.budget / 7) * 2.5 : undefined,
+        maxTime: state.profile.maxTime || undefined,
+      });
       setState((s) => {
         // In this week the days that have passed keep what was on them.
         const today = week === weekKey(0) ? (new Date().getDay() + 6) % 7 : 0;

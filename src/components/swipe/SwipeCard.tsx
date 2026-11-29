@@ -5,6 +5,7 @@ import { useState, Fragment } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe } from '../../data/swipe';
+import { dishCost } from '../../data/prices';
 import { display } from '../../theme';
 
 import { useScale } from '../scale';
@@ -51,7 +52,8 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         <View style={{ flexDirection: 'row', gap: 18 * k, marginTop: 4 * k }}>
           <Text style={[body, { color: MUTED }]}><Text style={{ color: FG, fontFamily: body700 }}>{m.time}</Text> Всього</Text>
           <Text style={[body, { color: MUTED }]}>{r.portion}</Text>
-          <Text style={[body, { color: FG, fontFamily: body700 }]}>{r.price}</Text>
+          {/* Counted from the ingredients at current store prices, so it never drifts from the shopping list. */}
+          <Text style={[body, { color: FG, fontFamily: body700 }]}>{dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price}</Text>
         </View>
         <Text style={[body, { marginTop: 10 * k }]}>{r.lead}</Text>
 

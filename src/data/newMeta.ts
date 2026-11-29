@@ -8,6 +8,10 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   eggnoodles: { name: "яєчна локшина", unit: "г", sec: "крупи, хліб, бобові", alias: ["локшин"] },
   macaroni: { name: "макарони", unit: "г", sec: "крупи, хліб, бобові", alias: ["макарон", "пера", "ріжки"] },
   bayleaf: { name: "лавровий лист", unit: "є", sec: "зелень, соуси, спеції", alias: ["лавров"] },
+  millet: { name: "пшоно", unit: "г", sec: "крупи, хліб, бобові", alias: ["пшон"] },
+  loaf: { name: "батон", unit: "г", sec: "крупи, хліб, бобові", alias: ["батон"] },
+  ham: { name: "шинка варена", unit: "г", sec: "м’ясо й риба", alias: ["шинк"] },
+  raisins: { name: "родзинки", unit: "г", sec: "крупи, хліб, бобові", alias: ["родзин", "ізюм"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -16,6 +20,10 @@ export const NEW_F: Record<string, [string, number?]> = {
   pollock: ["минтай"],
   eggnoodles: ["яєчна локшина"],
   macaroni: ["макарони"],
+  millet: ["пшоно"],
+  loaf: ["батон"],
+  ham: ["шинка варена"],
+  raisins: ["родзинки"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -24,6 +32,10 @@ export const NEW_PRICE: Record<string, number> = {
   pollock: 190,
   eggnoodles: 120,
   macaroni: 60,
+  millet: 45,
+  loaf: 55,
+  ham: 320,
+  raisins: 250,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -37,6 +49,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   chickennoodle: [["chicken", 500], ["carrot", 1], ["onion", 1], ["eggnoodles", 120], ["bayleaf", 0], ["pepper", 0], ["dill", 0], ["parsley", 0], ["salt", 0]],
   fishcakes: [["pollock", 600], ["onion", 1], ["bread", 60], ["milk", 80], ["egg", 1], ["breadcrumbs", 40], ["oil", 50], ["lemon", 0], ["dill", 0], ["salt", 0], ["pepper", 0]],
   liver: [["chickenliver", 500], ["onion", 2], ["sourcream", 150], ["flour", 15], ["butter", 20], ["oil", 15], ["buckwheat", 200], ["dill", 0], ["salt", 0], ["pepper", 0]],
+  eggs: [["egg", 2], ["bread", 40], ["butter", 10], ["salt", 0]],
+  glazunya: [["egg", 3], ["cherry", 70], ["butter", 10], ["greenonion", 0], ["salt", 0], ["pepper", 0]],
+  scramble: [["egg", 3], ["butter", 15], ["cream", 30], ["bread", 40], ["greenonion", 0], ["salt", 0], ["pepper", 0]],
+  mannakasha: [["milk", 500], ["semolina", 60], ["sugar", 15], ["butter", 15], ["raspberry", 50], ["salt", 0]],
+  buckwheatmilk: [["buckwheat", 150], ["milk", 300], ["butter", 15], ["honey", 0], ["salt", 0]],
+  milletkasha: [["millet", 150], ["pumpkin", 300], ["milk", 500], ["butter", 20], ["honey", 15], ["salt", 0]],
+  oladky: [["kefir", 400], ["egg", 1], ["flour", 250], ["sugar", 30], ["soda", 0], ["oil", 40], ["sourcream", 100], ["salt", 0]],
+  grenky: [["loaf", 140], ["egg", 2], ["milk", 100], ["sugar", 15], ["vanilla", 0], ["butter", 20], ["strawberry", 4], ["honey", 0]],
+  hotsandwich: [["loaf", 140], ["ham", 100], ["hardcheese", 80], ["tomato", 1], ["butter", 15], ["oregano", 0]],
+  zapikanka: [["cottage", 500], ["egg", 2], ["semolina", 45], ["sugar", 45], ["sourcream", 60], ["raisins", 50], ["vanilla", 0], ["butter", 10]],
+  frittata: [["egg", 5], ["milk", 50], ["bellpepper", 1], ["onion", 0.5], ["spinach", 30], ["hardcheese", 40], ["oil", 15], ["salt", 0], ["pepper", 0]],
+  eggtoast: [["bread", 70], ["egg", 2], ["hardcheese", 30], ["butter", 15], ["greenonion", 0], ["salt", 0], ["pepper", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -49,6 +73,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   chickennoodle: ["Велика каструля", "Шумівка", "Кухарський ніж і дошка", "Ополоник", "Глибока тарілка і ложка"],
   fishcakes: ["Кухарський ніж і дошка", "Блендер або м’ясорубка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
   liver: ["Каструля з кришкою", "Кухарський ніж і дошка", "Сковорідка", "Лопатка", "Тарілка, виделка і ніж"],
+  eggs: ["Каструлька", "Шумівка або ложка", "Миска з холодною водою", "Тарілка і ложечка"],
+  glazunya: ["Сковорідка з кришкою", "Лопатка", "Чашка для яєць", "Тарілка, виделка і ніж"],
+  scramble: ["Миска", "Виделка або вінчик", "Сковорідка з антипригарним покриттям", "Силіконова лопатка", "Тарілка, виделка і ніж"],
+  mannakasha: ["Каструлька з товстим дном", "Вінчик", "Ложка", "Тарілка і ложка"],
+  buckwheatmilk: ["Каструлька з кришкою", "Сито", "Ложка", "Тарілка і ложка"],
+  milletkasha: ["Кухарський ніж і дошка", "Сито", "Каструля з товстим дном і кришкою", "Ложка", "Тарілка і ложка"],
+  oladky: ["Залізна миска", "Вінчик", "Сковорідка", "Лопатка", "Тарілка і виделка"],
+  grenky: ["Широка миска", "Виделка", "Сковорідка", "Лопатка", "Тарілка і виделка"],
+  hotsandwich: ["Кухарський ніж і дошка", "Тертка", "Деко з пергаментом", "Духовка", "Тарілка"],
+  zapikanka: ["Залізна миска", "Виделка або блендер", "Форма для запікання", "Духовка", "Тарілка і виделка"],
+  frittata: ["Кухарський ніж і дошка", "Миска", "Виделка", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
+  eggtoast: ["Склянка для вирізання", "Тертка", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -61,4 +97,16 @@ export const NEW_MENU: Record<string, number> = {
   chickennoodle: 110,
   fishcakes: 190,
   liver: 150,
+  eggs: 90,
+  glazunya: 120,
+  scramble: 150,
+  mannakasha: 90,
+  buckwheatmilk: 90,
+  milletkasha: 110,
+  oladky: 130,
+  grenky: 150,
+  hotsandwich: 140,
+  zapikanka: 140,
+  frittata: 170,
+  eggtoast: 130,
 };

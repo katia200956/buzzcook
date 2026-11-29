@@ -7,6 +7,8 @@ import { swipeRecipe } from '../data/swipe';
 import { display, fontMedium, shelf, useTheme, fontLight } from '../theme';
 import { Plate } from './Plate';
 import { useScale } from './scale';
+import { useStore } from './store';
+import { Lock } from './Premium';
 
 // Dishes on the home screen are shown as cut-outs: the background-free plate where there is one,
 // otherwise the round plate cropped from the photo, with a soft shadow. Same size everywhere, so
@@ -123,6 +125,7 @@ export function Level({ diff, color = '#FFFFFF' }: { diff: string; color?: strin
 // under it, and calories and the portion's cost at the bottom.
 export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) {
   const k = useScale();
+  const { premium } = useStore();
   const soft = 'rgba(255,255,255,0.6)';
   const meta = { fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
@@ -146,7 +149,7 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
         {recipe.name}
       </Text>
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 * k }}>
-        <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text>
+        {premium ? <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text> : <Lock label="ккал" size={13} color="rgba(255,255,255,0.6)" />}
         <Text style={[meta, { color: soft }]}>≈ {uah(portionCost(recipe.id))}</Text>
       </View>
     </Pressable>

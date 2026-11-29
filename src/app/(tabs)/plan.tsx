@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeInDown, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,8 @@ import { byId, DAYS, isShown, MEALS, Recipe, recipes, shortDate, weekDates, week
 import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../../theme';
 import { uah } from '../../data/prices';
 import { KbjuWeek } from '../../data/kbju';
+import { passes, searchByName, searchByProducts } from '../../data/find';
+import { FilterChips } from '../../components/FilterChips';
 
 const SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 const HEADS = ['сніданок', 'обід', 'вечеря'];
@@ -50,7 +52,7 @@ export default function Plan() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
-  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, toggleLiked, saved, toggleSaved, planWeek, profile, kbjuWeek } = useStore();
+  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, saved, toggleSaved, planWeek, profile, kbjuWeek } = useStore();
   const [fit, setFit] = useState<KbjuWeek | null>(null);
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<{ slot: Slot; pick: boolean } | null>(null);
@@ -171,7 +173,6 @@ export default function Plan() {
 
   const actions: { label: string; icon: number; run: () => void }[] = selRecipe
     ? [
-        { label: 'Вподобати', icon: liked.includes(selRecipe.id) ? icon.heartFill : icon.heart, run: () => toggleLiked(selRecipe.id) },
         { label: 'Зберегти', icon: saved.includes(selRecipe.id) ? icon.bookmarkFill : icon.bookmark, run: () => toggleSaved(selRecipe.id) },
         {
           label: 'змінити',
@@ -531,13 +532,15 @@ function PlanCell(props: {
 function CellSheet({ slot, pick, onClose, onSwap }: { slot: Slot | null; pick: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
-  const { planOf, premium, setMeal, rank } = useStore();
+  const { planOf, premium, setMeal, rank, filters } = useStore();
+  const [q, setQ] = useState('');
   const [picking, setPicking] = useState(false);
   const [last, setLast] = useState<Slot | null>(null);
   // Keep the last slot so the content stays put while the sheet slides away.
   if (slot && slot !== last) {
     setLast(slot);
     setPicking(pick);
+    setQ('');
   }
   const cur = slot ?? last;
   if (!cur) return null;
@@ -550,9 +553,14 @@ function CellSheet({ slot, pick, onClose, onSwap }: { slot: Slot | null; pick: b
   const rowS = { paddingHorizontal: 16 * k, paddingVertical: 12 * k, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 * k };
 
   // Same-meal dishes first (breakfast ideas for breakfast), each group in this person's order; unsuitable ones are left out.
-  const options = rank(recipes)
+  const ranked = rank(recipes.filter((x) => passes(x, filters)))
     .sort((a, b) => Number(b.r.cat === cur.meal) - Number(a.r.cat === cur.meal))
     .filter((x) => x.r.id !== r?.id);
+  // The search field on top: by name first (starting letters, then anywhere), then by products.
+  const named = searchByName(ranked.map((x) => x.r), q);
+  const byProducts = q.trim() && (q.includes(',') || !named.length) ? searchByProducts(ranked.map((x) => x.r), q).map((x) => x.r).filter((x) => !named.includes(x)) : [];
+  const whyOf = new Map(ranked.map((x) => [x.r.id, x.why]));
+  const options = [...named, ...byProducts].map((o) => ({ r: o, why: whyOf.get(o.id) }));
 
   const actions: [string, () => void, boolean?][] = r
     ? [
@@ -604,9 +612,28 @@ function CellSheet({ slot, pick, onClose, onSwap }: { slot: Slot | null; pick: b
       {showPicker && (
         <>
           <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginTop: 4 * k, marginBottom: 10 * k }]}>
-            {r ? 'на що замінити?' : 'додати страву'}
+            {r ? 'На що замінити?' : 'Додати страву'}
           </Text>
-          <ScrollView style={{ maxHeight: 380 * k }} showsVerticalScrollIndicator={false}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', height: 42 * k, borderRadius: 100, paddingHorizontal: 14 * k, marginBottom: 10 * k, backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }}>
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              placeholder="Пошук: назва або продукти через кому"
+              placeholderTextColor={t.textSoft}
+              autoCorrect={false}
+              style={{ flex: 1, fontFamily: font, fontSize: 14.4 * k, color: t.text, paddingVertical: 0, outlineStyle: 'none' } as any}
+            />
+            {!!q && (
+              <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Очистити пошук">
+                <Text style={{ fontFamily: font, fontSize: 14 * k, color: t.textSoft }}>✕</Text>
+              </Pressable>
+            )}
+          </View>
+          <View style={{ marginHorizontal: -20 * k, marginBottom: 10 * k }}>
+            <FilterChips />
+          </View>
+          <ScrollView style={{ maxHeight: 340 * k }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {!options.length && <Text style={[txt, { color: t.textSoft, textAlign: 'center', paddingVertical: 20 * k }]}>Нічого не знайшлося</Text>}
             <View style={group}>
               {options.map(({ r: o, why }, i) => (
                 <View key={o.id}>

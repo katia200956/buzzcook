@@ -9,7 +9,8 @@ import { useStore } from '../../components/store';
 import { useScale } from '../../components/scale';
 import { Recipe, recipes } from '../../data';
 import { haveOf, needsOf } from '../../data/pantry';
-import { swipeRecipe } from '../../data/swipe';
+import { passes, searchByName, searchByProducts } from '../../data/find';
+import { FilterChips } from '../../components/FilterChips';
 import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 
 const CATS: [string, string][] = [
@@ -25,18 +26,19 @@ export default function Home() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
-  const { rank, fridge, saved } = useStore();
+  const { rank, fridge, saved, filters } = useStore();
 
-  const ranked = rank(recipes);
+  const ranked = rank(recipes.filter((r) => passes(r, filters)));
   const n = q.trim().toLowerCase();
-  const found = ranked.filter(
-    ({ r }) => r.name.toLowerCase().includes(n) || r.cat.toLowerCase().includes(n) || r.tags.some((x) => x.includes(n)) || r.ing.some(([, x]) => x.toLowerCase().includes(n)),
-  );
+  // By name: names starting with the letters first, then names containing them. Then by products.
+  const found = searchByName(ranked.map(({ r }) => r), n);
+  // Products only when asked for ("яйця, сир") or when no name matches, so "бор" shows only борщ.
+  const byProducts = n && (n.includes(',') || !found.length) ? searchByProducts(ranked.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
   const meta = (r: Recipe) => `${r.total} хв · ${r.diff.toLowerCase()}`;
 
   // Shelves, each from the ranked feed so the best match always comes first.
   const top = ranked.slice(0, 6);
-  const photo = ['tortillasoup', 'cookies', 'mochi', 'chococheese', 'pizzacaesar', 'pizzamush', 'pizzaphila', 'tomatopasta', 'troutbake', 'tatin', 'poppybuns', 'udon', 'tuna', 'alfredo', 'pita', 'syrvanilla', 'syrchoc', 'syrlemon', 'syrpist', 'syrberry', 'syrblue', 'pankamer', 'pankjapan', 'shortribs', 'crepes', 'carrotrings', 'eggplanttofu', 'salmonmango', 'oatmeal', 'syrnyky', 'tost', 'pasta', 'omlet'].map((id) => recipes.find((r) => r.id === id)).filter((r) => !!r && !!swipeRecipe(r.id)) as Recipe[];
+  const photo = [...ranked.map(({ r }) => r)].reverse();
   const quick = ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r);
   const fromHome = ranked
     .map(({ r }) => {
@@ -47,7 +49,7 @@ export default function Home() {
     .filter((x) => x.have > 0)
     .sort((a, b) => b.have / b.all - a.have / a.all)
     .slice(0, 10);
-  const liked = recipes.filter((r) => saved.includes(r.id));
+  const liked = ranked.map(({ r }) => r).filter((r) => saved.includes(r.id));
   const side = 20 * k;
   const big = 250 * k;
   const tile = 150 * k;
@@ -55,24 +57,24 @@ export default function Home() {
   return (
     <Screen>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: headerRoom(insets.top, k), paddingBottom: 160 * k }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <FilterChips />
         {n ? (
           <View style={{ paddingHorizontal: side, marginTop: 14 * k }}>
-            {found.map(({ r }) => (
-              <Pressable key={r.id} onPress={() => router.push(`/recipe/${r.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 7 * k, opacity: pressed ? 0.6 : 1 })}>
-                <Dish recipe={r} size={56 * k} />
-                <View style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: t.textSoft, paddingBottom: 8 * k }}>
-                  <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>{r.name}</Text>
-                  <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }}>
-                    {r.cat.toLowerCase()} · {meta(r)}
-                  </Text>
-                </View>
-              </Pressable>
+            {found.map((r) => (
+              <Row key={r.id} r={r} sub={`${r.cat.toLowerCase()} · ${meta(r)}`} />
             ))}
-            {!found.length && <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>нічого не знайшлося</Text>}
+            {byProducts.length > 0 && (
+              <Text style={{ fontFamily: fontBold, fontSize: 17 * k, color: t.text, marginTop: found.length ? 22 * k : 4 * k, marginBottom: 4 * k }}>Можна Приготувати З Цих Продуктів</Text>
+            )}
+            {byProducts.map(({ r, hit, of }) => (
+              <Row key={r.id} r={r} sub={of > 1 ? `є ${hit} з ${of} продуктів · ${meta(r)}` : `${r.cat.toLowerCase()} · ${meta(r)}`} />
+            ))}
+            {!found.length && !byProducts.length && <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>Нічого не знайшлося</Text>}
+            <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft, marginTop: 16 * k, textAlign: 'center' }}>Шукай за назвою або за продуктами через кому: «яйця, сир»</Text>
           </View>
         ) : (
           <>
-            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band>
+            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band first>
               {top.map(({ r }) => (
                 <StripDish key={r.id} recipe={r} width={big} />
               ))}
@@ -127,11 +129,11 @@ export default function Home() {
 
 // A titled shelf that scrolls sideways, like Apple Music's rows.
 // `band`: the shelf rides on a black strip across the whole screen width, so the dishes swipe along it.
-function Shelf({ title, sub, band, children }: { title: string; sub?: string; band?: boolean; children: ReactNode }) {
+function Shelf({ title, sub, band, first, children }: { title: string; sub?: string; band?: boolean; first?: boolean; children: ReactNode }) {
   const k = useScale();
   const t = useTheme();
   return (
-    <View style={{ marginTop: (band ? 10 : 26) * k }}>
+    <View style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
       <View style={{ paddingHorizontal: 20 * k, marginBottom: 10 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 21.6 * k, color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
@@ -151,3 +153,18 @@ function Shelf({ title, sub, band, children }: { title: string; sub?: string; ba
   );
 }
 
+
+// One search result: the dish, its name and a short grey line.
+function Row({ r, sub }: { r: Recipe; sub: string }) {
+  const k = useScale();
+  const t = useTheme();
+  return (
+    <Pressable onPress={() => router.push(`/recipe/${r.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 7 * k, opacity: pressed ? 0.6 : 1 })}>
+      <Dish recipe={r} size={56 * k} />
+      <View style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: t.textSoft, paddingBottom: 8 * k }}>
+        <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>{r.name}</Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }}>{sub}</Text>
+      </View>
+    </Pressable>
+  );
+}

@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { KeyboardAvoidingView, LayoutAnimation, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
-import { FridgeStage } from '../../components/FridgeStage';
+import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';
 import { ReceiptSheet } from '../../components/Receipt';
@@ -57,6 +58,7 @@ function FridgeList() {
   const t = useTheme();
   const { fridge, addFridge, premium, showPaywall } = useStore();
   const [edit, setEdit] = useState<FridgeItem | 'new' | null>(null);
+  const [models, setModels] = useState(false);
   const [scan, setScan] = useState(false);
   const [receipt, setReceipt] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
@@ -71,7 +73,17 @@ function FridgeList() {
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 * k }}>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
+        <Pressable
+          onPress={() => setModels(true)}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 12 * k, height: 32 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+        >
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити Холодильник</Text>
+        </Pressable>
+      </View>
+      <ModelSheet open={models} onClose={() => setModels(false)} />
       <Text style={[txt, { opacity: 0.6 }]}>
         {fridge.length ? `${fridge.length} ${plural(fridge.length)}${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}` : 'поки порожньо'}
       </Text>
@@ -415,3 +427,39 @@ const s = StyleSheet.create({
   pill: { borderRadius: 100, alignItems: 'center', justifyContent: 'center' },
   chip: { borderRadius: 100, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });
+
+// Pick one of three fridges: the photo of each, its name and one line on what it is.
+function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const { fridgeModel, setFridgeModel } = useStore();
+  return (
+    <Sheet open={open} onClose={onClose}>
+      <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, color: t.text, marginBottom: 12 * k }}>Який У Тебе Холодильник?</Text>
+      <View style={{ gap: 10 * k }}>
+        {MODEL_NAMES.map(([m, name, line]) => {
+          const on = fridgeModel === m;
+          return (
+            <Pressable
+              key={m}
+              onPress={() => {
+                setFridgeModel(m);
+                onClose();
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, padding: 10 * k, borderRadius: 16 * k, borderWidth: 1.5, borderColor: on ? t.text : 'rgba(127,127,127,0.35)', opacity: pressed ? 0.7 : 1 })}
+            >
+              <Image source={MODEL_IMG[m]} style={{ width: 72 * k, height: 76 * k, borderRadius: 10 * k }} contentFit="cover" />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fontMedium, fontSize: 15.5 * k, color: t.text }}>{name}</Text>
+                <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 2 * k }}>{line}</Text>
+              </View>
+              {on && <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, color: t.text }}>✓</Text>}
+            </Pressable>
+          );
+        })}
+      </View>
+    </Sheet>
+  );
+}

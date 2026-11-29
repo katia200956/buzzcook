@@ -39,12 +39,12 @@ async function pickAvatar(): Promise<string | null> {
 }
 
 // The profile: avatar on the left, nickname on the right with three numbers under it
-// (dishes cooked, streak, a third one still to come), then friends, liked and saved recipes and
+// (dishes cooked, streak, a third one still to come), then friends, saved recipes and
 // followed authors. Settings live behind the gear on the home screen.
 export default function Profile() {
   const k = useScale();
   const t = useTheme();
-  const { me, setMe, cookLog, liked, saved } = useStore();
+  const { me, setMe, cookLog, saved } = useStore();
   const [soon, setSoon] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: t.textSoft };
@@ -116,7 +116,6 @@ export default function Profile() {
         {soon && <Text style={soft}>Скоро: додавання друзів з’явиться в наступному оновленні.</Text>}
       </Glass>
 
-      <Shelf title="Вподобані Рецепти" ids={liked} empty="Натисни ♡ на страві, і вона з’явиться тут." />
       <Shelf title="Збережені Рецепти" ids={saved} empty="Натисни «Зберегти» на страві, щоб готувати її пізніше." />
 
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Автори, На Яких Ти Підписаний</Text>

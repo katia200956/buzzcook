@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { byId, DAYS, isShown, PlanItem, Recipe, recipes, sortPlan, weekKey } from '../data';
 import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
+import { Filter, passes } from '../data/find';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
 import { Pick, rank } from '../data/recommend';
 import { buildList, FridgeItem, guessKey, haveOf, INGREDIENTS, mealsAhead, needOf, ShopItem, slotId, takeOut } from '../data/pantry';
@@ -38,6 +39,8 @@ type State = {
   themeMode: ThemeMode;
   plans: Record<string, PlanItem[]>; // per week (keyed by its Monday); a missing day+meal is a skipped meal
   liked: string[];
+  fridgeModel: 'classic' | 'french' | 'side'; // which fridge the fridge tab shows
+  filters: Filter[]; // food filters picked on the home screen (sweet, savoury, meat, fish, no meat)
   premium: boolean; // calories and audio; a local flag until real payments exist
   user?: { provider: Provider; name: string };
   guest: boolean; // chose "пізніше" on the sign-in screen
@@ -102,11 +105,13 @@ type Store = State & {
   setMyOut: (recipe: string, price?: number) => void;
   resetMyPrices: (recipe: string, keys: string[]) => void;
   setMe: (patch: Partial<State['me']>) => void;
+  setFilters: (filters: Filter[]) => void;
+  setFridgeModel: (m: State['fridgeModel']) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' } };
+const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic' };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -337,7 +342,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     kbjuWeek: (week) => {
       const kcal = dailyNorm(state.profile) ?? state.goal ?? 2000;
-      const result = makeKbjuWeek(targetFor(state.profile, kcal), { profile: state.profile });
+      const picked = recipes.filter((r) => passes(r, state.filters));
+      // With too few dishes left after the filters, the week ignores them rather than repeating three dishes.
+      const result = makeKbjuWeek(targetFor(state.profile, kcal), { profile: state.profile, list: picked.length >= 6 ? picked : undefined });
       setState((s) => {
         // In this week the days that have passed keep what was on them.
         const today = week === weekKey(0) ? (new Date().getDay() + 6) % 7 : 0;
@@ -350,6 +357,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     setRemind: (remind) => setState((s) => ({ ...s, remind })),
     setMe: (patch) => setState((s) => ({ ...s, me: { ...s.me, ...patch } })),
+    setFilters: (filters) => setState((s) => ({ ...s, filters })),
+    setFridgeModel: (fridgeModel) => setState((s) => ({ ...s, fridgeModel })),
     savedSince: (from) => {
       const list = state.savings.filter((x) => x.at >= from);
       return { saved: list.reduce((a, x) => a + Math.max(0, x.delivery - x.home), 0), dinners: list.reduce((a, x) => a + x.portions, 0) };

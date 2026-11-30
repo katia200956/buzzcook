@@ -24,3 +24,12 @@ export const readReceipt = (image: string) =>
   call<{ items: ReceiptLine[] }>({ kind: 'receipt', image, known: Object.values(INGREDIENTS).map((x) => x.name) }).then((r) => r.items ?? []);
 
 export const readDish = (image: string) => call<DishGuess>({ kind: 'dish', image });
+
+// Is this photo really the dish just cooked? Only a yes counts the dish. Until the Supabase keys are
+// set for the app (`hasVision`), nothing can be checked: the photo is taken on trust and `checked` is false.
+export type DishCheck = { food: boolean; match: boolean; note: string; checked: boolean };
+export async function verifyDish(image: string, dish: string): Promise<DishCheck> {
+  if (!hasVision) return { food: true, match: true, note: '', checked: false };
+  const r = await call<Omit<DishCheck, 'checked'>>({ kind: 'verify', image, dish });
+  return { ...r, checked: true };
+}

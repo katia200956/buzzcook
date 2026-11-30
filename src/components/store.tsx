@@ -12,6 +12,7 @@ import { makeWeek, Week } from '../data/weekplan';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type Provider = 'apple' | 'google' | 'email';
+export type Extra = { key?: string; name: string; qty: number; unit: FridgeItem['unit'] };
 export type Slot = { week: string; day: string; meal: string };
 // One line of the calorie diary. Calories and macros are stored with the entry, so a past day
 // keeps its numbers even if a recipe or product is changed later.
@@ -41,6 +42,7 @@ type State = {
   liked: string[];
   fridgeModel: 'classic' | 'french' | 'side'; // which fridge the fridge tab shows
   custom: Recipe[]; // dishes the person put together themselves
+  extras: Record<string, Extra[]>; // per recipe: ingredients the person added to it themselves
   filters: Filter[]; // food filters picked on the home screen (sweet, savoury, meat, fish, no meat)
   premium: boolean; // calories and audio; a local flag until real payments exist
   user?: { provider: Provider; name: string };
@@ -111,11 +113,12 @@ type Store = State & {
   setMe: (patch: Partial<State['me']>) => void;
   setFilters: (filters: Filter[]) => void;
   setFridgeModel: (m: State['fridgeModel']) => void;
+  setExtras: (recipe: string, list: Extra[]) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [] };
+const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -238,6 +241,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const skipped = old && old !== recipe ? { ...s.skipped, [old]: (s.skipped[old] ?? 0) + 1 } : s.skipped;
         return { ...s, plans: { ...s.plans, [slot.week]: next }, skipped };
       }),
+    setExtras: (recipe, list) => setState((s) => ({ ...s, extras: { ...s.extras, [recipe]: list } })),
     addCustom: (slot, dish) =>
       setState((s) => {
         const w = slot.week;

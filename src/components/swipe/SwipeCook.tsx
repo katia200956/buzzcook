@@ -7,6 +7,7 @@ import { Equip, SwipeFrame, SwipeRecipe, SwipeStep, swipeSteps } from '../../dat
 import { display } from '../../theme';
 
 import { useScale } from '../scale';
+import { Finish } from './Finish';
 import { Rich } from './Rich';
 import { Steam } from './Steam';
 import { BG } from './SwipeCard';
@@ -32,7 +33,8 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   const { width, height } = useWindowDimensions();
   const steps = useMemo(() => swipeSteps(r, mode), [r, mode]);
   const [idx, setIdx] = useState(0);
-  const [arrived, setArrived] = useState(0); // bumps on each forward arrival to replay step motion
+  const [arrived, setArrived] = useState(0);
+  const [finished, setFinished] = useState(false); // the finish screen after the last step
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [x] = useState(() => new Animated.Value(0));
   const idxRef = useRef(0);
@@ -61,7 +63,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
     return () => x.removeListener(id);
   }, [x, PW]);
   const next = () => {
-    if (idx >= steps.length - 1) return back();
+    if (idx >= steps.length - 1) return setFinished(true);
     pager.current?.scrollTo({ x: (idx + 1) * PW, animated: true });
   };
 
@@ -110,11 +112,12 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       </ScrollView>
 
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k }}>
-        <Pressable onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'До рецепта' : 'Далі'}
+        <Pressable onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'Готово' : 'Далі'}
           style={({ pressed }) => ({ borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>{idx === steps.length - 1 ? 'До рецепта' : 'Далі'}</Text>
+          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>{idx === steps.length - 1 ? 'Готово' : 'Далі'}</Text>
         </Pressable>
       </View>
+      {finished && <Finish r={r} mode={mode} onClose={back} />}
     </View>
   );
 }

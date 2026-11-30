@@ -11,6 +11,7 @@ import { useStore } from './store';
 import { RACKS, RACK_SPRITE } from './Pantry';
 import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
 import { BACKS, BACK_SHADE } from './fridgeFronts';
+import NP_ASPECT from '../data/npAspect.json';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -330,6 +331,61 @@ const CAT: Record<string, Cat> = {
   sunoil: { n: 'нерафінована олія', s: SHELF, q: 1, u: 'л', step: 0.25, d: 180, kcal: 884, g: 920 },
   apples_r: { n: 'яблука в кошику', s: SHELF, q: 6, u: 'шт', step: 1, d: 21, kcal: 52, g: 180 },
 };
+// Products that have no spot of their own in the fridge photo: shot one by one in the same light,
+// with a version that has fewer pieces / half left (np/<key>_2, _1). NP_W is how wide the full one stands, in photo px.
+const NP: Record<string, number> = {
+  apples: require('../../assets/fridge/np/apples.webp'),
+  apples_1: require('../../assets/fridge/np/apples_1.webp'),
+  apples_2: require('../../assets/fridge/np/apples_2.webp'),
+  avocado: require('../../assets/fridge/np/avocado.webp'),
+  avocado_1: require('../../assets/fridge/np/avocado_1.webp'),
+  avocado_2: require('../../assets/fridge/np/avocado_2.webp'),
+  bananas: require('../../assets/fridge/np/bananas.webp'),
+  bananas_1: require('../../assets/fridge/np/bananas_1.webp'),
+  bananas_2: require('../../assets/fridge/np/bananas_2.webp'),
+  beets: require('../../assets/fridge/np/beets.webp'),
+  beets_1: require('../../assets/fridge/np/beets_1.webp'),
+  beets_2: require('../../assets/fridge/np/beets_2.webp'),
+  broccoli: require('../../assets/fridge/np/broccoli.webp'),
+  broccoli_2: require('../../assets/fridge/np/broccoli_2.webp'),
+  cabbage: require('../../assets/fridge/np/cabbage.webp'),
+  cabbage_2: require('../../assets/fridge/np/cabbage_2.webp'),
+  garlic: require('../../assets/fridge/np/garlic.webp'),
+  garlic_1: require('../../assets/fridge/np/garlic_1.webp'),
+  greenonion: require('../../assets/fridge/np/greenonion.webp'),
+  greenonion_2: require('../../assets/fridge/np/greenonion_2.webp'),
+  ham: require('../../assets/fridge/np/ham.webp'),
+  ham_2: require('../../assets/fridge/np/ham_2.webp'),
+  hotdogs: require('../../assets/fridge/np/hotdogs.webp'),
+  hotdogs_2: require('../../assets/fridge/np/hotdogs_2.webp'),
+  juice: require('../../assets/fridge/np/juice.webp'),
+  kefir: require('../../assets/fridge/np/kefir.webp'),
+  ketchup: require('../../assets/fridge/np/ketchup.webp'),
+  mayo: require('../../assets/fridge/np/mayo.webp'),
+  mayo_2: require('../../assets/fridge/np/mayo_2.webp'),
+  mince: require('../../assets/fridge/np/mince.webp'),
+  mince_2: require('../../assets/fridge/np/mince_2.webp'),
+  mushrooms: require('../../assets/fridge/np/mushrooms.webp'),
+  mushrooms_2: require('../../assets/fridge/np/mushrooms_2.webp'),
+  pelmeni: require('../../assets/fridge/np/pelmeni.webp'),
+  pelmeni_2: require('../../assets/fridge/np/pelmeni_2.webp'),
+  pepper: require('../../assets/fridge/np/pepper.webp'),
+  pepper_1: require('../../assets/fridge/np/pepper_1.webp'),
+  pepper_2: require('../../assets/fridge/np/pepper_2.webp'),
+  sausage: require('../../assets/fridge/np/sausage.webp'),
+  sausage_2: require('../../assets/fridge/np/sausage_2.webp'),
+  sourcream: require('../../assets/fridge/np/sourcream.webp'),
+  tvorog: require('../../assets/fridge/np/tvorog.webp'),
+  water: require('../../assets/fridge/np/water.webp'),
+  water_2: require('../../assets/fridge/np/water_2.webp'),
+  yogurt: require('../../assets/fridge/np/yogurt.webp'),
+  yogurt_1: require('../../assets/fridge/np/yogurt_1.webp'),
+};
+const NP_W: Record<string, number> = {
+  apples: 150, avocado: 140, bananas: 170, beets: 150, broccoli: 115, cabbage: 150, garlic: 120, greenonion: 185, ham: 160,
+  hotdogs: 170, juice: 66, kefir: 58, ketchup: 54, mayo: 76, mince: 170, mushrooms: 160, pelmeni: 150, pepper: 165, sausage: 185,
+  sourcream: 84, tvorog: 115, water: 62, yogurt: 112,
+};
 // Natural size of the catalog cut-outs, to scale them into someone else's slot.
 const SIZE: Record<string, [number, number]> = {
   sausage: [170, 150], hotdogs: [175, 149], tvorog: [161, 166], apples: [165, 172], bananas: [176, 183], beets: [164, 180], cabbage: [158, 171],
@@ -338,6 +394,7 @@ const SIZE: Record<string, [number, number]> = {
 };
 const rackBox = (key: string) => RACKS.L.slots[`L:${key}`] ?? RACKS.R.slots[`R:${key}`];
 const sizeOf = (key: string): [number, number] => {
+  if (NP_W[key]) return [NP_W[key], NP_W[key] / ((NP_ASPECT as Record<string, number>)[key] ?? 1)];
   const b = SLOTS[key] ?? rackBox(key);
   return SIZE[key] ?? (b ? [b[2], b[3]] : [150, 150]);
 };
@@ -493,10 +550,40 @@ function inPhoto(it: Item): number | null {
   return (v && FV[v]) || IN[it.key];
 }
 
+// Which of the one-by-one photos to show for this amount (null when the product has none).
+const NP_HALF = new Set(['broccoli', 'cabbage', 'greenonion', 'ham', 'mayo', 'mince', 'mushrooms', 'pelmeni', 'sausage', 'water']);
+function npPhoto(it: Item): string | null {
+  const k = it.key;
+  if (!NP[k]) return null;
+  const q = it.q ?? 1;
+  const n = (max: number) => Math.min(max, Math.max(1, Math.ceil(q - 0.01)));
+  let v: string | null = null;
+  if (['apples', 'avocado', 'bananas', 'beets', 'pepper'].includes(k)) { const c = n(3); v = c >= 3 ? null : `${k}_${c}`; }
+  else if (k === 'garlic') v = q < 1.5 ? 'garlic_1' : null;
+  else if (k === 'yogurt') v = q < 1.5 ? 'yogurt_1' : null;
+  else if (k === 'hotdogs') v = q <= 3 ? 'hotdogs_2' : null;
+  else if (NP_HALF.has(k)) v = levelOf(it) <= 0.55 ? `${k}_2` : null;
+  return v && NP[v] ? v : k;
+}
+
 function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: boolean }) {
   const key = it.key;
   const ph = photo ? inPhoto(it) : null;
   if (ph) return <Image source={ph} pointerEvents="none" style={{ width: w, height: h }} contentFit="fill" />;
+  const np = npPhoto(it);
+  if (np) {
+    const A = NP_ASPECT as Record<string, number>;
+    // Fit the full photo into the box, then the fewer-pieces one at the same scale height-wise.
+    const [, fh] = fit(A[key] ?? 1, w, h);
+    const [nw, nh] = fit(A[np] ?? 1, w, fh);
+    const nb: Box = [(w - nw) / 2, h - nh, nw, nh];
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Shade b={nb} />
+        <Image source={NP[np]} style={{ position: 'absolute', left: nb[0], top: nb[1], width: nw, height: nh }} contentFit="fill" />
+      </View>
+    );
+  }
   const v = variantOf(it);
   if (v && VAR[v]) {
     const [vw, vh] = fit(VAR_ASPECT[v] ?? 1, w, h);

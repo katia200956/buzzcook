@@ -245,4 +245,27 @@ export const ASPECT: Record<string, number> = {
   'wheat_grits': 0.6514,
 };
 
+// Separate photos for each amount: a full jar, a jar under half, one empty jar for all; 1-5 carrots,
+// 1-3 bunches of dill, potatoes in a basket (3 / 5 / 10), one or two baguettes.
+export const VAR: Record<string, number> = {
+  jar_full: require('../../assets/fridge/v/jar_full.webp'),
+  jar_half: require('../../assets/fridge/v/jar_half.webp'),
+  jar_empty: require('../../assets/fridge/v/jar_empty.webp'),
+  carrot1: require('../../assets/fridge/v/carrot1.webp'),
+  carrot2: require('../../assets/fridge/v/carrot2.webp'),
+  carrot3: require('../../assets/fridge/v/carrot3.webp'),
+  carrot4: require('../../assets/fridge/v/carrot4.webp'),
+  carrot5: require('../../assets/fridge/v/carrot5.webp'),
+  dill1: require('../../assets/fridge/v/dill1.webp'),
+  dill2: require('../../assets/fridge/v/dill2.webp'),
+  dill3: require('../../assets/fridge/v/dill3.webp'),
+  potato3: require('../../assets/fridge/v/potato3.webp'),
+  potato5: require('../../assets/fridge/v/potato5.webp'),
+  potato10: require('../../assets/fridge/v/potato10.webp'),
+  baguette1: require('../../assets/fridge/v/baguette1.webp'),
+  baguette2: require('../../assets/fridge/v/baguette2.webp'),
+};
+
+export const VAR_ASPECT: Record<string, number> = {'jar_full': 0.65, 'jar_half': 0.6905, 'jar_empty': 0.7786, 'carrot1': 4.2857, 'carrot2': 1.7722, 'carrot3': 1.6601, 'carrot4': 1.8584, 'carrot5': 1.7573, 'dill1': 1.6406, 'dill2': 1.5556, 'dill3': 1.5385, 'potato3': 1.3816, 'potato5': 1.377, 'potato10': 1.4, 'baguette1': 5.1852, 'baguette2': 2.2105};
+
 export const SHADOW = require('../../assets/fridge/shadow.webp');

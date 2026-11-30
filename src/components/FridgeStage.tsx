@@ -9,7 +9,7 @@ import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
 import { RACKS, RACK_SPRITE } from './Pantry';
-import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT } from './fridgeArt';
+import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -391,8 +391,35 @@ function Shade({ b }: { b: Box }) {
   const sh = Math.max(4, b[2] * 0.26);
   return <Image source={SHADOW} pointerEvents="none" style={{ position: 'absolute', left: b[0] - b[2] * 0.06, top: b[1] + b[3] - sh * 0.55, width: b[2] * 1.12, height: sh }} contentFit="fill" />;
 }
+// A separate photo for this exact amount, when there is one (see VAR in fridgeArt).
+const JARV = new Set(['rice']);
+function variantOf(it: Item): string | null {
+  const q = it.q ?? 1;
+  if (JARV.has(it.key)) return it.st === 'none' ? 'jar_empty' : levelOf(it) > 0.55 ? 'jar_full' : 'jar_half';
+  if (it.key === 'carrot') return `carrot${Math.min(5, Math.max(1, Math.ceil(q / 100 - 0.01)))}`;
+  if (it.key === 'dill') return `dill${Math.min(3, Math.max(1, Math.ceil(q - 0.01)))}`;
+  if (it.key === 'baguette') return `baguette${Math.min(2, Math.max(1, Math.ceil(q - 0.01)))}`;
+  if (it.key === 'potato' || it.key === 'potato_r') {
+    const n = q / 0.2;
+    return n <= 3.5 ? 'potato3' : n <= 6.5 ? 'potato5' : 'potato10';
+  }
+  return null;
+}
+const hasEmptyView = (key: string) => JARV.has(key);
+
 function Product({ it, w, h }: { it: Item; w: number; h: number }) {
   const key = it.key;
+  const v = variantOf(it);
+  if (v && VAR[v]) {
+    const [vw, vh] = fit(VAR_ASPECT[v] ?? 1, w, h);
+    const vb: Box = [(w - vw) / 2, h - vh, vw, vh];
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Shade b={vb} />
+        <Image source={VAR[v]} style={{ position: 'absolute', left: vb[0], top: vb[1], width: vw, height: vh }} contentFit="fill" />
+      </View>
+    );
+  }
   const cnt = COUNT[key];
   if (cnt && UNIT[cnt.u] && it.q != null) {
     const n = Math.min(cnt.max ?? 8, Math.max(1, Math.ceil(cnt.per ? it.q / cnt.per - 0.01 : it.q - 0.01)));
@@ -485,7 +512,7 @@ export function FridgeStage() {
   // One picture (a rack or the fridge) with its products and invisible tap areas on the free spots.
   const unit = (u: Unit, img: number, W: number, extra?: object) => {
     const slots = slotsOf(u);
-    const mine = have.filter((it) => unitOf(it.slot) === u);
+    const mine = items.filter((it) => unitOf(it.slot) === u && exists(it.slot) && (it.st !== 'none' || hasEmptyView(it.key)));
     return (
       <View key={u} pointerEvents="box-none" style={[{ width: W * sc, height: stageH }, extra]}>
         <Image source={img} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: W * sc, height: stageH }} contentFit="contain" accessibilityLabel={u === 'F' ? 'Відкритий холодильник' : 'Полиці з продуктами'} />

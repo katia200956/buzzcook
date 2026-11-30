@@ -22,6 +22,8 @@ const light = {
 // Main call to action. v3: the app uses only near-black and white, so the old sage accent is now
 // near-black (white text on it reads in both themes; in dark mode buttons carry a light rim).
 export const sage = '#1C1C1E';
+// The one exception to the two colours (Петя, 2026-11-30): the "Готувати" button is green.
+export const cookGreen = '#2E9E5B';
 
 const dark = {
   mode: 'dark' as const,

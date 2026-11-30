@@ -35,6 +35,13 @@
         }
       ],
       [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Buzzcook зберігає картку з фото твоєї страви в галерею.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Buzzcook відкриває фото чека або страви, щоб додати продукти в холодильник чи порахувати калорії.",

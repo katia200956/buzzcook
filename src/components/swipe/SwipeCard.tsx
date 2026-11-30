@@ -11,6 +11,9 @@ import { display } from '../../theme';
 import { useScale } from '../scale';
 import { EquipIcon } from './EquipIcon';
 import { ProductTile } from '../ProductTile';
+import { useStore } from '../store';
+import { fmtQty } from '../../data/pantry';
+import { AddIngredient } from './AddIngredient';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -30,6 +33,9 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
   const insets = useSafeAreaInsets();
   const [picked, setMode] = useState<Equip>(r.modes[0].key);
   const [open, setOpen] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
+  const { extras, setExtras } = useStore();
+  const mine = extras[r.id] ?? [];
   // The screen can be reused for another recipe; fall back to its first way of cooking.
   const m = r.modes.find((x) => x.key === picked) ?? r.modes[0];
   const mode = m.key;
@@ -81,6 +87,12 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
           })}
         </View>
 
+        {/* Right under the choice of equipment, so the person can start without scrolling to the end. */}
+        <Pressable onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
+          style={({ pressed }) => ({ marginTop: 12 * k, borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
+          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>Готувати</Text>
+        </Pressable>
+
         <Text style={label}>ЩО ТРЕБА</Text>
         {r.ing.map((x) => (
           <View key={x.name} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
@@ -89,6 +101,20 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
             <Text style={[body, { color: MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
           </View>
         ))}
+        {mine.map((x, i) => (
+          <View key={x.name} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
+            <ProductTile size={40 * k} name={x.name} />
+            <Text style={[body, { color: FG, flex: 1 }]}>{x.name.charAt(0).toUpperCase() + x.name.slice(1)}</Text>
+            <Text style={[body, { color: MUTED }]}>{fmtQty(x.qty, x.unit).trim() || 'за смаком'}</Text>
+            <Pressable onPress={() => setExtras(r.id, mine.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Прибрати ${x.name}`}>
+              <Text style={[body, { color: MUTED, fontSize: 18 * k }]}>×</Text>
+            </Pressable>
+          </View>
+        ))}
+        <Pressable onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Додати свій інгредієнт"
+          style={({ pressed }) => ({ marginTop: 10 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: LINE, borderStyle: 'dashed', paddingVertical: 12 * k, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
+          <Text style={{ fontFamily: body700, fontSize: 13.2 * k, color: FG }}>+ Додати свій інгредієнт</Text>
+        </Pressable>
 
         {!!TOOLS[r.id]?.length && (
           <>
@@ -112,11 +138,9 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
           </Pressable>
         ))}
 
-        <Pressable onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
-          style={({ pressed }) => ({ marginTop: 22 * k, borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>Готувати</Text>
-        </Pressable>
       </ScrollView>
+      <AddIngredient open={adding} onClose={() => setAdding(false)} skip={[...r.ing.map((x) => x.name), ...mine.map((x) => x.name)]}
+        onAdd={(x) => setExtras(r.id, [...mine.filter((y) => y.name !== x.name), x])} />
     </View>
   );
 }

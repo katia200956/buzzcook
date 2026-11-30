@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { KeyboardAvoidingView, LayoutAnimation, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';
@@ -346,14 +346,10 @@ export function ShopList() {
       )}
 
       {groups.length > 0 && (
-        // Two columns of categories on the plain page background, like a Notes checklist. Each category goes to the shorter column.
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 * k, marginTop: 16 * k }}>
-          {columns(groups).map((col, ci) => (
-            <View key={ci} style={{ flex: 1, minWidth: 0, gap: 16 * k }}>
-              {col.map(([sec, list]) => (
-                <ShopSection key={sec} title={cap(sec)} list={list} premium={premium} onToggle={toggleShop} onRemove={removeShop} />
-              ))}
-            </View>
+        // Categories one under another; the products of each category in two columns, like a Notes checklist.
+        <View style={{ gap: 18 * k, marginTop: 16 * k }}>
+          {groups.map(([sec, list]) => (
+            <ShopSection key={sec} title={cap(sec)} list={list} premium={premium} onToggle={toggleShop} onRemove={removeShop} />
           ))}
         </View>
       )}
@@ -404,18 +400,6 @@ export function ShopList() {
   );
 }
 
-// Splits the categories into two columns of about the same height (a title counts as two rows).
-function columns<T>(groups: [Section, T[]][]): [Section, T[]][][] {
-  const cols: [Section, T[]][][] = [[], []];
-  const h = [0, 0];
-  for (const g of groups) {
-    const i = h[0] <= h[1] ? 0 : 1;
-    cols[i].push(g);
-    h[i] += g[1].length + 2;
-  }
-  return cols;
-}
-
 // Round checkbox as in Apple Notes: an empty ring, filled with a tick once bought.
 function NoteCheck({ on, size }: { on: boolean; size: number }) {
   const t = useTheme();
@@ -437,7 +421,8 @@ function NoteCheck({ on, size }: { on: boolean; size: number }) {
   );
 }
 
-// One category: what is still to buy first, bought items sink to the bottom of the same category, greyed.
+// One category: its name in grey, then its products in two columns. What is still to buy comes first;
+// bought items sink to the bottom of the same category, greyed.
 function ShopSection({
   title,
   list,
@@ -453,51 +438,94 @@ function ShopSection({
 }) {
   const k = useScale();
   const t = useTheme();
-  const txt = { fontFamily: font, fontSize: 11.5 * k, lineHeight: 14.4 * k, color: t.text };
-  const small = { fontFamily: font, fontSize: 9.4 * k, lineHeight: 11.5 * k, color: t.textSoft };
   const sorted = [...list.filter((x) => !x.done), ...list.filter((x) => x.done)];
+  const rows: ShopItem[][] = [];
+  for (let i = 0; i < sorted.length; i += 2) rows.push(sorted.slice(i, i + 2));
   return (
     <View>
-      <Text style={[txt, { color: t.textSoft, marginBottom: 2 * k }]}>{title}</Text>
-      {sorted.map((x) => {
-        const best = cheapest(x);
-        const price = itemPrice(x);
-        const qty = fmtQty(x.qty, x.unit);
-        // Short lines that don't wrap in a half-width column: amount (and calories), then store and price.
-        const meta = [qty, premium && itemKcal(x) !== null ? `${itemKcal(x)} ккал` : ''].filter(Boolean).join(' · ');
-        const cost = best ? `${best.store} ~${uah(best.cost)}` : price !== null ? `~${uah(price)}` : '';
-        return (
-          <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
-            <Pressable
-              onPress={() => {
-                buzz();
-                ease();
-                onToggle(x.id);
-              }}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: x.done }}
-              accessibilityLabel={x.name}
-              style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 * k, paddingVertical: 5 * k }}
-            >
-              <NoteCheck on={x.done} size={19 * k} />
-              <View style={{ opacity: x.done ? 0.4 : 1 }}>
-                <ProductTile size={26 * k} name={x.name} k={x.key} />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[txt, x.done && { color: t.textSoft }]}>{cap(x.name.toLowerCase())}</Text>
-                {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
-                {!!cost && <Text style={[small, x.done && { opacity: 0.6 }]}>{cost}</Text>}
-              </View>
-            </Pressable>
-            {!x.key && !x.done && (
-              <Pressable onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
-                <Text style={small}>✕</Text>
-              </Pressable>
-            )}
-          </View>
-        );
-      })}
+      <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 17 * k, color: t.textSoft, marginBottom: 4 * k }}>{title}</Text>
+      {rows.map((row) => (
+        <View key={row.map((x) => x.id).join('|')} style={{ flexDirection: 'row', gap: 10 * k }}>
+          {row.map((x) => (
+            <ShopRow key={x.id} x={x} premium={premium} onToggle={onToggle} onRemove={onRemove} />
+          ))}
+          {row.length === 1 && <View style={{ flex: 1 }} />}
+        </View>
+      ))}
     </View>
+  );
+}
+
+// One product. Tapping it pops the tick in, fades the row, then the item moves to the bottom of its
+// category and fades back in there.
+function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boolean; onToggle: (id: string) => void; onRemove: (id: string) => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const [fade] = useState(() => new Animated.Value(1));
+  const [pop] = useState(() => new Animated.Value(1));
+  const busy = useRef(false);
+  const [flip, setFlip] = useState(false); // the tick changes right away, the row moves after the fade
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    // Arrived at its new place: slide in from a little lower and fade up.
+    fade.setValue(0);
+    Animated.timing(fade, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [x.done, fade]);
+
+  const press = () => {
+    if (busy.current) return;
+    busy.current = true;
+    setFlip(true);
+    buzz();
+    pop.setValue(0.5);
+    // The pop runs on its own: a spring takes a while to settle and the move shouldn't wait for it.
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 220, useNativeDriver: true }).start();
+    Animated.timing(fade, { toValue: 0, duration: 220, delay: 160, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
+      busy.current = false;
+      setFlip(false);
+      onToggle(x.id);
+    });
+  };
+
+  const txt = { fontFamily: font, fontSize: 11.5 * k, lineHeight: 14.4 * k, color: t.text };
+  const small = { fontFamily: font, fontSize: 9.4 * k, lineHeight: 11.5 * k, color: t.textSoft };
+  const best = cheapest(x);
+  const price = itemPrice(x);
+  // Short lines that don't wrap in a half-width column: amount (and calories), then store and price.
+  const meta = [fmtQty(x.qty, x.unit), premium && itemKcal(x) !== null ? `${itemKcal(x)} ккал` : ''].filter(Boolean).join(' · ');
+  const cost = best ? `${best.store} ~${uah(best.cost)}` : price !== null ? `~${uah(price)}` : '';
+  const slide = fade.interpolate({ inputRange: [0, 1], outputRange: [6 * k, 0] });
+  return (
+    <Animated.View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 * k, opacity: fade, transform: [{ translateY: slide }] }}>
+      <Pressable
+        onPress={press}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: x.done }}
+        accessibilityLabel={x.name}
+        style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 * k, paddingVertical: 5 * k }}
+      >
+        <Animated.View style={{ transform: [{ scale: pop }] }}>
+          <NoteCheck on={x.done !== flip} size={19 * k} />
+        </Animated.View>
+        <View style={{ opacity: x.done ? 0.4 : 1 }}>
+          <ProductTile size={26 * k} name={x.name} k={x.key} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[txt, x.done && { color: t.textSoft }]}>{cap(x.name.toLowerCase())}</Text>
+          {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
+          {!!cost && <Text style={[small, x.done && { opacity: 0.6 }]}>{cost}</Text>}
+        </View>
+      </Pressable>
+      {!x.key && !x.done && (
+        <Pressable onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
+          <Text style={small}>✕</Text>
+        </Pressable>
+      )}
+    </Animated.View>
   );
 }
 

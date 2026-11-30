@@ -9,6 +9,7 @@ import { old2Recipes } from './swipeOld2';
 import { old3Recipes } from './swipeOld3';
 import { old4Recipes } from './swipeOld4';
 import { old5Recipes } from './swipeOld5';
+import { newRecipes } from './swipeNew';
 // Generated from the approved web prototypes (artifacts) of the swipe recipes. Edit texts here.
 // Photos have a flat #222222 background, so the screen behind them must be exactly that grey.
 export type Equip = 'pan' | 'oven' | 'toaster' | 'pot' | 'bowl';
@@ -1283,6 +1284,6 @@ const shortribs: SwipeRecipe = {
   ],
 };
 
-const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra, ...tendersRecipes, ...old1Recipes, ...old2Recipes, ...old3Recipes, ...old4Recipes, ...old5Recipes };
+const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra, ...tendersRecipes, ...old1Recipes, ...old2Recipes, ...old3Recipes, ...old4Recipes, ...old5Recipes, ...newRecipes };
 export const swipeRecipe = (id?: string): SwipeRecipe | undefined => (id ? all[id] : undefined);
 export const swipeSteps = (r: SwipeRecipe, mode: Equip): SwipeStep[] => [...r.base, ...(r.byMode[mode] ?? []), ...r.end];

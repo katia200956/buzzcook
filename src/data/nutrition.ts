@@ -1,9 +1,11 @@
 import { products } from './foods';
 import { INGREDIENTS } from './pantry';
+import { NEW_F } from './newMeta';
 
 // Calories of the ingredients the recipes, the fridge and the shopping list share, taken from the food base:
 // ingredient -> [product in foodbase.ts, edible share] (an avocado is 70 % flesh, ready udon weighs more than dry).
 const F: Record<string, [string, number?]> = {
+  ...NEW_F,
   shrimp: ['креветки сирі'], chicken: ['куряче стегно без шкіри'], salmon: ['лосось'], avocado: ['авокадо', 0.7], tomato: ['помідор'], cherry: ['помідори чері'],
   lettuce: ['салат листовий'], spinach: ['шпинат'], pumpkin: ['гарбуз', 0.85], onion: ['цибуля ріпчаста', 0.9], redonion: ['червона цибуля', 0.9], garlic: ['часник'],
   broccoli: ['броколі'], cucumber: ['огірок'], radish: ['редиска'], sweetpotato: ['батат', 0.85], carrot: ['морква', 0.9], zucchini: ['цукіні'], raspberry: ['малина'],

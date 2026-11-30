@@ -4,12 +4,15 @@ import Anthropic from 'npm:@anthropic-ai/sdk';
 // Buzzcook "vision": reads one photo with Claude and returns JSON.
 //   kind "receipt": the food lines of a shop receipt, as products for the fridge.
 //   kind "dish":    a rough calorie and macro estimate of a plate of food (a draft the person corrects).
+//   kind "verify":  does the photo really show the dish the person just cooked? Only a yes counts the
+//                   dish in the app. Runs on the cheap Haiku model (about $0.0003 a photo).
 //
 // Deploy: Supabase → Edge Functions → Deploy a new function → name it "vision" → paste this file.
 // Then turn OFF "Verify JWT" for it (the app calls it with the publishable key), and add the secret
 // ANTHROPIC_API_KEY in Edge Functions → Secrets. The key never goes into the app.
 const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
 const MODEL = 'claude-opus-5-5';
+const VERIFY_MODEL = 'claude-haiku-5-5';
 const MAX_IMAGE = 5_000_000; // base64 characters; the API takes images up to 5 MB
 
 const cors = {
@@ -60,7 +63,25 @@ const DISH = {
   },
 };
 
-function ask(kind: 'receipt' | 'dish', known: string[]) {
+const VERIFY = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['food', 'match', 'note'],
+  properties: {
+    food: { type: 'boolean', description: 'true if the photo shows real food (not a screen, a drawing or a stock photo)' },
+    match: { type: 'boolean', description: 'true if the food could be the named dish, home-made and imperfect is fine' },
+    note: { type: 'string', description: 'one short friendly Ukrainian sentence for the person, lowercase' },
+  },
+};
+
+function ask(kind: 'receipt' | 'dish' | 'verify', known: string[], dish = '') {
+  if (kind === 'verify')
+    return (
+      `The person says they just cooked "${dish}" at home and took this photo. ` +
+      'Decide if the photo shows real food that could be this dish. Home cooking looks imperfect, a different plate, ' +
+      'portion or garnish is fine. Say no for photos of a screen, a printed picture, an obvious stock or restaurant photo, ' +
+      'an empty plate, or clearly a different dish. Write note in Ukrainian.'
+    );
   if (kind === 'receipt')
     return (
       'This is a photo of a shop receipt, most likely Ukrainian with abbreviated product names. ' +
@@ -80,28 +101,29 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
 
-  let body: { kind?: string; image?: string; known?: string[] };
+  let body: { kind?: string; image?: string; known?: string[]; dish?: string };
   try {
     body = await req.json();
   } catch {
     return json({ error: 'bad json' }, 400);
   }
-  const kind = body.kind === 'receipt' || body.kind === 'dish' ? body.kind : null;
+  const kind = body.kind === 'receipt' || body.kind === 'dish' || body.kind === 'verify' ? body.kind : null;
+  const dish = typeof body.dish === 'string' ? body.dish.slice(0, 80) : '';
   const image = typeof body.image === 'string' ? body.image : '';
   if (!kind || !image) return json({ error: 'need kind and image' }, 400);
   if (image.length > MAX_IMAGE) return json({ error: 'image too large' }, 413);
   const known = (Array.isArray(body.known) ? body.known : []).filter((x) => typeof x === 'string').slice(0, 300);
 
   const request = {
-    model: MODEL,
-    max_tokens: 8000,
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: kind === 'receipt' ? RECEIPT : DISH } },
+    model: kind === 'verify' ? VERIFY_MODEL : MODEL,
+    max_tokens: kind === 'verify' ? 2000 : 8000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: kind === 'receipt' ? RECEIPT : kind === 'verify' ? VERIFY : DISH } },
     messages: [
       {
         role: 'user',
         content: [
           { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
-          { type: 'text', text: ask(kind, known) },
+          { type: 'text', text: ask(kind, known, dish) },
         ],
       },
     ],
@@ -109,7 +131,8 @@ Deno.serve(async (req) => {
 
   try {
     let res;
-    try {
+    if (kind === 'verify') res = await client.messages.create(request as any); // Haiku has no server-side fallback
+    else try {
       // If a safety check declines, Anthropic retries on its recommended fallback model.
       res = await client.beta.messages.create({ ...request, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } as any);
     } catch (e) {

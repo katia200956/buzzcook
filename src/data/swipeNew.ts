@@ -2385,7 +2385,337 @@ const lavashpizza: SwipeRecipe = {
   ],
 };
 
-export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg, carbonara, creampasta, macncheese, lasagna, kupetska, varenykysyr, lazyvarenyky, mlyntsimeat, tunapasta, friedrice, burrito, lavashpizza };
+const cucumbertomato: SwipeRecipe = {
+  id: "cucumbertomato",
+  name: "Огірки і помідори зі сметаною",
+  hero: require('../../assets/recipes/cucumbertomato/plate.webp'),
+  portion: "3 порції",
+  price: "≈110 ₴",
+  lead: "Літній салат, який знає кожен: соковиті помідори, хрусткі огірки, кріп і сметана.",
+  modes: [{ key: "bowl", label: "Миска", time: "10 хв" }],
+  ing: [{ name: "Помідори", qty: "3 шт" }, { name: "Огірки", qty: "2 шт" }, { name: "Червона цибуля", qty: "½ шт" }, { name: "Сметана", qty: "100 г" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Салат пустив воду", "Посолили заздалегідь. Сіль і сметану додавай перед подачею."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/cucumbertomato/cut.webp') },
+    bowl: { src: require('../../assets/recipes/cucumbertomato/bowl.webp') },
+    plate: { src: require('../../assets/recipes/cucumbertomato/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Помідори часточками, огірки півкружальцями, цибулю тонко, кріп дрібно.", d: "**Готово, коли** усе нарізано.", tip: "Цибулю можна на 5 хвилин залити холодною водою, щоб не гірчила." },
+  ],
+  byMode: {
+    bowl: [
+      { f: "bowl", t: "Заправ", p: "Посоли, поперчи, додай сметану і перемішай.", d: "**Готово, коли** овочі в сметані.", tip: "Заправляй прямо перед подачею." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Одразу.", d: "**Смачного!**", tip: "Ідеально до молодої картоплі." },
+  ],
+};
+
+const vitaminsalad: SwipeRecipe = {
+  id: "vitaminsalad",
+  name: "Вітамінний салат з капусти",
+  hero: require('../../assets/recipes/vitaminsalad/plate.webp'),
+  portion: "4 порції",
+  price: "≈50 ₴",
+  lead: "Свіжа капуста з морквою і легкою кисло-солодкою заправкою. Копійки, а хрумтить як треба.",
+  modes: [{ key: "bowl", label: "Миска", time: "10 хв" }],
+  ing: [{ name: "Капуста", qty: "400 г" }, { name: "Морква", qty: "1 шт" }, { name: "Огірок", qty: "1 шт" }, { name: "Олія", qty: "2 ст. л." }, { name: "Оцет", qty: "1 ст. л." }, { name: "Цукор", qty: "1 ч. л." }, { name: "Кріп, зелена цибуля", qty: "пучок" }, { name: "Сіль", qty: "½ ч. л." }],
+  warn: [["Капуста жорстка", "Перетри її руками з сіллю і цукром, поки не пустить сік."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/vitaminsalad/cut.webp') },
+    bowl: { src: require('../../assets/recipes/vitaminsalad/bowl.webp') },
+    bowl2: { src: require('../../assets/recipes/vitaminsalad/bowl2.webp') },
+    plate: { src: require('../../assets/recipes/vitaminsalad/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Капусту дуже тонко, моркву на тертці, огірок соломкою, зелень дрібно.", d: "**Готово, коли** усе нарізано.", tip: "Чим тонша капуста, тим ніжніший салат." },
+  ],
+  byMode: {
+    bowl: [
+      { f: "bowl", t: "Пом’якши капусту", p: "Посип капусту сіллю і цукром і перетри руками хвилину.", d: "**Готово, коли** капуста пустила сік і стала м’якшою.", tip: "Це головний секрет хрусткого, але не жорсткого салату." },
+      { f: "bowl2", t: "Заправ", p: "Додай моркву, огірок, зелень, олію й оцет, перемішай.", d: "**Готово, коли** салат блищить.", tip: "Дай постояти 5 хвилин, смак стане яскравішим." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "До м’яса, котлет чи картоплі.", d: "**Смачного!**", tip: "Без огірка салат тримається в холодильнику 2 дні." },
+  ],
+};
+
+const beetgarlic: SwipeRecipe = {
+  id: "beetgarlic",
+  name: "Буряк з часником і горіхами",
+  hero: require('../../assets/recipes/beetgarlic/plate.webp'),
+  portion: "4 порції",
+  price: "≈40 ₴",
+  lead: "Солодкий буряк, часник і волоські горіхи. Можна зварити буряк звечора.",
+  modes: [{ key: "bowl", label: "Миска / Каструля", time: "15 хв", uses: ["pot", "bowl"] }],
+  ing: [{ name: "Буряк", qty: "2 шт" }, { name: "Волоські горіхи", qty: "50 г" }, { name: "Часник", qty: "2 зубчики" }, { name: "Сметана або майонез", qty: "80 г" }, { name: "Сіль", qty: "щіпка" }],
+  warn: [["Буряк водянистий", "Відціди сік після натирання."], ["Довго вариться", "Вари буряк звечора або запечи у фользі."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/beetgarlic/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/beetgarlic/cut.webp') },
+    bowl: { src: require('../../assets/recipes/beetgarlic/bowl.webp') },
+    plate: { src: require('../../assets/recipes/beetgarlic/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Звари буряк", p: "Не чисть, залий водою і вари 50–60 хвилин. Охолоди в холодній воді.", d: "**Готово, коли** ніж легко входить.", tip: "Вари звечора, тоді салат готовий за 10 хвилин.", timer: 3300 },
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Натри", p: "Буряк почисть і натри, горіхи порубай, часник видави.", d: "**Готово, коли** усе готово.", tip: "Горіхи можна підсушити на сухій сковорідці." },
+      { f: "bowl", t: "Змішай", p: "Буряк, горіхи, часник, сметану і сіль.", d: "**Готово, коли** салат кремовий.", tip: "Дай постояти 10 хвилин у холодильнику." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Зверху кілька горішків.", d: "**Смачного!**", tip: "Додай жменю чорносливу, вийде святковий варіант." },
+  ],
+};
+
+const koreancarrot: SwipeRecipe = {
+  id: "koreancarrot",
+  name: "Морква по-корейськи",
+  hero: require('../../assets/recipes/koreancarrot/plate.webp'),
+  portion: "6 порцій",
+  price: "≈40 ₴",
+  lead: "Хрустка морква з часником, коріандром і гарячою олією. Наступного дня ще смачніша.",
+  modes: [{ key: "bowl", label: "Миска / Сковорідка", time: "140 хв", uses: ["pan", "bowl"] }],
+  ing: [{ name: "Морква", qty: "500 г" }, { name: "Часник", qty: "3 зубчики" }, { name: "Олія", qty: "60 мл" }, { name: "Оцет", qty: "2 ст. л." }, { name: "Цукор", qty: "2 ч. л." }, { name: "Мелений коріандр", qty: "1 ч. л." }, { name: "Паприка", qty: "½ ч. л." }, { name: "Сіль", qty: "1 ч. л." }],
+  warn: [["Морква суха", "Перетри її з сіллю і цукром і дай 10 хвилин пустити сік."], ["Мало смаку", "Олія мала бути дуже гарячою, вона розкриває спеції."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/koreancarrot/cut.webp') },
+    bowl: { src: require('../../assets/recipes/koreancarrot/bowl.webp') },
+    pan1: { src: require('../../assets/recipes/koreancarrot/pan1.webp'), heat: 0.6 },
+    bowl2: { src: require('../../assets/recipes/koreancarrot/bowl2.webp') },
+    plate: { src: require('../../assets/recipes/koreancarrot/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Натри моркву", p: "Моркву на тертці для корейської моркви довгою соломкою.", d: "**Готово, коли** соломка довга і тонка.", tip: "Звичайна тертка теж підійде, але буде м’якше." },
+  ],
+  byMode: {
+    bowl: [
+      { f: "bowl", t: "Приправ", p: "Посип сіллю й цукром, перетри руками, полий оцтом. Зверху гіркою часник, коріандр і паприку.", d: "**Готово, коли** морква пустила сік.", tip: "Спеції гіркою: на них поллєш гарячу олію." },
+      { f: "pan1", t: "Розігрій олію", p: "Олію на сковорідці до легкого диму.", d: "**Готово, коли** олія мерехтить.", tip: "Обережно, дуже гаряча.", timer: 120 },
+      { f: "bowl2", t: "Залий і настій", p: "Полий олією просто на спеції, перемішай, накрий і в холодильник на 2 години.", d: "**Готово, коли** морква блищить, аромат часнику.", tip: "Найсмачніше наступного дня.", timer: 7200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Як закуску чи до м’яса.", d: "**Смачного!**", tip: "У закритій банці тримається тиждень." },
+  ],
+};
+
+const vinegret: SwipeRecipe = {
+  id: "vinegret",
+  name: "Вінегрет",
+  hero: require('../../assets/recipes/vinegret/plate.webp'),
+  portion: "6 порцій",
+  price: "≈60 ₴",
+  lead: "Буряк, картопля, морква, огірки і квашена капуста з олією. Класика зимового столу.",
+  modes: [{ key: "bowl", label: "Миска / Каструля", time: "60 хв", uses: ["pot", "bowl"] }],
+  ing: [{ name: "Буряк", qty: "2 шт" }, { name: "Картопля", qty: "3 шт" }, { name: "Морква", qty: "2 шт" }, { name: "Солоні огірки", qty: "3 шт (150 г)" }, { name: "Квашена капуста", qty: "150 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Олія", qty: "3 ст. л." }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Усе рожеве", "Спершу змішай буряк з олією окремо, потім додай решту."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/vinegret/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/vinegret/cut.webp') },
+    bowl: { src: require('../../assets/recipes/vinegret/bowl.webp') },
+    plate: { src: require('../../assets/recipes/vinegret/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Звари овочі", p: "Буряк, картоплю і моркву в шкірці. Картоплю і моркву вийми через 25 хвилин, буряк вари ще 20.", d: "**Готово, коли** ніж легко входить.", tip: "Овочі мають охолонути до нарізання.", timer: 2700 },
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Наріж", p: "Усе дрібним однаковим кубиком: овочі, огірки, цибулю.", d: "**Готово, коли** кубики однакові.", tip: "Однакова нарізка робить вінегрет гарним." },
+      { f: "bowl", t: "Заправ", p: "Спершу буряк з олією, потім решта і капуста. Посоли.", d: "**Готово, коли** усе блищить, картопля не рожева.", tip: "Олія захищає інші овочі від бурякового соку." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З кропом.", d: "**Смачного!**", tip: "Тримається в холодильнику 2 дні." },
+  ],
+};
+
+const olivier: SwipeRecipe = {
+  id: "olivier",
+  name: "Олів’є",
+  hero: require('../../assets/recipes/olivier/plate.webp'),
+  portion: "6 порцій",
+  price: "≈190 ₴",
+  lead: "Святковий салат з картоплею, морквою, яйцями, ковбасою, огірками і горошком.",
+  modes: [{ key: "bowl", label: "Миска / Каструля", time: "60 хв", uses: ["pot", "bowl"] }],
+  ing: [{ name: "Картопля", qty: "4 шт" }, { name: "Морква", qty: "2 шт" }, { name: "Яйця", qty: "4 шт" }, { name: "Варена ковбаса", qty: "300 г" }, { name: "Солоні огірки", qty: "3 шт (150 г)" }, { name: "Консервований горошок", qty: "1 банка (200 г)" }, { name: "Майонез", qty: "150 г" }, { name: "Зелена цибуля, кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Салат водянистий", "Огірки віджми, а горошок добре відціди."], ["Швидко псується", "Заправляй майонезом тільки ту частину, яку з’їсте сьогодні."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/olivier/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/olivier/cut.webp') },
+    bowl: { src: require('../../assets/recipes/olivier/bowl.webp') },
+    plate: { src: require('../../assets/recipes/olivier/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Звари", p: "Картоплю й моркву в шкірці 25 хвилин, яйця 10 хвилин. Охолоди.", d: "**Готово, коли** овочі м’які, яйця круто зварені.", tip: "Холодні овочі ріжуться рівно, теплі мнуться.", timer: 1500 },
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Наріж кубиком", p: "Усе дрібним однаковим кубиком, горошок відціди.", d: "**Готово, коли** кубики рівні.", tip: "Огірки злегка віджми." },
+      { f: "bowl", t: "Заправ", p: "Змішай, посоли, поперчи і додай майонез.", d: "**Готово, коли** салат кремовий, не мокрий.", tip: "Майонезу менше, ніж здається: додати завжди можна." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Охолодженим, з зеленню.", d: "**Смачного!**", tip: "Нарізку без майонезу зберігай окремо до 2 днів." },
+  ],
+};
+
+const shuba: SwipeRecipe = {
+  id: "shuba",
+  name: "Оселедець під шубою",
+  hero: require('../../assets/recipes/shuba/plate.webp'),
+  portion: "6 порцій",
+  price: "≈140 ₴",
+  lead: "Шари оселедця, картоплі, моркви, яйця і буряка під майонезом. Головний салат свята.",
+  modes: [{ key: "bowl", label: "Миска / Каструля", time: "90 хв", uses: ["pot", "bowl"] }],
+  ing: [{ name: "Солоний оселедець (філе)", qty: "300 г" }, { name: "Картопля", qty: "3 шт" }, { name: "Морква", qty: "2 шт" }, { name: "Буряк", qty: "2 шт" }, { name: "Яйця", qty: "3 шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Майонез", qty: "200 г" }],
+  warn: [["Шари розповзаються", "Майонез тонкою сіткою, а не товстим шаром."], ["Несмачний, сухий", "Салату треба 3–4 години в холодильнику, щоб просочився."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/shuba/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/shuba/cut.webp') },
+    shape: { src: require('../../assets/recipes/shuba/shape.webp') },
+    plate: { src: require('../../assets/recipes/shuba/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Звари овочі", p: "Буряк, картоплю і моркву в шкірці. Картоплю й моркву вийми через 25 хвилин, буряк вари до 60. Яйця 10 хвилин.", d: "**Готово, коли** усе м’яке.", tip: "Звари звечора, вранці лише збереш.", timer: 3600 },
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Підготуй шари", p: "Оселедець дрібним кубиком, цибулю дрібно. Картоплю, моркву, яйця і буряк натри окремо.", d: "**Готово, коли** п’ять мисочок готові.", tip: "Буряк натирай останнім, щоб не фарбував решту." },
+      { f: "shape", t: "Збери шари", p: "У кільце: оселедець з цибулею, картопля, морква, яйця, буряк. Кожен шар злегка посоли і змасти майонезом.", d: "**Готово, коли** зверху рівний бордовий шар.", tip: "Не втрамбовуй: шуба має бути пухкою." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Настій і подавай", p: "У холодильник на 3–4 години, потім зніми кільце.", d: "**Смачного!**", tip: "Найсмачніша наступного дня." },
+  ],
+};
+
+const mimoza: SwipeRecipe = {
+  id: "mimoza",
+  name: "Салат «Мімоза»",
+  hero: require('../../assets/recipes/mimoza/plate.webp'),
+  portion: "6 порцій",
+  price: "≈190 ₴",
+  lead: "Ніжні шари консервованої риби, картоплі, моркви і сиру під жовтою «мімозою» з жовтків.",
+  modes: [{ key: "bowl", label: "Миска / Каструля", time: "60 хв", uses: ["pot", "bowl"] }],
+  ing: [{ name: "Консервований тунець або сайра", qty: "2 банки (300 г)" }, { name: "Картопля", qty: "3 шт" }, { name: "Морква", qty: "2 шт" }, { name: "Яйця", qty: "4 шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Твердий сир", qty: "80 г" }, { name: "Майонез", qty: "150 г" }, { name: "Кріп", qty: "для подачі" }],
+  warn: [["Салат мокрий", "Злий з консервів рідину повністю."], ["Верх не жовтий", "Жовтки натри дрібно і посип останніми, без майонезу зверху."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/mimoza/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/mimoza/cut.webp') },
+    shape: { src: require('../../assets/recipes/mimoza/shape.webp') },
+    plate: { src: require('../../assets/recipes/mimoza/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Звари", p: "Картоплю і моркву в шкірці 25 хвилин, яйця 10 хвилин. Охолоди.", d: "**Готово, коли** усе м’яке, яйця круто зварені.", tip: "Холодні овочі легко тертимуться.", timer: 1500 },
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Підготуй шари", p: "Рибу розімни виделкою, цибулю дрібно. Картоплю, моркву, сир, білки і жовтки натри окремо.", d: "**Готово, коли** усе в окремих купках.", tip: "Жовтки натирай найдрібнішою тертицею." },
+      { f: "shape", t: "Збери", p: "Шари: половина картоплі, риба з цибулею, морква, сир, решта картоплі, білки. Кожен шар тонко майонезом. Зверху жовтки.", d: "**Готово, коли** верх пухкий і жовтий.", tip: "Жовтки не притискай, тоді буде як квітка мімози." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Настій і подавай", p: "Дві години в холодильнику, потім зніми кільце.", d: "**Смачного!**", tip: "Можна збирати порційно у склянках." },
+  ],
+};
+
+const crabsalad: SwipeRecipe = {
+  id: "crabsalad",
+  name: "Крабовий салат",
+  hero: require('../../assets/recipes/crabsalad/plate.webp'),
+  portion: "4 порції",
+  price: "≈170 ₴",
+  lead: "Крабові палички, кукурудза, яйця, рис і свіжий огірок. Швидкий святковий салат.",
+  modes: [{ key: "bowl", label: "Миска / Каструля", time: "20 хв", uses: ["pot", "bowl"] }],
+  ing: [{ name: "Крабові палички", qty: "240 г" }, { name: "Консервована кукурудза", qty: "1 банка (340 г)" }, { name: "Яйця", qty: "4 шт" }, { name: "Рис", qty: "80 г" }, { name: "Огірок", qty: "1 шт" }, { name: "Майонез", qty: "150 г" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Салат пісний", "Додай щіпку солі й чорного перцю, палички солодкуваті."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/crabsalad/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/crabsalad/cut.webp') },
+    bowl: { src: require('../../assets/recipes/crabsalad/bowl.webp') },
+    plate: { src: require('../../assets/recipes/crabsalad/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Звари рис і яйця", p: "Рис у підсоленій воді 15 хвилин, яйця 10 хвилин. Охолоди.", d: "**Готово, коли** рис м’який, яйця круто зварені.", tip: "Рис промий після варіння холодною водою.", timer: 900 },
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Наріж", p: "Палички, яйця й огірок кубиком, кукурудзу відціди, кріп дрібно.", d: "**Готово, коли** усе нарізано.", tip: "Огірок дає свіжість, не пропускай." },
+      { f: "bowl", t: "Заправ", p: "Змішай усе з рисом і майонезом, посоли.", d: "**Готово, коли** салат кремовий.", tip: "Охолоди 15 хвилин перед подачею." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З кропом.", d: "**Смачного!**", tip: "Без огірка тримається в холодильнику добу." },
+  ],
+};
+
+const caesar: SwipeRecipe = {
+  id: "caesar",
+  name: "Цезар з куркою",
+  hero: require('../../assets/recipes/caesar/plate.webp'),
+  portion: "2 порції",
+  price: "≈220 ₴",
+  lead: "Хрусткий салат, соковита курка, домашні грінки, пармезан і соус цезар.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "30 хв" }],
+  ing: [{ name: "Куряче філе", qty: "300 г" }, { name: "Листя салату (ромен)", qty: "200 г" }, { name: "Помідори чері", qty: "150 г" }, { name: "Пармезан", qty: "40 г" }, { name: "Хліб", qty: "100 г" }, { name: "Соус цезар", qty: "4 ст. л." }, { name: "Часник", qty: "1 зубчик" }, { name: "Олія", qty: "3 ст. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Курка суха", "Відбий філе до однакової товщини і дай відпочити 5 хвилин перед нарізанням."], ["Салат зів’яв", "Заправляй прямо перед подачею, листя має бути сухим."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/caesar/cut.webp') },
+    pan1: { src: require('../../assets/recipes/caesar/pan1.webp'), heat: 0.8 },
+    pan2: { src: require('../../assets/recipes/caesar/pan2.webp'), heat: 0.6 },
+    bowl: { src: require('../../assets/recipes/caesar/bowl.webp') },
+    plate: { src: require('../../assets/recipes/caesar/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Підготуй", p: "Філе відбий до рівної товщини, посоли й поперчи. Хліб кубиками, салат порви руками, чері навпіл.", d: "**Готово, коли** усе готово.", tip: "Листя добре висуши, інакше соус не триматиметься." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж курку", p: "На олії по 5 хвилин з кожного боку. Дай відпочити і наріж.", d: "**Готово, коли** курка золотиста, сік прозорий.", tip: "Відпочинок 5 хвилин тримає сік усередині.", timer: 600, jolt: true },
+      { f: "pan2", t: "Зроби грінки", p: "На тій самій сковорідці з олією і часником 4–5 хвилин, помішуючи.", d: "**Готово, коли** грінки золоті і хрусткі.", tip: "Часник вийми, щоб не згорів.", timer: 300 },
+      { f: "bowl", t: "Заправ салат", p: "Листя з соусом у мисці.", d: "**Готово, коли** кожен листок у соусі.", tip: "Перемішуй руками, так листя не мнеться." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Збери і подавай", p: "Листя, зверху курка, чері, грінки і стружка пармезану.", d: "**Смачного!**", tip: "Грінки клади в останню мить, щоб хрустіли." },
+  ],
+};
+
+const beansalad: SwipeRecipe = {
+  id: "beansalad",
+  name: "Салат з квасолею і сухариками",
+  hero: require('../../assets/recipes/beansalad/plate.webp'),
+  portion: "4 порції",
+  price: "≈100 ₴",
+  lead: "Квасоля, кукурудза, часник і хрусткі сухарики. Збирається з того, що лежить на полиці.",
+  modes: [{ key: "bowl", label: "Миска", time: "10 хв" }],
+  ing: [{ name: "Квасоля консервована", qty: "1 банка (400 г)" }, { name: "Консервована кукурудза", qty: "½ банки (170 г)" }, { name: "Сухарики", qty: "80 г" }, { name: "Часник", qty: "1 зубчик" }, { name: "Майонез або сметана", qty: "100 г" }, { name: "Кріп", qty: "пучок" }],
+  warn: [["Сухарики розмокли", "Додавай їх прямо перед подачею."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/beansalad/cut.webp') },
+    bowl: { src: require('../../assets/recipes/beansalad/bowl.webp') },
+    plate: { src: require('../../assets/recipes/beansalad/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Підготуй", p: "Квасолю й кукурудзу відкинь на друшляк, часник видави, кріп порубай.", d: "**Готово, коли** рідина стекла.", tip: "Квасолю промий, так салат буде світлішим." },
+  ],
+  byMode: {
+    bowl: [
+      { f: "bowl", t: "Змішай", p: "Квасоля, кукурудза, часник, кріп і майонез.", d: "**Готово, коли** усе рівно перемішано.", tip: "Сухарики поки не додавай." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Сухарики зверху в останню мить.", d: "**Смачного!**", tip: "Додай копчену ковбасу, вийде ситніше." },
+  ],
+};
+
+export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg, carbonara, creampasta, macncheese, lasagna, kupetska, varenykysyr, lazyvarenyky, mlyntsimeat, tunapasta, friedrice, burrito, lavashpizza, cucumbertomato, vitaminsalad, beetgarlic, koreancarrot, vinegret, olivier, shuba, mimoza, crabsalad, caesar, beansalad };
 
 // Transparent plate cut-outs for the home tiles, and their height / width.
 export const NEW_CUT: Record<string, number> = {
@@ -2464,5 +2794,16 @@ export const NEW_CUT: Record<string, number> = {
   friedrice: require('../../assets/recipes/friedrice/plcut.webp'),
   burrito: require('../../assets/recipes/burrito/plcut.webp'),
   lavashpizza: require('../../assets/recipes/lavashpizza/plcut.webp'),
+  cucumbertomato: require('../../assets/recipes/cucumbertomato/plcut.webp'),
+  vitaminsalad: require('../../assets/recipes/vitaminsalad/plcut.webp'),
+  beetgarlic: require('../../assets/recipes/beetgarlic/plcut.webp'),
+  koreancarrot: require('../../assets/recipes/koreancarrot/plcut.webp'),
+  vinegret: require('../../assets/recipes/vinegret/plcut.webp'),
+  olivier: require('../../assets/recipes/olivier/plcut.webp'),
+  shuba: require('../../assets/recipes/shuba/plcut.webp'),
+  mimoza: require('../../assets/recipes/mimoza/plcut.webp'),
+  crabsalad: require('../../assets/recipes/crabsalad/plcut.webp'),
+  caesar: require('../../assets/recipes/caesar/plcut.webp'),
+  beansalad: require('../../assets/recipes/beansalad/plcut.webp'),
 };
-export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02, carbonara: 1.01, creampasta: 1.02, macncheese: 1.01, lasagna: 1.0, kupetska: 1.02, varenykysyr: 1.02, lazyvarenyky: 1.02, mlyntsimeat: 1.02, tunapasta: 1.02, friedrice: 1.01, burrito: 1.02, lavashpizza: 1.01 };
+export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02, carbonara: 1.01, creampasta: 1.02, macncheese: 1.01, lasagna: 1.0, kupetska: 1.02, varenykysyr: 1.02, lazyvarenyky: 1.02, mlyntsimeat: 1.02, tunapasta: 1.02, friedrice: 1.01, burrito: 1.02, lavashpizza: 1.01, cucumbertomato: 1.01, vitaminsalad: 1.01, beetgarlic: 1.01, koreancarrot: 1.01, vinegret: 1.02, olivier: 1.01, shuba: 1.02, mimoza: 1.0, crabsalad: 1.01, caesar: 1.02, beansalad: 1.02 };

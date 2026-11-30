@@ -346,10 +346,10 @@ export function ShopList() {
       )}
 
       {groups.length > 0 && (
-        // Two columns of categories, like a compact Notes checklist. Each category goes to the shorter column.
+        // Two columns of categories on the plain page background, like a Notes checklist. Each category goes to the shorter column.
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 * k, marginTop: 16 * k }}>
           {columns(groups).map((col, ci) => (
-            <View key={ci} style={{ flex: 1, minWidth: 0, gap: 10 * k }}>
+            <View key={ci} style={{ flex: 1, minWidth: 0, gap: 16 * k }}>
               {col.map(([sec, list]) => (
                 <ShopSection key={sec} title={cap(sec)} list={list} premium={premium} onToggle={toggleShop} onRemove={removeShop} />
               ))}
@@ -456,15 +456,9 @@ function ShopSection({
   const txt = { fontFamily: font, fontSize: 11.5 * k, lineHeight: 14.4 * k, color: t.text };
   const small = { fontFamily: font, fontSize: 9.4 * k, lineHeight: 11.5 * k, color: t.textSoft };
   const sorted = [...list.filter((x) => !x.done), ...list.filter((x) => x.done)];
-  const left = list.length - list.filter((x) => x.done).length;
   return (
-    <Glass radius={18} style={{ paddingHorizontal: 10 * k, paddingVertical: 10 * k }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 6 * k, marginBottom: 4 * k }}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 12.2 * k, flexShrink: 1 }]} numberOfLines={2}>
-          {title}
-        </Text>
-        <Text style={small}>{left}</Text>
-      </View>
+    <View>
+      <Text style={[txt, { color: t.textSoft, marginBottom: 2 * k }]}>{title}</Text>
       {sorted.map((x) => {
         const best = cheapest(x);
         const price = itemPrice(x);
@@ -503,7 +497,7 @@ function ShopSection({
           </View>
         );
       })}
-    </Glass>
+    </View>
   );
 }
 

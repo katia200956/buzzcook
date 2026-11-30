@@ -2715,7 +2715,461 @@ const beansalad: SwipeRecipe = {
   ],
 };
 
-export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg, carbonara, creampasta, macncheese, lasagna, kupetska, varenykysyr, lazyvarenyky, mlyntsimeat, tunapasta, friedrice, burrito, lavashpizza, cucumbertomato, vitaminsalad, beetgarlic, koreancarrot, vinegret, olivier, shuba, mimoza, crabsalad, caesar, beansalad };
+const mushroomsour: SwipeRecipe = {
+  id: "mushroomsour",
+  name: "Печериці в сметані",
+  hero: require('../../assets/recipes/mushroomsour/plate.webp'),
+  portion: "3 порції",
+  price: "≈110 ₴",
+  lead: "Підсмажені до золота печериці з цибулею в ніжному сметанному соусі.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "25 хв" }],
+  ing: [{ name: "Печериці", qty: "500 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Сметана", qty: "200 г" }, { name: "Масло вершкове", qty: "20 г" }, { name: "Олія", qty: "1 ст. л." }, { name: "Часник", qty: "1 зубчик" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Гриби тушкуються в соку", "Сковорідка переповнена. Смаж у два заходи на сильному вогні."], ["Сметана звернулась", "Не кип’яти після сметани, лише прогрій."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/mushroomsour/cut.webp') },
+    pan1: { src: require('../../assets/recipes/mushroomsour/pan1.webp'), heat: 0.8 },
+    pan2: { src: require('../../assets/recipes/mushroomsour/pan2.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/mushroomsour/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Гриби протри серветкою і наріж пластинами, цибулю дрібно.", d: "**Готово, коли** усе нарізано.", tip: "Гриби не мий під краном: вони наберуть воду." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "Цибулю 3 хвилини на олії з маслом, потім гриби на сильному вогні 8–10 хвилин.", d: "**Готово, коли** сік випарувався, гриби золоті.", tip: "Солі наприкінці, інакше гриби пустять сік.", timer: 600, jolt: true },
+      { f: "pan2", t: "Додай сметану", p: "Сметану, часник, сіль і перець, томи 3 хвилини.", d: "**Готово, коли** соус кремовий.", tip: "Вогонь мінімальний.", timer: 180 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З пюре, гречкою чи хлібом, посип кропом.", d: "**Смачного!**", tip: "Смачно і холодним на тості." },
+  ],
+};
+
+const eggplanttomato: SwipeRecipe = {
+  id: "eggplanttomato",
+  name: "Баклажани з часником і помідором",
+  hero: require('../../assets/recipes/eggplanttomato/plate.webp'),
+  portion: "3 порції",
+  price: "≈170 ₴",
+  lead: "Смажені кружальця баклажана, часниковий соус і соковитий помідор зверху. Закуска літа.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "35 хв" }],
+  ing: [{ name: "Баклажани", qty: "2 шт" }, { name: "Помідори", qty: "2 шт" }, { name: "Часник", qty: "2 зубчики" }, { name: "Сметана або майонез", qty: "80 г" }, { name: "Борошно", qty: "30 г" }, { name: "Олія", qty: "60 мл" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Баклажан вбирає всю олію", "Посоли кружальця на 15 хвилин, промокни і злегка обваляй у борошні."], ["Гірчить", "Не пропускай соління: воно забирає гіркоту."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/eggplanttomato/cut.webp') },
+    pan1: { src: require('../../assets/recipes/eggplanttomato/pan1.webp'), heat: 0.8 },
+    shape: { src: require('../../assets/recipes/eggplanttomato/shape.webp') },
+    plate: { src: require('../../assets/recipes/eggplanttomato/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Посоли баклажан", p: "Баклажани кружальцями 1 см, посоли і залиш на 15 хвилин. Промокни, обваляй у борошні.", d: "**Готово, коли** на кружальцях краплі соку.", tip: "Так баклажан менше вбирає олії.", timer: 900 },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "На розігрітій олії по 3 хвилини з кожного боку. Виклади на паперовий рушник.", d: "**Готово, коли** кружальця золоті і м’які.", tip: "Олії додавай потроху, а не все одразу.", timer: 360, jolt: true },
+      { f: "shape", t: "Збери", p: "Сметану змішай з часником і сіллю. Кожне кружальце змасти соусом, зверху помідор і кріп.", d: "**Готово, коли** усі кружальця зібрані.", tip: "Помідор ріж тонко." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Охолодженими або теплими.", d: "**Смачного!**", tip: "Додай тертий сир у соус, вийде ситніше." },
+  ],
+};
+
+const zucchinicaviar: SwipeRecipe = {
+  id: "zucchinicaviar",
+  name: "Кабачкова ікра",
+  hero: require('../../assets/recipes/zucchinicaviar/plate.webp'),
+  portion: "6 порцій",
+  price: "≈180 ₴",
+  lead: "Кабачки, морква і цибуля, тушковані до м’якості і збиті до ніжної пасти.",
+  modes: [{ key: "pan", label: "Глибока сковорідка", time: "60 хв" }],
+  ing: [{ name: "Кабачки", qty: "3 шт (1 кг)" }, { name: "Морква", qty: "2 шт" }, { name: "Цибуля", qty: "2 шт" }, { name: "Томатна паста", qty: "2 ст. л." }, { name: "Часник", qty: "2 зубчики" }, { name: "Олія", qty: "4 ст. л." }, { name: "Цукор", qty: "1 ч. л." }, { name: "Оцет", qty: "1 ч. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Ікра водяниста", "Туши без кришки довше, поки волога не випарується."], ["Прісна", "Додай більше томатної пасти і щіпку цукру."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/zucchinicaviar/cut.webp') },
+    pan1: { src: require('../../assets/recipes/zucchinicaviar/pan1.webp'), heat: 0.7 },
+    pan2: { src: require('../../assets/recipes/zucchinicaviar/pan2.webp'), heat: 0.6 },
+    bowl: { src: require('../../assets/recipes/zucchinicaviar/bowl.webp') },
+    plate: { src: require('../../assets/recipes/zucchinicaviar/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Кабачки кубиком, моркву натри, цибулю дрібно.", d: "**Готово, коли** усе нарізано.", tip: "Молоді кабачки не треба чистити." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж моркву й цибулю", p: "На олії 7 хвилин.", d: "**Готово, коли** овочі м’які і золоті.", tip: "Це дає ікрі колір і смак.", timer: 420 },
+      { f: "pan2", t: "Туши", p: "Додай кабачки і туши 30 хвилин, помішуючи. Наприкінці томатна паста, часник, цукор, сіль.", d: "**Готово, коли** волога випарувалась, усе м’яке.", tip: "Без кришки: зайва вода має піти.", timer: 1800 },
+      { f: "bowl", t: "Збий", p: "Блендером до однорідності, додай оцет.", d: "**Готово, коли** ікра гладка і густа.", tip: "Холодна ікра густіша за гарячу." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Холодною з житнім хлібом.", d: "**Смачного!**", tip: "У банці в холодильнику тримається тиждень." },
+  ],
+};
+
+const lecho: SwipeRecipe = {
+  id: "lecho",
+  name: "Лечо",
+  hero: require('../../assets/recipes/lecho/plate.webp'),
+  portion: "6 порцій",
+  price: "≈280 ₴",
+  lead: "Солодкий перець, тушкований з помідорами, морквою і цибулею. До картоплі, м’яса чи просто з хлібом.",
+  modes: [{ key: "pan", label: "Глибока сковорідка", time: "40 хв" }],
+  ing: [{ name: "Болгарський перець", qty: "6 шт" }, { name: "Помідори", qty: "5 шт" }, { name: "Цибуля", qty: "2 шт" }, { name: "Морква", qty: "1 шт" }, { name: "Олія", qty: "3 ст. л." }, { name: "Часник", qty: "2 зубчики" }, { name: "Цукор", qty: "1 ч. л." }, { name: "Паприка", qty: "1 ч. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Перець розварився", "Додавай його після томатів і туши лише 15 хвилин."], ["Кисле", "Щіпка цукру врівноважує помідори."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/lecho/cut.webp') },
+    pan1: { src: require('../../assets/recipes/lecho/pan1.webp'), heat: 0.6 },
+    pan2: { src: require('../../assets/recipes/lecho/pan2.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/lecho/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Перець смужками, помідори кубиком, цибулю півкільцями, моркву натри.", d: "**Готово, коли** усе нарізано.", tip: "Різнокольоровий перець робить лечо гарнішим." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж основу", p: "Цибулю й моркву на олії 5 хвилин.", d: "**Готово, коли** овочі м’які.", tip: "Не підсмажуй до коричневого.", timer: 300 },
+      { f: "pan2", t: "Туши", p: "Додай помідори на 5 хвилин, потім перець, часник, цукор, паприку, сіль. Туши 15 хвилин.", d: "**Готово, коли** перець м’який, але тримає форму.", tip: "Кришку не закривай, соус має загуснути.", timer: 1200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Теплим або холодним.", d: "**Смачного!**", tip: "Додай яйця в кінці, вийде сніданок." },
+  ],
+};
+
+const beansegg: SwipeRecipe = {
+  id: "beansegg",
+  name: "Квасоля в томатному соусі з яйцем",
+  hero: require('../../assets/recipes/beansegg/plate.webp'),
+  portion: "3 порції",
+  price: "≈130 ₴",
+  lead: "Квасоля в густому томатному соусі з паприкою і яйцями, звареними просто в сковорідці.",
+  modes: [{ key: "pan", label: "Сковорідка з кришкою", time: "25 хв" }],
+  ing: [{ name: "Квасоля консервована", qty: "400 г" }, { name: "Томати у власному соку", qty: "400 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Часник", qty: "2 зубчики" }, { name: "Яйця", qty: "3 шт" }, { name: "Паприка", qty: "1 ч. л." }, { name: "Олія", qty: "1 ст. л." }, { name: "Петрушка", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }, { name: "Хліб", qty: "для подачі" }],
+  warn: [["Жовтки перепеклись", "Знімай з вогню, коли білок схопився, а жовток ще тремтить."], ["Соус рідкий", "Потуши без кришки ще 3 хвилини до додавання яєць."]],
+  frames: {
+    pan1: { src: require('../../assets/recipes/beansegg/pan1.webp'), heat: 0.6 },
+    pan2: { src: require('../../assets/recipes/beansegg/pan2.webp'), heat: 0.7 },
+    pan3: { src: require('../../assets/recipes/beansegg/pan3.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/beansegg/plate.webp'), heat: 0.3 },
+  },
+  base: [
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж цибулю", p: "Цибулю і часник дрібно, на олії 4 хвилини, наприкінці паприка.", d: "**Готово, коли** цибуля м’яка.", tip: "Паприка любить олію, але не любить сильного вогню.", timer: 240 },
+      { f: "pan2", t: "Зроби соус", p: "Додай томати і промиту квасолю, посоли, поперчи, туши 8 хвилин.", d: "**Готово, коли** соус загус.", tip: "Розімни частину квасолі, соус стане густішим.", timer: 480 },
+      { f: "pan3", t: "Додай яйця", p: "Зроби ямки, розбий яйця, накрий кришкою на 4–5 хвилин.", d: "**Готово, коли** білок білий, жовток рідкий.", tip: "Посоли яйця зверху.", timer: 300 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З петрушкою і підсмаженим хлібом.", d: "**Смачного!**", tip: "Додай гострий перець, якщо любиш." },
+  ],
+};
+
+const lentilstew: SwipeRecipe = {
+  id: "lentilstew",
+  name: "Тушкована сочевиця з морквою",
+  hero: require('../../assets/recipes/lentilstew/plate.webp'),
+  portion: "4 порції",
+  price: "≈60 ₴",
+  lead: "Сочевиця з морквою, цибулею і томатом: ситно, дешево і без м’яса.",
+  modes: [{ key: "pot", label: "Каструля з товстим дном", time: "35 хв" }],
+  ing: [{ name: "Сочевиця", qty: "250 г" }, { name: "Морква", qty: "2 шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Часник", qty: "2 зубчики" }, { name: "Томатна паста", qty: "1 ст. л." }, { name: "Олія", qty: "2 ст. л." }, { name: "Кумин, куркума", qty: "по ½ ч. л." }, { name: "Вода", qty: "600 мл" }, { name: "Сіль, перець", qty: "за смаком" }, { name: "Петрушка", qty: "для подачі" }],
+  warn: [["Сочевиця пригоріла", "Помішуй і долий трохи гарячої води."], ["Каша замість рагу", "Червона розварюється швидко: вари 15 хвилин, не довше."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/lentilstew/cut.webp') },
+    pot1: { src: require('../../assets/recipes/lentilstew/pot1.webp'), heat: 0.6 },
+    pot2: { src: require('../../assets/recipes/lentilstew/pot2.webp'), heat: 0.7 },
+    plate: { src: require('../../assets/recipes/lentilstew/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Підготуй", p: "Моркву кубиком, цибулю і часник дрібно. Сочевицю промий.", d: "**Готово, коли** усе готово.", tip: "Промита сочевиця менше піниться." },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Обсмаж овочі", p: "На олії 5 хвилин, додай спеції і томатну пасту на хвилину.", d: "**Готово, коли** овочі м’які, аромат спецій.", tip: "Спеції розкриваються в олії.", timer: 360 },
+      { f: "pot2", t: "Туши з сочевицею", p: "Всип сочевицю, влий 600 мл гарячої води, посоли. Туши 15–20 хвилин, помішуючи.", d: "**Готово, коли** сочевиця м’яка, рагу густе.", tip: "Наприкінці збризни лимоном, смак стане яскравим.", timer: 1200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З петрушкою і хлібом.", d: "**Смачного!**", tip: "Наступного дня ще смачніше." },
+  ],
+};
+
+const sharlotka: SwipeRecipe = {
+  id: "sharlotka",
+  name: "Шарлотка з яблуками",
+  hero: require('../../assets/recipes/sharlotka/plate.webp'),
+  portion: "8 порцій",
+  price: "≈70 ₴",
+  lead: "Найпростіший яблучний пиріг: яйця, цукор, борошно і багато яблук.",
+  modes: [{ key: "oven", label: "Духовка", time: "60 хв" }],
+  ing: [{ name: "Яйця", qty: "4 шт" }, { name: "Цукор", qty: "200 г" }, { name: "Борошно", qty: "200 г" }, { name: "Яблука", qty: "4 шт" }, { name: "Кориця", qty: "½ ч. л." }, { name: "Масло для форми", qty: "10 г" }, { name: "Цукрова пудра", qty: "для подачі" }],
+  warn: [["Пиріг осів", "Відкрили духовку в перші 30 хвилин або мало збили яйця."], ["Сирий усередині", "Перевір шпажкою і пече ще 10 хвилин."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/sharlotka/bowl.webp') },
+    cut: { src: require('../../assets/recipes/sharlotka/cut.webp') },
+    tray1: { src: require('../../assets/recipes/sharlotka/tray1.webp') },
+    oven: { src: require('../../assets/recipes/sharlotka/oven.webp') },
+    tray2: { src: require('../../assets/recipes/sharlotka/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/sharlotka/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Збий яйця", p: "Яйця з цукром міксером 7–8 хвилин, потім акуратно вмішай борошно.", d: "**Готово, коли** маса пишна, збільшилась утричі.", tip: "Борошно вмішуй лопаткою знизу вгору, щоб не осіло.", timer: 480 },
+    { f: "cut", t: "Наріж яблука", p: "Яблука без серцевини тонкими часточками, посип корицею.", d: "**Готово, коли** яблука нарізані.", tip: "Кисло-солодкі яблука смачніші." },
+    { f: "tray1", t: "Збери", p: "Форму змасти, виклади яблука, залий тістом.", d: "**Готово, коли** тісто покрило яблука.", tip: "Духовку розігрій заздалегідь." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Випікай", p: "При 180 °C 40–45 хвилин. Не відкривай перші 30 хвилин.", d: "**Готово, коли** верх золотий, шпажка суха.", tip: "Різкий холод з дверцят осаджує бісквіт.", timer: 2700 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Охолоди", p: "Залиш у формі на 10 хвилин.", d: "**Готово, коли** краї відходять від форми.", tip: "Гарячу шарлотку не ріж, вона мнеться.", timer: 600 },
+    { f: "plate", t: "Подавай", p: "Посип цукровою пудрою.", d: "**Смачного!**", tip: "Смачно з кулькою морозива." },
+  ],
+};
+
+const keks: SwipeRecipe = {
+  id: "keks",
+  name: "Простий кекс з родзинками",
+  hero: require('../../assets/recipes/keks/plate.webp'),
+  portion: "8 порцій",
+  price: "≈130 ₴",
+  lead: "Вершковий кекс з родзинками і золотою тріщинкою зверху. До чаю на всю родину.",
+  modes: [{ key: "oven", label: "Духовка", time: "60 хв" }],
+  ing: [{ name: "Масло вершкове", qty: "150 г" }, { name: "Цукор", qty: "150 г" }, { name: "Яйця", qty: "3 шт" }, { name: "Борошно", qty: "220 г" }, { name: "Молоко", qty: "50 мл" }, { name: "Розпушувач", qty: "1 ч. л." }, { name: "Родзинки", qty: "100 г" }, { name: "Ваніль", qty: "щіпка" }],
+  warn: [["Родзинки на дні", "Обваляй їх у ложці борошна перед додаванням."], ["Верх горить, середина сира", "Накрий фольгою на останні 15 хвилин."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/keks/bowl.webp') },
+    bowl2: { src: require('../../assets/recipes/keks/bowl2.webp') },
+    tray1: { src: require('../../assets/recipes/keks/tray1.webp') },
+    oven: { src: require('../../assets/recipes/keks/oven.webp') },
+    tray2: { src: require('../../assets/recipes/keks/tray2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/keks/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Збий масло", p: "М’яке масло з цукром і ваніллю 4 хвилини, потім по одному яйця.", d: "**Готово, коли** маса світла і пишна.", tip: "Масло дістань з холодильника за годину.", timer: 240 },
+    { f: "bowl2", t: "Замісь тісто", p: "Борошно з розпушувачем, молоко і родзинки в борошні.", d: "**Готово, коли** тісто густе, стікає стрічкою.", tip: "Не перемішуй довго, кекс буде щільним." },
+    { f: "tray1", t: "У форму", p: "Виклади в форму з пергаментом, розрівняй.", d: "**Готово, коли** тісто рівне.", tip: "Проведи ножем по центру, тріщина буде рівною." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Випікай", p: "При 170 °C 45–50 хвилин.", d: "**Готово, коли** шпажка суха, верх тріснув.", tip: "Тріщина зверху означає, що кекс піднявся.", timer: 2850 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Охолоди", p: "10 хвилин у формі, потім на решітці.", d: "**Готово, коли** кекс тримає форму.", tip: "Повністю холодний ріжеться рівніше.", timer: 600 },
+    { f: "plate", t: "Подавай", p: "Скибками з цукровою пудрою.", d: "**Смачного!**", tip: "У плівці тримається 4 дні." },
+  ],
+};
+
+const oatcookies: SwipeRecipe = {
+  id: "oatcookies",
+  name: "Вівсяне печиво",
+  hero: require('../../assets/recipes/oatcookies/plate.webp'),
+  portion: "6 порцій",
+  price: "≈90 ₴",
+  lead: "Хрустке по краях і м’яке всередині вівсяне печиво з корицею і родзинками.",
+  modes: [{ key: "oven", label: "Духовка", time: "35 хв" }],
+  ing: [{ name: "Вівсяні пластівці", qty: "200 г" }, { name: "Масло вершкове", qty: "100 г" }, { name: "Цукор", qty: "100 г" }, { name: "Яйце", qty: "1 шт" }, { name: "Борошно", qty: "100 г" }, { name: "Розпушувач", qty: "½ ч. л." }, { name: "Родзинки", qty: "50 г" }, { name: "Кориця", qty: "½ ч. л." }],
+  warn: [["Печиво розтеклось", "Масло було рідке. Охолоди тісто 15 хвилин."], ["Тверде", "Пересушили. Вийми, коли центр ще м’який."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/oatcookies/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/oatcookies/tray1.webp') },
+    oven: { src: require('../../assets/recipes/oatcookies/oven.webp') },
+    tray2: { src: require('../../assets/recipes/oatcookies/tray2.webp'), heat: 0.3 },
+    plate: { src: require('../../assets/recipes/oatcookies/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Замісь", p: "М’яке масло з цукром і яйцем, потім пластівці, борошно, розпушувач, корицю і родзинки.", d: "**Готово, коли** тісто липке і густе.", tip: "Дай постояти 10 хвилин, пластівці наберуть вологу.", timer: 600 },
+    { f: "tray1", t: "Сформуй", p: "Мокрими руками кульки з волоський горіх, на пергамент, злегка притисни.", d: "**Готово, коли** між печивом 4 см.", tip: "Печиво розтікається, залиш місце." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Випікай", p: "При 180 °C 12–15 хвилин.", d: "**Готово, коли** краї золоті, центр ще м’який.", tip: "Печиво дозріває, охолоджуючись.", timer: 840 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Охолоди", p: "5 хвилин на деку, потім на решітку.", d: "**Готово, коли** печиво затверділо.", tip: "Гаряче ламається, не поспішай.", timer: 300 },
+    { f: "plate", t: "Подавай", p: "З молоком чи чаєм.", d: "**Смачного!**", tip: "У банці тримається тиждень." },
+  ],
+};
+
+const brownie: SwipeRecipe = {
+  id: "brownie",
+  name: "Брауні",
+  hero: require('../../assets/recipes/brownie/plate.webp'),
+  portion: "9 порцій",
+  price: "≈250 ₴",
+  lead: "Шоколадний квадратик з хрусткою скоринкою і вологою серединкою.",
+  modes: [{ key: "oven", label: "Духовка", time: "45 хв" }],
+  ing: [{ name: "Темний шоколад", qty: "200 г" }, { name: "Масло вершкове", qty: "150 г" }, { name: "Цукор", qty: "200 г" }, { name: "Яйця", qty: "3 шт" }, { name: "Борошно", qty: "80 г" }, { name: "Какао", qty: "20 г" }, { name: "Сіль", qty: "щіпка" }],
+  warn: [["Сухий брауні", "Пересушили. Виймай, коли шпажка виходить з вологими крихтами."], ["Немає скоринки", "Збивай яйця з цукром довше, 3–4 хвилини."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/brownie/pot1.webp'), heat: 0.3 },
+    bowl: { src: require('../../assets/recipes/brownie/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/brownie/tray1.webp') },
+    oven: { src: require('../../assets/recipes/brownie/oven.webp') },
+    tray2: { src: require('../../assets/recipes/brownie/tray2.webp'), heat: 0.3 },
+    plate: { src: require('../../assets/recipes/brownie/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Розтопи шоколад", p: "Шоколад з маслом на найменшому вогні або на паровій бані, помішуючи.", d: "**Готово, коли** маса гладка і блискуча.", tip: "Не перегрівай, шоколад зернитиметься.", timer: 300 },
+    { f: "bowl", t: "Замісь", p: "Яйця збий з цукром 3 хвилини, влий шоколад, всип борошно, какао і сіль.", d: "**Готово, коли** тісто густе і блискуче.", tip: "Борошно лише вмішай, не збивай." },
+    { f: "tray1", t: "У форму", p: "У форму з пергаментом, розрівняй.", d: "**Готово, коли** тісто рівне.", tip: "Форма 20×20 дає правильну висоту." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Випікай", p: "При 180 °C 22–25 хвилин.", d: "**Готово, коли** скоринка тріснута, шпажка з вологими крихтами.", tip: "Краще недопекти, ніж пересушити.", timer: 1440 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Охолоди і наріж", p: "Повністю охолоди у формі, потім ріж на 9 квадратів.", d: "**Готово, коли** квадрати рівні.", tip: "Ніж гріє гаряча вода, тоді краї чисті.", timer: 1800 },
+    { f: "plate", t: "Подавай", p: "З кавою чи молоком.", d: "**Смачного!**", tip: "У холодильнику брауні ще щільніший." },
+  ],
+};
+
+const cabbagepie: SwipeRecipe = {
+  id: "cabbagepie",
+  name: "Заливний пиріг з капустою",
+  hero: require('../../assets/recipes/cabbagepie/plate.webp'),
+  portion: "8 порцій",
+  price: "≈80 ₴",
+  lead: "Тушкована капуста під ніжним кефірним тістом. Без розкачування і без дріжджів.",
+  modes: [{ key: "oven", label: "Духовка", time: "60 хв" }],
+  ing: [{ name: "Капуста", qty: "500 г" }, { name: "Цибуля", qty: "1 шт" }, { name: "Морква", qty: "1 шт" }, { name: "Масло вершкове", qty: "30 г" }, { name: "Кефір", qty: "250 мл" }, { name: "Яйця", qty: "2 шт" }, { name: "Сметана", qty: "100 г" }, { name: "Борошно", qty: "200 г" }, { name: "Сода", qty: "½ ч. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Тісто сире біля капусти", "Капуста була гаряча і мокра. Охолоди і відціди її."], ["Пиріг блідий", "Змасти верх жовтком за 10 хвилин до кінця."]],
+  frames: {
+    pan1: { src: require('../../assets/recipes/cabbagepie/pan1.webp'), heat: 0.6 },
+    bowl: { src: require('../../assets/recipes/cabbagepie/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/cabbagepie/tray1.webp') },
+    oven: { src: require('../../assets/recipes/cabbagepie/oven.webp') },
+    tray2: { src: require('../../assets/recipes/cabbagepie/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/cabbagepie/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "pan1", t: "Потуши капусту", p: "Капусту тонко, цибулю і моркву дрібно. Туши на маслі 15 хвилин, посоли й поперчи. Охолоди.", d: "**Готово, коли** капуста м’яка, без рідини.", tip: "Холодна начинка не робить тісто сирим.", timer: 900 },
+    { f: "bowl", t: "Зроби тісто", p: "Кефір із содою, яйця, сметана, сіль, потім борошно.", d: "**Готово, коли** тісто як густа сметана.", tip: "Дай постояти 5 хвилин, сода спрацює." },
+    { f: "tray1", t: "Збери", p: "У змащену форму половину тіста, капусту, решту тіста.", d: "**Готово, коли** капуста закрита.", tip: "Розрівняй ложкою." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Випікай", p: "При 180 °C 35–40 хвилин.", d: "**Готово, коли** верх золотий, шпажка суха.", tip: "Пиріг смачний і теплим, і холодним.", timer: 2400 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Дай постояти", p: "10 хвилин у формі.", d: "**Готово, коли** пиріг схопився.", tip: "Так шматки не розвалюються.", timer: 600 },
+    { f: "plate", t: "Подавай", p: "Квадратними шматками.", d: "**Смачного!**", tip: "Замість капусти можна взяти гриби чи картоплю." },
+  ],
+};
+
+const pyrizhky: SwipeRecipe = {
+  id: "pyrizhky",
+  name: "Смажені пиріжки з картоплею",
+  hero: require('../../assets/recipes/pyrizhky/plate.webp'),
+  portion: "6 порцій",
+  price: "≈80 ₴",
+  lead: "Пухкі дріжджові пиріжки з картоплею і цибулею, підсмажені до золотої скоринки.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "120 хв" }],
+  ing: [{ name: "Борошно", qty: "500 г" }, { name: "Тепле молоко", qty: "250 мл" }, { name: "Сухі дріжджі", qty: "7 г" }, { name: "Цукор", qty: "1 ст. л." }, { name: "Яйце", qty: "1 шт" }, { name: "Олія", qty: "3 ст. л. + для смаження" }, { name: "Картопля", qty: "6 шт" }, { name: "Цибуля", qty: "2 шт" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Тісто не підійшло", "Молоко було гаряче або холодне. Має бути як тепла вода для рук."], ["Пиріжки сирі всередині", "Вогонь надто сильний. Середній, і накрий кришкою на першу хвилину."]],
+  frames: {
+    dough: { src: require('../../assets/recipes/pyrizhky/dough.webp') },
+    pot1: { src: require('../../assets/recipes/pyrizhky/pot1.webp'), heat: 0.8 },
+    pan1: { src: require('../../assets/recipes/pyrizhky/pan1.webp'), heat: 0.7 },
+    shape: { src: require('../../assets/recipes/pyrizhky/shape.webp') },
+    pan2: { src: require('../../assets/recipes/pyrizhky/pan2.webp'), heat: 0.8 },
+    plate: { src: require('../../assets/recipes/pyrizhky/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "dough", t: "Замісь тісто", p: "Дріжджі й цукор у теплому молоці на 10 хвилин. Додай яйце, олію, сіль і борошно, вимісь. Накрий і залиш на годину.", d: "**Готово, коли** тісто збільшилось удвічі.", tip: "Тепле місце без протягів.", timer: 3600 },
+    { f: "pot1", t: "Звари картоплю", p: "Почисть, наріж і вари 20 хвилин у підсоленій воді.", d: "**Готово, коли** картопля м’яка.", tip: "Залиш трохи відвару для пюре.", timer: 1200 },
+    { f: "pan1", t: "Підсмаж цибулю", p: "Цибулю дрібно, смаж 8 хвилин і змішай з розім’ятою картоплею. Охолоди.", d: "**Готово, коли** начинка тепла, а не гаряча.", tip: "Поперчи щедро.", timer: 480 },
+    { f: "shape", t: "Зліпи пиріжки", p: "Тісто на 16 кульок, розплющ, ложку начинки, защипни і злегка притисни.", d: "**Готово, коли** шов щільний.", tip: "Дай пиріжкам 15 хвилин підійти.", timer: 900 },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan2", t: "Смаж", p: "В олії на 1 см, середній вогонь, по 3 хвилини з кожного боку. Швом донизу спершу.", d: "**Готово, коли** золоті і пишні.", tip: "Виклади на паперовий рушник.", timer: 360, jolt: true },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Теплими.", d: "**Смачного!**", tip: "Розігрівай на сухій сковорідці під кришкою." },
+  ],
+};
+
+const homebread: SwipeRecipe = {
+  id: "homebread",
+  name: "Домашній хліб",
+  hero: require('../../assets/recipes/homebread/plate.webp'),
+  portion: "10 порцій",
+  price: "≈20 ₴",
+  lead: "Простий пшеничний хліб у формі: хрустка скоринка, м’який мякуш і запах на всю квартиру.",
+  modes: [{ key: "oven", label: "Духовка", time: "180 хв" }],
+  ing: [{ name: "Борошно", qty: "500 г" }, { name: "Тепла вода", qty: "320 мл" }, { name: "Сухі дріжджі", qty: "7 г" }, { name: "Цукор", qty: "1 ч. л." }, { name: "Сіль", qty: "1,5 ч. л." }, { name: "Олія", qty: "2 ст. л." }],
+  warn: [["Хліб щільний", "Мало підходив. Тісто має збільшитись удвічі обидва рази."], ["Липкий мякуш", "Різали гарячим. Дай охолонути годину."]],
+  frames: {
+    dough: { src: require('../../assets/recipes/homebread/dough.webp') },
+    bowl2: { src: require('../../assets/recipes/homebread/bowl2.webp') },
+    tray1: { src: require('../../assets/recipes/homebread/tray1.webp') },
+    oven: { src: require('../../assets/recipes/homebread/oven.webp') },
+    tray2: { src: require('../../assets/recipes/homebread/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/homebread/plate.webp') },
+  },
+  base: [
+    { f: "dough", t: "Замісь", p: "Дріжджі з цукром у теплій воді на 10 хвилин. Додай борошно, сіль, олію і місі 10 хвилин.", d: "**Готово, коли** тісто гладке і пружне.", tip: "Тісто має ледь липнути до рук.", timer: 600 },
+    { f: "bowl2", t: "Дай підійти", p: "Накрий рушником і залиш у теплі на годину.", d: "**Готово, коли** тісто збільшилось удвічі.", tip: "Тиснеш пальцем, ямка повільно вирівнюється.", timer: 3600 },
+    { f: "tray1", t: "Сформуй", p: "Обімни, скрути батон і поклади в змащену форму. Ще 40 хвилин підйому, потім надріж.", d: "**Готово, коли** тісто піднялось над краєм.", tip: "Духовку з мискою води розігрій до 220 °C.", timer: 2400 },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Випікай", p: "10 хвилин при 220 °C, потім 25 хвилин при 190 °C.", d: "**Готово, коли** скоринка темно-золота, знизу звук глухий.", tip: "Пара з миски дає хрустку скоринку.", timer: 2100 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Охолоди", p: "Дістань з форми на решітку на годину.", d: "**Готово, коли** хліб холодний.", tip: "Гарячий хліб ще допікається всередині.", timer: 3600 },
+    { f: "plate", t: "Подавай", p: "Скибками.", d: "**Смачного!**", tip: "Загорни в лляний рушник, тримається 3 дні." },
+  ],
+};
+
+const medovyk: SwipeRecipe = {
+  id: "medovyk",
+  name: "Медовик",
+  hero: require('../../assets/recipes/medovyk/plate.webp'),
+  portion: "12 порцій",
+  price: "≈200 ₴",
+  lead: "Тонкі медові коржі, просочені сметанним кремом. Найсмачніший наступного дня.",
+  modes: [{ key: "oven", label: "Духовка", time: "180 хв" }],
+  ing: [{ name: "Мед", qty: "100 г" }, { name: "Цукор", qty: "200 г + 150 г у крем" }, { name: "Масло вершкове", qty: "100 г" }, { name: "Яйця", qty: "3 шт" }, { name: "Сода", qty: "1 ч. л." }, { name: "Борошно", qty: "500 г" }, { name: "Сметана 20%", qty: "700 г" }],
+  warn: [["Тісто ламке", "Розкачуй, поки тепле. Тримай решту під плівкою."], ["Торт сухий", "Крему не шкодуй і дай торту ніч у холодильнику."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/medovyk/pot1.webp'), heat: 0.4 },
+    dough: { src: require('../../assets/recipes/medovyk/dough.webp') },
+    shape: { src: require('../../assets/recipes/medovyk/shape.webp') },
+    oven: { src: require('../../assets/recipes/medovyk/oven.webp') },
+    tray1: { src: require('../../assets/recipes/medovyk/tray1.webp') },
+    bowl2: { src: require('../../assets/recipes/medovyk/bowl2.webp') },
+    plate: { src: require('../../assets/recipes/medovyk/plate.webp') },
+  },
+  base: [
+    { f: "pot1", t: "Розтопи мед", p: "Мед, 200 г цукру і масло на паровій бані до розчинення. Додай соду, мішай до пінки.", d: "**Готово, коли** маса світліша і пінна.", tip: "Пінка означає, що сода спрацювала.", timer: 600 },
+    { f: "dough", t: "Замісь тісто", p: "Зніми з бані, вбий яйця, всип борошно і замісь м’яке тісто. Поділи на 8 частин.", d: "**Готово, коли** тісто м’яке і тепле.", tip: "Холодне тісто ламається, тримай під плівкою." },
+    { f: "shape", t: "Розкачай коржі", p: "Кожну частину тонко на пергаменті, виріж коло по тарілці, обрізки залиш.", d: "**Готово, коли** корж тонкий, як 2 мм.", tip: "Обрізки теж печи, з них буде посипка." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Спечи коржі", p: "Кожен корж при 180 °C 4–5 хвилин.", d: "**Готово, коли** корж золотистий.", tip: "Коржі печуться дуже швидко, не відходь.", timer: 300 },
+    ],
+  },
+  end: [
+    { f: "tray1", t: "Охолоди коржі", p: "Склади коржі, обрізки подрібни на крихту.", d: "**Готово, коли** коржі холодні.", tip: "Гарячі коржі злипаються." },
+    { f: "bowl2", t: "Зроби крем", p: "Холодну сметану збий з 150 г цукру 3–4 хвилини.", d: "**Готово, коли** крем густий і гладкий.", tip: "Бери жирну сметану, крем не потече.", timer: 240 },
+    { f: "plate", t: "Збери і настій", p: "Кожен корж щедро промаж кремом, верх і боки теж, посип крихтою. На ніч у холодильник.", d: "**Смачного!**", tip: "Без ночі в холодильнику медовик не той." },
+  ],
+};
+
+export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg, carbonara, creampasta, macncheese, lasagna, kupetska, varenykysyr, lazyvarenyky, mlyntsimeat, tunapasta, friedrice, burrito, lavashpizza, cucumbertomato, vitaminsalad, beetgarlic, koreancarrot, vinegret, olivier, shuba, mimoza, crabsalad, caesar, beansalad, mushroomsour, eggplanttomato, zucchinicaviar, lecho, beansegg, lentilstew, sharlotka, keks, oatcookies, brownie, cabbagepie, pyrizhky, homebread, medovyk };
 
 // Transparent plate cut-outs for the home tiles, and their height / width.
 export const NEW_CUT: Record<string, number> = {
@@ -2805,5 +3259,19 @@ export const NEW_CUT: Record<string, number> = {
   crabsalad: require('../../assets/recipes/crabsalad/plcut.webp'),
   caesar: require('../../assets/recipes/caesar/plcut.webp'),
   beansalad: require('../../assets/recipes/beansalad/plcut.webp'),
+  mushroomsour: require('../../assets/recipes/mushroomsour/plcut.webp'),
+  eggplanttomato: require('../../assets/recipes/eggplanttomato/plcut.webp'),
+  zucchinicaviar: require('../../assets/recipes/zucchinicaviar/plcut.webp'),
+  lecho: require('../../assets/recipes/lecho/plcut.webp'),
+  beansegg: require('../../assets/recipes/beansegg/plcut.webp'),
+  lentilstew: require('../../assets/recipes/lentilstew/plcut.webp'),
+  sharlotka: require('../../assets/recipes/sharlotka/plcut.webp'),
+  keks: require('../../assets/recipes/keks/plcut.webp'),
+  oatcookies: require('../../assets/recipes/oatcookies/plcut.webp'),
+  brownie: require('../../assets/recipes/brownie/plcut.webp'),
+  cabbagepie: require('../../assets/recipes/cabbagepie/plcut.webp'),
+  pyrizhky: require('../../assets/recipes/pyrizhky/plcut.webp'),
+  homebread: require('../../assets/recipes/homebread/plcut.webp'),
+  medovyk: require('../../assets/recipes/medovyk/plcut.webp'),
 };
-export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02, carbonara: 1.01, creampasta: 1.02, macncheese: 1.01, lasagna: 1.0, kupetska: 1.02, varenykysyr: 1.02, lazyvarenyky: 1.02, mlyntsimeat: 1.02, tunapasta: 1.02, friedrice: 1.01, burrito: 1.02, lavashpizza: 1.01, cucumbertomato: 1.01, vitaminsalad: 1.01, beetgarlic: 1.01, koreancarrot: 1.01, vinegret: 1.02, olivier: 1.01, shuba: 1.02, mimoza: 1.0, crabsalad: 1.01, caesar: 1.02, beansalad: 1.02 };
+export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02, carbonara: 1.01, creampasta: 1.02, macncheese: 1.01, lasagna: 1.0, kupetska: 1.02, varenykysyr: 1.02, lazyvarenyky: 1.02, mlyntsimeat: 1.02, tunapasta: 1.02, friedrice: 1.01, burrito: 1.02, lavashpizza: 1.01, cucumbertomato: 1.01, vitaminsalad: 1.01, beetgarlic: 1.01, koreancarrot: 1.01, vinegret: 1.02, olivier: 1.01, shuba: 1.02, mimoza: 1.0, crabsalad: 1.01, caesar: 1.02, beansalad: 1.02, mushroomsour: 1.01, eggplanttomato: 1.01, zucchinicaviar: 1.01, lecho: 1.02, beansegg: 1.01, lentilstew: 1.02, sharlotka: 1.02, keks: 1.02, oatcookies: 1.02, brownie: 1.01, cabbagepie: 1.01, pyrizhky: 1.01, homebread: 1.02, medovyk: 1.02 };

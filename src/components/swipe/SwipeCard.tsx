@@ -10,6 +10,7 @@ import { display } from '../../theme';
 
 import { useScale } from '../scale';
 import { EquipIcon } from './EquipIcon';
+import { ProductTile } from '../ProductTile';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -82,7 +83,8 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
 
         <Text style={label}>ЩО ТРЕБА</Text>
         {r.ing.map((x) => (
-          <View key={x.name} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 * k, paddingVertical: 9 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
+          <View key={x.name} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
+            <ProductTile size={40 * k} name={x.name} />
             <Text style={[body, { color: FG, flex: 1 }]}>{x.name}</Text>
             <Text style={[body, { color: MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
           </View>

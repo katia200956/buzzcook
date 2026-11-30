@@ -13,6 +13,7 @@ import { PhotoFx } from '../../../components/PhotoFx';
 import { byId, heroPhoto, Recipe } from '../../../data';
 import { fmtQty, haveOf, INGREDIENTS, needsOf } from '../../../data/pantry';
 import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../../../theme';
+import { ProductTile } from '../../../components/ProductTile';
 
 // Recipe: the dish cover large, the name with a heart, then calories, cost, ingredients (with what is
 // at home), time and tools, and one "готувати" button. Colours follow the app theme.
@@ -107,8 +108,9 @@ function NowPlaying({ r }: { r: Recipe }) {
         {r.ing.map(([qty, name], i) => {
           const h = home[i];
           return (
-            <View key={i} style={{ flexDirection: 'row', gap: 10 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: line }} accessibilityLabel={h?.full ? `${qty} ${name}, є вдома` : undefined}>
-              <Text style={[txt, { width: 16 * k, color: h?.full ? white : soft }]}>{h?.full ? '✓' : '·'}</Text>
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: line }} accessibilityLabel={h?.full ? `${qty} ${name}, є вдома` : undefined}>
+              <ProductTile size={38 * k} name={name} />
+              <Text style={[txt, { width: 12 * k, color: h?.full ? white : soft }]}>{h?.full ? '✓' : ''}</Text>
               <Text style={[txt, { flex: 1 }, h?.full && { opacity: 0.6 }]}>
                 {name}
                 {!h?.full && h?.some ? <Text style={{ color: soft }}> · вдома {h.some}</Text> : null}
@@ -246,8 +248,9 @@ function PhotoRecipe({ r }: { r: Recipe }) {
           )}
           <Text style={[label, { marginTop: 12 * k }]}>ІНГРЕДІЄНТИ</Text>
           {r.ing.map(([qty, name], i) => (
-            <View key={i} style={{ flexDirection: 'row', paddingVertical: 6 * k, borderBottomWidth: 1, borderBottomColor: line }}>
-              <Text style={[txt, { width: 90 * k, fontFamily: fontMedium }]}>{qty}</Text>
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 6 * k, borderBottomWidth: 1, borderBottomColor: line }}>
+              <ProductTile size={38 * k} name={name} />
+              <Text style={[txt, { width: 80 * k, fontFamily: fontMedium }]}>{qty}</Text>
               <Text style={[txt, { flex: 1 }]}>{name}</Text>
             </View>
           ))}

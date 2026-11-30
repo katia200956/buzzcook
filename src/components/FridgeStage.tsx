@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
@@ -11,6 +10,9 @@ import { useStore } from './store';
 import { RACKS, RACK_SPRITE } from './Pantry';
 import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
 import { BACKS, BACK_SHADE } from './fridgeFronts';
+import { BrownTile } from './ProductTile';
+import { products, type Place } from '../data/foods';
+import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
@@ -331,6 +333,23 @@ const CAT: Record<string, Cat> = {
   sunoil: { n: 'нерафінована олія', s: SHELF, q: 1, u: 'л', step: 0.25, d: 180, kcal: 884, g: 920 },
   apples_r: { n: 'яблука в кошику', s: SHELF, q: 6, u: 'шт', step: 1, d: 21, kcal: 52, g: 180 },
 };
+// The whole product base (foodbase.ts) can go into the fridge too: every product that has a picture gets
+// a catalog line keyed "p:<id>", with its usual portion, shelf life and calories, unless the fridge
+// already has it under its own name.
+const BASE_ASPECT: Record<string, number> = {};
+{
+  const have = new Set(Object.values(CAT).map((c) => c.n));
+  const SEC: Record<Place, string> = { fridge: '', freezer: 'морозилка', shelf: SHELF };
+  for (const p of products) {
+    const src = NAME_TILE[p.name];
+    if (!src || have.has(p.name)) continue;
+    have.add(p.name);
+    const key = `p:${p.id}`;
+    CAT[key] = { n: p.name, s: SEC[p.place] || p.cat, q: p.portion, u: 'г', step: p.portion >= 100 ? 50 : 10, d: p.days, kcal: p.kcal };
+    ICON[key] = src;
+    BASE_ASPECT[key] = NAME_ASPECT[p.name] ?? 1;
+  }
+}
 // Products that have no spot of their own in the fridge photo: shot one by one in the same light,
 // with a version that has fewer pieces / half left (np/<key>_2, _1). NP_W is how wide the full one stands, in photo px.
 const NP: Record<string, number> = {
@@ -471,7 +490,7 @@ const COUNT: Record<string, { u: string; per?: number; max?: number }> = {
   apples: { u: 'apple' }, apples_r: { u: 'apple' }, pepper: { u: 'pepper' }, avocado: { u: 'avocado' }, beets: { u: 'beet' },
   bananas: { u: 'banana' }, eggs: { u: 'egg', max: 12 }, hotdogs: { u: 'hotdog' }, yogurt: { u: 'yogurt' },
 };
-const aspectOf = (key: string) => ASPECT[key] ?? ASPECT[`ic:${key}`] ?? 1;
+const aspectOf = (key: string) => ASPECT[key] ?? ASPECT[`ic:${key}`] ?? BASE_ASPECT[key] ?? 1;
 const fit = (ar: number, w: number, h: number): [number, number] => (w / h > ar ? [h * ar, h] : [w, w / ar]);
 const levelOf = (it: Item) => {
   const c = CAT[it.key];
@@ -822,19 +841,6 @@ function Btn({ label, onPress, main, danger }: { label: string; onPress: () => v
   );
 }
 
-// The product itself, cut out, with no tile behind it.
-// A warm brown square under a product, like the dish cards on the home screen: a soft light from
-// the top-left and a shadow under the product so it sits on the tile instead of floating.
-function BrownTile({ size, children }: { size: number; children: React.ReactNode }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-      <LinearGradient colors={['#9A6B47', '#6E4A31', '#553823']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={{ position: 'absolute', bottom: size * 0.12, width: size * 0.66, height: size * 0.1, borderRadius: size, backgroundColor: 'rgba(0,0,0,0.28)', filter: 'blur(6px)' } as any} />
-      {children}
-    </View>
-  );
-}
-
 function Cutout({ k: key, size }: { k: string; size: number }) {
   return (
     <BrownTile size={size}>
@@ -960,7 +966,7 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
   // Show first what usually lives where the spot is: freezer food for the freezer, pantry food for the racks.
   const fits = (key: string) => (where === 'морозилка' ? CAT[key].s === 'морозилка' : where === 'полиця' ? CAT[key].s === SHELF : CAT[key].s !== 'морозилка' && CAT[key].s !== SHELF);
   const keys = useMemo(
-    () => Object.keys(CAT).filter((x) => !taken.includes(x)).sort((a, b) => Number(fits(b)) - Number(fits(a)) || CAT[a].n.localeCompare(CAT[b].n, 'uk')),
+    () => Object.keys(CAT).filter((x) => !taken.includes(x)).sort((a, b) => Number(fits(b)) - Number(fits(a)) || Number(a.startsWith('p:')) - Number(b.startsWith('p:')) || CAT[a].n.localeCompare(CAT[b].n, 'uk')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [taken, where],
   );

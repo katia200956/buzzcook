@@ -16,6 +16,7 @@ import { uah } from '../../data/prices';
 import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
 import { STORE_DATE } from '../../data/storePrices';
 import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
+import { ProductTile } from '../../components/ProductTile';
 
 const white = '#FFFFFF';
 const warn = '#E0803C';
@@ -109,8 +110,9 @@ function FridgeList() {
                   onPress={() => setEdit(x)}
                   accessibilityRole="button"
                   accessibilityLabel={`${x.name}, змінити`}
-                  style={({ pressed }) => ({ flexDirection: 'row', gap: 10 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}
                 >
+                  <ProductTile size={40 * k} name={x.name} k={x.key} />
                   <View style={{ flex: 1 }}>
                     <Text style={txt}>{x.name.toLowerCase()}</Text>
                     {exp && <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
@@ -354,9 +356,12 @@ export function ShopList() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: x.done }}
                 accessibilityLabel={x.name}
-                style={{ flex: 1, flexDirection: 'row', gap: 10 * k, paddingVertical: 3 * k }}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 4 * k }}
               >
                 <Text style={[txt, { width: 18 * k }]}>{x.done ? '✓' : '○'}</Text>
+                <View style={{ opacity: x.done ? 0.45 : 1 }}>
+                  <ProductTile size={40 * k} name={x.name} k={x.key} />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[txt, x.done && { opacity: 0.45, textDecorationLine: 'line-through' }]}>{x.name.toLowerCase()}</Text>
                   {premium && itemKcal(x) !== null && (

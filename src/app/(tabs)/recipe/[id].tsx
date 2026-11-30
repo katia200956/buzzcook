@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PhotoFx } from '../../../components/PhotoFx';
 import { byId, heroPhoto, Recipe } from '../../../data';
 import { fmtQty, haveOf, INGREDIENTS, needsOf } from '../../../data/pantry';
-import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../../../theme';
+import { cookGreen, font, fontMedium, useTheme, fontBold, fontLight } from '../../../theme';
 import { ProductTile } from '../../../components/ProductTile';
 
 // Recipe: the dish cover large, the name with a heart, then calories, cost, ingredients (with what is
@@ -145,7 +145,7 @@ function NowPlaying({ r }: { r: Recipe }) {
         accessibilityLabel={canCook ? 'Почати готувати' : 'Покроковий режим готується'}
         style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, opacity: canCook ? 1 : 0.5, transform: [{ scale: pressed ? 0.96 : 1 }] })}
       >
-        <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: sage, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
+        <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: cookGreen, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
           <Text style={{ fontFamily: fontBold, fontSize: 23 * k, lineHeight: 27.4 * k, color: '#FFFFFF' }}>
             {canCook ? (progress > 0 && progress < steps ? 'далі' : 'готувати') : 'скоро'}
           </Text>
@@ -262,7 +262,7 @@ function PhotoRecipe({ r }: { r: Recipe }) {
         accessibilityLabel="Почати готувати"
         style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, transform: [{ scale: pressed ? 0.96 : 1 }] })}
       >
-        <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: sage, boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
+        <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: cookGreen, boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
           <Text style={{ fontFamily: fontBold, fontSize: 23 * k, lineHeight: 27.4 * k, color: '#FFFFFF' }}>
             {progress > 0 && progress < steps ? 'далі' : 'готувати'}
           </Text>

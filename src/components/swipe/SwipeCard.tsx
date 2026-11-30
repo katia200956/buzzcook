@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe } from '../../data/swipe';
 import { dishCost } from '../../data/prices';
-import { display } from '../../theme';
+import { cookGreen, display } from '../../theme';
 
 import { useScale } from '../scale';
 import { EquipIcon } from './EquipIcon';
@@ -89,8 +89,8 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
 
         {/* Right under the choice of equipment, so the person can start without scrolling to the end. */}
         <Pressable onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
-          style={({ pressed }) => ({ marginTop: 12 * k, borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>Готувати</Text>
+          style={({ pressed }) => ({ marginTop: 12 * k, borderRadius: 14 * k, backgroundColor: cookGreen, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
+          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: '#FFFFFF' }}>Готувати</Text>
         </Pressable>
 
         <Text style={label}>ЩО ТРЕБА</Text>

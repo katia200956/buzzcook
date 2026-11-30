@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Amount, Pick } from '../components/Amount';
 import { DishPhotoSheet } from '../components/DishPhoto';
@@ -18,6 +18,7 @@ import { allRecipes, byId, DAYS, DIARY_MEALS, dayKey, MONTHS, Recipe, weekKey } 
 import { searchByName } from '../data/find';
 import { Food, searchFoods } from '../data/foods';
 import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../theme';
+import { Tap } from '../components/motion';
 
 const white = '#FFFFFF';
 const soft = 'rgba(255,255,255,0.65)';
@@ -84,9 +85,9 @@ export default function Diary() {
           <Plaque radius={20 * k} style={{ padding: 18 * k, alignItems: 'flex-start', gap: 10 * k }}>
             <Lock still size={22} color={white} />
             <Text style={[txt, { fontSize: 15.1 * k, lineHeight: 18 * k }]}>щоденник калорій доступний у premium</Text>
-            <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.pill, { height: 46 * k, paddingHorizontal: 22 * k }]}>
+            <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.pill, { height: 46 * k, paddingHorizontal: 22 * k }]}>
               <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>Відкрити Buzzcook+</Text>
-            </Pressable>
+            </Tap>
           </Plaque>
         ) : (
           <>
@@ -109,9 +110,9 @@ export default function Diary() {
                   {total.kcal}
                   <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: soft }}> / {goal} ккал</Text>
                 </Text>
-                <Pressable onPress={() => setGoalOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Змінити ціль">
+                <Tap onPress={() => setGoalOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Змінити ціль">
                   <Text style={[txt, { fontSize: 13 * k, color: soft, textDecorationLine: 'underline' }]}>ціль</Text>
-                </Pressable>
+                </Tap>
               </View>
               <View style={[s.track, { height: 8 * k, marginVertical: 10 * k }]}>
                 <View style={{ width: `${Math.min(100, (total.kcal / Math.max(goal, 1)) * 100)}%`, height: '100%', borderRadius: 100, backgroundColor: left < 0 ? '#E0803C' : sage }} />
@@ -155,14 +156,14 @@ export default function Diary() {
                         </Text>
                       </View>
                       <Text style={[txt, { fontSize: 13.7 * k }]}>{e.kcal}</Text>
-                      <Pressable onPress={() => removeEntry(key, e.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${e.name}`}>
+                      <Tap onPress={() => removeEntry(key, e.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${e.name}`}>
                         <Text style={[txt, { fontSize: 13 * k, color: soft }]}>✕</Text>
-                      </Pressable>
+                      </Tap>
                     </View>
                   ))}
 
                   {showPlanned && (
-                    <Pressable
+                    <Tap
                       onPress={() => addRecipe(meal, planned, 1)}
                       accessibilityRole="button"
                       accessibilityLabel={`Додати з плану: ${planned.name}`}
@@ -176,12 +177,12 @@ export default function Diary() {
                         </Text>
                       </View>
                       <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, color: white }]}>+</Text>
-                    </Pressable>
+                    </Tap>
                   )}
 
-                  <Pressable onPress={() => setAdding(meal)} accessibilityRole="button" accessibilityLabel={`Додати: ${meal.toLowerCase()}`} style={{ paddingHorizontal: 14 * k, paddingVertical: 12 * k }}>
+                  <Tap onPress={() => setAdding(meal)} accessibilityRole="button" accessibilityLabel={`Додати: ${meal.toLowerCase()}`} style={{ paddingHorizontal: 14 * k, paddingVertical: 12 * k }}>
                     <Text style={[txt, { fontSize: 13.7 * k, color: soft }]}>+ додати</Text>
-                  </Pressable>
+                  </Tap>
                 </Plaque>
               );
             })}
@@ -194,11 +195,11 @@ export default function Diary() {
 
       {/* Back to where the diary was opened from */}
       <View style={{ position: 'absolute', top, left: 18 * k }}>
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Назад">
+        <Tap onPress={back} accessibilityRole="button" accessibilityLabel="Назад">
           <Glass radius={100} style={{ height: 44 * k, paddingHorizontal: 16 * k, justifyContent: 'center' }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: t.text }}>‹ назад</Text>
           </Glass>
-        </Pressable>
+        </Tap>
       </View>
 
       <AddSheet
@@ -240,11 +241,11 @@ export default function Diary() {
 function Arrow({ dir, onPress }: { dir: 1 | -1; onPress: () => void }) {
   const k = useScale();
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Попередній день' : 'Наступний день'} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+    <Tap onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Попередній день' : 'Наступний день'} style={({ pressed }) => ({ })}>
       <Plaque radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k, color: white }}>{dir < 0 ? '‹' : '›'}</Text>
       </Plaque>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -308,7 +309,7 @@ function AddSheet({
                   ['recipe', 'страви'],
                 ] as const
               ).map(([id, label]) => (
-                <Pressable
+                <Tap
                   key={id}
                   onPress={() => setTab(id)}
                   accessibilityRole="tab"
@@ -316,25 +317,25 @@ function AddSheet({
                   style={[s.seg, { height: 38 * k, paddingHorizontal: 18 * k, backgroundColor: tab === id ? sage : 'transparent', borderColor: tab === id ? sage : t.textSoft }]}
                 >
                   <Text style={[txt, tab === id && { color: white, fontFamily: fontMedium }]}>{label}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             {tab === 'food' && (
               <View style={{ flexDirection: 'row', gap: 8 * k, marginBottom: 10 * k }}>
-                <Pressable
+                <Tap
                   onPress={() => onScan(cur)}
                   accessibilityRole="button"
-                  style={({ pressed }) => [s.pill, { flex: 1, height: 48 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+                  style={({ pressed }) => [s.pill, { flex: 1, height: 48 * k }]}
                 >
                   <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: white }}>▥ штрихкод</Text>
-                </Pressable>
-                <Pressable
+                </Tap>
+                <Tap
                   onPress={() => onPhoto(cur)}
                   accessibilityRole="button"
-                  style={({ pressed }) => [s.pill, { flex: 1, height: 48 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+                  style={({ pressed }) => [s.pill, { flex: 1, height: 48 * k }]}
                 >
                   <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: white }}>Фото страви</Text>
-                </Pressable>
+                </Tap>
               </View>
             )}
             <TextInput
@@ -353,23 +354,23 @@ function AddSheet({
                   ? (list as Food[]).slice(0, 80).map((x, i) => (
                       <View key={x.id}>
                         {i > 0 && <View style={sep} />}
-                        <Pressable onPress={() => choose({ kind: 'food', x })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${x.name}`}>
+                        <Tap onPress={() => choose({ kind: 'food', x })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${x.name}`}>
                           <View style={{ flex: 1 }}>
                             <Text style={txt} numberOfLines={2}>{x.name}</Text>
                             <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft }]}>{x.cat}</Text>
                           </View>
                           <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>{x.kcal} ккал / 100 г</Text>
-                        </Pressable>
+                        </Tap>
                       </View>
                     ))
                   : (list as Recipe[]).map((r, i) => (
                       <View key={r.id}>
                         {i > 0 && <View style={sep} />}
-                        <Pressable onPress={() => choose({ kind: 'recipe', r })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${r.name}`}>
+                        <Tap onPress={() => choose({ kind: 'recipe', r })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${r.name}`}>
                           <Dish recipe={r} size={40 * k} />
                           <Text style={[txt, { flex: 1 }]} numberOfLines={2}>{r.name}</Text>
                           <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>{r.kcal} ккал</Text>
-                        </Pressable>
+                        </Tap>
                       </View>
                     ))}
               </View>
@@ -429,17 +430,17 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           <Text style={txt}>ккал</Text>
         </View>
         {!valid && <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft, marginTop: 6 * k }]}>від 500 до 10000</Text>}
-        <Pressable
+        <Tap
           onPress={() => {
             setGoal(n);
             onClose();
           }}
           disabled={!valid}
           accessibilityRole="button"
-          style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+          style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4 }]}
         >
           <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>Зберегти</Text>
-        </Pressable>
+        </Tap>
       </KeyboardAvoidingView>
     </Sheet>
   );

@@ -4,6 +4,7 @@ import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ToastHost } from '../components/motion';
 import { Paywall } from '../components/Premium';
 import { useReminders, useReminderTaps } from '../components/reminders';
 import { StoreProvider } from '../components/store';
@@ -47,6 +48,7 @@ function Root() {
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
       </Stack>
       <Paywall />
+      <ToastHost />
     </>
   );
 }

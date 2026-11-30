@@ -3,6 +3,7 @@ import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from './Screen';
 import { useScale } from './scale';
+import { Enter } from './motion';
 
 // Plain scrolling page for the tabs other than home. The header row (calories, search, map,
 // settings, savings) lives only on the home screen, so here the content starts near the top.
@@ -15,7 +16,7 @@ export function Page({ children }: { children: ReactNode }) {
         contentContainerStyle={{ paddingTop: Math.max(insets.top, 12 * k) + 24 * k, paddingBottom: 150 * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
         showsVerticalScrollIndicator={false}
       >
-        {children}
+        <Enter y={8} duration={320}>{children}</Enter>
       </ScrollView>
     </Screen>
   );

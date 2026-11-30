@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { byId } from '../../data';
@@ -13,6 +13,8 @@ import { useStore } from '../store';
 import { CardInfo, CardView, PRESETS, shareCard, Target } from './ShareCard';
 import { Steam } from './Steam';
 import { BG } from './SwipeCard';
+import { Confetti, Dots, EASE, Enter, ND, Tap, thud, tick } from '../motion';
+import { Like } from '../Like';
 
 const BOLD = 'Unbounded_600SemiBold';
 const REG = 'Unbounded_300Light';
@@ -38,6 +40,11 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
   const [photo, setPhoto] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [pending, setPending] = useState<number | null>(null); // cookLog length before counting
+  // The finish screen settles over the last step instead of cutting to it.
+  const [veil] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(veil, { toValue: 1, duration: 260, easing: EASE, useNativeDriver: ND }).start();
+  }, [veil]);
   const info: CardInfo = useMemo(() => {
     const rec = byId(r.id);
     return { name: r.name, time: r.modes.find((m) => m.key === mode)?.time, kcal: rec?.kcal, diff: rec?.diff };
@@ -79,17 +86,17 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
   };
 
   const btn = (label: string, onPress: () => void, light = true) => (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
       style={({ pressed }) => ({ borderRadius: 14 * k, backgroundColor: light ? FG : 'transparent', borderWidth: light ? 0 : 1, borderColor: '#3a3a3c', paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
       <Text style={{ fontFamily: BOLD, fontSize: 14.1 * k, color: light ? INK : FG }}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
   const foot = (children: React.ReactNode) => (
     <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k, gap: 8 * k }}>{children}</View>
   );
 
   return (
-    <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: BG }}>
+    <Animated.View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: BG, opacity: veil }}>
       {view === 'done' && (
         <>
           <Landing r={r} n={cookLog.length + 1} time={info.time} />
@@ -98,17 +105,55 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
       )}
       {(view === 'checking' || view === 'no') && photo && (
         <>
-          <Checking photo={photo} busy={view === 'checking'} note={view === 'no' ? note : ''} />
+          <Enter y={0} duration={300} style={{ flex: 1 }}>
+            <Checking photo={photo} busy={view === 'checking'} note={view === 'no' ? note : ''} />
+          </Enter>
           {view === 'no' && foot(<>{btn('Перезняти', shoot)}{btn('Пізніше', onClose, false)}</>)}
         </>
       )}
       {view === 'ok' && photo && counted && (
         <>
           <Counted photo={photo} {...counted} />
-          {foot(<>{btn('Поділитися', () => setStage('card'))}{btn('Готово', onClose, false)}</>)}
+          {foot(<><Enter delay={2300}><Rate id={r.id} name={r.name} /></Enter>{btn('Поділитися', () => setStage('card'))}{btn('Готово', onClose, false)}</>)}
         </>
       )}
-      {view === 'card' && photo && <Card photo={photo} info={info} onClose={onClose} />}
+      {view === 'card' && photo && (
+        <Enter y={16} duration={360} style={{ flex: 1 }}>
+          <Card photo={photo} info={info} onClose={onClose} />
+        </Enter>
+      )}
+    </Animated.View>
+  );
+}
+
+// "Як вийшло?": five stars and the like heart, right above the buttons. A tap fills the stars one
+// after another; the rating and the heart are remembered with the recipe.
+function Rate({ id, name }: { id: string; name: string }) {
+  const k = useScale();
+  const { ratings, rate } = useStore();
+  const n = ratings[id] ?? 0;
+  const [pops] = useState(() => [0, 1, 2, 3, 4].map(() => new Animated.Value(1)));
+  const pick = (stars: number) => {
+    tick();
+    rate(id, stars);
+    Animated.stagger(45, pops.slice(0, stars).map((v) => {
+      v.setValue(0.6);
+      return Animated.spring(v, { toValue: 1, stiffness: 300, damping: 10, mass: 0.6, useNativeDriver: ND });
+    })).start();
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 * k, marginBottom: 4 * k }} accessibilityRole="adjustable" accessibilityLabel={`Оцінка страви: ${n} з 5`}>
+      {pops.map((v, i) => (
+        <Tap key={i} onPress={() => pick(i + 1)} hitSlop={4} to={0.85} accessibilityRole="button" accessibilityLabel={`${i + 1} з 5`} style={{ padding: 5 * k }}>
+          <Animated.View style={{ transform: [{ scale: v }] }}>
+            <Svg width={26 * k} height={26 * k} viewBox="0 0 24 24">
+              <Path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z" fill={i < n ? FG : 'none'} stroke={i < n ? FG : '#6b6b6d'} strokeWidth={1.6} strokeLinejoin="round" />
+            </Svg>
+          </Animated.View>
+        </Tap>
+      ))}
+      <View style={{ width: 1, height: 22 * k, backgroundColor: '#3a3a3c', marginHorizontal: 8 * k }} />
+      <Like id={id} name={name} size={20} color={FG} />
     </View>
   );
 }
@@ -123,11 +168,13 @@ function Landing({ r, n, time }: { r: SwipeRecipe; n: number; time?: string }) {
   const [ring] = useState(() => new Animated.Value(0));
   const size = Math.min(width * 0.62, 260 * k);
   useEffect(() => {
+    const land = setTimeout(thud, 380); // the plate touches down
     Animated.sequence([
       Animated.spring(drop, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }),
       Animated.timing(txt, { toValue: 1, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: true }),
     ]).start();
     Animated.timing(ring, { toValue: 1, duration: 1200, delay: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    return () => clearTimeout(land);
   }, [drop, txt, ring]);
   const R = 28;
   const C = 2 * Math.PI * R;
@@ -187,7 +234,7 @@ function Checking({ photo, busy, note }: { photo: string; busy: boolean; note: s
       </View>
       {busy ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, marginTop: 18 * k, backgroundColor: FG, borderRadius: 100, paddingHorizontal: 16 * k, paddingVertical: 10 * k }}>
-          <ActivityIndicator color={INK} size="small" />
+          <Dots color={INK} size={5 * k} />
           <Text style={{ fontFamily: BOLD, fontSize: 12 * k, color: INK }}>Перевіряємо…</Text>
         </View>
       ) : (
@@ -229,8 +276,10 @@ function Counted({ photo, n, saved }: { photo: string; n: number; saved: number 
   const ch = 214 * k;
   const up = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] });
   const rowH = 20 * k;
+  const { width, height } = useWindowDimensions();
   return (
     <View style={{ flex: 1, alignItems: 'center', paddingTop: insets.top + 50 * k }}>
+      <Confetti width={width} height={height * 0.8} delay={1000} />
       <Animated.View style={{ width: cw, height: ch, backgroundColor: '#fff', borderRadius: 16 * k, padding: 9 * k, paddingBottom: 34 * k, transform: [
         { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [140 * k, 0] }) },
         { scale: t.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) },
@@ -320,19 +369,19 @@ function Card({ photo, info, onClose }: { photo: string; info: CardInfo; onClose
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k, gap: 8 * k }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 * k, marginBottom: 6 * k }}>
           {TARGETS.map((x) => (
-            <Pressable key={x.to} onPress={() => share(x.to)} accessibilityRole="button" accessibilityLabel={x.label}
+            <Tap key={x.to} onPress={() => share(x.to)} accessibilityRole="button" accessibilityLabel={x.label}
               style={({ pressed }) => ({ alignItems: 'center', gap: 6 * k, width: 70 * k, opacity: pressed ? 0.7 : 1 })}>
               <View style={{ width: 54 * k, height: 54 * k, borderRadius: 100, backgroundColor: x.to === 'instagram' ? FG : '#2a2a2c', alignItems: 'center', justifyContent: 'center' }}>
                 <Glyph to={x.to} size={24 * k} color={x.to === 'instagram' ? INK : FG} />
               </View>
               <Text style={{ fontFamily: REG, fontSize: 10.5 * k, color: FG }}>{x.label}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Готово"
+        <Tap onPress={onClose} accessibilityRole="button" accessibilityLabel="Готово"
           style={({ pressed }) => ({ borderRadius: 14 * k, borderWidth: 1, borderColor: '#3a3a3c', paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ fontFamily: BOLD, fontSize: 14.1 * k, color: FG }}>Готово</Text>
-        </Pressable>
+        </Tap>
       </View>
     </View>
   );

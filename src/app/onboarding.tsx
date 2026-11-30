@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plate } from '../components/Plate';
 import { Glass } from '../components/Glass';
@@ -14,6 +14,7 @@ import { dailyNorm } from '../data/profile';
 import { currentPlace, outPrice, PLACES, portionCost, uah } from '../data/prices';
 import { BUDGETS, TIMES } from '../data/weekplan';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
+import { Tap } from '../components/motion';
 
 // First launch: four questions and the week's dinners are ready, about a minute in all.
 // The calorie questions wait in the profile for whoever wants them.
@@ -83,9 +84,9 @@ export default function Onboarding() {
             ))}
           </View>
           {!last && (
-            <Pressable onPress={done} hitSlop={10} accessibilityRole="button" style={{ marginLeft: 16 * k }}>
+            <Tap onPress={done} hitSlop={10} accessibilityRole="button" style={{ marginLeft: 16 * k }}>
               <Text style={[txt, { fontSize: 13.7 * k, color: t.textSoft }]}>пропустити</Text>
-            </Pressable>
+            </Tap>
           )}
         </View>
 
@@ -187,17 +188,17 @@ export default function Onboarding() {
 
         <View style={{ flexDirection: 'row', gap: 10 * k, paddingHorizontal: 22 * k, paddingBottom: insets.bottom + 18 * k }}>
           {step > (edit ? 1 : 0) && !last && (
-            <Pressable onPress={() => setStep(step - 1)} accessibilityRole="button" style={{ height: 54 * k, paddingHorizontal: 22 * k, justifyContent: 'center' }}>
+            <Tap onPress={() => setStep(step - 1)} accessibilityRole="button" style={{ height: 54 * k, paddingHorizontal: 22 * k, justifyContent: 'center' }}>
               <Text style={[txt, { fontSize: 17.3 * k, color: t.textSoft }]}>назад</Text>
-            </Pressable>
+            </Tap>
           )}
-          <Pressable
+          <Tap
             onPress={next}
             accessibilityRole="button"
-            style={({ pressed }) => ({ flex: 1, height: 54 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
+            style={({ pressed }) => ({ flex: 1, height: 54 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center' })}
           >
             <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>{step === 0 ? 'почати' : last ? (edit ? 'зберегти' : 'до плану') : 'далі'}</Text>
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </Screen>

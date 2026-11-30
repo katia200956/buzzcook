@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Recipe } from '../data';
 import { font, fontMedium, fontLight } from '../theme';
 import { Plaque } from './Plaque';
@@ -7,6 +7,7 @@ import { Lock } from './Premium';
 import { Plate } from './Plate';
 import { useScale } from './scale';
 import { useStore } from './store';
+import { Tap } from './motion';
 
 export const ROW_H = 212;
 
@@ -21,10 +22,10 @@ export function DishRow({ recipe, note }: { recipe: Recipe; note?: string }) {
   const { premium } = useStore();
 
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
       accessibilityLabel={`${recipe.name}, ${recipe.total} хвилин, ${recipe.diff.toLowerCase()}`}
-      style={({ pressed }) => ({ height: ROW_H * k, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+      style={({ pressed }) => ({ height: ROW_H * k })}
     >
       <View style={{ position: 'absolute', left: 30 * k, top: 0 }}>
         <Plate recipe={recipe} size={199 * k} />
@@ -67,7 +68,7 @@ export function DishRow({ recipe, note }: { recipe: Recipe; note?: string }) {
           )}
         </View>
       </Plaque>
-    </Pressable>
+    </Tap>
   );
 }
 

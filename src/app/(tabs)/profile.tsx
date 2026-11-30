@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';
 import { useScale } from '../../components/scale';
@@ -10,6 +10,7 @@ import { useStore } from '../../components/store';
 import { byId, isShown, Recipe, weekStart } from '../../data';
 import { CoverTile } from '../../components/Cover';
 import { font, fontBold, fontLight, fontMedium, useTheme } from '../../theme';
+import { Tap } from '../../components/motion';
 
 // Weeks in a row (this one or the last counting as the latest) with at least one dish cooked.
 function weeksInRow(log: { at: number }[]) {
@@ -60,7 +61,7 @@ export default function Profile() {
       <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 30 * k, color: t.text, marginBottom: 18 * k }}>Профіль</Text>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 * k }}>
-        <Pressable
+        <Tap
           onPress={async () => {
             const uri = await pickAvatar().catch(() => null);
             if (uri) setMe({ avatar: uri });
@@ -79,7 +80,7 @@ export default function Profile() {
           <View style={{ position: 'absolute', right: 0, bottom: 0, width: 28 * k, height: 28 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: t.bg[0] }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 18 * k, color: t.bg[0] }}>+</Text>
           </View>
-        </Pressable>
+        </Tap>
 
         <View style={{ flex: 1 }}>
           <TextInput
@@ -106,13 +107,13 @@ export default function Profile() {
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>
       <Glass radius={16} style={{ padding: 16 * k, alignItems: 'center', gap: 10 * k }}>
         <Text style={[txt, { color: t.textSoft, textAlign: 'center' }]}>Тут будуть твої друзі: що вони готують і де їдять.</Text>
-        <Pressable
+        <Tap
           onPress={() => setSoon(true)}
           accessibilityRole="button"
-          style={({ pressed }) => ({ backgroundColor: t.text, borderRadius: 100, paddingHorizontal: 20 * k, height: 40 * k, justifyContent: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
+          style={({ pressed }) => ({ backgroundColor: t.text, borderRadius: 100, paddingHorizontal: 20 * k, height: 40 * k, justifyContent: 'center' })}
         >
           <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.bg[0] }}>Додати друзів</Text>
-        </Pressable>
+        </Tap>
         {soon && <Text style={soft}>Скоро: додавання друзів з’явиться в наступному оновленні.</Text>}
       </Glass>
 

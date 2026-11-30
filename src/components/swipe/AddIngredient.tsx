@@ -3,7 +3,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -15,6 +14,7 @@ import { ProductTile } from "../ProductTile";
 import { useScale } from "../scale";
 import { Scanner } from "../Scanner";
 import { Extra, useStore } from "../store";
+import { Tap } from '../motion';
 
 const body400 = "Unbounded_300Light";
 const body700 = "Unbounded_600SemiBold";
@@ -154,7 +154,7 @@ export function AddIngredient({
         animationType="slide"
         onRequestClose={onClose}
       >
-        <Pressable
+        <Tap
           onPress={onClose}
           style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)" }}
           accessibilityLabel="Закрити"
@@ -196,7 +196,7 @@ export function AddIngredient({
               }}
             >
               {stage.at !== "pick" && (
-                <Pressable
+                <Tap
                   onPress={() => setStage({ at: "pick" })}
                   hitSlop={8}
                   accessibilityLabel="Назад"
@@ -211,7 +211,7 @@ export function AddIngredient({
                   >
                     ‹
                   </Text>
-                </Pressable>
+                </Tap>
               )}
               <Text
                 style={{
@@ -226,7 +226,7 @@ export function AddIngredient({
               {stage.at === "pick" && (
                 <>
                   {/* Top right: any other product, by barcode or from the whole catalogue. */}
-                  <Pressable
+                  <Tap
                     onPress={() => setScan(true)}
                     style={round}
                     accessibilityRole="button"
@@ -247,8 +247,8 @@ export function AddIngredient({
                         />
                       ))}
                     </View>
-                  </Pressable>
-                  <Pressable
+                  </Tap>
+                  <Tap
                     onPress={() => setStage({ at: "list" })}
                     style={round}
                     accessibilityRole="button"
@@ -265,7 +265,7 @@ export function AddIngredient({
                     >
                       +
                     </Text>
-                  </Pressable>
+                  </Tap>
                 </>
               )}
             </View>
@@ -278,7 +278,7 @@ export function AddIngredient({
                 {inFridge.length ? (
                   <ScrollView style={{ maxHeight: 440 * k }}>
                     {inFridge.map((x) => (
-                      <Pressable
+                      <Tap
                         key={x.id}
                         onPress={() =>
                           toAmount({
@@ -300,7 +300,7 @@ export function AddIngredient({
                         <Text style={[txt, { color: MUTED }]}>
                           {fmtQty(x.qty, x.unit) || "є"}
                         </Text>
-                      </Pressable>
+                      </Tap>
                     ))}
                   </ScrollView>
                 ) : (
@@ -337,7 +337,7 @@ export function AddIngredient({
                   keyboardShouldPersistTaps="handled"
                 >
                   {list.map(([key, x]) => (
-                    <Pressable
+                    <Tap
                       key={key}
                       onPress={() =>
                         toAmount({
@@ -352,7 +352,7 @@ export function AddIngredient({
                     >
                       <ProductTile size={36 * k} name={x.name} k={key} />
                       <Text style={[txt, { flex: 1 }]}>{cap(x.name)}</Text>
-                    </Pressable>
+                    </Tap>
                   ))}
                   {!list.length && (
                     <Text style={[txt, { color: MUTED, marginTop: 10 * k }]}>
@@ -403,13 +403,13 @@ export function AddIngredient({
                     </Text>
                   </View>
                 )}
-                <Pressable
+                <Tap
                   onPress={() => confirmAmount(stage.x)}
                   style={[btn(true), { flex: 0, marginTop: 16 * k }]}
                   accessibilityRole="button"
                 >
                   <Text style={btnTxt(true)}>Додати в рецепт</Text>
-                </Pressable>
+                </Tap>
               </>
             )}
 
@@ -430,14 +430,14 @@ export function AddIngredient({
                     marginTop: 16 * k,
                   }}
                 >
-                  <Pressable
+                  <Tap
                     onPress={() => finish(stage.x)}
                     style={btn(false)}
                     accessibilityRole="button"
                   >
                     <Text style={btnTxt(false)}>Ні</Text>
-                  </Pressable>
-                  <Pressable
+                  </Tap>
+                  <Tap
                     onPress={() => {
                       addFridge({
                         key: stage.x.key,
@@ -451,7 +451,7 @@ export function AddIngredient({
                     accessibilityRole="button"
                   >
                     <Text style={btnTxt(true)}>Так</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               </>
             )}

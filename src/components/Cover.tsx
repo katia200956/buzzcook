@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
 import { portionCost, uah } from '../data/prices';
@@ -10,6 +10,8 @@ import { Plate } from './Plate';
 import { useScale } from './scale';
 import { useStore } from './store';
 import { Lock } from './Premium';
+import { Tap } from './motion';
+import { Like } from './Like';
 
 // Dishes on the home screen are shown as cut-outs: the background-free plate where there is one,
 // otherwise the round plate cropped from the photo, with a soft shadow. Same size everywhere, so
@@ -131,11 +133,11 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
   const soft = 'rgba(255,255,255,0.6)';
   const meta = { fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
       accessibilityRole="button"
       accessibilityLabel={`${recipe.name}, ${recipe.total} хвилин, ${recipe.diff.toLowerCase()}`}
-      style={({ pressed }) => ({ width, alignItems: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}
+      style={({ pressed }) => ({ width, alignItems: 'center' })}
     >
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={meta}>{recipe.total} хв</Text>
@@ -144,8 +146,9 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
           <Level diff={recipe.diff} />
         </View>
       </View>
-      <View style={{ marginTop: 10 * k }}>
+      <View style={{ marginTop: 10 * k, alignSelf: 'stretch', alignItems: 'center' }}>
         <Dish recipe={recipe} size={width * 0.82} />
+        <Like id={recipe.id} name={recipe.name} size={19} style={{ position: 'absolute', right: -8 * k, top: -4 * k }} />
       </View>
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 17 * k, lineHeight: 22 * k, color: '#FFFFFF', textAlign: 'center', marginTop: 14 * k }}>
         {recipe.name}
@@ -154,7 +157,7 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
         {premium ? <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text> : <Lock label="ккал" size={13} color="rgba(255,255,255,0.6)" />}
         <Text style={[meta, { color: soft }]}>≈ {uah(portionCost(recipe.id))}</Text>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -164,14 +167,15 @@ export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number;
   const k = useScale();
   const t = useTheme();
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
       accessibilityRole="button"
       accessibilityLabel={sub ? `${recipe.name}, ${sub}` : recipe.name}
-      style={({ pressed }) => ({ width: size, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+      style={({ pressed }) => ({ width: size })}
     >
       <View style={{ width: size, height: size, borderRadius: 14 * k, backgroundColor: shelf, alignItems: 'center', justifyContent: 'center' }}>
         <Dish recipe={recipe} size={size * 0.78} />
+        <Like id={recipe.id} name={recipe.name} size={15} style={{ position: 'absolute', right: 2 * k, top: 2 * k }} />
       </View>
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 14 * k, lineHeight: 18 * k, color: t.text, marginTop: 8 * k }}>
         {recipe.name}
@@ -181,7 +185,7 @@ export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number;
           {sub}
         </Text>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 

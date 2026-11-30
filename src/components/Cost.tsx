@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { byId } from '../data';
 import { INGREDIENTS, needsOf } from '../data/pantry';
 import { currentPlace, isMyOut, isMyPrice, ourOutPrice, ourPrice, outPrice, PLACES, portionCost, priceOf, priceUnit, uah } from '../data/prices';
@@ -11,6 +11,7 @@ import { Plaque } from './Plaque';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
+import { Tap } from './motion';
 
 // The savings counter around a recipe: what a portion costs at home, what it would cost where the
 // person usually eats, the difference, and a sheet to type in their own prices.
@@ -46,7 +47,7 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
         {cell('ЕКОНОМІЯ', uah(saved), '#9DB57A')}
       </View>
       <Text style={{ fontFamily: fontLight, fontSize: 10.1 * k, color: soft, marginTop: 2 * k }}>за одну порцію</Text>
-      <Pressable
+      <Tap
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel="Вписати свої ціни"
@@ -54,7 +55,7 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
         style={{ alignSelf: 'flex-start', marginTop: 6 * k, borderRadius: 100, borderWidth: 1, borderColor: soft, paddingHorizontal: 12 * k, paddingVertical: 3 * k }}
       >
         <Text style={{ fontFamily: font, fontSize: 12.2 * k, color }}>✎ свої ціни</Text>
-      </Pressable>
+      </Tap>
       <PriceSheet recipe={recipe} open={open} onClose={() => setOpen(false)} />
     </View>
   );
@@ -147,12 +148,12 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
           </View>
 
           {anyMine && (
-            <Pressable onPress={() => {
+            <Tap onPress={() => {
                 resetMyPrices(recipe, keys);
                 setGen(gen + 1);
               }} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 12 * k }}>
               <Text style={[soft, { fontSize: 13 * k, textDecorationLine: 'underline' }]}>повернути наші ціни</Text>
-            </Pressable>
+            </Tap>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -182,14 +183,14 @@ export function SavedBadge({ top, right }: { top?: number; right?: number }) {
 
   return (
     <Animated.View style={{ position: top === undefined ? 'relative' : 'absolute', top, right, zIndex: 11, transform: [{ scale: pulse }] }}>
-      <Pressable onPress={() => router.push('/savings')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
+      <Tap onPress={() => router.push('/savings')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
         <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 32 * k, paddingLeft: 8 * k, paddingRight: 12 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` } as any}>
           <View style={{ width: 18 * k, height: 18 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 0px ${8 * k}px ${sage}` }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 9.4 * k, lineHeight: 10.8 * k, color: '#FFFFFF' }}>₴</Text>
           </View>
           <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 15.1 * k, color: '#FFFFFF' }}>{uah(total)}</Text>
         </Plaque>
-      </Pressable>
+      </Tap>
     </Animated.View>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { PanResponder, Platform, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, Text, View } from 'react-native';
+import { ND } from './motion';
 import { fontMedium, fontLight, useTheme } from '../theme';
 import { useScale } from './scale';
 
@@ -28,6 +29,12 @@ export function Slider({
   const t = useTheme();
   const [live, setLive] = useState<number | null>(null);
   const width = useRef(1);
+  // The thumb swells a little while it is held, so the drag feels caught.
+  const [grab] = useState(() => new Animated.Value(0));
+  const held = live !== null;
+  useEffect(() => {
+    Animated.spring(grab, { toValue: held ? 1 : 0, stiffness: 320, damping: 20, mass: 0.6, useNativeDriver: ND }).start();
+  }, [held, grab]);
   const startX = useRef(0);
   const shown = live ?? value;
 
@@ -79,9 +86,10 @@ export function Slider({
       >
         <View pointerEvents="none" style={{ height: 4 * k, borderRadius: 4 * k, backgroundColor: t.textSoft, opacity: 0.35 }} />
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, width: `${frac * 100}%`, height: 4 * k, borderRadius: 4 * k, backgroundColor: t.text }} />
-        <View
+        <Animated.View
           pointerEvents="none"
           style={{
+            transform: [{ scale: grab.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] }) }],
             position: 'absolute',
             left: `${frac * 100}%`,
             marginLeft: -thumb / 2,

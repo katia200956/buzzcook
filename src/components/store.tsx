@@ -35,6 +35,7 @@ export type Entry = {
 
 type State = {
   saved: string[];
+  ratings: Record<string, number>; // stars (1-5) the person gave a dish after cooking it
   done: Record<string, number>; // cooking steps finished per recipe
   current?: string; // recipe being cooked right now
   themeMode: ThemeMode;
@@ -73,6 +74,7 @@ type Store = State & {
   planOf: (week: string) => PlanItem[];
   toggleLiked: (id: string) => void;
   toggleSaved: (id: string) => void;
+  rate: (id: string, stars: number) => void;
   setDone: (id: string, n: number) => void;
   setThemeMode: (m: ThemeMode) => void;
   setMeal: (slot: Slot, recipe: string | null) => void;
@@ -118,7 +120,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -228,6 +230,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setState((s) => ({ ...s, liked: s.liked.includes(id) ? s.liked.filter((x) => x !== id) : [...s.liked, id] })),
     toggleSaved: (id) =>
       setState((s) => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] })),
+    rate: (id, stars) => setState((s) => ({ ...s, ratings: { ...s.ratings, [id]: stars } })),
     setDone: (id, n) => setState((s) => ({ ...s, current: id, done: { ...s.done, [id]: Math.max(n, 0) } })),
     setThemeMode: (themeMode) => setState((s) => ({ ...s, themeMode })),
     setMeal: (slot, recipe) =>

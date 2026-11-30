@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';
@@ -17,6 +17,7 @@ import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '.
 import { STORE_DATE } from '../../data/storePrices';
 import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
+import { Tap, toast } from '../../components/motion';
 
 const white = '#FFFFFF';
 const warn = '#E0803C';
@@ -42,7 +43,7 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
   const body = { height: 44 * k, paddingHorizontal: 18 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
   const text = <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: ghost ? t.text : white }}>{label}</Text>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+    <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
       {ghost ? (
         <Glass radius={100} style={body}>
           {text}
@@ -50,7 +51,7 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
       ) : (
         <View style={[s.pill, body, { backgroundColor: sage }]}>{text}</View>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -77,13 +78,13 @@ function FridgeList() {
           so the button moves under the title instead of running off the screen. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10 * k, rowGap: 10 * k }}>
         <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
-        <Pressable
+        <Tap
           onPress={() => setModels(true)}
           accessibilityRole="button"
           style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 12 * k, height: 32 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
         >
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити Холодильник</Text>
-        </Pressable>
+        </Tap>
       </View>
       <ModelSheet open={models} onClose={() => setModels(false)} />
       {fridge.length > 0 && (
@@ -107,7 +108,7 @@ function FridgeList() {
             {list.map((x) => {
               const exp = expiryLabel(x.expires);
               return (
-                <Pressable
+                <Tap
                   key={x.id}
                   onPress={() => setEdit(x)}
                   accessibilityRole="button"
@@ -120,7 +121,7 @@ function FridgeList() {
                     {exp && <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
                   </View>
                   <Text style={[txt, { opacity: 0.8 }]}>{fmtQty(x.qty, x.unit) || 'є'}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>
@@ -196,7 +197,10 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   const save = () => {
     const data = { key: v.key ?? guessKey(v.name), name: v.name.trim(), qty: v.unit === 'є' ? 1 : qty, unit: v.unit, expires: v.expires };
     ease();
-    if (isNew) addFridge(data);
+    if (isNew) {
+      addFridge(data);
+      toast('Додано в холодильник');
+    }
     else updateFridge(cur.id, data);
     buzz();
     onClose();
@@ -221,9 +225,9 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
             {hints.length > 0 && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 * k, marginTop: 8 * k }}>
                 {hints.map(([key, x]) => (
-                  <Pressable key={key} onPress={() => setV({ ...v, name: x.name, key, unit: x.unit })} accessibilityRole="button" style={chip(false)}>
+                  <Tap key={key} onPress={() => setV({ ...v, name: x.name, key, unit: x.unit })} accessibilityRole="button" style={chip(false)}>
                     <Text style={chipT(false)}>{x.name}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
             )}
@@ -245,9 +249,9 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
             />
           )}
           {UNITS.map(([u, label]) => (
-            <Pressable key={u} onPress={() => setV({ ...v, unit: u })} accessibilityRole="radio" accessibilityState={{ selected: v.unit === u }} style={chip(v.unit === u)}>
+            <Tap key={u} onPress={() => setV({ ...v, unit: u })} accessibilityRole="radio" accessibilityState={{ selected: v.unit === u }} style={chip(v.unit === u)}>
               <Text style={chipT(v.unit === u)}>{label}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
 
@@ -258,23 +262,23 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
           {EXPIRY.map(([n, label]) => {
             const on = n === null ? !v.expires : v.expires === inDays(n);
             return (
-              <Pressable key={label} onPress={() => setV({ ...v, expires: n === null ? undefined : inDays(n) })} accessibilityRole="radio" accessibilityState={{ selected: on }} style={chip(on)}>
+              <Tap key={label} onPress={() => setV({ ...v, expires: n === null ? undefined : inDays(n) })} accessibilityRole="radio" accessibilityState={{ selected: on }} style={chip(on)}>
                 <Text style={chipT(on)}>{label}</Text>
-              </Pressable>
+              </Tap>
             );
           })}
         </View>
 
-        <Pressable
+        <Tap
           onPress={save}
           disabled={!valid}
           accessibilityRole="button"
-          style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 18 * k, backgroundColor: sage, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+          style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 18 * k, backgroundColor: sage, opacity: valid ? 1 : 0.4 }]}
         >
           <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>{isNew ? 'додати' : 'зберегти'}</Text>
-        </Pressable>
+        </Tap>
         {!isNew && (
-          <Pressable
+          <Tap
             onPress={() => {
               ease();
               removeFridge(cur.id);
@@ -285,7 +289,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
             style={{ alignSelf: 'center', marginTop: 14 * k }}
           >
             <Text style={[txt, { color: t.textSoft }]}>закінчилось, прибрати</Text>
-          </Pressable>
+          </Tap>
         )}
       </KeyboardAvoidingView>
     </Sheet>
@@ -329,9 +333,9 @@ export function ShopList() {
             [1, 'Наступний'],
           ] as const
         ).map(([w, label]) => (
-          <Pressable key={w} onPress={() => (setWeek(w), shop.length > 0 && w !== week && recount(w))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
+          <Tap key={w} onPress={() => (setWeek(w), shop.length > 0 && w !== week && recount(w))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
             <Text style={[txt, { fontSize: 13 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       {shop.length === 0 && (
@@ -365,6 +369,7 @@ export function ShopList() {
           if (!typed.trim()) return;
           ease();
           addShop(typed.trim());
+          toast('Додано до списку');
           setTyped('');
         }}
         style={[txt, { marginTop: 18 * k, height: 40 * k, outlineStyle: 'none' } as any]}
@@ -379,9 +384,9 @@ export function ShopList() {
           {premium ? (
             sum.kcal > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
           ) : (
-            <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
+            <Tap onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
               <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
-            </Pressable>
+            </Tap>
           )}
           {sum.unpriced > 0 && (
             <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
@@ -501,7 +506,8 @@ function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boo
   const slide = fade.interpolate({ inputRange: [0, 1], outputRange: [6 * k, 0] });
   return (
     <Animated.View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 * k, opacity: fade, transform: [{ translateY: slide }] }}>
-      <Pressable
+      <Tap
+        to={0.985}
         onPress={press}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: x.done }}
@@ -519,11 +525,11 @@ function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boo
           {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
           {!!cost && <Text style={[small, x.done && { opacity: 0.6 }]}>{cost}</Text>}
         </View>
-      </Pressable>
+      </Tap>
       {!x.key && !x.done && (
-        <Pressable onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
+        <Tap onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
           <Text style={small}>✕</Text>
-        </Pressable>
+        </Tap>
       )}
     </Animated.View>
   );
@@ -582,7 +588,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         {MODEL_NAMES.map(([m, name, line]) => {
           const on = fridgeModel === m;
           return (
-            <Pressable
+            <Tap
               key={m}
               onPress={() => {
                 setFridgeModel(m);
@@ -598,7 +604,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 2 * k }}>{line}</Text>
               </View>
               {on && <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, color: t.text }}>✓</Text>}
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

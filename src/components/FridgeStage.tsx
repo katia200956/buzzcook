@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
@@ -14,6 +14,7 @@ import { BrownTile } from './ProductTile';
 import { products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
+import { Tap } from './motion';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -714,14 +715,14 @@ export function FridgeStage() {
         {Object.keys(slots)
           .filter((s) => !taken(s))
           .map((s) => (
-            <Pressable key={`s${s}`} onPress={() => (buzz(), setPicker(s))} accessibilityRole="button" accessibilityLabel="поставити сюди продукт" style={at(slots[s])} />
+            <Tap key={`s${s}`} onPress={() => (buzz(), setPicker(s))} accessibilityRole="button" accessibilityLabel="поставити сюди продукт" style={at(slots[s])} />
           ))}
         {mine.map((it) => {
           const b = boxOf(slots, it);
           return (
-            <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
+            <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
               <Product it={it} w={b[2] * sc} h={b[3] * sc} photo={u === 'F'} />
-            </Pressable>
+            </Tap>
           );
         })}
         {u === 'F' && (BACKS[fridgeModel] ?? []).map((b, i) => <Image key={`bk${i}`} source={BACK_SHADE} pointerEvents="none" style={at(b)} contentFit="fill" />)}
@@ -736,22 +737,22 @@ export function FridgeStage() {
           <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
             {late.map((it) => (
-              <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 96 * k, alignItems: 'center', gap: 4 * k, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+              <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 96 * k, alignItems: 'center', gap: 4 * k })}>
                 <BrownTile size={96 * k}>
                   <Image source={ICON[it.key]} style={{ width: 78 * k, height: 70 * k }} contentFit="contain" />
                 </BrownTile>
                 <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
                 <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </ScrollView>
         </View>
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={[txt, { opacity: 0.7 }]}>{have.length} продуктів удома</Text>
-        <Pressable onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
+        <Tap onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
           <Text style={[txt, { fontSize: 13 * k }]}>+ Свій продукт</Text>
-        </Pressable>
+        </Tap>
       </View>
 
       {/* Rack, fridge, rack, side by side; the fridge photo's empty margins tuck under the racks. */}
@@ -778,14 +779,14 @@ export function FridgeStage() {
       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
         торкнись продукту: скільки лишилось, прибрати або замінити. Торкнись порожнього місця, щоб поставити туди продукт. Гортай убік: там полиці.
       </Text>
-      <Pressable onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
+      <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
         <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>повернути як було</Text>
-      </Pressable>
+      </Tap>
 
       <View style={{ marginTop: 18 * k }}>
         <Text style={[txt, { opacity: 0.6, marginBottom: 4 * k }]}>Усі продукти · {all.length}</Text>
         {all.map((it) => (
-          <Pressable
+          <Tap
             key={it.id}
             onPress={() => (buzz(), setOpen(it.id))}
             accessibilityRole="button"
@@ -794,7 +795,7 @@ export function FridgeStage() {
             <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: COLOR[it.st] }} />
             <Text style={[txt, { flex: 1 }]}>{CAT[it.key].n}</Text>
             <Text style={[txt, { opacity: 0.6 }, soon(it) && { color: LOW, opacity: 1 }]}>{soon(it) ? expText(it) : fmt(it)}</Text>
-          </Pressable>
+          </Tap>
         ))}
       </View>
 
@@ -831,13 +832,13 @@ function Btn({ label, onPress, main, danger }: { label: string; onPress: () => v
   const k = useScale();
   const t = useTheme();
   return (
-    <Pressable
+    <Tap
       onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => ({ flex: 1, height: 48 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: main ? t.text : 'rgba(127,127,127,0.4)', backgroundColor: main ? t.text : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
     >
       <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: main ? (t.text === '#FFFFFF' ? ink : '#FFFFFF') : danger ? NONE : t.text }}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -894,15 +895,15 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
             {premium ? (
               <Text style={[txt, { fontFamily: fontMedium }]}>{kcal == null || it.st === 'none' ? `${c.kcal} ккал на 100 ${liquid ? 'мл' : 'г'}` : `${kcal} ккал · ${c.kcal} на 100 ${liquid ? 'мл' : 'г'}`}</Text>
             ) : (
-              <Pressable onPress={() => (onClose(), setTimeout(() => showPaywall(true), 300))} accessibilityRole="button">
+              <Tap onPress={() => (onClose(), setTimeout(() => showPaywall(true), 300))} accessibilityRole="button">
                 <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>у Buzzcook+ →</Text>
-              </Pressable>
+              </Tap>
             )}
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
           {(['ok', 'low', 'none'] as St[]).map((s) => (
-            <Pressable
+            <Tap
               key={s}
               onPress={() => (buzz(), onPatch({ st: s }))}
               accessibilityRole="button"
@@ -911,7 +912,7 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
             >
               <View style={{ width: 9 * k, height: 9 * k, borderRadius: 5 * k, backgroundColor: COLOR[s] }} />
               <Text style={[txt, { opacity: it.st === s ? 1 : 0.6 }]}>{ST[s]}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
         {it.q != null && it.st !== 'none' && (
@@ -951,9 +952,9 @@ function Round({ label, onPress }: { label: string; onPress: () => void }) {
   const k = useScale();
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label === '+' ? 'більше' : 'менше'} style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 18 * k, borderWidth: 1, borderColor: 'rgba(127,127,127,0.5)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label === '+' ? 'більше' : 'менше'} style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 18 * k, borderWidth: 1, borderColor: 'rgba(127,127,127,0.5)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
       <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: t.text, lineHeight: 17.3 * k }}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -996,10 +997,10 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
           <ScrollView style={{ maxHeight: 360 * k }} keyboardShouldPersistTaps="handled">
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 * k }}>
               {shown.map((x) => (
-                <Pressable key={x} onPress={() => (buzz(), setQ(''), onPick(target, x))} accessibilityRole="button" style={({ pressed }) => ({ width: tile, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.5 : 1 })}>
+                <Tap key={x} onPress={() => (buzz(), setQ(''), onPick(target, x))} accessibilityRole="button" style={({ pressed }) => ({ width: tile, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.5 : 1 })}>
                   <Cutout k={x} size={tile} />
                   <Text numberOfLines={2} style={[txt, { fontSize: 10.8 * k, lineHeight: 11.5 * k, textAlign: 'center' }]}>{CAT[x].n}</Text>
-                </Pressable>
+                </Tap>
               ))}
               {!shown.length && <Text style={[txt, { opacity: 0.6 }]}>такого поки немає в каталозі.</Text>}
             </View>

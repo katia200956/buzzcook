@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
+import { Tap } from './motion';
 
 const lock = require('../../assets/icons/lock.svg');
 
@@ -21,7 +22,7 @@ export function Lock({ label, size = 14, color = 'rgba(255,255,255,0.7)', still 
     );
   }
   return (
-    <Pressable
+    <Tap
       onPress={() => showPaywall(true)}
       hitSlop={10}
       accessibilityRole="button"
@@ -30,7 +31,7 @@ export function Lock({ label, size = 14, color = 'rgba(255,255,255,0.7)', still 
     >
       <Image source={lock} style={{ width: size * k, height: size * k }} tintColor={color} />
       {label ? <Text style={{ fontFamily: font, fontSize: (size + 2) * k, color }}>{label}</Text> : null}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -68,16 +69,16 @@ export function Paywall() {
         </View>
       ))}
       <Text style={[txt, { fontSize: 12.2 * k, lineHeight: 15.8 * k, color: t.textSoft, marginTop: 2 * k }]}>Усе інше в Buzzcook лишається безкоштовним.</Text>
-      <Pressable
+      <Tap
         onPress={() => {
           setPremium(!premium);
           showPaywall(false);
         }}
         accessibilityRole="button"
-        style={({ pressed }) => [s.cta, { height: 54 * k, marginTop: 16 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+        style={({ pressed }) => [s.cta, { height: 54 * k, marginTop: 16 * k }]}
       >
         <Text style={{ fontFamily: fontMedium, fontSize: 17 * k, color: '#FFFFFF' }}>{premium ? 'Вимкнути Buzzcook+' : 'Купити Buzzcook+'}</Text>
-      </Pressable>
+      </Tap>
       <Text style={[txt, { fontSize: 10.8 * k, color: t.textSoft, textAlign: 'center', marginTop: 8 * k }]}>демо: оплати поки немає, це перемикач</Text>
     </Sheet>
   );

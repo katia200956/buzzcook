@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
-import { Plate } from '../components/Plate';
+import { Dish } from '../components/Cover';
 import { SavingsCard } from '../components/Savings';
 import { useScale } from '../components/scale';
 import { useStore } from '../components/store';
@@ -56,7 +56,7 @@ export default function SavingsScreen() {
         const r = byId(x.recipe);
         return (
           <View key={`${x.at}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 8 * k, borderBottomWidth: 0.5, borderBottomColor: t.border }}>
-            {r ? <Plate recipe={r} size={44 * k} /> : <View style={{ width: 44 * k }} />}
+            {r ? <Dish recipe={r} size={44 * k} /> : <View style={{ width: 44 * k }} />}
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} style={txt}>{r?.name ?? x.recipe}</Text>
               <Text style={soft}>

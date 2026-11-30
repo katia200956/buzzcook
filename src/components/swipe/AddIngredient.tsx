@@ -159,8 +159,12 @@ export function AddIngredient({
           style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)" }}
           accessibilityLabel="Закрити"
         />
+        {/* The height limit lives here, against the whole screen: a percentage on the panel itself
+            was counted from this wrapper (which is only as tall as the panel), so the panel was cut
+            short and the page and tab bar showed through under it. */}
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={{ maxHeight: "86%" }}
         >
           <View
             style={{
@@ -170,8 +174,8 @@ export function AddIngredient({
               paddingHorizontal: 16 * k,
               paddingTop: 10 * k,
               paddingBottom:
-                insets.bottom + (Platform.OS === "web" ? 96 : 16) * k,
-              maxHeight: "86%",
+                insets.bottom + 16 * k,
+              flexShrink: 1,
             }}
           >
             <View

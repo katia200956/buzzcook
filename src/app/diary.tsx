@@ -7,7 +7,7 @@ import { Amount, Pick } from '../components/Amount';
 import { DishPhotoSheet } from '../components/DishPhoto';
 import { Glass } from '../components/Glass';
 import { Plaque } from '../components/Plaque';
-import { Plate } from '../components/Plate';
+import { Dish } from '../components/Cover';
 import { Scanner } from '../components/Scanner';
 import { Lock } from '../components/Premium';
 import { Screen } from '../components/Screen';
@@ -147,7 +147,7 @@ export default function Diary() {
                   {list.map((e) => (
                     <View key={e.id} style={[s.row, { alignItems: 'center', paddingHorizontal: 14 * k, paddingVertical: 8 * k, gap: 10 * k, borderTopWidth: 1, borderColor: line }]}>
                       <View style={{ flex: 1 }}>
-                        <Text style={[txt, { fontSize: 13.7 * k, lineHeight: 15.8 * k }]} numberOfLines={1}>
+                        <Text style={[txt, { fontSize: 13.7 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
                           {e.name.toLowerCase()}
                         </Text>
                         <Text style={[txt, { fontSize: 10.8 * k, color: soft }]}>
@@ -168,10 +168,10 @@ export default function Diary() {
                       accessibilityLabel={`Додати з плану: ${planned.name}`}
                       style={({ pressed }) => [s.row, { alignItems: 'center', gap: 10 * k, marginHorizontal: 10 * k, marginTop: 4 * k, padding: 8 * k, borderRadius: 14 * k, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.35)', opacity: pressed ? 0.6 : 1 }]}
                     >
-                      <Plate recipe={planned} size={40 * k} />
+                      <Dish recipe={planned} size={40 * k} />
                       <View style={{ flex: 1 }}>
                         <Text style={[txt, { fontSize: 10.8 * k, color: soft }]}>з плану</Text>
-                        <Text style={[txt, { fontSize: 13 * k, lineHeight: 14.4 * k }]} numberOfLines={1}>
+                        <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
                           {planned.name.toLowerCase()} · {planned.kcal} ккал
                         </Text>
                       </View>
@@ -355,7 +355,7 @@ function AddSheet({
                         {i > 0 && <View style={sep} />}
                         <Pressable onPress={() => choose({ kind: 'food', x })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${x.name}`}>
                           <View style={{ flex: 1 }}>
-                            <Text style={txt} numberOfLines={1}>{x.name}</Text>
+                            <Text style={txt} numberOfLines={2}>{x.name}</Text>
                             <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft }]}>{x.cat}</Text>
                           </View>
                           <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>{x.kcal} ккал / 100 г</Text>
@@ -366,8 +366,8 @@ function AddSheet({
                       <View key={r.id}>
                         {i > 0 && <View style={sep} />}
                         <Pressable onPress={() => choose({ kind: 'recipe', r })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${r.name}`}>
-                          <Plate recipe={r} size={40 * k} />
-                          <Text style={[txt, { flex: 1 }]} numberOfLines={1}>{r.name}</Text>
+                          <Dish recipe={r} size={40 * k} />
+                          <Text style={[txt, { flex: 1 }]} numberOfLines={2}>{r.name}</Text>
                           <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>{r.kcal} ккал</Text>
                         </Pressable>
                       </View>

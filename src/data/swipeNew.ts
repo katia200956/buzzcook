@@ -1543,7 +1543,453 @@ const hrechanyky: SwipeRecipe = {
   ],
 };
 
-export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky };
+const friedhake: SwipeRecipe = {
+  id: "friedhake",
+  name: "Смажений хек у борошні",
+  hero: require('../../assets/recipes/friedhake/plate.webp'),
+  portion: "3 порції",
+  price: "≈160 ₴",
+  lead: "Шматочки хека в тонкій хрусткій скоринці з борошна: швидко, дешево, без запаху на всю кухню.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "25 хв" }],
+  ing: [{ name: "Філе хека", qty: "600 г" }, { name: "Борошно", qty: "60 г" }, { name: "Олія", qty: "60 мл" }, { name: "Лимон", qty: "½ шт" }, { name: "Сіль, перець", qty: "за смаком" }, { name: "Кріп", qty: "для подачі" }],
+  warn: [["Риба розвалюється", "Перевертай тільки один раз, коли скоринка вже схопилась."], ["Липне до сковорідки", "Олія не розігріта. Вона має ледь мерехтіти."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/friedhake/cut.webp') },
+    pan1: { src: require('../../assets/recipes/friedhake/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/friedhake/pan2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/friedhake/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Підготуй рибу", p: "Філе розморозь у холодильнику, обсуши, наріж порціями. Посоли, поперчи, збризни лимоном, обваляй у борошні.", d: "**Готово, коли** шматки рівно вкриті борошном.", tip: "Суха риба = хрустка скоринка." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Смаж", p: "На добре розігрітій олії по 4 хвилини з кожного боку.", d: "**Готово, коли** скоринка золота, риба біла всередині.", tip: "Не клади багато шматків разом.", timer: 480, jolt: true },
+      { f: "pan2", t: "Обсуши", p: "На паперовий рушник на хвилину.", d: "**Готово, коли** зайва олія стекла.", tip: "Так скоринка лишиться хрусткою.", timer: 60 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З лимоном, пюре і кропом.", d: "**Смачного!**", tip: "Холодний хек смачний із салатом." },
+  ],
+};
+
+const foilfish: SwipeRecipe = {
+  id: "foilfish",
+  name: "Риба з овочами у фользі",
+  hero: require('../../assets/recipes/foilfish/plate.webp'),
+  portion: "2 порції",
+  price: "≈160 ₴",
+  lead: "Хек на подушці з овочів, запечений у конверті з фольги: соковито і без запаху.",
+  modes: [{ key: "oven", label: "Духовка", time: "40 хв" }],
+  ing: [{ name: "Філе хека", qty: "400 г" }, { name: "Помідор", qty: "1 шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Морква", qty: "1 шт" }, { name: "Болгарський перець", qty: "1 шт" }, { name: "Лимон", qty: "½ шт" }, { name: "Олія", qty: "1 ст. л." }, { name: "Кріп", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Риба водяниста", "Конверт був негерметичний або риба не розморожена до кінця."], ["Овочі тверді", "Ріж моркву тонко: вона готується довше за рибу."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/foilfish/cut.webp') },
+    tray1: { src: require('../../assets/recipes/foilfish/tray1.webp') },
+    oven: { src: require('../../assets/recipes/foilfish/oven.webp') },
+    tray2: { src: require('../../assets/recipes/foilfish/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/foilfish/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж овочі", p: "Моркву тонкими кружальцями, цибулю кільцями, перець смужками, помідор і лимон кружальцями. Рибу посоли і поперчи.", d: "**Готово, коли** усе нарізано.", tip: "Тонка нарізка встигає приготуватися разом із рибою." },
+    { f: "tray1", t: "Склади конверти", p: "На фольгу овочі, зверху рибу, лимон і кріп, полий олією. Щільно загорни краї.", d: "**Готово, коли** конверти закриті.", tip: "Залиш трохи повітря над рибою, тоді вона готується на парі." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Запікай", p: "У розігріту до 200 °C духовку на 25 хвилин.", d: "**Готово, коли** риба біла і легко ділиться виделкою.", tip: "Відкривай конверт обережно: пара гаряча.", timer: 1500 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Відкрий", p: "Розкрий фольгу.", d: "**Готово, коли** риба ніжна, овочі м’які.", tip: "Сік із конверта полий на гарнір." },
+    { f: "plate", t: "Подавай", p: "Разом з овочами.", d: "**Смачного!**", tip: "Гарнір не потрібен, овочі вже є." },
+  ],
+};
+
+const mackerel: SwipeRecipe = {
+  id: "mackerel",
+  name: "Скумбрія запечена з лимоном",
+  hero: require('../../assets/recipes/mackerel/plate.webp'),
+  portion: "2 порції",
+  price: "≈140 ₴",
+  lead: "Ціла скумбрія з лимоном і кропом усередині: жирна, соковита, з хрусткою шкіркою.",
+  modes: [{ key: "oven", label: "Духовка", time: "35 хв" }],
+  ing: [{ name: "Скумбрія", qty: "2 шт (700 г)" }, { name: "Лимон", qty: "1 шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Кріп", qty: "пучок" }, { name: "Олія", qty: "1 ст. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Шкірка прилипла", "Застели деко пергаментом і змасти рибу олією."], ["Гірчить", "Залишилась темна плівка всередині. Зчисти її під водою."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/mackerel/cut.webp') },
+    tray1: { src: require('../../assets/recipes/mackerel/tray1.webp') },
+    oven: { src: require('../../assets/recipes/mackerel/oven.webp') },
+    tray2: { src: require('../../assets/recipes/mackerel/tray2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/mackerel/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Підготуй рибу", p: "Скумбрію почисть, зріж голову, промий. Зроби 3 косі надрізи з кожного боку. Посоли і поперчи всередині і зовні.", d: "**Готово, коли** риба чиста і надрізана.", tip: "Надрізи дають шкірці не тріскатися." },
+    { f: "tray1", t: "Нафаршируй", p: "Усередину лимон і кріп. На деко з пергаментом, навколо цибуля. Змасти олією.", d: "**Готово, коли** риба на деку.", tip: "Цибуля під рибою не дає їй прилипнути." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Запікай", p: "У розігріту до 200 °C духовку на 25 хвилин.", d: "**Готово, коли** шкірка рум’яна, м’ясо легко відходить від хребта.", tip: "Останні 3 хвилини можна ввімкнути гриль.", timer: 1500 },
+    ],
+  },
+  end: [
+    { f: "tray2", t: "Дістань", p: "Дай постояти 3 хвилини.", d: "**Готово, коли** сік розійшовся.", tip: "Скумбрія жирна, тож не пересихає." },
+    { f: "plate", t: "Подавай", p: "З картоплею і лимоном.", d: "**Смачного!**", tip: "Холодна скумбрія смачна на хлібі." },
+  ],
+};
+
+const marinatedfish: SwipeRecipe = {
+  id: "marinatedfish",
+  name: "Минтай під овочевим маринадом",
+  hero: require('../../assets/recipes/marinatedfish/plate.webp'),
+  portion: "4 порції",
+  price: "≈150 ₴",
+  lead: "Обсмажений минтай під теплим маринадом з моркви, цибулі і томату. Смачний гарячим і холодним.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "45 хв" }],
+  ing: [{ name: "Філе минтаю", qty: "600 г" }, { name: "Морква", qty: "2 шт" }, { name: "Цибуля", qty: "2 шт" }, { name: "Томатна паста", qty: "2 ст. л." }, { name: "Оцет яблучний", qty: "1 ст. л." }, { name: "Цукор", qty: "1 ч. л." }, { name: "Борошно", qty: "50 г" }, { name: "Олія", qty: "4 ст. л." }, { name: "Лавровий лист", qty: "2 шт" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Маринад кислий", "Додай ще дрібку цукру."], ["Риба розкисла", "Маринад кладуть на обсмажену рибу, а не на сиру."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/marinatedfish/cut.webp') },
+    pan1: { src: require('../../assets/recipes/marinatedfish/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/marinatedfish/pan2.webp'), heat: 0.6 },
+    bowl: { src: require('../../assets/recipes/marinatedfish/bowl.webp') },
+    plate: { src: require('../../assets/recipes/marinatedfish/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Підготуй", p: "Моркву натри, цибулю півкільцями. Рибу наріж, посоли, обваляй у борошні.", d: "**Готово, коли** усе готово.", tip: "Борошно тримає рибу цілою." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж рибу", p: "По 3 хвилини з кожного боку. Виклади у форму.", d: "**Готово, коли** риба золотиста.", tip: "Риба не має бути готова повністю, вона дійде в маринаді.", timer: 360, jolt: true },
+      { f: "pan2", t: "Маринад", p: "На тій же сковорідці цибулю і моркву 8 хвилин, додай томатну пасту, 150 мл води, оцет, цукор, лавровий лист, сіль. Туши 5 хвилин.", d: "**Готово, коли** маринад густий і яскравий.", tip: "Спробуй: має бути кисло-солодко.", timer: 780 },
+      { f: "bowl", t: "Залий рибу", p: "Гарячим маринадом залий рибу, накрий і дай постояти 15 хвилин.", d: "**Готово, коли** риба просочилась.", tip: "Наступного дня ще смачніше.", timer: 900 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Теплим або холодним, з картоплею.", d: "**Смачного!**", tip: "Зберігається 3 дні в холодильнику." },
+  ],
+};
+
+const herringpotato: SwipeRecipe = {
+  id: "herringpotato",
+  name: "Оселедець з молодою картоплею",
+  hero: require('../../assets/recipes/herringpotato/plate.webp'),
+  portion: "3 порції",
+  price: "≈130 ₴",
+  lead: "Солоний оселедець, червона цибуля, олія і гаряча молода картопля з кропом і маслом.",
+  modes: [{ key: "pot", label: "Каструля", time: "30 хв" }],
+  ing: [{ name: "Оселедець солоний", qty: "1 шт (300 г)" }, { name: "Молода картопля", qty: "800 г" }, { name: "Червона цибуля", qty: "1 шт" }, { name: "Масло вершкове", qty: "30 г" }, { name: "Олія соняшникова", qty: "2 ст. л." }, { name: "Кріп", qty: "пучок" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Оселедець дуже солоний", "Замочи філе в молоці на 20 хвилин."], ["Картопля розварилась", "Молода картопля вариться 15–18 хвилин, не більше."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/herringpotato/pot1.webp'), heat: 0.7 },
+    cut: { src: require('../../assets/recipes/herringpotato/cut.webp') },
+    plate: { src: require('../../assets/recipes/herringpotato/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "pot1", t: "Звари картоплю", p: "Молоду картоплю добре помий і вари в шкірці в підсоленій воді 15–18 хвилин.", d: "**Готово, коли** ніж легко входить.", tip: "Молоду картоплю не чистять, у шкірці весь смак.", timer: 1080 },
+  ],
+  byMode: {
+    pot: [
+      { f: "cut", t: "Розбери оселедець", p: "Зніми шкіру, відділи філе від хребта, вибери кісточки, наріж шматочками. Цибулю тонкими кільцями.", d: "**Готово, коли** філе чисте.", tip: "Пінцет швидко витягує дрібні кісточки." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Картоплю з маслом і кропом, поруч оселедець з цибулею і олією.", d: "**Смачного!**", tip: "Добре з житнім хлібом." },
+  ],
+};
+
+const mash: SwipeRecipe = {
+  id: "mash",
+  name: "Картопляне пюре на молоці",
+  hero: require('../../assets/recipes/mash/plate.webp'),
+  portion: "4 порції",
+  price: "≈50 ₴",
+  lead: "Гладке ніжне пюре без грудочок: правильна картопля, гаряче молоко і масло.",
+  modes: [{ key: "pot", label: "Каструля", time: "35 хв" }],
+  ing: [{ name: "Картопля", qty: "8 шт (1,2 кг)" }, { name: "Молоко", qty: "200 мл" }, { name: "Масло вершкове", qty: "50 г" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Пюре клейке", "Його збивали блендером. Тільки товкачка."], ["Сіре", "Молоко було холодним. Підігрівай його."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/mash/pot1.webp'), heat: 0.7 },
+    pot2: { src: require('../../assets/recipes/mash/pot2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/mash/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "pot1", t: "Звари картоплю", p: "Почисть, наріж навпіл, залий окропом, посоли. Вари 20 хвилин.", d: "**Готово, коли** ніж входить без опору.", tip: "Однакові шматки варяться рівно.", timer: 1200 },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot2", t: "Розімни", p: "Воду злий, дай картоплі обсохнути 1 хвилину. Додай масло і товчи, вливаючи гаряче молоко.", d: "**Готово, коли** пюре гладке і пухке.", tip: "Гаряче молоко робить пюре білим і ніжним." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Гарячим, з маслом.", d: "**Смачного!**", tip: "Розігрівай з ложкою молока." },
+  ],
+};
+
+const friedpotato: SwipeRecipe = {
+  id: "friedpotato",
+  name: "Смажена картопля з цибулею",
+  hero: require('../../assets/recipes/friedpotato/plate.webp'),
+  portion: "3 порції",
+  price: "≈30 ₴",
+  lead: "Хрустка рум’яна картопля соломкою з цибулею: як у бабусі, на чавунній сковорідці.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "30 хв" }],
+  ing: [{ name: "Картопля", qty: "6 шт (900 г)" }, { name: "Цибуля", qty: "1 шт" }, { name: "Олія", qty: "4 ст. л." }, { name: "Кріп", qty: "для подачі" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Картопля розпадається", "Її часто мішали. Перевертай 3–4 рази за весь час."], ["Не хрустка", "Картопля була мокра. Обсуши рушником після нарізки."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/friedpotato/cut.webp') },
+    pan1: { src: require('../../assets/recipes/friedpotato/pan1.webp'), heat: 0.9 },
+    pan2: { src: require('../../assets/recipes/friedpotato/pan2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/friedpotato/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Картоплю брусочками, промий і обсуши рушником. Цибулю півкільцями.", d: "**Готово, коли** картопля суха.", tip: "Промивання змиває крохмаль, і картопля не злипається." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Смаж", p: "В розігріту олію одним шаром. 8 хвилин не чіпай, потім переверни.", d: "**Готово, коли** знизу рум’яна скоринка.", tip: "Сіль тільки в кінці, інакше картопля пустить сік.", timer: 480, jolt: true },
+      { f: "pan2", t: "Додай цибулю", p: "Додай цибулю, смаж ще 8–10 хвилин, перевертаючи 2–3 рази. Посоли.", d: "**Готово, коли** картопля м’яка всередині, хрустка зовні.", tip: "Цибуля в кінці не підгорить.", timer: 540 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З кропом.", d: "**Смачного!**", tip: "Смачно з солоними огірками." },
+  ],
+};
+
+const villagepotato: SwipeRecipe = {
+  id: "villagepotato",
+  name: "Картопля по-селянськи в духовці",
+  hero: require('../../assets/recipes/villagepotato/plate.webp'),
+  portion: "4 порції",
+  price: "≈40 ₴",
+  lead: "Скибки картоплі в шкірці з паприкою, часником і травами, рум’яні зовні і м’які всередині.",
+  modes: [{ key: "oven", label: "Духовка", time: "45 хв" }],
+  ing: [{ name: "Картопля", qty: "8 шт (1,2 кг)" }, { name: "Олія", qty: "3 ст. л." }, { name: "Паприка", qty: "1 ч. л." }, { name: "Часник", qty: "3 зубчики" }, { name: "Сушені трави", qty: "1 ч. л." }, { name: "Сіль", qty: "1 ч. л." }],
+  warn: [["Не рум’яна", "Скибки лежали щільно. Один шар із проміжками."], ["Часник згорів", "Подрібнений часник додавай за 10 хвилин до кінця або клади цілими зубчиками."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/villagepotato/cut.webp') },
+    bowl: { src: require('../../assets/recipes/villagepotato/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/villagepotato/tray1.webp') },
+    oven: { src: require('../../assets/recipes/villagepotato/oven.webp') },
+    plate: { src: require('../../assets/recipes/villagepotato/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "cut", t: "Наріж скибками", p: "Картоплю добре помий щіткою і наріж скибками вздовж, як апельсин.", d: "**Готово, коли** скибки однакові.", tip: "Шкірку не чисть, вона дає хрусткість." },
+    { f: "bowl", t: "Приправ", p: "Олія, паприка, трави, сіль. Перемішай руками.", d: "**Готово, коли** кожна скибка вкрита.", tip: "Висуши картоплю перед приправою, і спеції краще тримаються." },
+    { f: "tray1", t: "Виклади", p: "На пергамент шкіркою донизу, з проміжками. Поклади цілі зубчики часнику.", d: "**Готово, коли** один шар.", tip: "Тісно = парено, а не запечено." },
+  ],
+  byMode: {
+    oven: [
+      { f: "oven", t: "Запікай", p: "При 210 °C 35 хвилин.", d: "**Готово, коли** скибки золоті, м’які всередині.", tip: "Не перевертай, нижня сторона сама стане хрусткою.", timer: 2100 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Зі сметаною з часником.", d: "**Смачного!**", tip: "Ідеально до курки або котлет." },
+  ],
+};
+
+const newpotatodill: SwipeRecipe = {
+  id: "newpotatodill",
+  name: "Молода картопля з кропом і маслом",
+  hero: require('../../assets/recipes/newpotatodill/plate.webp'),
+  portion: "4 порції",
+  price: "≈80 ₴",
+  lead: "Найпростіший літній гарнір: молода картопля в шкірці, вершкове масло і багато кропу.",
+  modes: [{ key: "pot", label: "Каструля", time: "25 хв" }],
+  ing: [{ name: "Молода картопля", qty: "1 кг" }, { name: "Масло вершкове", qty: "40 г" }, { name: "Кріп", qty: "великий пучок" }, { name: "Часник", qty: "1 зубчик" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Шкірка тріснула", "Кипіння сильне. Тримай вогонь середнім."], ["Прісна", "Сіль у воду щедро, 1 ч. л. на літр."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/newpotatodill/pot1.webp'), heat: 0.7 },
+    pot2: { src: require('../../assets/recipes/newpotatodill/pot2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/newpotatodill/plate.webp'), heat: 0.3 },
+  },
+  base: [
+    { f: "pot1", t: "Звари", p: "Картоплю помий щіткою, залий окропом, посоли. Вари 15–18 хвилин.", d: "**Готово, коли** ніж входить легко.", tip: "Однаковий розмір картоплин = однаковий час.", timer: 1080 },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot2", t: "Масло і кріп", p: "Воду злий, додай масло, подрібнений часник і кріп. Накрий кришкою і струсни.", d: "**Готово, коли** кожна картоплина в маслі і кропі.", tip: "Струшуй каструлю з кришкою, і картопля не поб’ється." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Гарячою.", d: "**Смачного!**", tip: "Ідеально з оселедцем або свіжим салатом." },
+  ],
+};
+
+const buckwheatside: SwipeRecipe = {
+  id: "buckwheatside",
+  name: "Розсипчаста гречка",
+  hero: require('../../assets/recipes/buckwheatside/plate.webp'),
+  portion: "4 порції",
+  price: "≈30 ₴",
+  lead: "Гречка зернятко до зернятка: підсушити, точна пропорція води і не відкривати кришку.",
+  modes: [{ key: "pot", label: "Каструля", time: "25 хв" }],
+  ing: [{ name: "Гречка", qty: "250 г" }, { name: "Вода", qty: "500 мл" }, { name: "Масло вершкове", qty: "25 г" }, { name: "Сіль", qty: "½ ч. л." }],
+  warn: [["Гречка розварилась", "Води було забагато. Пропорція 1 до 2 за об’ємом."], ["Пригоріла", "Вогонь сильний. Після закипання тільки найслабший."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/buckwheatside/pot1.webp'), heat: 0.6 },
+    pot2: { src: require('../../assets/recipes/buckwheatside/pot2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/buckwheatside/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "pot1", t: "Підсуш", p: "Гречку перебери, промий і підсуш у сухій каструлі 2–3 хвилини, помішуючи.", d: "**Готово, коли** гречка пахне горіхами.", tip: "Підсушена гречка не злипається.", timer: 180 },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot2", t: "Звари", p: "Залий окропом 1 до 2, посоли. Після закипання під кришкою на найслабшому вогні 15 хвилин, не відкривай. Додай масло, накрий ще на 5 хвилин.", d: "**Готово, коли** вода вбралась, зерна розсипчасті.", tip: "Загорни каструлю в рушник, і гречка дійде сама.", timer: 1200 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З маслом.", d: "**Смачного!**", tip: "Тримається в холодильнику 4 дні." },
+  ],
+};
+
+const riceside: SwipeRecipe = {
+  id: "riceside",
+  name: "Розсипчастий рис",
+  hero: require('../../assets/recipes/riceside/plate.webp'),
+  portion: "4 порції",
+  price: "≈20 ₴",
+  lead: "Білий рис без клейкості: промити, точна вода, кришка і 10 хвилин відпочинку.",
+  modes: [{ key: "pot", label: "Каструля", time: "25 хв" }],
+  ing: [{ name: "Рис довгозернистий", qty: "250 г" }, { name: "Вода", qty: "400 мл" }, { name: "Масло вершкове", qty: "15 г" }, { name: "Сіль", qty: "½ ч. л." }],
+  warn: [["Рис клейкий", "Його не промили або мішали. Промий до прозорої води і не мішай."], ["Знизу пригорів", "Вогонь сильний. Після закипання найслабший."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/riceside/bowl.webp') },
+    pot1: { src: require('../../assets/recipes/riceside/pot1.webp'), heat: 0.6 },
+    plate: { src: require('../../assets/recipes/riceside/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "bowl", t: "Промий рис", p: "Промий рис 4–5 разів у холодній воді.", d: "**Готово, коли** вода прозора.", tip: "Зайвий крохмаль робить рис клейким." },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Звари", p: "Рис в окріп 1 до 1,6, посоли, додай масло. Під кришкою на найслабшому вогні 12 хвилин. Вимкни і дай постояти 10 хвилин.", d: "**Готово, коли** вода вбралась, на поверхні дірочки.", tip: "Не відкривай кришку і не мішай.", timer: 1320 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Розпуши виделкою.", d: "**Смачного!**", tip: "Холодний рис ідеальний для смаженого рису." },
+  ],
+};
+
+const pastaside: SwipeRecipe = {
+  id: "pastaside",
+  name: "Макарони, що не злипаються",
+  hero: require('../../assets/recipes/pastaside/plate.webp'),
+  portion: "4 порції",
+  price: "≈60 ₴",
+  lead: "Багато води, сіль, помішати на початку і ніякої олії у воді: макарони виходять ідеальні.",
+  modes: [{ key: "pot", label: "Каструля", time: "15 хв" }],
+  ing: [{ name: "Макарони", qty: "400 г" }, { name: "Вода", qty: "4 л" }, { name: "Сіль", qty: "2 ст. л." }, { name: "Масло вершкове", qty: "30 г" }, { name: "Твердий сир", qty: "за бажанням" }],
+  warn: [["Злиплись", "Води мало або не помішали перші 2 хвилини."], ["Розварились", "Вари на 1 хвилину менше, ніж на пачці."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/pastaside/pot1.webp'), heat: 0.8 },
+    pot2: { src: require('../../assets/recipes/pastaside/pot2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/pastaside/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "pot1", t: "Вари", p: "У 4 л окропу 2 ст. л. солі, всип макарони і помішай перші 2 хвилини. Вари на 1 хвилину менше, ніж на пачці.", d: "**Готово, коли** макарони м’які, але з легким опором.", tip: "Олія у воді не допомагає, допомагає помішування.", timer: 600 },
+  ],
+  byMode: {
+    pot: [
+      { f: "pot2", t: "Злий і заправ", p: "Злий у друшляк, не промивай. Одразу в каструлю з маслом.", d: "**Готово, коли** макарони блищать.", tip: "Залиш півсклянки води з макаронів для соусу." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З сиром.", d: "**Смачного!**", tip: "Не промивай макарони водою, це змиває смак." },
+  ],
+};
+
+const stewedcabbage: SwipeRecipe = {
+  id: "stewedcabbage",
+  name: "Тушкована капуста",
+  hero: require('../../assets/recipes/stewedcabbage/plate.webp'),
+  portion: "4 порції",
+  price: "≈40 ₴",
+  lead: "М’яка солодкувата капуста з морквою і томатом: ідеальний гарнір до котлет і сосисок.",
+  modes: [{ key: "pan", label: "Глибока сковорідка", time: "50 хв" }],
+  ing: [{ name: "Капуста", qty: "1 кг" }, { name: "Морква", qty: "1 шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Томатна паста", qty: "2 ст. л." }, { name: "Олія", qty: "3 ст. л." }, { name: "Цукор", qty: "1 ч. л." }, { name: "Лавровий лист", qty: "1 шт" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Капуста гірчить", "Підгоріла цибуля. Смаж її на середньому вогні."], ["Водяниста", "Потуши без кришки в кінці 5 хвилин."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/stewedcabbage/cut.webp') },
+    pan1: { src: require('../../assets/recipes/stewedcabbage/pan1.webp'), heat: 0.7 },
+    pan2: { src: require('../../assets/recipes/stewedcabbage/pan2.webp'), heat: 0.5 },
+    plate: { src: require('../../assets/recipes/stewedcabbage/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Капусту тонкою соломкою, моркву натри, цибулю дрібно.", d: "**Готово, коли** усе нарізано.", tip: "Тонка соломка тушкується швидше." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж", p: "Цибулю і моркву на олії 5 хвилин, додай капусту, перемішай і смаж ще 10 хвилин.", d: "**Готово, коли** капуста зменшилась удвічі.", tip: "Обсмажування дає смак, а не варення.", timer: 900 },
+      { f: "pan2", t: "Туши", p: "Додай томатну пасту, цукор, лавровий лист, сіль, 100 мл води. Під кришкою на слабкому вогні 25 хвилин.", d: "**Готово, коли** капуста м’яка.", tip: "Додай ковбаски або сосиски, і буде окрема страва.", timer: 1500 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "З кропом.", d: "**Смачного!**", tip: "Наступного дня ще смачніше." },
+  ],
+};
+
+const zucchinigarlic: SwipeRecipe = {
+  id: "zucchinigarlic",
+  name: "Смажені кабачки з часником",
+  hero: require('../../assets/recipes/zucchinigarlic/plate.webp'),
+  portion: "3 порції",
+  price: "≈100 ₴",
+  lead: "Кружальця кабачків у борошні, обсмажені до золота, з часниковою сметаною і кропом.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "25 хв" }],
+  ing: [{ name: "Кабачки", qty: "2 шт (600 г)" }, { name: "Борошно", qty: "50 г" }, { name: "Олія", qty: "4 ст. л." }, { name: "Сметана", qty: "100 г" }, { name: "Часник", qty: "2 зубчики" }, { name: "Кріп", qty: "пучок" }, { name: "Сіль", qty: "за смаком" }],
+  warn: [["Кабачки вбирають олію", "Олія недостатньо гаряча."], ["Розкисли", "Нарізали тонко. Кружальця 1 см."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/zucchinigarlic/cut.webp') },
+    pan1: { src: require('../../assets/recipes/zucchinigarlic/pan1.webp'), heat: 0.9 },
+    bowl: { src: require('../../assets/recipes/zucchinigarlic/bowl.webp') },
+    plate: { src: require('../../assets/recipes/zucchinigarlic/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "cut", t: "Наріж", p: "Кабачки кружальцями 1 см, посоли і обваляй у борошні.", d: "**Готово, коли** кружальця вкриті борошном.", tip: "Молоді кабачки не треба чистити." },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Смаж", p: "На гарячій олії по 3 хвилини з кожного боку.", d: "**Готово, коли** золотисті з обох боків.", tip: "Смаж в один шар, партіями.", timer: 360, jolt: true },
+      { f: "bowl", t: "Часниковий соус", p: "Сметану змішай з часником, кропом і дрібкою солі.", d: "**Готово, коли** соус однорідний.", tip: "Дай соусу постояти 5 хвилин, часник розкриється." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Кабачки шарами з соусом.", d: "**Смачного!**", tip: "Холодними теж смачні." },
+  ],
+};
+
+const couscousveg: SwipeRecipe = {
+  id: "couscousveg",
+  name: "Кускус з овочами",
+  hero: require('../../assets/recipes/couscousveg/plate.webp'),
+  portion: "3 порції",
+  price: "≈90 ₴",
+  lead: "Гарнір за 15 хвилин: кускус заварюється окропом, а овочі швидко обсмажуються.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "15 хв" }],
+  ing: [{ name: "Кускус", qty: "200 г" }, { name: "Окріп", qty: "250 мл" }, { name: "Болгарський перець", qty: "1 шт" }, { name: "Кабачок", qty: "½ шт" }, { name: "Цибуля", qty: "1 шт" }, { name: "Часник", qty: "1 зубчик" }, { name: "Олія", qty: "2 ст. л." }, { name: "Петрушка", qty: "пучок" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Кускус липкий", "Окропу забагато. 1 до 1,25 за вагою."], ["Прісний", "Посоли окріп і додай олію в кускус."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/couscousveg/bowl.webp') },
+    pan1: { src: require('../../assets/recipes/couscousveg/pan1.webp'), heat: 0.8 },
+    pan2: { src: require('../../assets/recipes/couscousveg/pan2.webp'), heat: 0.4 },
+    plate: { src: require('../../assets/recipes/couscousveg/plate.webp'), heat: 0.2 },
+  },
+  base: [
+    { f: "bowl", t: "Завари кускус", p: "Кускус посоли, додай ложку олії, залий окропом і накрий на 5 хвилин.", d: "**Готово, коли** вода вбралась.", tip: "Потім розпуши виделкою.", timer: 300 },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Обсмаж овочі", p: "Овочі кубиками на олії 5 хвилин, наприкінці часник.", d: "**Готово, коли** овочі м’які, але хрусткі.", tip: "Сильний вогонь, щоб овочі не пустили сік.", timer: 300, jolt: true },
+      { f: "pan2", t: "Змішай", p: "Додай кускус і петрушку, перемішай.", d: "**Готово, коли** усе гаряче.", tip: "Збризни лимоном для свіжості." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Як гарнір або окремо.", d: "**Смачного!**", tip: "Холодний кускус підходить для салату." },
+  ],
+};
+
+export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg };
 
 // Transparent plate cut-outs for the home tiles, and their height / width.
 export const NEW_CUT: Record<string, number> = {
@@ -1595,5 +2041,20 @@ export const NEW_CUT: Record<string, number> = {
   chickenrice: require('../../assets/recipes/chickenrice/plcut.webp'),
   steamcutlets: require('../../assets/recipes/steamcutlets/plcut.webp'),
   hrechanyky: require('../../assets/recipes/hrechanyky/plcut.webp'),
+  friedhake: require('../../assets/recipes/friedhake/plcut.webp'),
+  foilfish: require('../../assets/recipes/foilfish/plcut.webp'),
+  mackerel: require('../../assets/recipes/mackerel/plcut.webp'),
+  marinatedfish: require('../../assets/recipes/marinatedfish/plcut.webp'),
+  herringpotato: require('../../assets/recipes/herringpotato/plcut.webp'),
+  mash: require('../../assets/recipes/mash/plcut.webp'),
+  friedpotato: require('../../assets/recipes/friedpotato/plcut.webp'),
+  villagepotato: require('../../assets/recipes/villagepotato/plcut.webp'),
+  newpotatodill: require('../../assets/recipes/newpotatodill/plcut.webp'),
+  buckwheatside: require('../../assets/recipes/buckwheatside/plcut.webp'),
+  riceside: require('../../assets/recipes/riceside/plcut.webp'),
+  pastaside: require('../../assets/recipes/pastaside/plcut.webp'),
+  stewedcabbage: require('../../assets/recipes/stewedcabbage/plcut.webp'),
+  zucchinigarlic: require('../../assets/recipes/zucchinigarlic/plcut.webp'),
+  couscousveg: require('../../assets/recipes/couscousveg/plcut.webp'),
 };
-export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01 };
+export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02 };

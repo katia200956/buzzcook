@@ -105,6 +105,7 @@ const FV: Record<string, number> = {
   carrot_3: require('../../assets/fridge/fv/carrot_3.webp'),
   eggs_2: require('../../assets/fridge/fv/eggs_2.webp'),
   eggs_4: require('../../assets/fridge/fv/eggs_4.webp'),
+  milk_1: require('../../assets/fridge/fv/milk_1.webp'),
   milk_2: require('../../assets/fridge/fv/milk_2.webp'),
   milk_3: require('../../assets/fridge/fv/milk_3.webp'),
   onion_1: require('../../assets/fridge/fv/onion_1.webp'),
@@ -468,7 +469,7 @@ function inPhoto(it: Item): number | null {
   else if (it.key === 'carrot') v = `carrot_${cnt(4, 125)}`;
   else if (it.key === 'tomato') v = `tomato_${cnt(3)}`;
   else if (it.key === 'eggs') v = q >= 6 ? null : q >= 3 ? 'eggs_4' : 'eggs_2';
-  else if (it.key === 'milk') { const lv = levelOf(it); v = lv > 0.6 ? null : lv > 0.25 ? 'milk_2' : 'milk_3'; }
+  else if (it.key === 'milk') { const lv = levelOf(it); v = lv > 0.6 ? 'milk_1' : lv > 0.25 ? 'milk_2' : 'milk_3'; }
   return (v && FV[v]) || IN[it.key];
 }
 

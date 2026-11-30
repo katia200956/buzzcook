@@ -80,6 +80,7 @@ const SPRITE: Record<string, number> = {
 // eggs, milk level. Each picture is exactly its slot, so it drops straight in.
 const IN: Record<string, number> = {
   ...SPRITE,
+  milk: require('../../assets/fridge/in/milk.webp'),
   berries: require('../../assets/fridge/in/berries.webp'),
   butter: require('../../assets/fridge/in/butter.webp'),
   carrot: require('../../assets/fridge/in/carrot.webp'),
@@ -106,6 +107,18 @@ const FV: Record<string, number> = {
   eggs_2: require('../../assets/fridge/fv/eggs_2.webp'),
   eggs_4: require('../../assets/fridge/fv/eggs_4.webp'),
   milk_1: require('../../assets/fridge/fv/milk_1.webp'),
+  butter_2: require('../../assets/fridge/fv/butter_2.webp'),
+  butter_3: require('../../assets/fridge/fv/butter_3.webp'),
+  cheese_2: require('../../assets/fridge/fv/cheese_2.webp'),
+  cheese_3: require('../../assets/fridge/fv/cheese_3.webp'),
+  chicken_2: require('../../assets/fridge/fv/chicken_2.webp'),
+  chicken_1: require('../../assets/fridge/fv/chicken_1.webp'),
+  cucumber_1: require('../../assets/fridge/fv/cucumber_1.webp'),
+  dill_2: require('../../assets/fridge/fv/dill_2.webp'),
+  lemon_2: require('../../assets/fridge/fv/lemon_2.webp'),
+  oil_2: require('../../assets/fridge/fv/oil_2.webp'),
+  oil_3: require('../../assets/fridge/fv/oil_3.webp'),
+  mustard_2: require('../../assets/fridge/fv/mustard_2.webp'),
   milk_2: require('../../assets/fridge/fv/milk_2.webp'),
   milk_3: require('../../assets/fridge/fv/milk_3.webp'),
   onion_1: require('../../assets/fridge/fv/onion_1.webp'),
@@ -175,7 +188,7 @@ const ICON: Record<string, number> = {
 
 type Box = [number, number, number, number];
 const SLOTS: Record<string, Box> = {
-  eggs: [141, 211, 176, 98], milk: [345, 159, 56, 147], butter: [411, 248, 133, 56], cheese: [129, 356, 90, 81], chicken: [219, 371, 158, 68],
+  eggs: [141, 211, 176, 98], milk: [331, 157, 72, 151], butter: [411, 248, 133, 56], cheese: [129, 356, 90, 81], chicken: [219, 371, 158, 68],
   sourcream: [383, 351, 76, 86], yogurt: [467, 376, 50, 61], tomato: [129, 463, 128, 88], cucumber: [253, 493, 128, 58], dill: [369, 453, 150, 98],
   lemon: [483, 493, 64, 58], carrot: [136, 581, 145, 90], onion: [279, 581, 134, 88], potato: [401, 569, 138, 100], oil: [585, 297, 62, 192],
   mustard: [637, 414, 60, 77], kefir: [706, 337, 55, 160], peas: [133, 753, 132, 116], varenyky: [271, 753, 140, 116], berries: [416, 768, 123, 101],
@@ -336,9 +349,9 @@ const ST: Record<St, string> = { ok: 'є', low: 'мало', none: 'немає' }
 
 // [slot, status, amount, days left]; the slot names the product that stands there.
 const START: [string, St, number | null, number][] = [
-  ['eggs', 'ok', 10, 18], ['milk', 'ok', 0.75, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 250, 12], ['chicken', 'ok', 600, 1],
-  ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 3, 2], ['cucumber', 'ok', 2, 5], ['dill', 'low', 1, 3],
-  ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 500, 21], ['onion', 'ok', 4, 30], ['potato', 'ok', 1.5, 30], ['oil', 'low', 0.25, 180],
+  ['eggs', 'ok', 10, 18], ['milk', 'ok', 0.75, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 120, 12], ['chicken', 'ok', 400, 1],
+  ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 2, 2], ['cucumber', 'ok', 1, 5], ['dill', 'low', 1, 3],
+  ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 375, 21], ['onion', 'ok', 2, 30], ['potato', 'ok', 1, 30], ['oil', 'ok', 0.5, 180],
   ['mustard', 'ok', null, 60], ['kefir', 'ok', 900, 5], ['peas', 'ok', 400, 240], ['varenyky', 'low', 6, 60], ['berries', 'ok', 300, 240],
   ['fish', 'ok', 500, 90], ['icecream', 'ok', 1, 120],
   ['L:pasta', 'ok', 500, 300], ['L:rice', 'low', 200, 300], ['L:buckwheat', 'ok', 900, 300], ['L:oats', 'ok', 400, 150], ['L:lentils', 'ok', 500, 300],
@@ -470,6 +483,13 @@ function inPhoto(it: Item): number | null {
   else if (it.key === 'tomato') v = `tomato_${cnt(3)}`;
   else if (it.key === 'eggs') v = q >= 6 ? null : q >= 3 ? 'eggs_4' : 'eggs_2';
   else if (it.key === 'milk') { const lv = levelOf(it); v = lv > 0.6 ? 'milk_1' : lv > 0.25 ? 'milk_2' : 'milk_3'; }
+  else if (it.key === 'butter' || it.key === 'cheese') { const lv = levelOf(it); v = lv > 0.6 ? null : lv > 0.3 ? `${it.key}_2` : `${it.key}_3`; }
+  else if (it.key === 'chicken') { const n = cnt(3, 200); v = n >= 3 ? null : `chicken_${n}`; }
+  else if (it.key === 'cucumber') v = q < 2 ? 'cucumber_1' : null;
+  else if (it.key === 'dill') v = it.st === 'low' || q < 1 ? 'dill_2' : null;
+  else if (it.key === 'lemon') v = q < 0.5 ? 'lemon_2' : null;
+  else if (it.key === 'oil') { const lv = levelOf(it); v = lv > 0.6 ? null : lv > 0.3 ? 'oil_2' : 'oil_3'; }
+  else if (it.key === 'mustard') v = it.st === 'low' ? 'mustard_2' : null;
   return (v && FV[v]) || IN[it.key];
 }
 

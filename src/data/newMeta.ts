@@ -28,6 +28,10 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   herring: { name: "оселедець солоний", unit: "г", sec: "м’ясо й риба", alias: ["оселед"] },
   couscous: { name: "кускус", unit: "г", sec: "крупи, хліб, бобові", alias: ["кускус"] },
   newpotato: { name: "молода картопля", unit: "г", sec: "овочі й фрукти", alias: ["молод"] },
+  bacon: { name: "бекон", unit: "г", sec: "м’ясо й риба", alias: ["бекон"] },
+  lasagnasheets: { name: "листи для лазаньї", unit: "г", sec: "крупи, хліб, бобові", alias: ["лазан"] },
+  greenpeas: { name: "зелений горошок заморожений", unit: "г", sec: "овочі й фрукти", alias: ["горошок"] },
+  wheattortilla: { name: "пшеничні тортильї", unit: "шт", sec: "крупи, хліб, бобові", g: 60, alias: ["пшеничн", "тортильї пшен"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -56,6 +60,10 @@ export const NEW_F: Record<string, [string, number?]> = {
   herring: ["оселедець солоний"],
   couscous: ["кускус"],
   newpotato: ["молода картопля"],
+  bacon: ["бекон"],
+  lasagnasheets: ["лазанья (листи)"],
+  greenpeas: ["горошок зелений"],
+  wheattortilla: ["тортилья"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -84,6 +92,10 @@ export const NEW_PRICE: Record<string, number> = {
   herring: 200,
   couscous: 120,
   newpotato: 50,
+  bacon: 420,
+  lasagnasheets: 220,
+  greenpeas: 120,
+  wheattortilla: 12,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -150,6 +162,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   stewedcabbage: [["cabbage", 1000], ["carrot", 1], ["onion", 1], ["tomatopaste", 40], ["oil", 40], ["sugar", 5], ["bayleaf", 0], ["salt", 0], ["pepper", 0]],
   zucchinigarlic: [["zucchini", 2], ["flour", 50], ["oil", 50], ["sourcream", 100], ["garlic", 2], ["dill", 0], ["salt", 0]],
   couscousveg: [["couscous", 200], ["bellpepper", 1], ["zucchini", 0.5], ["onion", 1], ["garlic", 1], ["oil", 25], ["parsley", 0], ["salt", 0], ["pepper", 0]],
+  carbonara: [["spaghetti", 350], ["bacon", 150], ["egg", 4], ["parmesan", 70], ["garlic", 1], ["pepper", 0], ["salt", 0]],
+  creampasta: [["macaroni", 300], ["chickenbreast", 400], ["cream33", 200], ["hardcheese", 60], ["garlic", 2], ["oil", 15], ["salt", 0], ["pepper", 0], ["parsley", 0]],
+  macncheese: [["macaroni", 300], ["milk", 500], ["butter", 40], ["flour", 40], ["hardcheese", 200], ["breadcrumbs", 30], ["salt", 0], ["pepper", 0]],
+  lasagna: [["lasagnasheets", 250], ["porkbeefmince", 500], ["tomatocan", 400], ["onion", 1], ["carrot", 1], ["garlic", 2], ["milk", 700], ["butter", 60], ["flour", 60], ["hardcheese", 200], ["oil", 25], ["salt", 0], ["pepper", 0], ["oregano", 0]],
+  kupetska: [["buckwheat", 250], ["pork", 400], ["onion", 1], ["carrot", 1], ["tomatopaste", 20], ["garlic", 2], ["oil", 25], ["bayleaf", 0], ["salt", 0], ["pepper", 0], ["dill", 0]],
+  varenykysyr: [["flour", 400], ["egg", 2], ["oil", 15], ["cottage", 500], ["sugar", 40], ["butter", 30], ["sourcream", 150], ["salt", 0]],
+  lazyvarenyky: [["cottage", 500], ["egg", 1], ["flour", 140], ["sugar", 25], ["butter", 30], ["sourcream", 150], ["salt", 0]],
+  mlyntsimeat: [["milk", 500], ["egg", 2], ["flour", 200], ["sugar", 5], ["oil", 40], ["porkbeefmince", 500], ["onion", 2], ["butter", 30], ["sourcream", 100], ["salt", 0], ["pepper", 0]],
+  tunapasta: [["spaghetti", 300], ["tuna", 300], ["tomatocan", 400], ["onion", 1], ["garlic", 2], ["oil", 25], ["oregano", 0], ["salt", 0], ["pepper", 0], ["basil", 0]],
+  friedrice: [["rice", 200], ["egg", 3], ["carrot", 1], ["greenpeas", 100], ["greenonion", 0], ["garlic", 2], ["soy", 45], ["oil", 40]],
+  burrito: [["wheattortilla", 4], ["chickenbreast", 400], ["beans", 400], ["rice", 100], ["tomato", 1], ["onion", 1], ["hardcheese", 100], ["sourcream", 100], ["paprika", 0], ["oil", 25], ["salt", 0], ["pepper", 0]],
+  lavashpizza: [["lavash", 1], ["egg", 1], ["sourcream", 40], ["tomatopaste", 40], ["ham", 150], ["tomato", 1], ["hardcheese", 150], ["oregano", 0], ["oil", 5]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -215,6 +239,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   stewedcabbage: ["Кухарський ніж і дошка", "Тертка", "Глибока сковорідка з кришкою", "Тарілка, виделка і ніж"],
   zucchinigarlic: ["Кухарський ніж і дошка", "Тарілка для борошна", "Сковорідка", "Металева миска", "Тарілка, виделка і ніж"],
   couscousveg: ["Кухарський ніж і дошка", "Металева миска з кришкою або тарілкою", "Сковорідка", "Тарілка, виделка і ніж"],
+  carbonara: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Залізна миска", "Тертка", "Щипці", "Тарілка, виделка і ніж"],
+  creampasta: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Тертка", "Лопатка", "Тарілка, виделка і ніж"],
+  macncheese: ["Каструля", "Каструлька для соусу", "Тертка", "Вінчик", "Форма для запікання", "Тарілка, виделка і ніж"],
+  lasagna: ["Кухарський ніж і дошка", "Глибока сковорідка", "Каструлька для соусу", "Вінчик", "Тертка", "Форма для запікання", "Фольга", "Тарілка, виделка і ніж"],
+  kupetska: ["Кухарський ніж і дошка", "Глибока сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
+  varenykysyr: ["Залізна миска", "Качалка", "Склянка для кружечків", "Каструля", "Шумівка", "Тарілка і виделка"],
+  lazyvarenyky: ["Залізна миска", "Кухарський ніж і дошка", "Каструля", "Шумівка", "Тарілка, виделка і ніж"],
+  mlyntsimeat: ["Залізна миска", "Вінчик", "Сковорідка", "Лопатка", "Кухарський ніж і дошка", "Тарілка, виделка і ніж"],
+  tunapasta: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Щипці", "Тарілка, виделка і ніж"],
+  friedrice: ["Кухарський ніж і дошка", "Сковорідка або вок", "Лопатка", "Тарілка, виделка і ніж"],
+  burrito: ["Кухарський ніж і дошка", "Каструлька", "Сковорідка", "Тертка", "Лопатка", "Тарілка, виделка і ніж"],
+  lavashpizza: ["Кухарський ніж і дошка", "Тертка", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -280,4 +316,16 @@ export const NEW_MENU: Record<string, number> = {
   stewedcabbage: 100,
   zucchinigarlic: 110,
   couscousveg: 130,
+  carbonara: 260,
+  creampasta: 230,
+  macncheese: 170,
+  lasagna: 240,
+  kupetska: 150,
+  varenykysyr: 150,
+  lazyvarenyky: 120,
+  mlyntsimeat: 170,
+  tunapasta: 180,
+  friedrice: 140,
+  burrito: 220,
+  lavashpizza: 150,
 };

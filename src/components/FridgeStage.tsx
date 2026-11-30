@@ -14,6 +14,7 @@ import { BrownTile } from './ProductTile';
 import { products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
+import { RS, RS_SIZE } from '../data/fridgeStates';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -280,6 +281,11 @@ const CAT: Record<string, Cat> = {
   broccoli: { n: 'броколі', s: 'овочі й фрукти', q: 400, u: 'г', step: 100, d: 6, kcal: 34 },
   greenonion: { n: 'зелена цибуля', s: 'зелень, соуси, спеції', q: 1, u: 'пучок', step: 1, d: 5, kcal: 32, g: 50 },
   water: { n: 'вода', s: 'інше', q: 1.5, u: 'л', step: 0.5, d: 180, kcal: 0, g: 1000 },
+  // Cooked dishes stay in the cookware they were made in: soup in the pot, fried in the pan, baked in the dish.
+  d_pot: { n: 'суп у каструлі', s: 'готові страви', q: 6, u: 'порц.', step: 1, d: 3, kcal: 50, g: 300 },
+  d_pan: { n: 'страва на сковорідці', s: 'готові страви', q: 4, u: 'порц.', step: 1, d: 3, kcal: 180, g: 250 },
+  d_dish: { n: 'запіканка у формі', s: 'готові страви', q: 6, u: 'порц.', step: 1, d: 3, kcal: 190, g: 200 },
+  d_bowl: { n: 'салат у мисці', s: 'готові страви', q: 4, u: 'порц.', step: 1, d: 2, kcal: 170, g: 200 },
   // On the racks.
   pasta: { n: 'макарони пене', s: SHELF, q: 500, u: 'г', step: 100, d: 365, kcal: 350 },
   rice: { n: 'рис', s: SHELF, q: 900, u: 'г', step: 100, d: 365, kcal: 344 },
@@ -350,6 +356,13 @@ const BASE_ASPECT: Record<string, number> = {};
     BASE_ASPECT[key] = NAME_ASPECT[p.name] ?? 1;
   }
 }
+// Thumbnails (picker, lists) show the full-pack picture of the real-container set.
+for (const k of Object.keys(CAT)) {
+  const r = RS[`${k}_1`];
+  if (!r) continue;
+  ICON[k] = r;
+  BASE_ASPECT[k] = RS_SIZE[`${k}_1`][0] / RS_SIZE[`${k}_1`][1];
+}
 // Products that have no spot of their own in the fridge photo: shot one by one in the same light,
 // with a version that has fewer pieces / half left (np/<key>_2, _1). NP_W is how wide the full one stands, in photo px.
 const NP: Record<string, number> = {
@@ -413,6 +426,7 @@ const SIZE: Record<string, [number, number]> = {
 };
 const rackBox = (key: string) => RACKS.L.slots[`L:${key}`] ?? RACKS.R.slots[`R:${key}`];
 const sizeOf = (key: string): [number, number] => {
+  if (RS_SIZE[`${key}_1`]) return RS_SIZE[`${key}_1`];
   if (NP_W[key]) return [NP_W[key], NP_W[key] / ((NP_ASPECT as Record<string, number>)[key] ?? 1)];
   const b = SLOTS[key] ?? rackBox(key);
   return SIZE[key] ?? (b ? [b[2], b[3]] : [150, 150]);
@@ -585,8 +599,46 @@ function npPhoto(it: Item): string | null {
   return v && NP[v] ? v : k;
 }
 
+// Every fridge product in its real container, in three amounts (rs/<key>_1 full, _2 half, _3 little).
+// Countable things pick the picture whose piece count is nearest; the rest go by how much of the pack is left.
+const RS_COUNT: Record<string, [number, number, number]> = {
+  eggs: [10, 5, 2], tomato: [5, 3, 1], cucumber: [4, 2, 0.5], lemon: [2, 1, 0.5], onion: [4, 2, 0.5], apples: [4, 2, 1],
+  bananas: [5, 3, 1], beets: [3, 2, 1], pepper: [3, 2, 1], garlic: [2, 1, 0.5], avocado: [3, 2, 0.5], yogurt: [2, 1, 0.5],
+  hotdogs: [6, 3, 1], varenyky: [12, 6, 3], icecream: [3, 2, 1],
+};
+function rsState(it: Item): string | null {
+  if (!RS[`${it.key}_1`]) return null;
+  const pc = RS_COUNT[it.key];
+  let n: number;
+  if (pc && it.q != null && it.st !== 'low') {
+    const d = pc.map((c) => Math.abs(it.q! - c));
+    n = d[0] <= d[1] ? 1 : d[1] <= d[2] ? 2 : 3;
+  } else {
+    const lv = levelOf(it);
+    n = lv > 0.6 ? 1 : lv > 0.3 ? 2 : 3;
+  }
+  return `${it.key}_${n}`;
+}
+
 function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: boolean }) {
   const key = it.key;
+  const rs = rsState(it);
+  if (rs) {
+    // Fit the full one into the box; the smaller amounts keep the same scale, standing bottom-centre.
+    const full = RS_SIZE[`${key}_1`];
+    const own = RS_SIZE[rs];
+    const k1 = Math.min(w / full[0], h / full[1]);
+    let rw = own[0] * k1;
+    let rh = own[1] * k1;
+    if (rw > w) { rh *= w / rw; rw = w; }
+    const rb: Box = [(w - rw) / 2, h - rh, rw, rh];
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Shade b={rb} />
+        <Image source={RS[rs]} style={{ position: 'absolute', left: rb[0], top: rb[1], width: rw, height: rh }} contentFit="fill" />
+      </View>
+    );
+  }
   const ph = photo ? inPhoto(it) : null;
   if (ph) return <Image source={ph} pointerEvents="none" style={{ width: w, height: h }} contentFit="fill" />;
   const np = npPhoto(it);

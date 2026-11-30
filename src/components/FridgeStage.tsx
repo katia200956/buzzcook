@@ -10,6 +10,7 @@ import { Sheet } from './Sheet';
 import { useStore } from './store';
 import { RACKS, RACK_SPRITE } from './Pantry';
 import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
+import { FRONTS } from './fridgeFronts';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -267,7 +268,7 @@ const CAT: Record<string, Cat> = {
   spices: { n: 'спеції', s: SHELF, q: 4, u: 'шт', step: 1, d: 365, kcal: 280, g: 40 },
   salt: { n: 'сіль', s: SHELF, q: 1000, u: 'г', step: 100, d: 1000, kcal: 0 },
   cookies: { n: 'печиво', s: SHELF, q: 300, u: 'г', step: 50, d: 60, kcal: 450 },
-  chocolate: { n: 'чорний шоколад', s: SHELF, q: 2, u: 'шт', step: 1, d: 180, kcal: 540, g: 90 },
+  chocolate: { n: 'чорний шоколад', s: SHELF, q: 2, u: 'шт', step: 0.25, d: 180, kcal: 540, g: 90 },
   walnuts: { n: 'волоські горіхи', s: SHELF, q: 200, u: 'г', step: 50, d: 90, kcal: 654 },
   cans: { n: 'консерви', s: SHELF, q: 3, u: 'шт', step: 1, d: 730, kcal: 200, g: 240 },
   sunoil: { n: 'нерафінована олія', s: SHELF, q: 1, u: 'л', step: 0.25, d: 180, kcal: 884, g: 920 },
@@ -399,6 +400,13 @@ function variantOf(it: Item): string | null {
   if (it.key === 'carrot') return `carrot${Math.min(5, Math.max(1, Math.ceil(q / 100 - 0.01)))}`;
   if (it.key === 'dill') return `dill${Math.min(3, Math.max(1, Math.ceil(q - 0.01)))}`;
   if (it.key === 'baguette') return `baguette${Math.min(2, Math.max(1, Math.ceil(q - 0.01)))}`;
+  const lv = levelOf(it);
+  const three = (pre: string) => `${pre}_${lv > 0.55 ? 1 : lv > 0.22 ? 2 : 3}`;
+  if (it.key === 'cheese') return three('cheese');
+  if (it.key === 'mayo') return three('mayo');
+  if (it.key === 'chocolate') return three('choc');
+  if (it.key === 'eggs') return q >= 8 ? 'eggs_10' : q >= 3 ? 'eggs_5' : 'eggs_2';
+  if (it.key === 'chicken') { const n = q / 150; return n > 2.5 ? 'chicken_1' : n > 1.5 ? 'chicken_2' : 'chicken_3'; }
   if (it.key === 'potato' || it.key === 'potato_r') {
     const n = q / 0.2;
     return n <= 3.5 ? 'potato3' : n <= 6.5 ? 'potato5' : 'potato10';
@@ -530,6 +538,8 @@ export function FridgeStage() {
             </Pressable>
           );
         })}
+        {u === 'F' &&
+          (FRONTS[fridgeModel] ?? FRONTS.classic).map((f, i) => <Image key={`f${i}`} source={f.img} pointerEvents="none" style={at(f.box)} contentFit="fill" />)}
       </View>
     );
   };

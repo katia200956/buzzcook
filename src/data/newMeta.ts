@@ -32,6 +32,11 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   lasagnasheets: { name: "листи для лазаньї", unit: "г", sec: "крупи, хліб, бобові", alias: ["лазан"] },
   greenpeas: { name: "зелений горошок заморожений", unit: "г", sec: "овочі й фрукти", alias: ["горошок"] },
   wheattortilla: { name: "пшеничні тортильї", unit: "шт", sec: "крупи, хліб, бобові", g: 60, alias: ["пшеничн", "тортильї пшен"] },
+  crabsticks: { name: "крабові палички", unit: "г", sec: "м’ясо й риба", alias: ["крабов"] },
+  corn: { name: "кукурудза консервована", unit: "г", sec: "овочі й фрукти", alias: ["кукурудз"] },
+  cannedpeas: { name: "горошок консервований", unit: "г", sec: "овочі й фрукти", alias: ["горошок консерв", "консервований горошок"] },
+  boiledsausage: { name: "ковбаса варена", unit: "г", sec: "м’ясо й риба", alias: ["ковбаса варена", "лікарськ"] },
+  croutons: { name: "сухарики", unit: "г", sec: "крупи, хліб, бобові", alias: ["сухарик"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -64,6 +69,11 @@ export const NEW_F: Record<string, [string, number?]> = {
   lasagnasheets: ["лазанья (листи)"],
   greenpeas: ["горошок зелений"],
   wheattortilla: ["тортилья"],
+  crabsticks: ["крабові палички"],
+  corn: ["кукурудза консервована"],
+  cannedpeas: ["горошок консервований"],
+  boiledsausage: ["ковбаса варена"],
+  croutons: ["сухарики"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -96,6 +106,11 @@ export const NEW_PRICE: Record<string, number> = {
   lasagnasheets: 220,
   greenpeas: 120,
   wheattortilla: 12,
+  crabsticks: 220,
+  corn: 110,
+  cannedpeas: 100,
+  boiledsausage: 280,
+  croutons: 250,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -174,6 +189,17 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   friedrice: [["rice", 200], ["egg", 3], ["carrot", 1], ["greenpeas", 100], ["greenonion", 0], ["garlic", 2], ["soy", 45], ["oil", 40]],
   burrito: [["wheattortilla", 4], ["chickenbreast", 400], ["beans", 400], ["rice", 100], ["tomato", 1], ["onion", 1], ["hardcheese", 100], ["sourcream", 100], ["paprika", 0], ["oil", 25], ["salt", 0], ["pepper", 0]],
   lavashpizza: [["lavash", 1], ["egg", 1], ["sourcream", 40], ["tomatopaste", 40], ["ham", 150], ["tomato", 1], ["hardcheese", 150], ["oregano", 0], ["oil", 5]],
+  cucumbertomato: [["tomato", 3], ["cucumber", 2], ["redonion", 0.5], ["sourcream", 100], ["dill", 0], ["salt", 0], ["pepper", 0]],
+  vitaminsalad: [["cabbage", 400], ["carrot", 1], ["cucumber", 1], ["oil", 25], ["vinegar", 15], ["sugar", 5], ["dill", 0], ["greenonion", 0], ["salt", 0]],
+  beetgarlic: [["beet", 2], ["walnut", 50], ["garlic", 2], ["sourcream", 80], ["salt", 0]],
+  koreancarrot: [["carrot", 5], ["garlic", 3], ["oil", 60], ["vinegar", 30], ["sugar", 10], ["spices", 0], ["paprika", 0], ["salt", 0]],
+  vinegret: [["beet", 2], ["potato", 3], ["carrot", 2], ["pickles", 150], ["sauerkraut", 150], ["onion", 1], ["oil", 40], ["salt", 0], ["dill", 0]],
+  olivier: [["potato", 4], ["carrot", 2], ["egg", 4], ["boiledsausage", 300], ["pickles", 150], ["cannedpeas", 200], ["mayo", 150], ["greenonion", 0], ["dill", 0], ["salt", 0], ["pepper", 0]],
+  shuba: [["herring", 300], ["potato", 3], ["carrot", 2], ["beet", 2], ["egg", 3], ["onion", 1], ["mayo", 200], ["dill", 0]],
+  mimoza: [["tuna", 300], ["potato", 3], ["carrot", 2], ["egg", 4], ["onion", 1], ["hardcheese", 80], ["mayo", 150], ["dill", 0]],
+  crabsalad: [["crabsticks", 240], ["corn", 340], ["egg", 4], ["rice", 80], ["cucumber", 1], ["mayo", 150], ["dill", 0], ["salt", 0]],
+  caesar: [["chickenbreast", 300], ["lettuce", 200], ["cherry", 150], ["parmesan", 40], ["bread", 100], ["caesar", 60], ["garlic", 1], ["oil", 40], ["salt", 0], ["pepper", 0]],
+  beansalad: [["beans", 400], ["corn", 170], ["croutons", 80], ["garlic", 1], ["mayo", 100], ["dill", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -251,6 +277,17 @@ export const NEW_TOOLS: Record<string, string[]> = {
   friedrice: ["Кухарський ніж і дошка", "Сковорідка або вок", "Лопатка", "Тарілка, виделка і ніж"],
   burrito: ["Кухарський ніж і дошка", "Каструлька", "Сковорідка", "Тертка", "Лопатка", "Тарілка, виделка і ніж"],
   lavashpizza: ["Кухарський ніж і дошка", "Тертка", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
+  cucumbertomato: ["Кухарський ніж і дошка", "Залізна миска", "Тарілка і виделка"],
+  vitaminsalad: ["Кухарський ніж і дошка", "Тертка", "Залізна миска", "Тарілка і виделка"],
+  beetgarlic: ["Каструля", "Тертка", "Кухарський ніж і дошка", "Залізна миска", "Тарілка і виделка"],
+  koreancarrot: ["Тертка для корейської моркви", "Залізна миска", "Сковорідка", "Тарілка і виделка"],
+  vinegret: ["Каструля", "Кухарський ніж і дошка", "Залізна миска", "Тарілка і виделка"],
+  olivier: ["Каструля", "Кухарський ніж і дошка", "Залізна миска", "Тарілка і виделка"],
+  shuba: ["Каструля", "Тертка", "Кухарський ніж і дошка", "Кільце для салату або плоска тарілка", "Тарілка і виделка"],
+  mimoza: ["Каструля", "Тертка", "Виделка", "Кільце для салату або форма", "Тарілка і виделка"],
+  crabsalad: ["Каструля", "Кухарський ніж і дошка", "Залізна миска", "Тарілка і виделка"],
+  caesar: ["Кухарський ніж і дошка", "Сковорідка", "Залізна миска", "Тертка", "Тарілка і виделка"],
+  beansalad: ["Друшляк", "Залізна миска", "Кухарський ніж і дошка", "Тарілка і виделка"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -328,4 +365,15 @@ export const NEW_MENU: Record<string, number> = {
   friedrice: 140,
   burrito: 220,
   lavashpizza: 150,
+  cucumbertomato: 90,
+  vitaminsalad: 60,
+  beetgarlic: 70,
+  koreancarrot: 60,
+  vinegret: 80,
+  olivier: 110,
+  shuba: 120,
+  mimoza: 120,
+  crabsalad: 110,
+  caesar: 220,
+  beansalad: 90,
 };

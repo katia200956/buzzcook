@@ -37,6 +37,7 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   cannedpeas: { name: "горошок консервований", unit: "г", sec: "овочі й фрукти", alias: ["горошок консерв", "консервований горошок"] },
   boiledsausage: { name: "ковбаса варена", unit: "г", sec: "м’ясо й риба", alias: ["ковбаса варена", "лікарськ"] },
   croutons: { name: "сухарики", unit: "г", sec: "крупи, хліб, бобові", alias: ["сухарик"] },
+  apple: { name: "яблуко", unit: "шт", sec: "овочі й фрукти", g: 180, alias: ["яблук"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -74,6 +75,7 @@ export const NEW_F: Record<string, [string, number?]> = {
   cannedpeas: ["горошок консервований"],
   boiledsausage: ["ковбаса варена"],
   croutons: ["сухарики"],
+  apple: ["яблуко"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -111,6 +113,7 @@ export const NEW_PRICE: Record<string, number> = {
   cannedpeas: 100,
   boiledsausage: 280,
   croutons: 250,
+  apple: 8,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -200,6 +203,20 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   crabsalad: [["crabsticks", 240], ["corn", 340], ["egg", 4], ["rice", 80], ["cucumber", 1], ["mayo", 150], ["dill", 0], ["salt", 0]],
   caesar: [["chickenbreast", 300], ["lettuce", 200], ["cherry", 150], ["parmesan", 40], ["bread", 100], ["caesar", 60], ["garlic", 1], ["oil", 40], ["salt", 0], ["pepper", 0]],
   beansalad: [["beans", 400], ["corn", 170], ["croutons", 80], ["garlic", 1], ["mayo", 100], ["dill", 0]],
+  mushroomsour: [["mushrooms", 500], ["onion", 1], ["sourcream", 200], ["butter", 20], ["oil", 15], ["garlic", 1], ["dill", 0], ["salt", 0], ["pepper", 0]],
+  eggplanttomato: [["eggplant", 2], ["tomato", 2], ["garlic", 2], ["sourcream", 80], ["flour", 30], ["oil", 60], ["dill", 0], ["salt", 0]],
+  zucchinicaviar: [["zucchini", 4], ["carrot", 2], ["onion", 2], ["tomatopaste", 40], ["garlic", 2], ["oil", 50], ["sugar", 5], ["vinegar", 5], ["salt", 0], ["pepper", 0]],
+  lecho: [["bellpepper", 6], ["tomato", 5], ["onion", 2], ["carrot", 1], ["oil", 40], ["garlic", 2], ["sugar", 5], ["paprika", 0], ["salt", 0], ["pepper", 0]],
+  beansegg: [["beans", 400], ["tomatocan", 400], ["onion", 1], ["garlic", 2], ["egg", 3], ["paprika", 0], ["oil", 15], ["parsley", 0], ["salt", 0], ["pepper", 0], ["bread", 90]],
+  lentilstew: [["lentils", 250], ["carrot", 2], ["onion", 1], ["garlic", 2], ["tomatopaste", 20], ["oil", 25], ["spices", 0], ["turmeric", 0], ["salt", 0], ["pepper", 0], ["parsley", 0]],
+  sharlotka: [["egg", 4], ["sugar", 200], ["flour", 200], ["apple", 4], ["cinnamon", 0], ["butter", 10]],
+  keks: [["butter", 150], ["sugar", 150], ["egg", 3], ["flour", 220], ["milk", 50], ["bakingpowder", 0], ["raisins", 100], ["vanilla", 0]],
+  oatcookies: [["oats", 200], ["butter", 100], ["sugar", 100], ["egg", 1], ["flour", 100], ["bakingpowder", 0], ["raisins", 50], ["cinnamon", 0]],
+  brownie: [["chocolate", 200], ["butter", 150], ["sugar", 200], ["egg", 3], ["flour", 80], ["cocoa", 20], ["salt", 0]],
+  cabbagepie: [["cabbage", 500], ["onion", 1], ["carrot", 1], ["butter", 30], ["kefir", 250], ["egg", 2], ["sourcream", 100], ["flour", 200], ["soda", 0], ["salt", 0], ["pepper", 0]],
+  pyrizhky: [["flour", 500], ["milk", 250], ["yeast", 0], ["sugar", 15], ["egg", 1], ["oil", 150], ["potato", 6], ["onion", 2], ["salt", 0], ["pepper", 0]],
+  homebread: [["flour", 500], ["yeast", 0], ["sugar", 5], ["salt", 0], ["oil", 25]],
+  medovyk: [["honey", 100], ["sugar", 350], ["butter", 100], ["egg", 3], ["soda", 0], ["flour", 500], ["sourcream", 700]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -288,6 +305,20 @@ export const NEW_TOOLS: Record<string, string[]> = {
   crabsalad: ["Каструля", "Кухарський ніж і дошка", "Залізна миска", "Тарілка і виделка"],
   caesar: ["Кухарський ніж і дошка", "Сковорідка", "Залізна миска", "Тертка", "Тарілка і виделка"],
   beansalad: ["Друшляк", "Залізна миска", "Кухарський ніж і дошка", "Тарілка і виделка"],
+  mushroomsour: ["Кухарський ніж і дошка", "Сковорідка", "Лопатка", "Тарілка, виделка і ніж"],
+  eggplanttomato: ["Кухарський ніж і дошка", "Сковорідка", "Лопатка", "Миска для соусу", "Тарілка, виделка і ніж"],
+  zucchinicaviar: ["Кухарський ніж і дошка", "Глибока сковорідка", "Блендер", "Тарілка, виделка і ніж"],
+  lecho: ["Кухарський ніж і дошка", "Глибока сковорідка", "Лопатка", "Тарілка, виделка і ніж"],
+  beansegg: ["Кухарський ніж і дошка", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
+  lentilstew: ["Кухарський ніж і дошка", "Каструля з товстим дном", "Лопатка", "Тарілка, виделка і ніж"],
+  sharlotka: ["Залізна миска", "Міксер", "Кухарський ніж і дошка", "Кругла форма 24 см", "Тарілка і виделка"],
+  keks: ["Залізна миска", "Міксер", "Форма для кексу", "Пергамент", "Тарілка і ніж"],
+  oatcookies: ["Залізна миска", "Деко і пергамент", "Ложка", "Тарілка, виделка і ніж"],
+  brownie: ["Каструлька", "Залізна миска", "Вінчик", "Квадратна форма 20 см", "Пергамент", "Тарілка, виделка і ніж"],
+  cabbagepie: ["Кухарський ніж і дошка", "Сковорідка", "Залізна миска", "Вінчик", "Форма для запікання", "Тарілка, виделка і ніж"],
+  pyrizhky: ["Залізна миска", "Каструля", "Товкачка", "Сковорідка", "Лопатка", "Тарілка, виделка і ніж"],
+  homebread: ["Залізна миска", "Форма для хліба", "Рушник", "Дошка і ніж"],
+  medovyk: ["Каструля для парової бані", "Залізна миска", "Качалка", "Тарілка 22 см як шаблон", "Деко і пергамент", "Міксер", "Тарілка і ложечка"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -376,4 +407,18 @@ export const NEW_MENU: Record<string, number> = {
   crabsalad: 110,
   caesar: 220,
   beansalad: 90,
+  mushroomsour: 150,
+  eggplanttomato: 130,
+  zucchinicaviar: 70,
+  lecho: 80,
+  beansegg: 100,
+  lentilstew: 90,
+  sharlotka: 60,
+  keks: 50,
+  oatcookies: 40,
+  brownie: 90,
+  cabbagepie: 60,
+  pyrizhky: 40,
+  homebread: 25,
+  medovyk: 80,
 };

@@ -88,26 +88,30 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
         </View>
       </View>
 
-      <ScrollView
-        ref={pager}
-        horizontal
-        // On the web snapToInterval does nothing, so the steps scrolled as one ribbon. CSS snapping with
-        // snap-stop "always" lands every swipe on exactly the next (or previous) step, like on the phone.
-        style={[{ flex: 1 }, WEB && ({ scrollSnapType: 'x mandatory', scrollPaddingLeft: 16 * k } as any)]}
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={PW}
-        decelerationRate="fast"
-        disableIntervalMomentum
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={{ paddingHorizontal: 16 * k }}
-      >
-        {steps.map((s, i) => (
-          <View key={i} style={[{ width: PW, paddingRight: GAP }, WEB && ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as any)]}>
-            <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH} />
-          </View>
-        ))}
-      </ScrollView>
+      {/* The pager sits inside the screen margins and clips there, so at rest the next step is fully
+          hidden (it used to peek as a cut-off sliver of text at the right edge); while swiping the
+          steps still follow each other with the small gap. */}
+      <View style={{ flex: 1, marginHorizontal: 16 * k, overflow: 'hidden' }}>
+        <ScrollView
+          ref={pager}
+          horizontal
+          // On the web snapToInterval does nothing, so the steps scrolled as one ribbon. CSS snapping with
+          // snap-stop "always" lands every swipe on exactly the next (or previous) step, like on the phone.
+          style={[{ flex: 1 }, WEB && ({ scrollSnapType: 'x mandatory' } as any)]}
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={PW}
+          decelerationRate="fast"
+          disableIntervalMomentum
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+        >
+          {steps.map((s, i) => (
+            <View key={i} style={[{ width: PW, paddingRight: GAP }, WEB && ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as any)]}>
+              <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH} />
+            </View>
+          ))}
+        </ScrollView>
+      </View>
 
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k }}>
         <Pressable onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'До рецепта' : 'Далі'}

@@ -73,7 +73,9 @@ function FridgeList() {
 
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 * k }}>
+      {/* Unbounded is a wide font: on most phones the title and the button don't fit on one line,
+          so the button moves under the title instead of running off the screen. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10 * k, rowGap: 10 * k }}>
         <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
         <Pressable
           onPress={() => setModels(true)}

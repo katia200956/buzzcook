@@ -10,7 +10,7 @@ import { Sheet } from './Sheet';
 import { useStore } from './store';
 import { RACKS, RACK_SPRITE } from './Pantry';
 import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
-import { FRONTS } from './fridgeFronts';
+import { BACKS, BACK_SHADE } from './fridgeFronts';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -74,6 +74,48 @@ const SPRITE: Record<string, number> = {
   ...RACK_SPRITE,
 };
 
+
+// Products as they stand in the fridge photo (cut from it, with the photo's own light and shadows),
+// and the same spot photographed with fewer pieces: onions 1-3, potatoes 1-5, carrots 1-4, tomatoes 1-3,
+// eggs, milk level. Each picture is exactly its slot, so it drops straight in.
+const IN: Record<string, number> = {
+  ...SPRITE,
+  berries: require('../../assets/fridge/in/berries.webp'),
+  butter: require('../../assets/fridge/in/butter.webp'),
+  carrot: require('../../assets/fridge/in/carrot.webp'),
+  cheese: require('../../assets/fridge/in/cheese.webp'),
+  chicken: require('../../assets/fridge/in/chicken.webp'),
+  cucumber: require('../../assets/fridge/in/cucumber.webp'),
+  dill: require('../../assets/fridge/in/dill.webp'),
+  eggs: require('../../assets/fridge/in/eggs.webp'),
+  fish: require('../../assets/fridge/in/fish.webp'),
+  icecream: require('../../assets/fridge/in/icecream.webp'),
+  lemon: require('../../assets/fridge/in/lemon.webp'),
+  mustard: require('../../assets/fridge/in/mustard.webp'),
+  oil: require('../../assets/fridge/in/oil.webp'),
+  onion: require('../../assets/fridge/in/onion.webp'),
+  peas: require('../../assets/fridge/in/peas.webp'),
+  potato: require('../../assets/fridge/in/potato.webp'),
+  tomato: require('../../assets/fridge/in/tomato.webp'),
+  varenyky: require('../../assets/fridge/in/varenyky.webp'),
+};
+const FV: Record<string, number> = {
+  carrot_1: require('../../assets/fridge/fv/carrot_1.webp'),
+  carrot_2: require('../../assets/fridge/fv/carrot_2.webp'),
+  carrot_3: require('../../assets/fridge/fv/carrot_3.webp'),
+  eggs_2: require('../../assets/fridge/fv/eggs_2.webp'),
+  eggs_4: require('../../assets/fridge/fv/eggs_4.webp'),
+  milk_2: require('../../assets/fridge/fv/milk_2.webp'),
+  milk_3: require('../../assets/fridge/fv/milk_3.webp'),
+  onion_1: require('../../assets/fridge/fv/onion_1.webp'),
+  onion_2: require('../../assets/fridge/fv/onion_2.webp'),
+  potato_1: require('../../assets/fridge/fv/potato_1.webp'),
+  potato_2: require('../../assets/fridge/fv/potato_2.webp'),
+  potato_3: require('../../assets/fridge/fv/potato_3.webp'),
+  potato_4: require('../../assets/fridge/fv/potato_4.webp'),
+  tomato_1: require('../../assets/fridge/fv/tomato_1.webp'),
+  tomato_2: require('../../assets/fridge/fv/tomato_2.webp'),
+};
 
 // Clean cut-outs for everywhere outside the fridge picture (the spoil-soon strip, the product card,
 // the picker): no fridge-shelf background around them and no wooden board under the rack products.
@@ -293,7 +335,7 @@ const ST: Record<St, string> = { ok: 'є', low: 'мало', none: 'немає' }
 
 // [slot, status, amount, days left]; the slot names the product that stands there.
 const START: [string, St, number | null, number][] = [
-  ['eggs', 'ok', 10, 18], ['milk', 'low', 0.25, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 250, 12], ['chicken', 'ok', 600, 1],
+  ['eggs', 'ok', 10, 18], ['milk', 'ok', 0.75, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 250, 12], ['chicken', 'ok', 600, 1],
   ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 3, 2], ['cucumber', 'ok', 2, 5], ['dill', 'low', 1, 3],
   ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 500, 21], ['onion', 'ok', 4, 30], ['potato', 'ok', 1.5, 30], ['oil', 'low', 0.25, 180],
   ['mustard', 'ok', null, 60], ['kefir', 'ok', 900, 5], ['peas', 'ok', 400, 240], ['varenyky', 'low', 6, 60], ['berries', 'ok', 300, 240],
@@ -415,8 +457,25 @@ function variantOf(it: Item): string | null {
 }
 const hasEmptyView = (key: string) => JARV.has(key);
 
-function Product({ it, w, h }: { it: Item; w: number; h: number }) {
+// Which picture of the fridge photo to show for this amount: the full one (IN) or a fewer-pieces one (FV).
+function inPhoto(it: Item): number | null {
+  if (it.slot !== it.key || !IN[it.key]) return null;
+  const q = it.q ?? 1;
+  const cnt = (max: number, per = 1) => Math.min(max, Math.max(1, Math.ceil(q / per - 0.01)));
+  let v: string | null = null;
+  if (it.key === 'onion') v = `onion_${cnt(3)}`;
+  else if (it.key === 'potato') v = `potato_${cnt(5, 0.25)}`;
+  else if (it.key === 'carrot') v = `carrot_${cnt(4, 125)}`;
+  else if (it.key === 'tomato') v = `tomato_${cnt(3)}`;
+  else if (it.key === 'eggs') v = q >= 6 ? null : q >= 3 ? 'eggs_4' : 'eggs_2';
+  else if (it.key === 'milk') { const lv = levelOf(it); v = lv > 0.6 ? null : lv > 0.25 ? 'milk_2' : 'milk_3'; }
+  return (v && FV[v]) || IN[it.key];
+}
+
+function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: boolean }) {
   const key = it.key;
+  const ph = photo ? inPhoto(it) : null;
+  if (ph) return <Image source={ph} pointerEvents="none" style={{ width: w, height: h }} contentFit="fill" />;
   const v = variantOf(it);
   if (v && VAR[v]) {
     const [vw, vh] = fit(VAR_ASPECT[v] ?? 1, w, h);
@@ -534,12 +593,11 @@ export function FridgeStage() {
           const b = boxOf(slots, it);
           return (
             <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
-              <Product it={it} w={b[2] * sc} h={b[3] * sc} />
+              <Product it={it} w={b[2] * sc} h={b[3] * sc} photo={u === 'F'} />
             </Pressable>
           );
         })}
-        {u === 'F' &&
-          (FRONTS[fridgeModel] ?? FRONTS.classic).map((f, i) => <Image key={`f${i}`} source={f.img} pointerEvents="none" style={at(f.box)} contentFit="fill" />)}
+        {u === 'F' && (BACKS[fridgeModel] ?? []).map((b, i) => <Image key={`bk${i}`} source={BACK_SHADE} pointerEvents="none" style={at(b)} contentFit="fill" />)}
       </View>
     );
   };

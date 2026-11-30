@@ -2,13 +2,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
 import { RACKS, RACK_SPRITE } from './Pantry';
+import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
+import { BACKS, BACK_SHADE } from './fridgeFronts';
+import { BrownTile } from './ProductTile';
+import { products, type Place } from '../data/foods';
+import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
+import NP_ASPECT from '../data/npAspect.json';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -72,9 +77,13 @@ const SPRITE: Record<string, number> = {
   ...RACK_SPRITE,
 };
 
-// Inside the fridge picture: the same sprites with the leftover shelf background cut away around them.
+
+// Products as they stand in the fridge photo (cut from it, with the photo's own light and shadows),
+// and the same spot photographed with fewer pieces: onions 1-3, potatoes 1-5, carrots 1-4, tomatoes 1-3,
+// eggs, milk level. Each picture is exactly its slot, so it drops straight in.
 const IN: Record<string, number> = {
   ...SPRITE,
+  milk: require('../../assets/fridge/in/milk.webp'),
   berries: require('../../assets/fridge/in/berries.webp'),
   butter: require('../../assets/fridge/in/butter.webp'),
   carrot: require('../../assets/fridge/in/carrot.webp'),
@@ -94,63 +103,95 @@ const IN: Record<string, number> = {
   tomato: require('../../assets/fridge/in/tomato.webp'),
   varenyky: require('../../assets/fridge/in/varenyky.webp'),
 };
+const FV: Record<string, number> = {
+  carrot_1: require('../../assets/fridge/fv/carrot_1.webp'),
+  carrot_2: require('../../assets/fridge/fv/carrot_2.webp'),
+  carrot_3: require('../../assets/fridge/fv/carrot_3.webp'),
+  eggs_2: require('../../assets/fridge/fv/eggs_2.webp'),
+  eggs_4: require('../../assets/fridge/fv/eggs_4.webp'),
+  milk_1: require('../../assets/fridge/fv/milk_1.webp'),
+  butter_2: require('../../assets/fridge/fv/butter_2.webp'),
+  butter_3: require('../../assets/fridge/fv/butter_3.webp'),
+  cheese_2: require('../../assets/fridge/fv/cheese_2.webp'),
+  cheese_3: require('../../assets/fridge/fv/cheese_3.webp'),
+  chicken_2: require('../../assets/fridge/fv/chicken_2.webp'),
+  chicken_1: require('../../assets/fridge/fv/chicken_1.webp'),
+  cucumber_1: require('../../assets/fridge/fv/cucumber_1.webp'),
+  dill_2: require('../../assets/fridge/fv/dill_2.webp'),
+  lemon_2: require('../../assets/fridge/fv/lemon_2.webp'),
+  oil_2: require('../../assets/fridge/fv/oil_2.webp'),
+  oil_3: require('../../assets/fridge/fv/oil_3.webp'),
+  mustard_2: require('../../assets/fridge/fv/mustard_2.webp'),
+  milk_2: require('../../assets/fridge/fv/milk_2.webp'),
+  milk_3: require('../../assets/fridge/fv/milk_3.webp'),
+  onion_1: require('../../assets/fridge/fv/onion_1.webp'),
+  onion_2: require('../../assets/fridge/fv/onion_2.webp'),
+  potato_1: require('../../assets/fridge/fv/potato_1.webp'),
+  potato_2: require('../../assets/fridge/fv/potato_2.webp'),
+  potato_3: require('../../assets/fridge/fv/potato_3.webp'),
+  potato_4: require('../../assets/fridge/fv/potato_4.webp'),
+  tomato_1: require('../../assets/fridge/fv/tomato_1.webp'),
+  tomato_2: require('../../assets/fridge/fv/tomato_2.webp'),
+};
 
 // Clean cut-outs for everywhere outside the fridge picture (the spoil-soon strip, the product card,
 // the picker): no fridge-shelf background around them and no wooden board under the rack products.
 const ICON: Record<string, number> = {
   ...SPRITE,
+  apples: require('../../assets/fridge/ic/apples.webp'),
   apples_r: require('../../assets/fridge/ic/apples_r.webp'),
+  avocado: require('../../assets/fridge/ic/avocado.webp'),
   baguette: require('../../assets/fridge/ic/baguette.webp'),
+  bananas: require('../../assets/fridge/ic/bananas.webp'),
+  beets: require('../../assets/fridge/ic/beets.webp'),
   berries: require('../../assets/fridge/ic/berries.webp'),
-  buckwheat: require('../../assets/fridge/ic/buckwheat.webp'),
+  broccoli: require('../../assets/fridge/ic/broccoli.webp'),
   butter: require('../../assets/fridge/ic/butter.webp'),
-  cans: require('../../assets/fridge/ic/cans.webp'),
+  cabbage: require('../../assets/fridge/ic/cabbage.webp'),
   carrot: require('../../assets/fridge/ic/carrot.webp'),
   cheese: require('../../assets/fridge/ic/cheese.webp'),
   chicken: require('../../assets/fridge/ic/chicken.webp'),
-  chocolate: require('../../assets/fridge/ic/chocolate.webp'),
-  coffee: require('../../assets/fridge/ic/coffee.webp'),
-  cookies: require('../../assets/fridge/ic/cookies.webp'),
   cucumber: require('../../assets/fridge/ic/cucumber.webp'),
   dill: require('../../assets/fridge/ic/dill.webp'),
   eggs: require('../../assets/fridge/ic/eggs.webp'),
   fish: require('../../assets/fridge/ic/fish.webp'),
-  flour: require('../../assets/fridge/ic/flour.webp'),
+  garlic: require('../../assets/fridge/ic/garlic.webp'),
   garlic_r: require('../../assets/fridge/ic/garlic_r.webp'),
-  honey: require('../../assets/fridge/ic/honey.webp'),
+  greenonion: require('../../assets/fridge/ic/greenonion.webp'),
+  ham: require('../../assets/fridge/ic/ham.webp'),
+  hotdogs: require('../../assets/fridge/ic/hotdogs.webp'),
   icecream: require('../../assets/fridge/ic/icecream.webp'),
+  icetray: require('../../assets/fridge/ic/icetray.webp'),
+  juice: require('../../assets/fridge/ic/juice.webp'),
   kefir: require('../../assets/fridge/ic/kefir.webp'),
+  ketchup: require('../../assets/fridge/ic/ketchup.webp'),
   lemon: require('../../assets/fridge/ic/lemon.webp'),
-  lentils: require('../../assets/fridge/ic/lentils.webp'),
+  mayo: require('../../assets/fridge/ic/mayo.webp'),
   milk: require('../../assets/fridge/ic/milk.webp'),
+  mince: require('../../assets/fridge/ic/mince.webp'),
+  mushrooms: require('../../assets/fridge/ic/mushrooms.webp'),
   mustard: require('../../assets/fridge/ic/mustard.webp'),
-  oats: require('../../assets/fridge/ic/oats.webp'),
   oil: require('../../assets/fridge/ic/oil.webp'),
   onion: require('../../assets/fridge/ic/onion.webp'),
   onion_r: require('../../assets/fridge/ic/onion_r.webp'),
-  pasta: require('../../assets/fridge/ic/pasta.webp'),
   peas: require('../../assets/fridge/ic/peas.webp'),
+  pelmeni: require('../../assets/fridge/ic/pelmeni.webp'),
+  pepper: require('../../assets/fridge/ic/pepper.webp'),
   potato: require('../../assets/fridge/ic/potato.webp'),
   potato_r: require('../../assets/fridge/ic/potato_r.webp'),
-  rice: require('../../assets/fridge/ic/rice.webp'),
-  ryebread: require('../../assets/fridge/ic/ryebread.webp'),
-  salt: require('../../assets/fridge/ic/salt.webp'),
+  sausage: require('../../assets/fridge/ic/sausage.webp'),
   sourcream: require('../../assets/fridge/ic/sourcream.webp'),
-  spaghetti: require('../../assets/fridge/ic/spaghetti.webp'),
-  spices: require('../../assets/fridge/ic/spices.webp'),
-  sugar: require('../../assets/fridge/ic/sugar.webp'),
   sunoil: require('../../assets/fridge/ic/sunoil.webp'),
-  tea: require('../../assets/fridge/ic/tea.webp'),
   tomato: require('../../assets/fridge/ic/tomato.webp'),
   tvorog: require('../../assets/fridge/ic/tvorog.webp'),
   varenyky: require('../../assets/fridge/ic/varenyky.webp'),
-  walnuts: require('../../assets/fridge/ic/walnuts.webp'),
+  water: require('../../assets/fridge/ic/water.webp'),
   yogurt: require('../../assets/fridge/ic/yogurt.webp'),
 };
 
 type Box = [number, number, number, number];
 const SLOTS: Record<string, Box> = {
-  eggs: [141, 211, 176, 98], milk: [345, 159, 56, 147], butter: [411, 248, 133, 56], cheese: [129, 356, 90, 81], chicken: [219, 371, 158, 68],
+  eggs: [141, 211, 176, 98], milk: [331, 157, 72, 151], butter: [411, 248, 133, 56], cheese: [129, 356, 90, 81], chicken: [219, 371, 158, 68],
   sourcream: [383, 351, 76, 86], yogurt: [467, 376, 50, 61], tomato: [129, 463, 128, 88], cucumber: [253, 493, 128, 58], dill: [369, 453, 150, 98],
   lemon: [483, 493, 64, 58], carrot: [136, 581, 145, 90], onion: [279, 581, 134, 88], potato: [401, 569, 138, 100], oil: [585, 297, 62, 192],
   mustard: [637, 414, 60, 77], kefir: [706, 337, 55, 160], peas: [133, 753, 132, 116], varenyky: [271, 753, 140, 116], berries: [416, 768, 123, 101],
@@ -286,11 +327,83 @@ const CAT: Record<string, Cat> = {
   spices: { n: 'спеції', s: SHELF, q: 4, u: 'шт', step: 1, d: 365, kcal: 280, g: 40 },
   salt: { n: 'сіль', s: SHELF, q: 1000, u: 'г', step: 100, d: 1000, kcal: 0 },
   cookies: { n: 'печиво', s: SHELF, q: 300, u: 'г', step: 50, d: 60, kcal: 450 },
-  chocolate: { n: 'чорний шоколад', s: SHELF, q: 2, u: 'шт', step: 1, d: 180, kcal: 540, g: 90 },
+  chocolate: { n: 'чорний шоколад', s: SHELF, q: 2, u: 'шт', step: 0.25, d: 180, kcal: 540, g: 90 },
   walnuts: { n: 'волоські горіхи', s: SHELF, q: 200, u: 'г', step: 50, d: 90, kcal: 654 },
   cans: { n: 'консерви', s: SHELF, q: 3, u: 'шт', step: 1, d: 730, kcal: 200, g: 240 },
   sunoil: { n: 'нерафінована олія', s: SHELF, q: 1, u: 'л', step: 0.25, d: 180, kcal: 884, g: 920 },
   apples_r: { n: 'яблука в кошику', s: SHELF, q: 6, u: 'шт', step: 1, d: 21, kcal: 52, g: 180 },
+};
+// The whole product base (foodbase.ts) can go into the fridge too: every product that has a picture gets
+// a catalog line keyed "p:<id>", with its usual portion, shelf life and calories, unless the fridge
+// already has it under its own name.
+const BASE_ASPECT: Record<string, number> = {};
+{
+  const have = new Set(Object.values(CAT).map((c) => c.n));
+  const SEC: Record<Place, string> = { fridge: '', freezer: 'морозилка', shelf: SHELF };
+  for (const p of products) {
+    const src = NAME_TILE[p.name];
+    if (!src || have.has(p.name)) continue;
+    have.add(p.name);
+    const key = `p:${p.id}`;
+    CAT[key] = { n: p.name, s: SEC[p.place] || p.cat, q: p.portion, u: 'г', step: p.portion >= 100 ? 50 : 10, d: p.days, kcal: p.kcal };
+    ICON[key] = src;
+    BASE_ASPECT[key] = NAME_ASPECT[p.name] ?? 1;
+  }
+}
+// Products that have no spot of their own in the fridge photo: shot one by one in the same light,
+// with a version that has fewer pieces / half left (np/<key>_2, _1). NP_W is how wide the full one stands, in photo px.
+const NP: Record<string, number> = {
+  apples: require('../../assets/fridge/np/apples.webp'),
+  apples_1: require('../../assets/fridge/np/apples_1.webp'),
+  apples_2: require('../../assets/fridge/np/apples_2.webp'),
+  avocado: require('../../assets/fridge/np/avocado.webp'),
+  avocado_1: require('../../assets/fridge/np/avocado_1.webp'),
+  avocado_2: require('../../assets/fridge/np/avocado_2.webp'),
+  bananas: require('../../assets/fridge/np/bananas.webp'),
+  bananas_1: require('../../assets/fridge/np/bananas_1.webp'),
+  bananas_2: require('../../assets/fridge/np/bananas_2.webp'),
+  beets: require('../../assets/fridge/np/beets.webp'),
+  beets_1: require('../../assets/fridge/np/beets_1.webp'),
+  beets_2: require('../../assets/fridge/np/beets_2.webp'),
+  broccoli: require('../../assets/fridge/np/broccoli.webp'),
+  broccoli_2: require('../../assets/fridge/np/broccoli_2.webp'),
+  cabbage: require('../../assets/fridge/np/cabbage.webp'),
+  cabbage_2: require('../../assets/fridge/np/cabbage_2.webp'),
+  garlic: require('../../assets/fridge/np/garlic.webp'),
+  garlic_1: require('../../assets/fridge/np/garlic_1.webp'),
+  greenonion: require('../../assets/fridge/np/greenonion.webp'),
+  greenonion_2: require('../../assets/fridge/np/greenonion_2.webp'),
+  ham: require('../../assets/fridge/np/ham.webp'),
+  ham_2: require('../../assets/fridge/np/ham_2.webp'),
+  hotdogs: require('../../assets/fridge/np/hotdogs.webp'),
+  hotdogs_2: require('../../assets/fridge/np/hotdogs_2.webp'),
+  juice: require('../../assets/fridge/np/juice.webp'),
+  kefir: require('../../assets/fridge/np/kefir.webp'),
+  ketchup: require('../../assets/fridge/np/ketchup.webp'),
+  mayo: require('../../assets/fridge/np/mayo.webp'),
+  mayo_2: require('../../assets/fridge/np/mayo_2.webp'),
+  mince: require('../../assets/fridge/np/mince.webp'),
+  mince_2: require('../../assets/fridge/np/mince_2.webp'),
+  mushrooms: require('../../assets/fridge/np/mushrooms.webp'),
+  mushrooms_2: require('../../assets/fridge/np/mushrooms_2.webp'),
+  pelmeni: require('../../assets/fridge/np/pelmeni.webp'),
+  pelmeni_2: require('../../assets/fridge/np/pelmeni_2.webp'),
+  pepper: require('../../assets/fridge/np/pepper.webp'),
+  pepper_1: require('../../assets/fridge/np/pepper_1.webp'),
+  pepper_2: require('../../assets/fridge/np/pepper_2.webp'),
+  sausage: require('../../assets/fridge/np/sausage.webp'),
+  sausage_2: require('../../assets/fridge/np/sausage_2.webp'),
+  sourcream: require('../../assets/fridge/np/sourcream.webp'),
+  tvorog: require('../../assets/fridge/np/tvorog.webp'),
+  water: require('../../assets/fridge/np/water.webp'),
+  water_2: require('../../assets/fridge/np/water_2.webp'),
+  yogurt: require('../../assets/fridge/np/yogurt.webp'),
+  yogurt_1: require('../../assets/fridge/np/yogurt_1.webp'),
+};
+const NP_W: Record<string, number> = {
+  apples: 150, avocado: 140, bananas: 170, beets: 150, broccoli: 115, cabbage: 150, garlic: 120, greenonion: 185, ham: 160,
+  hotdogs: 170, juice: 66, kefir: 58, ketchup: 54, mayo: 76, mince: 170, mushrooms: 160, pelmeni: 150, pepper: 165, sausage: 185,
+  sourcream: 84, tvorog: 115, water: 62, yogurt: 112,
 };
 // Natural size of the catalog cut-outs, to scale them into someone else's slot.
 const SIZE: Record<string, [number, number]> = {
@@ -300,6 +413,7 @@ const SIZE: Record<string, [number, number]> = {
 };
 const rackBox = (key: string) => RACKS.L.slots[`L:${key}`] ?? RACKS.R.slots[`R:${key}`];
 const sizeOf = (key: string): [number, number] => {
+  if (NP_W[key]) return [NP_W[key], NP_W[key] / ((NP_ASPECT as Record<string, number>)[key] ?? 1)];
   const b = SLOTS[key] ?? rackBox(key);
   return SIZE[key] ?? (b ? [b[2], b[3]] : [150, 150]);
 };
@@ -311,9 +425,9 @@ const ST: Record<St, string> = { ok: 'є', low: 'мало', none: 'немає' }
 
 // [slot, status, amount, days left]; the slot names the product that stands there.
 const START: [string, St, number | null, number][] = [
-  ['eggs', 'ok', 10, 18], ['milk', 'low', 0.25, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 250, 12], ['chicken', 'ok', 600, 1],
-  ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 3, 2], ['cucumber', 'ok', 2, 5], ['dill', 'low', 1, 3],
-  ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 500, 21], ['onion', 'ok', 4, 30], ['potato', 'ok', 1.5, 30], ['oil', 'low', 0.25, 180],
+  ['eggs', 'ok', 10, 18], ['milk', 'ok', 0.75, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 120, 12], ['chicken', 'ok', 400, 1],
+  ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 2, 2], ['cucumber', 'ok', 1, 5], ['dill', 'low', 1, 3],
+  ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 375, 21], ['onion', 'ok', 2, 30], ['potato', 'ok', 1, 30], ['oil', 'ok', 0.5, 180],
   ['mustard', 'ok', null, 60], ['kefir', 'ok', 900, 5], ['peas', 'ok', 400, 240], ['varenyky', 'low', 6, 60], ['berries', 'ok', 300, 240],
   ['fish', 'ok', 500, 90], ['icecream', 'ok', 1, 120],
   ['L:pasta', 'ok', 500, 300], ['L:rice', 'low', 200, 300], ['L:buckwheat', 'ok', 900, 300], ['L:oats', 'ok', 400, 150], ['L:lentils', 'ok', 500, 300],
@@ -364,6 +478,175 @@ function boxOf(slots: Record<string, Box>, it: Item): Box {
   const w = cw * s;
   const h = ch * s;
   return [r[0] + r[2] / 2 - w / 2, r[1] + r[3] - h, w, h];
+}
+
+// How a product stands on its shelf: the clean studio cut-out with a soft shadow under it, and
+// showing how much is left. Jars and clear bottles are filled up to the amount left (the empty
+// jar shows above it); countable things (tomatoes, eggs, apples...) are drawn one per piece;
+// closed packs stay as they are. A product that ran out is not drawn at all.
+const COUNT: Record<string, { u: string; per?: number; max?: number }> = {
+  tomato: { u: 'tomato' }, cucumber: { u: 'cucumber' }, onion: { u: 'onion' }, onion_r: { u: 'onion' }, lemon: { u: 'lemon' },
+  potato: { u: 'potato', per: 0.2 }, potato_r: { u: 'potato', per: 0.2 }, carrot: { u: 'carrot', per: 100 },
+  apples: { u: 'apple' }, apples_r: { u: 'apple' }, pepper: { u: 'pepper' }, avocado: { u: 'avocado' }, beets: { u: 'beet' },
+  bananas: { u: 'banana' }, eggs: { u: 'egg', max: 12 }, hotdogs: { u: 'hotdog' }, yogurt: { u: 'yogurt' },
+};
+const aspectOf = (key: string) => ASPECT[key] ?? ASPECT[`ic:${key}`] ?? BASE_ASPECT[key] ?? 1;
+const fit = (ar: number, w: number, h: number): [number, number] => (w / h > ar ? [h * ar, h] : [w, w / ar]);
+const levelOf = (it: Item) => {
+  const c = CAT[it.key];
+  const f = it.q == null || !c.q ? 1 : Math.min(1, Math.max(0.08, it.q / c.q));
+  return it.st === 'low' ? Math.min(f, 0.3) : f;
+};
+// Pieces in one row, or two rows (the back one a little higher and smaller) when there are many.
+function pile(n: number, ar: number, bw: number, bh: number) {
+  const back = n > 4 ? Math.floor(n / 2) : 0;
+  const front = n - back;
+  const o = 0.68;
+  const lift = back ? 0.36 : 0;
+  let w1 = bw / (1 + o * (Math.max(front, back) - 1));
+  let h1 = w1 / ar;
+  if (h1 * (1 + lift) > bh) {
+    h1 = bh / (1 + lift);
+    w1 = h1 * ar;
+  }
+  const out: Box[] = [];
+  const row = (cnt: number, yb: number, s: number) => {
+    const ww = w1 * s;
+    const hh = h1 * s;
+    const x0 = (bw - ww * (1 + o * (cnt - 1))) / 2;
+    for (let i = 0; i < cnt; i++) out.push([x0 + i * ww * o, yb - hh, ww, hh]);
+  };
+  if (back) row(back, bh - h1 * lift, 0.92);
+  row(front, bh, 1);
+  return out;
+}
+function Shade({ b }: { b: Box }) {
+  const sh = Math.max(4, b[2] * 0.26);
+  return <Image source={SHADOW} pointerEvents="none" style={{ position: 'absolute', left: b[0] - b[2] * 0.06, top: b[1] + b[3] - sh * 0.55, width: b[2] * 1.12, height: sh }} contentFit="fill" />;
+}
+// A separate photo for this exact amount, when there is one (see VAR in fridgeArt).
+const JARV = new Set(['rice']);
+function variantOf(it: Item): string | null {
+  const q = it.q ?? 1;
+  if (JARV.has(it.key)) return it.st === 'none' ? 'jar_empty' : levelOf(it) > 0.55 ? 'jar_full' : 'jar_half';
+  if (it.key === 'carrot') return `carrot${Math.min(5, Math.max(1, Math.ceil(q / 100 - 0.01)))}`;
+  if (it.key === 'dill') return `dill${Math.min(3, Math.max(1, Math.ceil(q - 0.01)))}`;
+  if (it.key === 'baguette') return `baguette${Math.min(2, Math.max(1, Math.ceil(q - 0.01)))}`;
+  const lv = levelOf(it);
+  const three = (pre: string) => `${pre}_${lv > 0.55 ? 1 : lv > 0.22 ? 2 : 3}`;
+  if (it.key === 'cheese') return three('cheese');
+  if (it.key === 'mayo') return three('mayo');
+  if (it.key === 'chocolate') return three('choc');
+  if (it.key === 'eggs') return q >= 8 ? 'eggs_10' : q >= 3 ? 'eggs_5' : 'eggs_2';
+  if (it.key === 'chicken') { const n = q / 150; return n > 2.5 ? 'chicken_1' : n > 1.5 ? 'chicken_2' : 'chicken_3'; }
+  if (it.key === 'potato' || it.key === 'potato_r') {
+    const n = q / 0.2;
+    return n <= 3.5 ? 'potato3' : n <= 6.5 ? 'potato5' : 'potato10';
+  }
+  return null;
+}
+const hasEmptyView = (key: string) => JARV.has(key);
+
+// Which picture of the fridge photo to show for this amount: the full one (IN) or a fewer-pieces one (FV).
+function inPhoto(it: Item): number | null {
+  if (it.slot !== it.key || !IN[it.key]) return null;
+  const q = it.q ?? 1;
+  const cnt = (max: number, per = 1) => Math.min(max, Math.max(1, Math.ceil(q / per - 0.01)));
+  let v: string | null = null;
+  if (it.key === 'onion') v = `onion_${cnt(3)}`;
+  else if (it.key === 'potato') v = `potato_${cnt(5, 0.25)}`;
+  else if (it.key === 'carrot') v = `carrot_${cnt(4, 125)}`;
+  else if (it.key === 'tomato') v = `tomato_${cnt(3)}`;
+  else if (it.key === 'eggs') v = q >= 6 ? null : q >= 3 ? 'eggs_4' : 'eggs_2';
+  else if (it.key === 'milk') { const lv = levelOf(it); v = lv > 0.6 ? 'milk_1' : lv > 0.25 ? 'milk_2' : 'milk_3'; }
+  else if (it.key === 'butter' || it.key === 'cheese') { const lv = levelOf(it); v = lv > 0.6 ? null : lv > 0.3 ? `${it.key}_2` : `${it.key}_3`; }
+  else if (it.key === 'chicken') { const n = cnt(3, 200); v = n >= 3 ? null : `chicken_${n}`; }
+  else if (it.key === 'cucumber') v = q < 2 ? 'cucumber_1' : null;
+  else if (it.key === 'dill') v = it.st === 'low' || q < 1 ? 'dill_2' : null;
+  else if (it.key === 'lemon') v = q < 0.5 ? 'lemon_2' : null;
+  else if (it.key === 'oil') { const lv = levelOf(it); v = lv > 0.6 ? null : lv > 0.3 ? 'oil_2' : 'oil_3'; }
+  else if (it.key === 'mustard') v = it.st === 'low' ? 'mustard_2' : null;
+  return (v && FV[v]) || IN[it.key];
+}
+
+// Which of the one-by-one photos to show for this amount (null when the product has none).
+const NP_HALF = new Set(['broccoli', 'cabbage', 'greenonion', 'ham', 'mayo', 'mince', 'mushrooms', 'pelmeni', 'sausage', 'water']);
+function npPhoto(it: Item): string | null {
+  const k = it.key;
+  if (!NP[k]) return null;
+  const q = it.q ?? 1;
+  const n = (max: number) => Math.min(max, Math.max(1, Math.ceil(q - 0.01)));
+  let v: string | null = null;
+  if (['apples', 'avocado', 'bananas', 'beets', 'pepper'].includes(k)) { const c = n(3); v = c >= 3 ? null : `${k}_${c}`; }
+  else if (k === 'garlic') v = q < 1.5 ? 'garlic_1' : null;
+  else if (k === 'yogurt') v = q < 1.5 ? 'yogurt_1' : null;
+  else if (k === 'hotdogs') v = q <= 3 ? 'hotdogs_2' : null;
+  else if (NP_HALF.has(k)) v = levelOf(it) <= 0.55 ? `${k}_2` : null;
+  return v && NP[v] ? v : k;
+}
+
+function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: boolean }) {
+  const key = it.key;
+  const ph = photo ? inPhoto(it) : null;
+  if (ph) return <Image source={ph} pointerEvents="none" style={{ width: w, height: h }} contentFit="fill" />;
+  const np = npPhoto(it);
+  if (np) {
+    const A = NP_ASPECT as Record<string, number>;
+    // Fit the full photo into the box, then the fewer-pieces one at the same scale height-wise.
+    const [, fh] = fit(A[key] ?? 1, w, h);
+    const [nw, nh] = fit(A[np] ?? 1, w, fh);
+    const nb: Box = [(w - nw) / 2, h - nh, nw, nh];
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Shade b={nb} />
+        <Image source={NP[np]} style={{ position: 'absolute', left: nb[0], top: nb[1], width: nw, height: nh }} contentFit="fill" />
+      </View>
+    );
+  }
+  const v = variantOf(it);
+  if (v && VAR[v]) {
+    const [vw, vh] = fit(VAR_ASPECT[v] ?? 1, w, h);
+    const vb: Box = [(w - vw) / 2, h - vh, vw, vh];
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Shade b={vb} />
+        <Image source={VAR[v]} style={{ position: 'absolute', left: vb[0], top: vb[1], width: vw, height: vh }} contentFit="fill" />
+      </View>
+    );
+  }
+  const cnt = COUNT[key];
+  if (cnt && UNIT[cnt.u] && it.q != null) {
+    const n = Math.min(cnt.max ?? 8, Math.max(1, Math.ceil(cnt.per ? it.q / cnt.per - 0.01 : it.q - 0.01)));
+    const boxes = pile(n, aspectOf(`u_${cnt.u}`), w, h);
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {boxes.map((b, i) => <Shade key={`s${i}`} b={b} />)}
+        {boxes.map((b, i) => (
+          <Image key={i} source={UNIT[cnt.u]} style={{ position: 'absolute', left: b[0], top: b[1], width: b[2], height: b[3] }} contentFit="contain" />
+        ))}
+      </View>
+    );
+  }
+  const [dw, dh] = fit(aspectOf(key), w, h);
+  const b: Box = [(w - dw) / 2, h - dh, dw, dh];
+  const lv = LEVEL[key];
+  const f = lv && EMPTY[key] ? levelOf(it) : 1;
+  const show = lv ? dh * (1 - lv[1] + f * (lv[1] - lv[0])) : dh;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Shade b={b} />
+      {f < 0.999 ? (
+        <View style={{ position: 'absolute', left: b[0], top: b[1], width: dw, height: dh }}>
+          <Image source={EMPTY[key]} style={{ width: dw, height: dh }} contentFit="fill" />
+          <View style={{ position: 'absolute', left: 0, bottom: 0, width: dw, height: show, overflow: 'hidden' }}>
+            <Image source={ICON[key]} style={{ position: 'absolute', left: 0, bottom: 0, width: dw, height: dh }} contentFit="fill" />
+          </View>
+        </View>
+      ) : (
+        <Image source={ICON[key]} style={{ position: 'absolute', left: b[0], top: b[1], width: dw, height: dh }} contentFit="fill" />
+      )}
+    </View>
+  );
 }
 
 export function FridgeStage() {
@@ -423,7 +706,7 @@ export function FridgeStage() {
   // One picture (a rack or the fridge) with its products and invisible tap areas on the free spots.
   const unit = (u: Unit, img: number, W: number, extra?: object) => {
     const slots = slotsOf(u);
-    const mine = have.filter((it) => unitOf(it.slot) === u);
+    const mine = items.filter((it) => unitOf(it.slot) === u && exists(it.slot) && (it.st !== 'none' || hasEmptyView(it.key)));
     return (
       <View key={u} pointerEvents="box-none" style={[{ width: W * sc, height: stageH }, extra]}>
         <Image source={img} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: W * sc, height: stageH }} contentFit="contain" accessibilityLabel={u === 'F' ? 'Відкритий холодильник' : 'Полиці з продуктами'} />
@@ -437,21 +720,11 @@ export function FridgeStage() {
           const b = boxOf(slots, it);
           return (
             <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
-              <Image source={IN[it.key]} style={{ width: '100%', height: '100%' }} contentFit="contain" contentPosition="bottom" />
+              <Product it={it} w={b[2] * sc} h={b[3] * sc} photo={u === 'F'} />
             </Pressable>
           );
         })}
-        {mine.map((it) => {
-          const b = boxOf(slots, it);
-          const d = 11 * k;
-          return (
-            <View
-              key={`p${it.id}`}
-              pointerEvents="none"
-              style={{ position: 'absolute', left: (b[0] + b[2] / 2) * sc - d / 2, top: (b[1] + b[3] * 0.45) * sc - d / 2, width: d, height: d, borderRadius: d, backgroundColor: COLOR[it.st], borderWidth: 2, borderColor: '#fff', ...(soon(it) ? { shadowColor: LOW, shadowOpacity: 1, shadowRadius: 6 } : null) }}
-            />
-          );
-        })}
+        {u === 'F' && (BACKS[fridgeModel] ?? []).map((b, i) => <Image key={`bk${i}`} source={BACK_SHADE} pointerEvents="none" style={at(b)} contentFit="fill" />)}
       </View>
     );
   };
@@ -479,14 +752,6 @@ export function FridgeStage() {
         <Pressable onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
           <Text style={[txt, { fontSize: 13 * k }]}>+ Свій продукт</Text>
         </Pressable>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 14 * k, marginTop: 6 * k }}>
-        {(['ok', 'low', 'none'] as St[]).map((s) => (
-          <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k }}>
-            <View style={{ width: 9 * k, height: 9 * k, borderRadius: 5 * k, backgroundColor: COLOR[s] }} />
-            <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.7 }]}>{ST[s]}</Text>
-          </View>
-        ))}
       </View>
 
       {/* Rack, fridge, rack, side by side; the fridge photo's empty margins tuck under the racks. */}
@@ -576,21 +841,12 @@ function Btn({ label, onPress, main, danger }: { label: string; onPress: () => v
   );
 }
 
-// The product itself, cut out, with no tile behind it.
-// A warm brown square under a product, like the dish cards on the home screen: a soft light from
-// the top-left and a shadow under the product so it sits on the tile instead of floating.
-function BrownTile({ size, children }: { size: number; children: React.ReactNode }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-      <LinearGradient colors={['#9A6B47', '#6E4A31', '#553823']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={{ position: 'absolute', bottom: size * 0.12, width: size * 0.66, height: size * 0.1, borderRadius: size, backgroundColor: 'rgba(0,0,0,0.28)', filter: 'blur(6px)' } as any} />
-      {children}
-    </View>
-  );
-}
-
 function Cutout({ k: key, size }: { k: string; size: number }) {
-  return <Image source={ICON[key]} style={{ width: size, height: size }} contentFit="contain" />;
+  return (
+    <BrownTile size={size}>
+      <Image source={ICON[key]} style={{ width: size * 0.8, height: size * 0.74 }} contentFit="contain" />
+    </BrownTile>
+  );
 }
 
 function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: Spec; item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {
@@ -710,7 +966,7 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
   // Show first what usually lives where the spot is: freezer food for the freezer, pantry food for the racks.
   const fits = (key: string) => (where === 'морозилка' ? CAT[key].s === 'морозилка' : where === 'полиця' ? CAT[key].s === SHELF : CAT[key].s !== 'морозилка' && CAT[key].s !== SHELF);
   const keys = useMemo(
-    () => Object.keys(CAT).filter((x) => !taken.includes(x)).sort((a, b) => Number(fits(b)) - Number(fits(a)) || CAT[a].n.localeCompare(CAT[b].n, 'uk')),
+    () => Object.keys(CAT).filter((x) => !taken.includes(x)).sort((a, b) => Number(fits(b)) - Number(fits(a)) || Number(a.startsWith('p:')) - Number(b.startsWith('p:')) || CAT[a].n.localeCompare(CAT[b].n, 'uk')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [taken, where],
   );

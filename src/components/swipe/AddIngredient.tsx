@@ -24,6 +24,7 @@ const MUTED = "#a3a3a1";
 const FG = "#f5f5f4";
 const INK = "#1f1f20";
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const START: Record<Unit, number> = { г: 100, мл: 100, шт: 1, є: 0 };
 type Pick = Extra & { fromFridge: boolean };
 type Stage =
@@ -32,8 +33,8 @@ type Stage =
   | { at: "amount"; x: Pick }
   | { at: "fridge"; x: Pick };
 
-// "Додати свій інгредієнт" on a recipe: first what is already in the fridge, then any other product,
-// by barcode or from the product list; a product that was not at home can go into the fridge at the end.
+// "Додати свій інгредієнт" on a recipe: opens straight on what is in the fridge; any other product comes
+// from the two round buttons top right (barcode, + for the whole catalogue); a product that was not at home can go into the fridge at the end.
 export function AddIngredient({
   open,
   onClose,
@@ -118,6 +119,15 @@ export function AddIngredient({
     fontSize: 13.2 * k,
     color: on ? INK : FG,
   });
+  const round = {
+    width: 40 * k,
+    height: 40 * k,
+    borderRadius: 100,
+    borderWidth: 1,
+    borderColor: LINE,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  };
   const row = {
     flexDirection: "row" as const,
     alignItems: "center" as const,
@@ -129,9 +139,9 @@ export function AddIngredient({
 
   const title =
     stage.at === "pick"
-      ? "Додати свій інгредієнт"
+      ? "З холодильника"
       : stage.at === "list"
-        ? "Зі списку продуктів"
+        ? "Каталог продуктів"
         : stage.at === "amount"
           ? stage.x.name
           : "Додати в холодильник?";
@@ -213,13 +223,60 @@ export function AddIngredient({
               >
                 {title}
               </Text>
+              {stage.at === "pick" && (
+                <>
+                  {/* Top right: any other product, by barcode or from the whole catalogue. */}
+                  <Pressable
+                    onPress={() => setScan(true)}
+                    style={round}
+                    accessibilityRole="button"
+                    accessibilityLabel="Додати за штрих-кодом"
+                  >
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "stretch",
+                        height: 16 * k,
+                        gap: 1.6 * k,
+                      }}
+                    >
+                      {[2, 1, 3, 1, 1, 2, 1, 3, 2].map((w, i) => (
+                        <View
+                          key={i}
+                          style={{ width: w * 1.1 * k, backgroundColor: FG }}
+                        />
+                      ))}
+                    </View>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setStage({ at: "list" })}
+                    style={round}
+                    accessibilityRole="button"
+                    accessibilityLabel="Додати з каталогу продуктів"
+                  >
+                    <Text
+                      style={{
+                        fontFamily: body700,
+                        fontSize: 22 * k,
+                        lineHeight: 24 * k,
+                        color: FG,
+                        marginTop: -2 * k,
+                      }}
+                    >
+                      +
+                    </Text>
+                  </Pressable>
+                </>
+              )}
             </View>
 
             {stage.at === "pick" && (
               <View style={{ marginTop: 4 * k }}>
-                <Text style={label}>У ТВОЄМУ ХОЛОДИЛЬНИКУ</Text>
+                <Text style={[label, { marginTop: 10 * k }]}>
+                  ОБЕРИ, ЩО Є ВДОМА
+                </Text>
                 {inFridge.length ? (
-                  <ScrollView style={{ maxHeight: 300 * k }}>
+                  <ScrollView style={{ maxHeight: 440 * k }}>
                     {inFridge.map((x) => (
                       <Pressable
                         key={x.id}
@@ -239,7 +296,7 @@ export function AddIngredient({
                         style={row}
                       >
                         <ProductTile size={36 * k} name={x.name} k={x.key} />
-                        <Text style={[txt, { flex: 1 }]}>{x.name}</Text>
+                        <Text style={[txt, { flex: 1 }]}>{cap(x.name)}</Text>
                         <Text style={[txt, { color: MUTED }]}>
                           {fmtQty(x.qty, x.unit) || "є"}
                         </Text>
@@ -248,26 +305,10 @@ export function AddIngredient({
                   </ScrollView>
                 ) : (
                   <Text style={[txt, { color: MUTED }]}>
-                    Поки порожньо. Додай продукт нижче.
+                    У холодильнику поки порожньо. Додай продукт штрих-кодом або
+                    плюсиком угорі.
                   </Text>
                 )}
-                <Text style={label}>ІНШИЙ ІНГРЕДІЄНТ</Text>
-                <View style={{ flexDirection: "row", gap: 10 * k }}>
-                  <Pressable
-                    onPress={() => setScan(true)}
-                    style={btn(false)}
-                    accessibilityRole="button"
-                  >
-                    <Text style={btnTxt(false)}>Штрих-код</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => setStage({ at: "list" })}
-                    style={btn(false)}
-                    accessibilityRole="button"
-                  >
-                    <Text style={btnTxt(false)}>Зі списку</Text>
-                  </Pressable>
-                </View>
               </View>
             )}
 
@@ -310,7 +351,7 @@ export function AddIngredient({
                       style={row}
                     >
                       <ProductTile size={36 * k} name={x.name} k={key} />
-                      <Text style={[txt, { flex: 1 }]}>{x.name}</Text>
+                      <Text style={[txt, { flex: 1 }]}>{cap(x.name)}</Text>
                     </Pressable>
                   ))}
                   {!list.length && (

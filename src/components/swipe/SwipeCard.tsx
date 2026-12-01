@@ -68,8 +68,7 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         <Enter on={r.id} y={14}>
           <View style={{ marginTop: 8 * k }}>
             <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600 }} transition={200} />
-            {/* The photo is cropped at the top and bottom: melt both cuts into the page so the plate has no hard edge. */}
-            <LinearGradient pointerEvents="none" colors={[BG, 'rgba(34,34,34,0.75)', 'rgba(34,34,34,0)']} locations={[0, 0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: -1, height: '24%' }} />
+            {/* The photo is cropped at the bottom: melt that cut into the page so the plate has no hard edge (Петя: bottom only). */}
             <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', 'rgba(34,34,34,0.75)', BG]} locations={[0, 0.65, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '24%' }} />
           </View>
         </Enter>

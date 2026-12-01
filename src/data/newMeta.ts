@@ -64,6 +64,9 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   glassnoodles: { name: "фунчоза", unit: "г", sec: "крупи, хліб, бобові", alias: ["фунчоз", "склян"] },
   pita: { name: "піта", unit: "шт", sec: "крупи, хліб, бобові", alias: ["піта", "пита"] },
   peas: { name: "зелений горошок", unit: "г", sec: "овочі й фрукти", alias: ["горошок"] },
+  burgerbun: { name: "булочка для бургера", unit: "шт", sec: "крупи, хліб, бобові", alias: ["булочк для бург", "булочки для бург"] },
+  ketchup: { name: "кетчуп", unit: "г", sec: "зелень, соуси, спеції", alias: ["кетчуп"] },
+  jam: { name: "варення", unit: "г", sec: "крупи, хліб, бобові", alias: ["варення", "джем"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -127,6 +130,9 @@ export const NEW_F: Record<string, [string, number?]> = {
   glassnoodles: ["рисова локшина"],
   pita: ["піта"],
   peas: ["горошок зелений"],
+  burgerbun: ["булочка для бургера"],
+  ketchup: ["кетчуп"],
+  jam: ["варення"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -190,6 +196,9 @@ export const NEW_PRICE: Record<string, number> = {
   glassnoodles: 200,
   pita: 18,
   peas: 120,
+  burgerbun: 15,
+  ketchup: 140,
+  jam: 160,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -406,6 +415,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   tabbouleh: [["bulgur", 60], ["parsley", 2], ["mint", 0], ["tomato", 3], ["cucumber", 1], ["greenonion", 0], ["lemon", 1], ["oil", 45], ["salt", 0], ["pepper", 0]],
   babaganoush: [["eggplant", 2], ["tahini", 30], ["lemon", 0], ["garlic", 1], ["oil", 30], ["parsley", 0], ["salt", 0], ["pita", 2]],
   mujaddara: [["lentils", 200], ["rice", 150], ["onion", 3], ["oil", 75], ["spices", 0], ["yogurt", 150], ["salt", 0], ["pepper", 0]],
+  burger: [["porkbeefmince", 600], ["burgerbun", 4], ["hardcheese", 80], ["tomato", 1], ["lettuce", 40], ["redonion", 1], ["pickles", 80], ["ketchup", 45], ["mayo", 45], ["mustard", 5], ["oil", 15], ["salt", 0], ["pepper", 0]],
+  clubsandwich: [["bread", 180], ["chickenbreast", 250], ["bacon", 80], ["egg", 2], ["tomato", 1], ["lettuce", 40], ["mayo", 30], ["oil", 5], ["salt", 0], ["pepper", 0]],
+  benedict: [["egg", 6], ["bread", 60], ["ham", 80], ["butter", 60], ["lemon", 0], ["vinegar", 15], ["chives", 0], ["salt", 0], ["pepper", 0]],
+  applepie: [["flour", 300], ["butter", 200], ["apple", 6], ["sugar", 120], ["cinnamon", 0], ["cornstarch", 20], ["lemon", 0], ["egg", 1], ["salt", 0]],
+  coleslaw: [["cabbage", 400], ["carrot", 1], ["redonion", 1], ["mayo", 60], ["yogurt", 30], ["vinegar", 15], ["sugar", 5], ["salt", 0], ["pepper", 0]],
+  bananabread: [["banana", 3], ["flour", 220], ["egg", 2], ["sugar", 100], ["butter", 80], ["soda", 0], ["walnut", 60], ["cinnamon", 0], ["salt", 0]],
+  fishchips: [["hake", 500], ["potato", 5], ["flour", 150], ["bakingpowder", 0], ["oil", 60], ["peas", 200], ["butter", 15], ["lemon", 1], ["salt", 0]],
+  shepherdspie: [["porkbeefmince", 500], ["potato", 6], ["onion", 1], ["carrot", 1], ["peas", 100], ["tomatopaste", 30], ["broth", 200], ["flour", 10], ["milk", 100], ["butter", 40], ["hardcheese", 50], ["thyme", 0], ["salt", 0], ["pepper", 0]],
+  scones: [["flour", 300], ["butter", 75], ["milk", 150], ["sugar", 30], ["bakingpowder", 0], ["egg", 1], ["creamcheese", 150], ["jam", 150], ["salt", 0]],
+  schnitzel: [["porkloin", 600], ["flour", 50], ["egg", 2], ["breadcrumbs", 120], ["oil", 40], ["butter", 20], ["lemon", 1], ["parsley", 0], ["salt", 0], ["pepper", 0]],
+  potatosalad: [["potato", 8], ["onion", 1], ["pickles", 150], ["broth", 150], ["vinegar", 30], ["mustard", 15], ["oil", 45], ["greenonion", 0], ["sugar", 0], ["salt", 0], ["pepper", 0]],
+  strudel: [["puffpastry", 500], ["apple", 5], ["raisins", 50], ["walnut", 50], ["sugar", 80], ["cinnamon", 0], ["breadcrumbs", 40], ["butter", 50], ["lemon", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -621,6 +642,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   tabbouleh: ["Кухарський ніж і дошка", "Залізна миска", "Тарілка або листя салату"],
   babaganoush: ["Деко з пергаментом", "Виделка", "Залізна миска", "Тарілка, піта"],
   mujaddara: ["Кухарський ніж і дошка", "Сковорідка", "Каструля", "Глибока тарілка, йогурт поруч"],
+  burger: ["Кухарський ніж і дошка", "Залізна миска", "Сковорідка", "Лопатка", "Тарілка, зібраний бургер"],
+  clubsandwich: ["Кухарський ніж і дошка", "Сковорідка", "Тостер", "Шпажки", "Трикутники на шпажках"],
+  benedict: ["Каструля", "Залізна миска", "Вінчик", "Шумівка", "Тостер", "Тарілка, по 2 тости"],
+  applepie: ["Залізна миска", "Качалка", "Кухарський ніж і дошка", "Форма для пирога", "Шматок на тарілці"],
+  coleslaw: ["Кухарський ніж і дошка", "Тертка", "Залізна миска", "Миска, до м’яса чи бургерів"],
+  bananabread: ["Залізна миска", "Виделка", "Форма для кексу", "Скибки на дошці"],
+  fishchips: ["Кухарський ніж і дошка", "Залізна миска", "Глибока сковорідка", "Шумівка", "Тарілка або папір, лимон"],
+  shepherdspie: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Товкачка", "Форма для запікання", "Порція лопаткою"],
+  scones: ["Залізна миска", "Качалка", "Склянка або вирубка", "Деко з пергаментом", "Тарілка з чаєм"],
+  schnitzel: ["Кухарський ніж і дошка", "Молоток для м’яса", "Три тарілки", "Сковорідка", "Тарілка, лимон зверху"],
+  potatosalad: ["Каструля", "Кухарський ніж і дошка", "Залізна миска", "Миска, до шніцелю"],
+  strudel: ["Кухарський ніж і дошка", "Залізна миска", "Сковорідка", "Качалка", "Деко з пергаментом", "Скибка з пудрою"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -836,4 +869,16 @@ export const NEW_MENU: Record<string, number> = {
   tabbouleh: 80,
   babaganoush: 80,
   mujaddara: 90,
+  burger: 260,
+  clubsandwich: 200,
+  benedict: 180,
+  applepie: 60,
+  coleslaw: 60,
+  bananabread: 50,
+  fishchips: 160,
+  shepherdspie: 180,
+  scones: 50,
+  schnitzel: 170,
+  potatosalad: 70,
+  strudel: 60,
 };

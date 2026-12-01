@@ -161,5 +161,17 @@
  "onionsoup": 1.01,
  "quiche": 1.01,
  "ratatouille": 1.02,
- "tteokbokki": 1.01
+ "tteokbokki": 1.01,
+ "blockbeetsoup": 1.14,
+ "blockbread": 1.02,
+ "blockcake": 1.19,
+ "blockchickenstew": 1.14,
+ "blockcookies": 1.18,
+ "blockfish": 1.02,
+ "blockpotato": 1.08,
+ "blockpumpkinpie": 1.1,
+ "blocksteak": 1.06,
+ "blockstew": 1.15,
+ "goldenapple": 0.98,
+ "goldencarrot": 1.18
 }

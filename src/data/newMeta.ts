@@ -59,6 +59,9 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   tkemali: { name: "соус ткемалі", unit: "г", sec: "зелень, соуси, спеції", alias: ["ткемалі"] },
   pomegranate: { name: "гранат", unit: "шт", sec: "овочі й фрукти", g: 300, alias: ["гранат"] },
   paneer: { name: "адигейський сир або панір", unit: "г", sec: "молочне й яйця", alias: ["адигейськ", "панір"] },
+  kimchi: { name: "кімчі", unit: "г", sec: "овочі й фрукти", alias: ["кімчі"] },
+  ricecakes: { name: "рисові палички токпокі", unit: "г", sec: "крупи, хліб, бобові", alias: ["токпокі", "рисові палички"] },
+  glassnoodles: { name: "фунчоза", unit: "г", sec: "крупи, хліб, бобові", alias: ["фунчоз", "склян"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -117,6 +120,9 @@ export const NEW_F: Record<string, [string, number?]> = {
   tkemali: ["ткемалі"],
   pomegranate: ["гранат"],
   paneer: ["напівтвердий сир"],
+  kimchi: ["квашена капуста"],
+  ricecakes: ["рис білий"],
+  glassnoodles: ["рисова локшина"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -175,6 +181,9 @@ export const NEW_PRICE: Record<string, number> = {
   tkemali: 160,
   pomegranate: 60,
   paneer: 320,
+  kimchi: 300,
+  ricecakes: 260,
+  glassnoodles: 200,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -329,6 +338,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   chanamasala: [["chickpeas", 480], ["tomatocan", 400], ["onion", 2], ["garlic", 3], ["ginger", 0], ["spices", 0], ["turmeric", 0], ["paprika", 0], ["chili", 0], ["oil", 30], ["lemon", 0], ["cilantro", 0], ["salt", 0]],
   biryani: [["rice", 300], ["chicken", 600], ["yogurt", 150], ["onion", 3], ["garlic", 4], ["ginger", 0], ["spices", 0], ["turmeric", 0], ["mint", 0], ["cilantro", 0], ["butter", 40], ["oil", 45], ["salt", 0]],
   naan: [["flour", 350], ["yogurt", 150], ["yeast", 0], ["sugar", 0], ["salt", 0], ["butter", 40], ["garlic", 2], ["cilantro", 0]],
+  ratatouille: [["eggplant", 1], ["zucchini", 1], ["tomato", 4], ["bellpepper", 1], ["onion", 1], ["garlic", 3], ["tomatocan", 400], ["thyme", 0], ["herbs", 0], ["oil", 45], ["salt", 0], ["pepper", 0]],
+  onionsoup: [["onion", 6], ["butter", 50], ["flour", 10], ["broth", 1200], ["thyme", 0], ["bayleaf", 0], ["baguette", 120], ["hardcheese", 120], ["salt", 0], ["pepper", 0]],
+  quiche: [["flour", 200], ["butter", 100], ["egg", 4], ["bacon", 150], ["onion", 1], ["cream", 250], ["hardcheese", 100], ["salt", 0], ["pepper", 0], ["spices", 0]],
+  croquemonsieur: [["loaf", 160], ["ham", 100], ["hardcheese", 100], ["butter", 30], ["milk", 150], ["flour", 10], ["mustard", 0], ["spices", 0], ["salt", 0]],
+  crepecomplete: [["flour", 100], ["milk", 250], ["egg", 3], ["ham", 80], ["hardcheese", 80], ["butter", 20], ["salt", 0], ["pepper", 0], ["greenonion", 0]],
+  chocomousse: [["chocolate", 150], ["egg", 4], ["sugar", 0], ["butter", 20], ["salt", 0]],
+  bibimbap: [["rice", 160], ["beef", 200], ["carrot", 1], ["spinach", 150], ["cucumber", 1], ["mushrooms", 100], ["egg", 2], ["soy", 30], ["sesameoil", 0], ["garlic", 2], ["hotsauce", 30], ["sesame", 0], ["oil", 30]],
+  kimchirice: [["rice", 150], ["kimchi", 200], ["bacon", 100], ["egg", 2], ["soy", 15], ["sesameoil", 0], ["greenonion", 0], ["sesame", 0], ["oil", 15]],
+  tteokbokki: [["ricecakes", 400], ["hotsauce", 45], ["soy", 15], ["sugar", 0], ["garlic", 2], ["egg", 2], ["greenonion", 0], ["sesame", 0]],
+  bulgogi: [["beef", 500], ["pear", 1], ["soy", 60], ["sugar", 0], ["garlic", 4], ["ginger", 0], ["sesameoil", 0], ["onion", 1], ["greenonion", 0], ["sesame", 0], ["oil", 15], ["rice", 200]],
+  kimbap: [["sushirice", 200], ["nori", 0], ["egg", 2], ["carrot", 1], ["spinach", 100], ["cucumber", 1], ["ham", 100], ["sesameoil", 0], ["sesame", 0], ["salt", 0], ["oil", 15]],
+  japchae: [["glassnoodles", 200], ["beef", 200], ["spinach", 150], ["carrot", 1], ["bellpepper", 1], ["mushrooms", 150], ["onion", 1], ["soy", 60], ["sugar", 0], ["sesameoil", 0], ["garlic", 2], ["sesame", 0], ["oil", 30]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -482,6 +503,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   chanamasala: ["Кухарський ніж і дошка", "Глибока сковорідка", "Лопатка", "Глибока тарілка і ложка"],
   biryani: ["Залізна миска", "Каструля з товстим дном і кришкою", "Каструля для рису", "Сковорідка", "Тарілка і ложка"],
   naan: ["Залізна миска", "Качалка", "Сковорідка з кришкою", "Пензлик", "Тарілка"],
+  ratatouille: ["Кухарський ніж і дошка", "Сковорідка", "Кругла форма для запікання", "Фольга", "Тарілка і виделка"],
+  onionsoup: ["Кухарський ніж і дошка", "Каструля з товстим дном", "Сковорідка", "Тертка", "Глибока миска і ложка"],
+  quiche: ["Залізна миска", "Качалка", "Форма для тарту 24 см", "Сковорідка", "Тертка", "Пергамент і квасоля для вантажу", "Тарілка і виделка"],
+  croquemonsieur: ["Каструлька", "Вінчик", "Сковорідка з кришкою", "Тертка", "Лопатка", "Тарілка, ніж і виделка"],
+  crepecomplete: ["Залізна миска", "Вінчик", "Велика сковорідка", "Лопатка", "Тертка", "Тарілка, ніж і виделка"],
+  chocomousse: ["Дві залізні миски", "Каструлька для водяної бані", "Міксер", "Лопатка", "Склянки або креманки", "Склянка і ложечка"],
+  bibimbap: ["Кухарський ніж і дошка", "Сковорідка", "Каструля для рису", "Дві миски для подачі", "Глибока миска і ложка"],
+  kimchirice: ["Кухарський ніж і дошка", "Сковорідка", "Лопатка", "Тарілка і ложка"],
+  tteokbokki: ["Миска для замочування", "Глибока сковорідка", "Каструлька для яєць", "Лопатка", "Тарілка і палички"],
+  bulgogi: ["Кухарський ніж і дошка", "Тертка", "Залізна миска", "Сковорідка", "Щипці", "Тарілка і палички"],
+  kimbap: ["Каструля з кришкою", "Сковорідка", "Бамбуковий килимок", "Гострий кухарський ніж", "Тарілка"],
+  japchae: ["Каструля", "Кухарський ніж і дошка", "Сковорідка", "Велика залізна миска", "Тарілка і палички"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -635,4 +668,16 @@ export const NEW_MENU: Record<string, number> = {
   chanamasala: 170,
   biryani: 280,
   naan: 60,
+  ratatouille: 180,
+  onionsoup: 210,
+  quiche: 220,
+  croquemonsieur: 170,
+  crepecomplete: 180,
+  chocomousse: 150,
+  bibimbap: 260,
+  kimchirice: 180,
+  tteokbokki: 200,
+  bulgogi: 280,
+  kimbap: 200,
+  japchae: 230,
 };

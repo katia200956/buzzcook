@@ -35,8 +35,9 @@ export function searchByProducts(list: Recipe[], query: string): { r: Recipe; hi
     .sort((a, b) => b.hit - a.hit || a.r.ing.length - b.r.ing.length);
 }
 
-// Food filters: taste (sweet or savoury) and what it is made of (meat, fish, no meat).
-export type Filter = 'sweet' | 'savory' | 'meat' | 'fish' | 'veg';
+// Food filters: taste (sweet or savoury), what it is made of (meat, fish, no meat) and the cuisine.
+export type Filter = 'sweet' | 'savory' | 'meat' | 'fish' | 'veg' | Cuisine;
+export type Cuisine = 'ua' | 'it' | 'mx' | 'jp' | 'cn' | 'th' | 'ge' | 'in' | 'fr' | 'kr' | 'game';
 export const FILTERS: [Filter, string][] = [
   ['sweet', 'Солодке'],
   ['savory', 'Солоне'],
@@ -44,7 +45,28 @@ export const FILTERS: [Filter, string][] = [
   ['fish', 'Рибне'],
   ['veg', 'Без м’яса'],
 ];
-const GROUP: Record<Filter, 'taste' | 'base'> = { sweet: 'taste', savory: 'taste', meat: 'base', fish: 'base', veg: 'base' };
+// Cuisines, shown after the food filters. A new recipe carries its cuisine as a tag ("італійська кухня");
+// older recipes are recognised by name.
+export const CUISINES: [Cuisine, string, RegExp][] = [
+  ['ua', 'Українська', /українськ|борщ|вареник|голубц|деруни|сирник|капусняк|гречаник|юшк|холодник|пиріжк|медовик|шарлотк|оселед|олів|вінегрет|котлет|розсольник|пшонян|банош|зраз/],
+  ['it', 'Італійська', /італійськ|карбонар|болоньєз|лазань|альфредо|фетучін|різото|піца|паст[аи] |мінестрон|тірамісу|брускет|ньокі/],
+  ['mx', 'Мексиканська', /мексиканськ|буріто|тортиль|тако|кесадил|гуакамол|начос|фахітас|енчілад|чилі кон/],
+  ['jp', 'Японська', /японськ|удон|моті|теріякі|рамен|макі|онігірі|місо|тонкацу|оякодон|суші/],
+  ['cn', 'Китайська', /китайськ|гунбао|кисло-солодк|цзяоцзи|ло-мейн|мапо/],
+  ['th', 'Тайська', /тайськ|пад тай|том ям|кра пао|кхао пад|клейким рисом/],
+  ['ge', 'Грузинська', /грузинськ|хачапурі|харчо|чахохбілі|хінкалі|лобіо|пхалі/],
+  ['in', 'Індійська', /індійськ|масала|тікка|біріяні|наан|палак|\bдал\b/],
+  ['fr', 'Французька', /французька кухня|французькі тости|рататуй|кіш |крок-месьє|креп|крем-брюле|татен|цибулевий суп/],
+  ['kr', 'Корейська', /корейськ|пібімпап|кімчі|токпокі|пулькогі|кімпаб|чапче/],
+  ['game', 'Їжа з ігор', /їжа з ігор/],
+];
+const CUISINE_KEYS = new Set<string>(CUISINES.map(([c]) => c));
+export const cuisineOf = (r: Recipe): Cuisine | undefined => {
+  // The name plus only the cuisine tag: a plain "паста" tag must not make макарони по-флотськи Italian.
+  const text = `${r.name} ${r.tags.filter((x) => /кухня|їжа з ігор/.test(x)).join(' ')}`.toLowerCase();
+  return CUISINES.find(([, , re]) => re.test(text))?.[0];
+};
+const GROUP = (f: Filter): 'taste' | 'base' | 'cuisine' => (f === 'sweet' || f === 'savory' ? 'taste' : CUISINE_KEYS.has(f) ? 'cuisine' : 'base');
 
 const MEAT = /курк|кур’|куряч|яловичин|свинин|фарш|бекон|ребр|індич|шинк|ковбас|сосиск|м['’]яс|телятин|качк/;
 const FISH = /лосос|тунц|тунець|форел|хек|риб|кревет|сьомг|скумбр|оселед|мідії|кальмар|філадельф/;
@@ -63,7 +85,8 @@ export function traits(r: Recipe) {
 export function passes(r: Recipe, picked: Filter[]) {
   if (!picked.length) return true;
   const t = traits(r);
-  const ok = (f: Filter) => (f === 'savory' ? !t.sweet : t[f]);
-  const groups = new Set(picked.map((f) => GROUP[f]));
-  return [...groups].every((g) => picked.filter((f) => GROUP[f] === g).some(ok));
+  const c = cuisineOf(r);
+  const ok = (f: Filter) => (f === 'savory' ? !t.sweet : CUISINE_KEYS.has(f) ? c === f : t[f as 'sweet' | 'meat' | 'fish' | 'veg']);
+  const groups = new Set(picked.map(GROUP));
+  return [...groups].every((g) => picked.filter((f) => GROUP(f) === g).some(ok));
 }

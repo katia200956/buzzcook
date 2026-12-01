@@ -99,6 +99,7 @@ type Store = State & {
   toggleShop: (id: string) => void;
   addShop: (name: string) => void;
   removeShop: (id: string) => void;
+  restoreShop: (item: ShopItem, index: number) => void;
   cookedDish: (recipe: string) => void;
   setProfile: (patch: Partial<Profile>) => void;
   finishOnboarding: () => void;
@@ -319,6 +320,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addShop: (name) =>
       setState((s) => ({ ...s, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] })),
     removeShop: (id) => setState((s) => ({ ...s, shop: s.shop.filter((x) => x.id !== id) })),
+    // "Скасувати" after a swipe: the item goes back where it was.
+    restoreShop: (item, index) => setState((s) => (s.shop.some((x) => x.id === item.id) ? s : { ...s, shop: [...s.shop.slice(0, index), item, ...s.shop.slice(index)] })),
     // A finished dish uses its ingredients up and marks its next uncooked slot in this week's plan.
     // A dish that makes two portions also covers its next slot in the plan (tonight and tomorrow),
     // so both count as dinners not ordered.

@@ -8,8 +8,9 @@ import { Page } from '../../components/Page';
 import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
 import { byId, isShown, Recipe, weekStart } from '../../data';
+import { DAYS, daysWord, streakOf } from '../../data/streak';
 import { CoverTile } from '../../components/Cover';
-import { font, fontBold, fontLight, fontMedium, useTheme } from '../../theme';
+import { cap, font, fontBold, fontLight, fontMedium, useTheme } from '../../theme';
 import { Tap } from '../../components/motion';
 
 // Weeks in a row (this one or the last counting as the latest) with at least one dish cooked.
@@ -49,10 +50,11 @@ export default function Profile() {
   const [soon, setSoon] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: t.textSoft };
+  const streak = streakOf(cookLog.map((x) => x.at));
   const stats: [string, string][] = [
     [String(cookLog.length), 'Страв'],
     [String(weeksInRow(cookLog)), 'Тижнів поспіль'],
-    ['', ''],
+    [String(streak.run), cap(daysWord(streak.run)) + ' поспіль'],
   ];
   const size = 96 * k;
 
@@ -103,6 +105,27 @@ export default function Profile() {
           </View>
         </View>
       </View>
+
+      {/* The streak: days in a row with a cooked dish, this week's days and the best run so far. */}
+      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Стрік</Text>
+      <Glass radius={16} style={{ padding: 16 * k, gap: 14 * k }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k }}>
+          <Text style={{ fontFamily: fontBold, fontSize: 30 * k, lineHeight: 34 * k, color: t.text }}>{streak.run}</Text>
+          <Text style={[txt, { flex: 1 }]}>{daysWord(streak.run)} поспіль</Text>
+          <Text style={soft}>Найдовший: {streak.best}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {DAYS.map((d, i) => (
+            <View key={d} style={{ alignItems: 'center', gap: 5 * k }}>
+              <View style={{ width: 30 * k, height: 30 * k, borderRadius: 100, borderWidth: 1.5, borderColor: streak.week[i] || i === streak.today ? t.text : t.border, backgroundColor: streak.week[i] ? t.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                {streak.week[i] && <View style={{ width: 6 * k, height: 11 * k, borderRightWidth: 2, borderBottomWidth: 2, borderColor: t.bg[0], transform: [{ rotate: '45deg' }, { translateY: -1 * k }] }} />}
+              </View>
+              <Text style={soft}>{d}</Text>
+            </View>
+          ))}
+        </View>
+        {streak.run === 0 && <Text style={soft}>Приготуй страву сьогодні, і стрік почнеться.</Text>}
+      </Glass>
 
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>
       <Glass radius={16} style={{ padding: 16 * k, alignItems: 'center', gap: 10 * k }}>

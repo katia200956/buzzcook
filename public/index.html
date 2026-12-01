@@ -47,6 +47,22 @@
       }
     </style>
 
+    <style id="boot-style">
+      /* The hummingbird shown while the site loads: on the dark ground in the dark theme, on white in the light one.
+         src/components/boot.ts fades it out once the app is ready. */
+      #boot { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: #FFFFFF; transition: opacity .38s ease; }
+      #boot img { width: min(58vw, 260px); height: auto; aspect-ratio: 1; animation: boot-in .8s cubic-bezier(.22,1,.36,1) both, boot-float 2.4s .8s ease-in-out infinite; transition: transform .38s cubic-bezier(.22,1,.36,1); }
+      #boot .d { display: none; }
+      #boot.dark { background: #1C1C1E; }
+      #boot.dark .d { display: block; }
+      #boot.dark .l { display: none; }
+      #boot.out { opacity: 0; pointer-events: none; }
+      #boot.out img { transform: scale(1.08); }
+      @keyframes boot-in { from { opacity: 0; transform: scale(.84) translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes boot-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+      @media (prefers-reduced-motion: reduce) { #boot img { animation: none; } }
+    </style>
+
     <!-- App manifest and icons ("Add to Home Screen"). -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -94,6 +110,17 @@
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
+    <div id="boot"><img class="l" src="/boot-light.webp" alt="Buzzcook" /><img class="d" src="/boot-dark.webp" alt="" /></div>
+    <script>
+      // Same theme as the app will use: the saved choice, else the system one.
+      (function () {
+        var m = 'system';
+        try { m = (JSON.parse(localStorage.getItem('buzzcook:v2') || '{}').themeMode) || 'system'; } catch (e) {}
+        if (m === 'system') m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (m === 'dark') document.getElementById('boot').className = 'dark';
+        window.__bootAt = Date.now();
+      })();
+    </script>
     <div id="root"></div>
   </body>
 </html>

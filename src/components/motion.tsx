@@ -261,7 +261,8 @@ export function Confetti({ width, height, delay = 0, count = 26 }: { width: numb
 
 // ---- Toast: one short line that confirms an action ("Додано до списку"), a failure or work in progress.
 type ToastKind = 'ok' | 'fail' | 'busy';
-type ToastState = { id: number; text: string; kind: ToastKind } | null;
+type ToastAction = { label: string; run: () => void };
+type ToastState = { id: number; text: string; kind: ToastKind; action?: ToastAction } | null;
 let current: ToastState = null;
 let seq = 0;
 const subs = new Set<() => void>();
@@ -269,9 +270,10 @@ const emit = (next: ToastState) => {
   current = next;
   subs.forEach((f) => f());
 };
-export function toast(text: string, kind: ToastKind = 'ok') {
+// `action` adds one button to the line ("Скасувати"); such a toast stays a little longer.
+export function toast(text: string, kind: ToastKind = 'ok', action?: ToastAction) {
   if (kind === 'fail') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-  emit({ id: ++seq, text, kind });
+  emit({ id: ++seq, text, kind, action });
 }
 export const hideToast = () => emit(null);
 
@@ -296,12 +298,12 @@ export function ToastHost() {
     }
     Animated.spring(v, { toValue: 1, stiffness: 300, damping: 24, mass: 0.7, useNativeDriver: ND }).start();
     if (live.kind === 'busy') return;
-    const id = setTimeout(() => current?.id === live.id && emit(null), live.kind === 'fail' ? 3200 : 1900);
+    const id = setTimeout(() => current?.id === live.id && emit(null), live.action ? 4200 : live.kind === 'fail' ? 3200 : 1900);
     return () => clearTimeout(id);
   }, [live, v]);
   if (!shown) return null;
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 16 * k) + 84 * k, alignItems: 'center', zIndex: 100 }}>
+    <View pointerEvents={live?.action ? 'box-none' : 'none'} style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 16 * k) + 84 * k, alignItems: 'center', zIndex: 100 }}>
       <Animated.View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
@@ -313,6 +315,11 @@ export function ToastHost() {
         <Text numberOfLines={2} style={{ flexShrink: 1, fontFamily: fontMedium, fontSize: 12.2 * k, lineHeight: 16 * k, color: '#FFFFFF' }}>
           {shown.text}
         </Text>
+        {shown.action && (
+          <Tap onPress={() => (shown.action!.run(), hideToast())} hitSlop={10} accessibilityRole="button" accessibilityLabel={shown.action.label} style={{ marginLeft: 4 * k, paddingLeft: 10 * k, borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.25)' }}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 12.2 * k, lineHeight: 16 * k, color: '#FFFFFF' }}>{shown.action.label}</Text>
+          </Tap>
+        )}
       </Animated.View>
     </View>
   );

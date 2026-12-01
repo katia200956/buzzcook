@@ -8,11 +8,11 @@ export default function TabsLayout() {
   if (ready && !user && !guest) return <Redirect href="/login" />;
   // The first-launch questions are switched off for now (Петя will say what they should ask).
 
-  // Tabs cross-fade instead of snapping; the recipe page opens the same way.
+  // Tabs switch at once, with no fade (Петя, 2026-12-01).
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' }, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 180 } } }}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' }, animation: 'none' }}
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="plan" />

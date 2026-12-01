@@ -73,6 +73,10 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   ricepaper: { name: "рисовий папір", unit: "є", sec: "крупи, хліб, бобові", alias: ["рисовий папір", "рисового паперу"] },
   cauliflower: { name: "цвітна капуста", unit: "г", sec: "овочі й фрукти", alias: ["цвітн"] },
   driedapricots: { name: "курага", unit: "г", sec: "крупи, хліб, бобові", alias: ["курага", "кураги"] },
+  chia: { name: "насіння чіа", unit: "г", sec: "крупи, хліб, бобові", alias: ["чіа"] },
+  mussels: { name: "мідії", unit: "г", sec: "м’ясо й риба", alias: ["мідії", "мідій"] },
+  squid: { name: "кальмар", unit: "г", sec: "м’ясо й риба", alias: ["кальмар"] },
+  almond: { name: "мигдаль", unit: "г", sec: "крупи, хліб, бобові", alias: ["мигдал"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -143,6 +147,10 @@ export const NEW_F: Record<string, [string, number?]> = {
   lamb: ["баранина"],
   cauliflower: ["цвітна капуста"],
   driedapricots: ["курага"],
+  chia: ["насіння чіа"],
+  mussels: ["мідії"],
+  squid: ["кальмар"],
+  almond: ["мигдаль"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -213,6 +221,10 @@ export const NEW_PRICE: Record<string, number> = {
   lamb: 480,
   cauliflower: 80,
   driedapricots: 220,
+  chia: 400,
+  mussels: 320,
+  squid: 260,
+  almond: 600,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -465,6 +477,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   mushroomcream: [["mushrooms", 500], ["potato", 2], ["onion", 1], ["garlic", 1], ["butter", 30], ["broth", 700], ["cream", 150], ["thyme", 0], ["salt", 0], ["pepper", 0]],
   cauliflowersoup: [["cauliflower", 700], ["potato", 1], ["onion", 1], ["butter", 20], ["broth", 800], ["milk", 150], ["hardcheese", 50], ["spices", 0], ["salt", 0], ["pepper", 0]],
   baconpotatosoup: [["potato", 6], ["bacon", 150], ["onion", 1], ["garlic", 1], ["broth", 800], ["milk", 200], ["hardcheese", 60], ["sourcream", 30], ["chives", 0], ["salt", 0], ["pepper", 0]],
+  chiapudding: [["chia", 50], ["milk", 300], ["honey", 15], ["mango", 1], ["blueberry", 50], ["vanilla", 0]],
+  overnightoats: [["oats", 50], ["milk", 100], ["yogurt", 80], ["banana", 1], ["walnut", 15], ["honey", 5], ["cinnamon", 0]],
+  granola: [["oats", 300], ["almond", 100], ["pumpkinseeds", 40], ["honey", 100], ["oil", 50], ["cinnamon", 0], ["raisins", 60], ["salt", 0]],
+  poachedtoast: [["bread", 80], ["avocado", 1], ["egg", 2], ["lemon", 0], ["vinegar", 15], ["chili", 0], ["microgreens", 0], ["salt", 0], ["pepper", 0]],
+  pbtoast: [["bread", 80], ["peanutbutter", 30], ["banana", 1], ["honey", 5], ["cinnamon", 0]],
+  greensmoothie: [["spinach", 60], ["banana", 1], ["apple", 1], ["yogurt", 150], ["honey", 5], ["lemon", 0]],
+  omeletroll: [["egg", 4], ["milk", 30], ["hardcheese", 50], ["spinach", 30], ["tomato", 1], ["butter", 10], ["salt", 0], ["pepper", 0]],
+  cottagecream: [["cottage", 300], ["yogurt", 100], ["honey", 30], ["vanilla", 0], ["raspberry", 150], ["granola", 40]],
+  mussels: [["mussels", 400], ["shallot", 2], ["garlic", 3], ["butter", 30], ["broth", 150], ["cream", 150], ["parsley", 0], ["lemon", 0], ["baguette", 120], ["pepper", 0]],
+  honeymustardsalmon: [["salmon", 400], ["honey", 15], ["mustard", 15], ["soy", 15], ["garlic", 1], ["broccoli", 300], ["oil", 15], ["lemon", 0], ["salt", 0], ["pepper", 0]],
+  fishtacos: [["hake", 400], ["tortilla", 6], ["flour", 30], ["paprika", 0], ["spices", 0], ["oil", 30], ["cabbage", 150], ["redonion", 1], ["lime", 1], ["sourcream", 45], ["mayo", 15], ["cilantro", 0], ["salt", 0]],
+  calamari: [["squid", 500], ["flour", 100], ["cornstarch", 20], ["paprika", 0], ["oil", 30], ["mayo", 45], ["garlic", 1], ["lemon", 1], ["salt", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -716,6 +740,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   mushroomcream: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Занурювальний блендер", "Миска з грінками"],
   cauliflowersoup: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Занурювальний блендер", "Миска, суцвіття зверху"],
   baconpotatosoup: ["Кухарський ніж і дошка", "Каструля", "Товкачка", "Миска, бекон і цибуля зверху"],
+  chiapudding: ["Залізна миска", "Ложка", "Склянки або баночки", "Блендер", "Склянка шарами"],
+  overnightoats: ["Банка з кришкою", "Ложка", "Прямо в банці"],
+  granola: ["Залізна миска", "Деко з пергаментом", "Лопатка", "Миска з йогуртом"],
+  poachedtoast: ["Каструля", "Шумівка", "Виделка", "Тостер", "Тарілка, по тосту"],
+  pbtoast: ["Тостер", "Ніж", "Тарілка"],
+  greensmoothie: ["Блендер", "Кухарський ніж і дошка", "Склянки", "Високі склянки"],
+  omeletroll: ["Залізна миска", "Вінчик", "Сковорідка", "Лопатка", "Скибки рулету"],
+  cottagecream: ["Блендер", "Залізна миска", "Склянки", "Склянки або миски"],
+  mussels: ["Кухарський ніж і дошка", "Велика каструля з кришкою", "Глибока миска з соусом, хліб"],
+  honeymustardsalmon: ["Маленька миска", "Деко з пергаментом", "Пензлик", "Тарілка з броколі"],
+  fishtacos: ["Кухарський ніж і дошка", "Сковорідка", "Маленька миска", "Тарілка, тако зібрані"],
+  calamari: ["Кухарський ніж і дошка", "Залізна миска", "Глибока сковорідка", "Шумівка", "Тарілка, соус і лимон"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -967,4 +1003,16 @@ export const NEW_MENU: Record<string, number> = {
   mushroomcream: 110,
   cauliflowersoup: 80,
   baconpotatosoup: 120,
+  chiapudding: 90,
+  overnightoats: 40,
+  granola: 40,
+  poachedtoast: 170,
+  pbtoast: 40,
+  greensmoothie: 70,
+  omeletroll: 110,
+  cottagecream: 80,
+  mussels: 220,
+  honeymustardsalmon: 280,
+  fishtacos: 170,
+  calamari: 200,
 };

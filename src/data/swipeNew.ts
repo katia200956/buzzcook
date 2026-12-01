@@ -7883,7 +7883,409 @@ const calamari: SwipeRecipe = {
   ],
 };
 
-export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg, carbonara, creampasta, macncheese, lasagna, kupetska, varenykysyr, lazyvarenyky, mlyntsimeat, tunapasta, friedrice, burrito, lavashpizza, cucumbertomato, vitaminsalad, beetgarlic, koreancarrot, vinegret, olivier, shuba, mimoza, crabsalad, caesar, beansalad, mushroomsour, eggplanttomato, zucchinicaviar, lecho, beansegg, lentilstew, sharlotka, keks, oatcookies, brownie, cabbagepie, pyrizhky, homebread, medovyk, borschbeef, thinpancakes, pelmeni, cherryvareniki, bakedchicken, stroganoff, potatozrazy, banosh, broccolisoup, risotto, margherita, minestrone, bruschetta, gnocchi, tiramisu, tacos, quesadilla, guacamole, chiliconcarne, fajitas, enchiladas, ramen, maki, onigiri, misosoup, tonkatsu, oyakodon, kungpao, sweetsourpork, jiaozi, lomein, eggtomato, mapotofu, padthai, tomyum, greencurry, krapao, khaopad, mangorice, khachapuri, kharcho, chakhokhbili, khinkali, lobio, pkhali, tikkamasala, dal, palakpaneer, chanamasala, biryani, naan, ratatouille, onionsoup, quiche, croquemonsieur, crepecomplete, chocomousse, bibimbap, kimchirice, tteokbokki, bulgogi, kimbap, japchae, blockstew, blockpumpkinpie, blockcookies, blockcake, blockbeetsoup, blockpotato, blockchickenstew, goldencarrot, goldenapple, blockbread, blocksteak, blockfish, kulish, halushky, kruchenyky, nalysnyky, pampushky, vereshchaka, cabbagepies, mushroomgravy, karas, cherrypie, machanka, zhurek, bigos, kopytka, menemen, mercimek, tavukshish, pide, imambayildi, bulgurpilaf, moussaka, souvlaki, spanakopita, fasolada, bakedfeta, avgolemono, paella, tortilla, gazpacho, bravas, gambas, churros, hummus, falafel, shawarma, tabbouleh, babaganoush, mujaddara, burger, clubsandwich, benedict, applepie, coleslaw, bananabread, fishchips, shepherdspie, scones, schnitzel, potatosalad, strudel, bratwurst, kaiserschmarrn, phobo, banhmi, springrolls, lemongrasschicken, lagman, manty, samsa, shurpa, nasigoreng, satay, adobo, jerkchicken, tagine, koshari, empanadas, paodequeijo, chimichurristeak, poke, tomatosoup, mushroomcream, cauliflowersoup, baconpotatosoup, chiapudding, overnightoats, granola, poachedtoast, pbtoast, greensmoothie, omeletroll, cottagecream, mussels, honeymustardsalmon, fishtacos, calamari };
+const pannacotta: SwipeRecipe = {
+  id: "pannacotta",
+  name: "Панакота з ягідним соусом",
+  hero: require('../../assets/recipes/pannacotta/plate.webp'),
+  portion: "4 порції",
+  price: "≈280 ₴",
+  lead: "Ніжні вершки з ваніллю, що застигають у склянках, під кисло-солодким ягідним соусом.",
+  modes: [{ key: "pot", label: "Каструля", time: "20 хв" }],
+  ing: [{ name: "Вершки 33%", qty: "400 мл" }, { name: "Молоко", qty: "100 мл" }, { name: "Цукор", qty: "60 г" }, { name: "Желатин", qty: "10 г" }, { name: "Ваніль", qty: "дрібка" }, { name: "Ягоди", qty: "200 г" }],
+  warn: [["Не застигла", "Желатину замало або його закип’ятили. Наступного разу не доводь до кипіння."], ["Гумова", "Желатину забагато — бери 2,5 г на 100 мл."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/pannacotta/pot1.webp') },
+    pot2: { src: require('../../assets/recipes/pannacotta/pot2.webp') },
+    plate: { src: require('../../assets/recipes/pannacotta/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Прогрій вершки", p: "Желатин замочи в 3 ложках холодної води. Вершки, молоко, 40 г цукру і ваніль прогрій до пари, без кипіння. Зніми з вогню, вмішай желатин.", d: "**Готово, коли** желатин розчинився повністю.", tip: "Кипіння вбиває желатин.", timer: 300 },
+      { f: "pot2", t: "Звари соус", p: "Розлий вершки у склянки і в холодильник на 4 години. Ягоди з рештою цукру вари 5 хвилин.", d: "**Готово, коли** соус густий і блискучий.", tip: "Для гладкого соусу протри через сито.", timer: 300 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Склянку на секунду в гарячу воду, переверни на тарілку. Полий соусом.", d: "**Смачного!**", tip: "Можна подавати просто в склянці." },
+  ],
+};
+
+const carrotcake: SwipeRecipe = {
+  id: "carrotcake",
+  name: "Морквяний торт з сирним кремом",
+  hero: require('../../assets/recipes/carrotcake/plate.webp'),
+  portion: "10 порцій",
+  price: "≈260 ₴",
+  lead: "Вологі коржі з тертої моркви з горіхами і корицею під густим вершковим сирним кремом.",
+  modes: [{ key: "oven", label: "Духовка", time: "90 хв" }],
+  ing: [{ name: "Морква", qty: "300 г" }, { name: "Борошно", qty: "250 г" }, { name: "Цукор", qty: "200 г" }, { name: "Яйця", qty: "3 шт" }, { name: "Олія", qty: "150 мл" }, { name: "Розпушувач", qty: "2 ч. л." }, { name: "Кориця", qty: "2 ч. л." }, { name: "Волоські горіхи", qty: "80 г" }, { name: "Вершковий сир", qty: "300 г" }, { name: "Масло", qty: "60 г" }, { name: "Цукрова пудра", qty: "80 г" }],
+  warn: [["Сирий всередині", "Перевір шпажкою, допікай по 5 хвилин."], ["Крем тече", "Сир і масло мають бути холодні, збивай коротко."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/carrotcake/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/carrotcake/tray1.webp') },
+    oven: { src: require('../../assets/recipes/carrotcake/oven.webp') },
+    bowl2: { src: require('../../assets/recipes/carrotcake/bowl2.webp') },
+    plate: { src: require('../../assets/recipes/carrotcake/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Змішай тісто", p: "Яйця з цукром збий, влий олію. Додай борошно, розпушувач, корицю, потім терту моркву і горіхи.", d: "**Готово, коли** тісто густе й рівне.", tip: "Морква дрібно натерта — коржі вологіші." },
+  ],
+  byMode: {
+    oven: [
+      { f: "tray1", t: "У форму", p: "Розрівняй тісто у змащеній формі.", d: "**Готово, коли** рівний шар.", tip: "Пергамент на дно — легше дістати." },
+      { f: "oven", t: "Спечи", p: "При 175 °C 45 хвилин. Повністю остуди і розріж на 2 коржі.", d: "**Готово, коли** шпажка суха.", tip: "Теплий корж кремом не мастять.", timer: 2700 },
+      { f: "bowl2", t: "Збий крем", p: "Холодний сир, м’яке масло і пудру збий до густоти.", d: "**Готово, коли** крем тримає форму.", tip: "Не збивай довше 2 хвилин." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Збери", p: "Перемаж коржі кремом, зверху крем і горіхи. 2 години в холодильник.", d: "**Смачного!**", tip: "Наступного дня ще смачніше." },
+  ],
+};
+
+const applecrumble: SwipeRecipe = {
+  id: "applecrumble",
+  name: "Яблучний крамбл",
+  hero: require('../../assets/recipes/applecrumble/plate.webp'),
+  portion: "6 порцій",
+  price: "≈100 ₴",
+  lead: "Теплі яблука з корицею під хрусткою крихтою з масла, борошна і вівсянки.",
+  modes: [{ key: "oven", label: "Духовка", time: "50 хв" }],
+  ing: [{ name: "Яблука", qty: "5 шт" }, { name: "Цукор", qty: "100 г" }, { name: "Кориця", qty: "1 ч. л." }, { name: "Лимон", qty: "½ шт" }, { name: "Борошно", qty: "120 г" }, { name: "Масло холодне", qty: "100 г" }, { name: "Вівсяні пластівці", qty: "50 г" }],
+  warn: [["Крихта як тісто", "Масло було тепле — постав миску в морозилку на 10 хвилин."], ["Яблука тверді", "Ріж тонше або запікай довше."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/applecrumble/cut.webp') },
+    bowl: { src: require('../../assets/recipes/applecrumble/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/applecrumble/tray1.webp') },
+    oven: { src: require('../../assets/recipes/applecrumble/oven.webp') },
+    plate: { src: require('../../assets/recipes/applecrumble/plate.webp') },
+  },
+  base: [
+    { f: "cut", t: "Наріж яблука", p: "Яблука почисть і наріж шматками, змішай з половиною цукру, корицею і соком лимона.", d: "**Готово, коли** шматки рівні.", tip: "Кисло-солодкі сорти — найкращі." },
+  ],
+  byMode: {
+    oven: [
+      { f: "bowl", t: "Зроби крихту", p: "Борошно, решту цукру, вівсянку і холодне масло кубиками розтирай пальцями.", d: "**Готово, коли** велика крихта.", tip: "Не мни довго — масло розтане." },
+      { f: "tray1", t: "Збери", p: "Яблука у форму, крихту зверху рівно.", d: "**Готово, коли** яблука повністю вкриті.", tip: "Крихту не притискай." },
+      { f: "oven", t: "Запечи", p: "При 190 °C 35 хвилин.", d: "**Готово, коли** верх золотий, по краях пузириться сік.", tip: "Дай постояти 10 хвилин.", timer: 2100 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Теплим, з морозивом або йогуртом.", d: "**Смачного!**", tip: "Груші чи ягоди замість яблук теж добре." },
+  ],
+};
+
+const bananamuffins: SwipeRecipe = {
+  id: "bananamuffins",
+  name: "Бананові мафіни",
+  hero: require('../../assets/recipes/bananamuffins/plate.webp'),
+  portion: "12 порцій",
+  price: "≈120 ₴",
+  lead: "М’які мафіни з перестиглих бананів зі шматочками шоколаду, змішані однією ложкою.",
+  modes: [{ key: "oven", label: "Духовка", time: "35 хв" }],
+  ing: [{ name: "Перестиглі банани", qty: "3 шт" }, { name: "Яйця", qty: "2 шт" }, { name: "Цукор", qty: "100 г" }, { name: "Олія", qty: "80 мл" }, { name: "Борошно", qty: "220 г" }, { name: "Сода", qty: "1 ч. л." }, { name: "Шоколад", qty: "80 г" }, { name: "Сіль", qty: "дрібка" }],
+  warn: [["Щільні", "Не перемішуй після борошна — лише до зникнення сухих грудок."], ["Прилипли", "Бери паперові капсули або змасти форму."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/bananamuffins/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/bananamuffins/tray1.webp') },
+    oven: { src: require('../../assets/recipes/bananamuffins/oven.webp') },
+    plate: { src: require('../../assets/recipes/bananamuffins/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Замісь тісто", p: "Банани розімни виделкою, вмішай яйця, цукор, олію. Додай борошно з содою і сіллю, потім рублений шоколад.", d: "**Готово, коли** тісто грудкувате — так і треба.", tip: "Що темніші банани, то солодші мафіни." },
+  ],
+  byMode: {
+    oven: [
+      { f: "tray1", t: "Розклади", p: "Наповни капсули на ¾.", d: "**Готово, коли** всі однакові.", tip: "Ложка морозива — зручна мірка." },
+      { f: "oven", t: "Спечи", p: "При 180 °C 20–22 хвилини.", d: "**Готово, коли** шпажка суха, верх пружинить.", tip: "Не відкривай духовку перші 15 хвилин.", timer: 1320 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "Дай охолонути 5 хвилин у формі.", d: "**Смачного!**", tip: "Заморожуються до місяця." },
+  ],
+};
+
+const ricepudding: SwipeRecipe = {
+  id: "ricepudding",
+  name: "Рисовий пудинг на молоці",
+  hero: require('../../assets/recipes/ricepudding/plate.webp'),
+  portion: "4 порції",
+  price: "≈110 ₴",
+  lead: "Кремовий рис, повільно зварений у молоці з ваніллю, з корицею і ягодами.",
+  modes: [{ key: "pot", label: "Каструля з товстим дном", time: "40 хв" }],
+  ing: [{ name: "Рис круглий", qty: "120 г" }, { name: "Молоко", qty: "1 л" }, { name: "Цукор", qty: "70 г" }, { name: "Масло", qty: "20 г" }, { name: "Ваніль", qty: "дрібка" }, { name: "Кориця", qty: "дрібка" }, { name: "Ягоди", qty: "100 г" }],
+  warn: [["Пригорає", "Мінімальний вогонь і мішай кожні 3 хвилини."], ["Загустів", "Охолонувши, він густішає — додай трохи молока."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/ricepudding/pot1.webp') },
+    plate: { src: require('../../assets/recipes/ricepudding/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Звари", p: "Рис, молоко, цукор і ваніль доведи до кипіння і вари на мінімумі 35 хвилин, помішуючи. В кінці масло.", d: "**Готово, коли** рис м’який, все кремове.", tip: "Не промивай рис — крохмаль дає кремовість.", timer: 2100 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "У миски, кориця і ягоди зверху.", d: "**Смачного!**", tip: "Холодним — як десерт на наступний день." },
+  ],
+};
+
+const lemoncake: SwipeRecipe = {
+  id: "lemoncake",
+  name: "Лимонний кекс з глазур’ю",
+  hero: require('../../assets/recipes/lemoncake/plate.webp'),
+  portion: "8 порцій",
+  price: "≈120 ₴",
+  lead: "Пухкий кекс з цедрою лимона, просочений лимонним сиропом, під білою глазур’ю.",
+  modes: [{ key: "oven", label: "Духовка", time: "70 хв" }],
+  ing: [{ name: "Масло м’яке", qty: "150 г" }, { name: "Цукор", qty: "150 г" }, { name: "Яйця", qty: "3 шт" }, { name: "Борошно", qty: "180 г" }, { name: "Розпушувач", qty: "1,5 ч. л." }, { name: "Лимони", qty: "2 шт" }, { name: "Йогурт", qty: "80 г" }, { name: "Цукрова пудра", qty: "100 г" }],
+  warn: [["Тріснув зверху", "Це нормально для кексу."], ["Глазур стікає", "Додай ще пудри, щоб була густою."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/lemoncake/bowl.webp') },
+    tray1: { src: require('../../assets/recipes/lemoncake/tray1.webp') },
+    oven: { src: require('../../assets/recipes/lemoncake/oven.webp') },
+    plate: { src: require('../../assets/recipes/lemoncake/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Збий тісто", p: "Масло з цукром збий до білого, по одному яйця. Цедра, йогурт, потім борошно з розпушувачем.", d: "**Готово, коли** тісто пухке.", tip: "Всі продукти кімнатної температури." },
+  ],
+  byMode: {
+    oven: [
+      { f: "tray1", t: "У форму", p: "Переклади у форму з пергаментом.", d: "**Готово, коли** рівно.", tip: "Зроби ножем борозенку по центру — гарна тріщина." },
+      { f: "oven", t: "Спечи", p: "При 170 °C 50 хвилин. Гарячий кекс полий соком лимона з ложкою цукру.", d: "**Готово, коли** шпажка суха.", tip: "Сироп вбереться і кекс буде вологим.", timer: 3000 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Глазур", p: "Пудру розмішай з 2 ложками лимонного соку, полий охололий кекс.", d: "**Смачного!**", tip: "Зберігай у плівці 3 дні." },
+  ],
+};
+
+const truffles: SwipeRecipe = {
+  id: "truffles",
+  name: "Шоколадні трюфелі",
+  hero: require('../../assets/recipes/truffles/plate.webp'),
+  portion: "6 порцій",
+  price: "≈210 ₴",
+  lead: "Кульки з шоколаду й вершків, обкачані в какао. Три інгредієнти, жодної випічки.",
+  modes: [{ key: "bowl", label: "Миска", time: "20 хв" }],
+  ing: [{ name: "Темний шоколад", qty: "200 г" }, { name: "Вершки 33%", qty: "120 мл" }, { name: "Масло", qty: "20 г" }, { name: "Какао", qty: "30 г" }],
+  warn: [["Розшарувалось", "Вершки були надто гарячі. Додай ложку холодних і розмішай."], ["Липнуть до рук", "Охолоди масу довше і змочи руки холодною водою."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/truffles/bowl.webp') },
+    plate: { src: require('../../assets/recipes/truffles/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    bowl: [
+      { f: "bowl", t: "Зроби ганаш", p: "Гарячі вершки влий на подрібнений шоколад, постій 2 хвилини, розмішай з маслом до блиску. 2 години в холодильник.", d: "**Готово, коли** маса гладка і блискуча.", tip: "Вершки до пари, не до кипіння.", timer: 120 },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Скачай", p: "Ложкою бери масу, скачай кульки і обваляй у какао.", d: "**Смачного!**", tip: "Замість какао — горіхи чи кокосова стружка." },
+  ],
+};
+
+const crepecake: SwipeRecipe = {
+  id: "crepecake",
+  name: "Млинцевий торт з кремом",
+  hero: require('../../assets/recipes/crepecake/plate.webp'),
+  portion: "10 порцій",
+  price: "≈370 ₴",
+  lead: "Двадцять тонких млинців, перемащених ніжним кремом зі згущеним молоком.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "90 хв" }],
+  ing: [{ name: "Молоко", qty: "700 мл" }, { name: "Яйця", qty: "4 шт" }, { name: "Борошно", qty: "280 г" }, { name: "Цукор", qty: "40 г" }, { name: "Олія", qty: "30 мл" }, { name: "Вершки 33%", qty: "400 мл" }, { name: "Згущене молоко", qty: "200 г" }, { name: "Маскарпоне", qty: "250 г" }],
+  warn: [["Млинці рвуться", "Дай тісту постояти 20 хвилин."], ["Крем рідкий", "Вершки дуже холодні, збивай окремо до піків."]],
+  frames: {
+    bowl: { src: require('../../assets/recipes/crepecake/bowl.webp') },
+    pan1: { src: require('../../assets/recipes/crepecake/pan1.webp') },
+    bowl2: { src: require('../../assets/recipes/crepecake/bowl2.webp') },
+    plate: { src: require('../../assets/recipes/crepecake/plate.webp') },
+  },
+  base: [
+    { f: "bowl", t: "Тісто", p: "Яйця, цукор, сіль збий, влий молоко, вмішай борошно, в кінці олію.", d: "**Готово, коли** тісто рідке, як вершки.", tip: "Дай постояти 20 хвилин.", timer: 1200 },
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Спечи млинці", p: "Тонкий шар тіста на гарячу сковорідку, по 30 секунд з кожного боку. Складай стосом, остуди.", d: "**Готово, коли** млинці тонкі й рівні.", tip: "Перший млинець — пробний.", timer: 60 },
+      { f: "bowl2", t: "Збий крем", p: "Холодні вершки до піків, додай маскарпоне і згущене молоко.", d: "**Готово, коли** крем густий.", tip: "Миску теж охолоди." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Збери", p: "Кожен млинець тонко кремом, стосом. На ніч у холодильник.", d: "**Смачного!**", tip: "Ріж гарячим ножем — шари рівні." },
+  ],
+};
+
+const caprese: SwipeRecipe = {
+  id: "caprese",
+  name: "Салат капрезе",
+  hero: require('../../assets/recipes/caprese/plate.webp'),
+  portion: "2 порції",
+  price: "≈140 ₴",
+  lead: "Скибки стиглих помідорів і моцарели з базиліком, оливковою олією і перцем.",
+  modes: [{ key: "bowl", label: "Без плити", time: "10 хв" }],
+  ing: [{ name: "Помідори", qty: "3 шт" }, { name: "Моцарела", qty: "200 г" }, { name: "Базилік", qty: "пучок" }, { name: "Олія оливкова", qty: "3 ст. л." }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Водянисто", "Обсуши моцарелу паперовим рушником."], ["Несмачні помідори", "Бери найстигліші, кімнатної температури."]],
+  frames: {
+    cut: { src: require('../../assets/recipes/caprese/cut.webp') },
+    plate: { src: require('../../assets/recipes/caprese/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    bowl: [
+      { f: "cut", t: "Наріж", p: "Помідори і моцарелу наріж кружальцями однакової товщини.", d: "**Готово, коли** скибки по 1 см.", tip: "Гострий ніж — помідори не мнуться." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Виклади", p: "Чергуй скибки на тарілці, між ними листя базиліку. Посоли, поперчи, полий олією.", d: "**Смачного!**", tip: "Солі не шкодуй — помідори люблять сіль." },
+  ],
+};
+
+const arugulapear: SwipeRecipe = {
+  id: "arugulapear",
+  name: "Рукола з грушею і горіхами",
+  hero: require('../../assets/recipes/arugulapear/plate.webp'),
+  portion: "2 порції",
+  price: "≈110 ₴",
+  lead: "Гостра рукола з солодкою грушею, підсмаженими горіхами, сиром і медовою заправкою.",
+  modes: [{ key: "pan", label: "Сковорідка", time: "15 хв" }],
+  ing: [{ name: "Рукола", qty: "100 г" }, { name: "Груша", qty: "1 шт" }, { name: "Волоські горіхи", qty: "40 г" }, { name: "Сир фета або твердий", qty: "60 г" }, { name: "Мед", qty: "1 ч. л." }, { name: "Олія", qty: "2 ст. л." }, { name: "Лимон", qty: "½ шт" }],
+  warn: [["Груша темніє", "Збризкай скибки лимонним соком."], ["Горіхи гіркі", "Смаж на сухій сковорідці не довше 3 хвилин."]],
+  frames: {
+    pan1: { src: require('../../assets/recipes/arugulapear/pan1.webp') },
+    cut: { src: require('../../assets/recipes/arugulapear/cut.webp') },
+    plate: { src: require('../../assets/recipes/arugulapear/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pan: [
+      { f: "pan1", t: "Підсмаж горіхи", p: "На сухій сковорідці 3 хвилини, помішуючи.", d: "**Готово, коли** горіхи пахнуть.", tip: "Одразу зсип на тарілку.", timer: 180 },
+      { f: "cut", t: "Наріж грушу", p: "Грушу без серцевини наріж тонкими скибками.", d: "**Готово, коли** скибки тонкі.", tip: "Стигла, але щільна груша — найкраща." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Збери", p: "Олію, мед і сік лимона розмішай. Руколу з грушею полий заправкою, зверху горіхи і сир.", d: "**Смачного!**", tip: "Заправляй перед подачею — рукола в’яне." },
+  ],
+};
+
+const nicoise: SwipeRecipe = {
+  id: "nicoise",
+  name: "Салат з тунцем і квасолею",
+  hero: require('../../assets/recipes/nicoise/plate.webp'),
+  portion: "2 порції",
+  price: "≈150 ₴",
+  lead: "Ситний салат з молодої картоплі, стручкової квасолі, яєць, тунця і оливок під гірчичною заправкою.",
+  modes: [{ key: "pot", label: "Каструля", time: "25 хв" }],
+  ing: [{ name: "Картопля", qty: "300 г" }, { name: "Стручкова квасоля", qty: "150 г" }, { name: "Яйця", qty: "2 шт" }, { name: "Тунець консервований", qty: "1 банка" }, { name: "Помідори", qty: "2 шт" }, { name: "Оливки", qty: "50 г" }, { name: "Листя салату", qty: "пучок" }, { name: "Гірчиця", qty: "1 ч. л." }, { name: "Олія", qty: "3 ст. л." }, { name: "Оцет", qty: "1 ст. л." }],
+  warn: [["Квасоля сіра", "Після варіння одразу в холодну воду."], ["Картопля розвалюється", "Бери молоду або ту, що для салатів."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/nicoise/pot1.webp') },
+    cut: { src: require('../../assets/recipes/nicoise/cut.webp') },
+    plate: { src: require('../../assets/recipes/nicoise/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Звари", p: "Картоплю вари 15 хвилин, за 8 хвилин до кінця додай яйця, за 4 — квасолю.", d: "**Готово, коли** картопля м’яка, квасоля яскрава.", tip: "Все одразу в холодну воду.", timer: 900 },
+      { f: "cut", t: "Наріж", p: "Картоплю навпіл, яйця четвертинками, помідори часточками.", d: "**Готово, коли** все однакового розміру.", tip: "Яйця ріж мокрим ножем." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Збери", p: "Гірчицю, олію, оцет, сіль збий. Салат на тарілку, зверху все інше і тунець, полий заправкою.", d: "**Смачного!**", tip: "Картоплю заправляй теплою — вбирає смак." },
+  ],
+};
+
+const deviledeggs: SwipeRecipe = {
+  id: "deviledeggs",
+  name: "Фаршировані яйця",
+  hero: require('../../assets/recipes/deviledeggs/plate.webp'),
+  portion: "4 порції",
+  price: "≈60 ₴",
+  lead: "Половинки яєць з кремовою начинкою з жовтків, гірчиці й майонезу, з паприкою.",
+  modes: [{ key: "pot", label: "Каструля", time: "20 хв" }],
+  ing: [{ name: "Яйця", qty: "6 шт" }, { name: "Майонез", qty: "3 ст. л." }, { name: "Гірчиця", qty: "1 ч. л." }, { name: "Паприка", qty: "дрібка" }, { name: "Зелена цибуля", qty: "2 стеблини" }, { name: "Сіль, перець", qty: "за смаком" }],
+  warn: [["Сірий обідок", "Яйця переварені — 10 хвилин досить."], ["Не чистяться", "Одразу в крижану воду на 5 хвилин."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/deviledeggs/pot1.webp') },
+    bowl: { src: require('../../assets/recipes/deviledeggs/bowl.webp') },
+    plate: { src: require('../../assets/recipes/deviledeggs/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Звари яйця", p: "Яйця в киплячу воду на 10 хвилин, потім у крижану воду.", d: "**Готово, коли** жовток повністю зварений.", tip: "Старіші яйця чистяться легше.", timer: 600 },
+      { f: "bowl", t: "Начинка", p: "Яйця почисть і розріж навпіл. Жовтки розімни з майонезом, гірчицею, сіллю.", d: "**Готово, коли** начинка гладка.", tip: "Протри жовтки через сито — буде як крем." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Начини", p: "Наповни білки начинкою, посип паприкою і цибулею.", d: "**Смачного!**", tip: "Пакет з відрізаним кутиком — замість кондитерського мішка." },
+  ],
+};
+
+const beetfeta: SwipeRecipe = {
+  id: "beetfeta",
+  name: "Салат з буряка з фетою",
+  hero: require('../../assets/recipes/beetfeta/plate.webp'),
+  portion: "3 порції",
+  price: "≈90 ₴",
+  lead: "Солодкий варений буряк з солоною фетою, волоськими горіхами і зеленню.",
+  modes: [{ key: "pot", label: "Каструля", time: "60 хв" }],
+  ing: [{ name: "Буряк", qty: "3 шт" }, { name: "Фета", qty: "100 г" }, { name: "Волоські горіхи", qty: "40 г" }, { name: "Рукола або зелень", qty: "жменька" }, { name: "Олія", qty: "2 ст. л." }, { name: "Оцет", qty: "1 ст. л." }, { name: "Мед", qty: "1 ч. л." }],
+  warn: [["Буряк твердий", "Вари ще, перевіряй ножем."], ["Все рожеве", "Фету клади в кінці, не перемішуй."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/beetfeta/pot1.webp') },
+    cut: { src: require('../../assets/recipes/beetfeta/cut.webp') },
+    plate: { src: require('../../assets/recipes/beetfeta/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Звари буряк", p: "Буряк у шкірці вари 50 хвилин. Остуди, почисть.", d: "**Готово, коли** ніж входить легко.", tip: "Можна запекти у фользі — ще солодший.", timer: 3000 },
+      { f: "cut", t: "Наріж", p: "Буряк наріж часточками.", d: "**Готово, коли** шматки рівні.", tip: "Рукавички вбережуть руки від кольору." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Збери", p: "Олію, оцет і мед розмішай, полий буряк. Зверху фета, горіхи, зелень.", d: "**Смачного!**", tip: "Апельсин замість оцту — святковий варіант." },
+  ],
+};
+
+const chickenpineapple: SwipeRecipe = {
+  id: "chickenpineapple",
+  name: "Курячий салат з ананасом",
+  hero: require('../../assets/recipes/chickenpineapple/plate.webp'),
+  portion: "4 порції",
+  price: "≈220 ₴",
+  lead: "Варена куряча грудка з ананасом, кукурудзою, сиром і яйцем під легкою заправкою.",
+  modes: [{ key: "pot", label: "Каструля", time: "40 хв" }],
+  ing: [{ name: "Куряча грудка", qty: "400 г" }, { name: "Ананас консервований", qty: "250 г" }, { name: "Кукурудза", qty: "150 г" }, { name: "Твердий сир", qty: "100 г" }, { name: "Яйця", qty: "3 шт" }, { name: "Майонез або йогурт", qty: "100 г" }, { name: "Часник", qty: "1 зубчик" }],
+  warn: [["Курка суха", "Остуджуй у бульйоні, не на тарілці."], ["Водянисто", "Ананас і кукурудзу добре відцідь."]],
+  frames: {
+    pot1: { src: require('../../assets/recipes/chickenpineapple/pot1.webp') },
+    cut: { src: require('../../assets/recipes/chickenpineapple/cut.webp') },
+    bowl: { src: require('../../assets/recipes/chickenpineapple/bowl.webp') },
+    plate: { src: require('../../assets/recipes/chickenpineapple/plate.webp') },
+  },
+  base: [
+  ],
+  byMode: {
+    pot: [
+      { f: "pot1", t: "Звари", p: "Грудку вари 20 хвилин у підсоленій воді, за 10 хвилин до кінця додай яйця. Остуди.", d: "**Готово, коли** курка біла всередині.", tip: "Лавровий лист у воду — ароматніше.", timer: 1200 },
+      { f: "cut", t: "Наріж", p: "Курку і ананас наріж кубиками.", d: "**Готово, коли** кубики однакові.", tip: "Ріж курку впоперек волокон." },
+      { f: "bowl", t: "Змішай", p: "Курка, ананас, кукурудза, тертий сир, рубані яйця, майонез з часником.", d: "**Готово, коли** все рівно вкрите заправкою.", tip: "Йогурт замість майонезу — легше." },
+    ],
+  },
+  end: [
+    { f: "plate", t: "Подавай", p: "У салатник, зверху зелень.", d: "**Смачного!**", tip: "Постоїть годину — ще смачніше." },
+  ],
+};
+
+export const newRecipes: Record<string, SwipeRecipe> = { kotlety, varenyky, deruny, lazygolubtsi, plov, flotski, bolognese, chickennoodle, fishcakes, liver, eggs, glazunya, scramble, mannakasha, buckwheatmilk, milletkasha, oladky, grenky, hotsandwich, zapikanka, frittata, eggtoast, greenborshch, kapusniak, peasoup, meatballsoup, buckwheatsoup, mushroomsoup, rassolnik, solyanka, cheesesoup, fishsoup, okroshka, kholodnyk, chickenfillet, thighsbake, chickenchops, wings, creamchicken, golubtsi, goulash, pechenya, porkchops, frenchmeat, kyivcutlet, chickenrice, steamcutlets, hrechanyky, friedhake, foilfish, mackerel, marinatedfish, herringpotato, mash, friedpotato, villagepotato, newpotatodill, buckwheatside, riceside, pastaside, stewedcabbage, zucchinigarlic, couscousveg, carbonara, creampasta, macncheese, lasagna, kupetska, varenykysyr, lazyvarenyky, mlyntsimeat, tunapasta, friedrice, burrito, lavashpizza, cucumbertomato, vitaminsalad, beetgarlic, koreancarrot, vinegret, olivier, shuba, mimoza, crabsalad, caesar, beansalad, mushroomsour, eggplanttomato, zucchinicaviar, lecho, beansegg, lentilstew, sharlotka, keks, oatcookies, brownie, cabbagepie, pyrizhky, homebread, medovyk, borschbeef, thinpancakes, pelmeni, cherryvareniki, bakedchicken, stroganoff, potatozrazy, banosh, broccolisoup, risotto, margherita, minestrone, bruschetta, gnocchi, tiramisu, tacos, quesadilla, guacamole, chiliconcarne, fajitas, enchiladas, ramen, maki, onigiri, misosoup, tonkatsu, oyakodon, kungpao, sweetsourpork, jiaozi, lomein, eggtomato, mapotofu, padthai, tomyum, greencurry, krapao, khaopad, mangorice, khachapuri, kharcho, chakhokhbili, khinkali, lobio, pkhali, tikkamasala, dal, palakpaneer, chanamasala, biryani, naan, ratatouille, onionsoup, quiche, croquemonsieur, crepecomplete, chocomousse, bibimbap, kimchirice, tteokbokki, bulgogi, kimbap, japchae, blockstew, blockpumpkinpie, blockcookies, blockcake, blockbeetsoup, blockpotato, blockchickenstew, goldencarrot, goldenapple, blockbread, blocksteak, blockfish, kulish, halushky, kruchenyky, nalysnyky, pampushky, vereshchaka, cabbagepies, mushroomgravy, karas, cherrypie, machanka, zhurek, bigos, kopytka, menemen, mercimek, tavukshish, pide, imambayildi, bulgurpilaf, moussaka, souvlaki, spanakopita, fasolada, bakedfeta, avgolemono, paella, tortilla, gazpacho, bravas, gambas, churros, hummus, falafel, shawarma, tabbouleh, babaganoush, mujaddara, burger, clubsandwich, benedict, applepie, coleslaw, bananabread, fishchips, shepherdspie, scones, schnitzel, potatosalad, strudel, bratwurst, kaiserschmarrn, phobo, banhmi, springrolls, lemongrasschicken, lagman, manty, samsa, shurpa, nasigoreng, satay, adobo, jerkchicken, tagine, koshari, empanadas, paodequeijo, chimichurristeak, poke, tomatosoup, mushroomcream, cauliflowersoup, baconpotatosoup, chiapudding, overnightoats, granola, poachedtoast, pbtoast, greensmoothie, omeletroll, cottagecream, mussels, honeymustardsalmon, fishtacos, calamari, pannacotta, carrotcake, applecrumble, bananamuffins, ricepudding, lemoncake, truffles, crepecake, caprese, arugulapear, nicoise, deviledeggs, beetfeta, chickenpineapple };
 
 // Transparent plate cut-outs for the home tiles, and their height / width.
 export const NEW_CUT: Record<string, number> = {
@@ -8148,5 +8550,19 @@ export const NEW_CUT: Record<string, number> = {
   honeymustardsalmon: require('../../assets/recipes/honeymustardsalmon/plcut.webp'),
   fishtacos: require('../../assets/recipes/fishtacos/plcut.webp'),
   calamari: require('../../assets/recipes/calamari/plcut.webp'),
+  pannacotta: require('../../assets/recipes/pannacotta/plcut.webp'),
+  carrotcake: require('../../assets/recipes/carrotcake/plcut.webp'),
+  applecrumble: require('../../assets/recipes/applecrumble/plcut.webp'),
+  bananamuffins: require('../../assets/recipes/bananamuffins/plcut.webp'),
+  ricepudding: require('../../assets/recipes/ricepudding/plcut.webp'),
+  lemoncake: require('../../assets/recipes/lemoncake/plcut.webp'),
+  truffles: require('../../assets/recipes/truffles/plcut.webp'),
+  crepecake: require('../../assets/recipes/crepecake/plcut.webp'),
+  caprese: require('../../assets/recipes/caprese/plcut.webp'),
+  arugulapear: require('../../assets/recipes/arugulapear/plcut.webp'),
+  nicoise: require('../../assets/recipes/nicoise/plcut.webp'),
+  deviledeggs: require('../../assets/recipes/deviledeggs/plcut.webp'),
+  beetfeta: require('../../assets/recipes/beetfeta/plcut.webp'),
+  chickenpineapple: require('../../assets/recipes/chickenpineapple/plcut.webp'),
 };
-export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02, carbonara: 1.01, creampasta: 1.02, macncheese: 1.01, lasagna: 1.0, kupetska: 1.02, varenykysyr: 1.02, lazyvarenyky: 1.02, mlyntsimeat: 1.02, tunapasta: 1.02, friedrice: 1.01, burrito: 1.02, lavashpizza: 1.01, cucumbertomato: 1.01, vitaminsalad: 1.01, beetgarlic: 1.01, koreancarrot: 1.01, vinegret: 1.02, olivier: 1.01, shuba: 1.02, mimoza: 1.0, crabsalad: 1.01, caesar: 1.02, beansalad: 1.02, mushroomsour: 1.01, eggplanttomato: 1.01, zucchinicaviar: 1.01, lecho: 1.02, beansegg: 1.01, lentilstew: 1.02, sharlotka: 1.02, keks: 1.02, oatcookies: 1.02, brownie: 1.01, cabbagepie: 1.01, pyrizhky: 1.01, homebread: 1.02, medovyk: 1.02, borschbeef: 1.01, thinpancakes: 1.01, pelmeni: 1.02, cherryvareniki: 1.02, bakedchicken: 1.01, stroganoff: 1.02, potatozrazy: 1.02, banosh: 1.02, broccolisoup: 1.02, risotto: 1.02, margherita: 1.01, minestrone: 1.01, bruschetta: 1.0, gnocchi: 1.02, tiramisu: 1.01, tacos: 1.02, quesadilla: 1.01, guacamole: 1.02, chiliconcarne: 1.02, fajitas: 1.01, enchiladas: 1.02, ramen: 1.02, maki: 1.02, onigiri: 1.01, misosoup: 1.02, tonkatsu: 1.02, oyakodon: 1.02, kungpao: 1.01, sweetsourpork: 1.02, jiaozi: 1.01, lomein: 1.02, eggtomato: 1.01, mapotofu: 1.01, padthai: 1.01, tomyum: 1.01, greencurry: 1.01, krapao: 1.01, khaopad: 1.02, mangorice: 1.01, khachapuri: 1.01, kharcho: 1.0, chakhokhbili: 1.01, khinkali: 1.01, lobio: 1.01, pkhali: 1.02, tikkamasala: 1.01, dal: 1.01, palakpaneer: 1.01, chanamasala: 1.01, biryani: 1.02, naan: 1.01, ratatouille: 1.02, onionsoup: 1.01, quiche: 1.01, croquemonsieur: 1.01, crepecomplete: 1.02, chocomousse: 1.02, bibimbap: 1.01, kimchirice: 1.01, tteokbokki: 1.01, bulgogi: 1.01, kimbap: 1.01, japchae: 1.02, blockstew: 1.15, blockpumpkinpie: 1.1, blockcookies: 1.18, blockcake: 1.19, blockbeetsoup: 1.14, blockpotato: 1.08, blockchickenstew: 1.14, goldencarrot: 1.18, goldenapple: 0.98, blockbread: 1.02, blocksteak: 1.06, blockfish: 1.02, kulish: 1.01, halushky: 1.02, kruchenyky: 1.01, nalysnyky: 1.02, pampushky: 1.02, vereshchaka: 1.0, cabbagepies: 1.02, mushroomgravy: 1.02, karas: 1.01, cherrypie: 1.02, machanka: 0.98, zhurek: 1.02, bigos: 1.01, kopytka: 1.02, menemen: 1.01, mercimek: 1.01, tavukshish: 1.01, pide: 1.02, imambayildi: 1.01, bulgurpilaf: 1.01, moussaka: 1.01, souvlaki: 1.02, spanakopita: 1.02, fasolada: 1.02, bakedfeta: 1.01, avgolemono: 1.01, paella: 1.02, tortilla: 1.02, gazpacho: 1.02, bravas: 1.01, gambas: 1.01, churros: 1.01, hummus: 1.02, falafel: 1.01, shawarma: 1.01, tabbouleh: 1.01, babaganoush: 1.01, mujaddara: 1.0, burger: 1.01, clubsandwich: 1.02, benedict: 1.02, applepie: 1.01, coleslaw: 1.01, bananabread: 1.01, fishchips: 1.02, shepherdspie: 1.01, scones: 1.02, schnitzel: 1.02, potatosalad: 1.02, strudel: 1.01, bratwurst: 1.02, kaiserschmarrn: 1.02, phobo: 1.01, banhmi: 1.02, springrolls: 1.02, lemongrasschicken: 1.0, lagman: 1.01, manty: 1.02, samsa: 1.02, shurpa: 1.01, nasigoreng: 1.01, satay: 1.01, adobo: 1.01, jerkchicken: 1.01, tagine: 1.01, koshari: 1.01, empanadas: 1.01, paodequeijo: 1.02, chimichurristeak: 1.01, poke: 1.02, tomatosoup: 1.01, mushroomcream: 1.01, cauliflowersoup: 1.01, baconpotatosoup: 1.01, chiapudding: 1.02, overnightoats: 1.02, granola: 1.02, poachedtoast: 1.02, pbtoast: 1.02, greensmoothie: 1.02, omeletroll: 1.02, cottagecream: 1.02, mussels: 1.02, honeymustardsalmon: 1.01, fishtacos: 1.02, calamari: 1.01 };
+export const NEW_ASPECT: Record<string, number> = { kotlety: 1.02, varenyky: 1.02, deruny: 1.02, lazygolubtsi: 1.01, plov: 1.01, flotski: 1.02, bolognese: 1.02, chickennoodle: 1.01, fishcakes: 1.02, liver: 1.01, eggs: 1.02, glazunya: 1.01, scramble: 1.01, mannakasha: 1.02, buckwheatmilk: 1.02, milletkasha: 1.02, oladky: 1.02, grenky: 1.01, hotsandwich: 1.01, zapikanka: 1.02, frittata: 1.02, eggtoast: 1.01, greenborshch: 1.02, kapusniak: 1.02, peasoup: 1.02, meatballsoup: 1.02, buckwheatsoup: 1.01, mushroomsoup: 1.01, rassolnik: 1.02, solyanka: 1.01, cheesesoup: 1.02, fishsoup: 1.02, okroshka: 1.02, kholodnyk: 1.01, chickenfillet: 1.01, thighsbake: 1.01, chickenchops: 1.01, wings: 1.01, creamchicken: 1.01, golubtsi: 1.01, goulash: 1.02, pechenya: 1.01, porkchops: 1.02, frenchmeat: 1.02, kyivcutlet: 1.02, chickenrice: 1.02, steamcutlets: 1.01, hrechanyky: 1.01, friedhake: 1.01, foilfish: 1.01, mackerel: 1.02, marinatedfish: 1.01, herringpotato: 1.02, mash: 1.02, friedpotato: 1.02, villagepotato: 1.02, newpotatodill: 1.01, buckwheatside: 1.01, riceside: 1.01, pastaside: 1.02, stewedcabbage: 1.01, zucchinigarlic: 1.01, couscousveg: 1.02, carbonara: 1.01, creampasta: 1.02, macncheese: 1.01, lasagna: 1.0, kupetska: 1.02, varenykysyr: 1.02, lazyvarenyky: 1.02, mlyntsimeat: 1.02, tunapasta: 1.02, friedrice: 1.01, burrito: 1.02, lavashpizza: 1.01, cucumbertomato: 1.01, vitaminsalad: 1.01, beetgarlic: 1.01, koreancarrot: 1.01, vinegret: 1.02, olivier: 1.01, shuba: 1.02, mimoza: 1.0, crabsalad: 1.01, caesar: 1.02, beansalad: 1.02, mushroomsour: 1.01, eggplanttomato: 1.01, zucchinicaviar: 1.01, lecho: 1.02, beansegg: 1.01, lentilstew: 1.02, sharlotka: 1.02, keks: 1.02, oatcookies: 1.02, brownie: 1.01, cabbagepie: 1.01, pyrizhky: 1.01, homebread: 1.02, medovyk: 1.02, borschbeef: 1.01, thinpancakes: 1.01, pelmeni: 1.02, cherryvareniki: 1.02, bakedchicken: 1.01, stroganoff: 1.02, potatozrazy: 1.02, banosh: 1.02, broccolisoup: 1.02, risotto: 1.02, margherita: 1.01, minestrone: 1.01, bruschetta: 1.0, gnocchi: 1.02, tiramisu: 1.01, tacos: 1.02, quesadilla: 1.01, guacamole: 1.02, chiliconcarne: 1.02, fajitas: 1.01, enchiladas: 1.02, ramen: 1.02, maki: 1.02, onigiri: 1.01, misosoup: 1.02, tonkatsu: 1.02, oyakodon: 1.02, kungpao: 1.01, sweetsourpork: 1.02, jiaozi: 1.01, lomein: 1.02, eggtomato: 1.01, mapotofu: 1.01, padthai: 1.01, tomyum: 1.01, greencurry: 1.01, krapao: 1.01, khaopad: 1.02, mangorice: 1.01, khachapuri: 1.01, kharcho: 1.0, chakhokhbili: 1.01, khinkali: 1.01, lobio: 1.01, pkhali: 1.02, tikkamasala: 1.01, dal: 1.01, palakpaneer: 1.01, chanamasala: 1.01, biryani: 1.02, naan: 1.01, ratatouille: 1.02, onionsoup: 1.01, quiche: 1.01, croquemonsieur: 1.01, crepecomplete: 1.02, chocomousse: 1.02, bibimbap: 1.01, kimchirice: 1.01, tteokbokki: 1.01, bulgogi: 1.01, kimbap: 1.01, japchae: 1.02, blockstew: 1.15, blockpumpkinpie: 1.1, blockcookies: 1.18, blockcake: 1.19, blockbeetsoup: 1.14, blockpotato: 1.08, blockchickenstew: 1.14, goldencarrot: 1.18, goldenapple: 0.98, blockbread: 1.02, blocksteak: 1.06, blockfish: 1.02, kulish: 1.01, halushky: 1.02, kruchenyky: 1.01, nalysnyky: 1.02, pampushky: 1.02, vereshchaka: 1.0, cabbagepies: 1.02, mushroomgravy: 1.02, karas: 1.01, cherrypie: 1.02, machanka: 0.98, zhurek: 1.02, bigos: 1.01, kopytka: 1.02, menemen: 1.01, mercimek: 1.01, tavukshish: 1.01, pide: 1.02, imambayildi: 1.01, bulgurpilaf: 1.01, moussaka: 1.01, souvlaki: 1.02, spanakopita: 1.02, fasolada: 1.02, bakedfeta: 1.01, avgolemono: 1.01, paella: 1.02, tortilla: 1.02, gazpacho: 1.02, bravas: 1.01, gambas: 1.01, churros: 1.01, hummus: 1.02, falafel: 1.01, shawarma: 1.01, tabbouleh: 1.01, babaganoush: 1.01, mujaddara: 1.0, burger: 1.01, clubsandwich: 1.02, benedict: 1.02, applepie: 1.01, coleslaw: 1.01, bananabread: 1.01, fishchips: 1.02, shepherdspie: 1.01, scones: 1.02, schnitzel: 1.02, potatosalad: 1.02, strudel: 1.01, bratwurst: 1.02, kaiserschmarrn: 1.02, phobo: 1.01, banhmi: 1.02, springrolls: 1.02, lemongrasschicken: 1.0, lagman: 1.01, manty: 1.02, samsa: 1.02, shurpa: 1.01, nasigoreng: 1.01, satay: 1.01, adobo: 1.01, jerkchicken: 1.01, tagine: 1.01, koshari: 1.01, empanadas: 1.01, paodequeijo: 1.02, chimichurristeak: 1.01, poke: 1.02, tomatosoup: 1.01, mushroomcream: 1.01, cauliflowersoup: 1.01, baconpotatosoup: 1.01, chiapudding: 1.02, overnightoats: 1.02, granola: 1.02, poachedtoast: 1.02, pbtoast: 1.02, greensmoothie: 1.02, omeletroll: 1.02, cottagecream: 1.02, mussels: 1.02, honeymustardsalmon: 1.01, fishtacos: 1.02, calamari: 1.01, pannacotta: 1.02, carrotcake: 1.02, applecrumble: 1.01, bananamuffins: 1.02, ricepudding: 1.02, lemoncake: 1.02, truffles: 1.01, crepecake: 1.02, caprese: 1.02, arugulapear: 1.01, nicoise: 1.01, deviledeggs: 1.01, beetfeta: 1.01, chickenpineapple: 1.02 };

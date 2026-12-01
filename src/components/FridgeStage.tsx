@@ -14,7 +14,7 @@ import { BrownTile } from './ProductTile';
 import { products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
-import { RS, RS_SIZE } from '../data/fridgeStates';
+import { FR, FR_BOX, FR_HOME } from '../data/fridgeReal';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -200,6 +200,22 @@ const SLOTS: Record<string, Box> = {
 };
 const ICETRAY: Box = [423, 909, 114, 96];
 
+// The classic fridge is one photo with every product drawn into it at its real size; a product's
+// spot there is exactly where it stands in that photo when the pack is full (see data/fridgeReal).
+const CLASSIC: Record<string, Box> = Object.fromEntries(FR_HOME.map((k) => [k, FR_BOX[`${k}_1`]]));
+// How high a product may stand in a spot of the classic fridge: up to the shelf above it.
+const CEIL: [number, number, number][] = [
+  // [door?, lowest bottom of the shelf, its ceiling]
+  [1, 260, 112], [1, 520, 292], [1, 670, 524],
+  [0, 310, 132], [0, 440, 314], [0, 545, 440], [0, 690, 558], [0, 875, 732], [0, 1030, 878],
+];
+const roomOf = (r: Box) => {
+  const door = r[0] > 565 ? 1 : 0;
+  const by = r[1] + r[3];
+  const c = CEIL.find((x) => x[0] === door && by <= x[1]);
+  return c ? by - c[2] : r[3] * 1.3;
+};
+
 // Three fridges to choose from. The other two are built from the same photo (see assets/fridge),
 // so every product slot is the classic one moved to where that shelf now is.
 export type Model = 'classic' | 'french' | 'side';
@@ -222,7 +238,7 @@ for (const [k, b] of Object.entries(SLOTS)) {
 sideSlots.door3 = mirrorDoor(SLOTS.door1);
 sideSlots.door4 = mirrorDoor(SLOTS.door2);
 const MODELS: Record<Model, Spec> = {
-  classic: { img: require('../../assets/fridge/empty.webp'), W, H, slots: SLOTS, ice: ICETRAY, freezer: (s) => SLOTS[s][1] > 720, body: [78, 841] },
+  classic: { img: require('../../assets/fridge/real/empty.webp'), W, H, slots: CLASSIC, freezer: (s) => CLASSIC[s][1] > 700, body: [62, 852] },
   french: { img: require('../../assets/fridge/french.webp'), W: 1108, H, slots: frenchSlots, ice: move(ICETRAY, 228), freezer: (s) => frenchSlots[s][1] > 720, body: [38, 1069] },
   side: { img: require('../../assets/fridge/side.webp'), W: 1226, H, slots: sideSlots, freezer: (s) => sideSlots[s][0] + sideSlots[s][2] / 2 < 606, body: [38, 1187] },
 };
@@ -281,11 +297,11 @@ const CAT: Record<string, Cat> = {
   broccoli: { n: 'броколі', s: 'овочі й фрукти', q: 400, u: 'г', step: 100, d: 6, kcal: 34 },
   greenonion: { n: 'зелена цибуля', s: 'зелень, соуси, спеції', q: 1, u: 'пучок', step: 1, d: 5, kcal: 32, g: 50 },
   water: { n: 'вода', s: 'інше', q: 1.5, u: 'л', step: 0.5, d: 180, kcal: 0, g: 1000 },
-  // Cooked dishes stay in the cookware they were made in: soup in the pot, fried in the pan, baked in the dish.
-  d_pot: { n: 'суп у каструлі', s: 'готові страви', q: 6, u: 'порц.', step: 1, d: 3, kcal: 50, g: 300 },
-  d_pan: { n: 'страва на сковорідці', s: 'готові страви', q: 4, u: 'порц.', step: 1, d: 3, kcal: 180, g: 250 },
-  d_dish: { n: 'запіканка у формі', s: 'готові страви', q: 6, u: 'порц.', step: 1, d: 3, kcal: 190, g: 200 },
-  d_bowl: { n: 'салат у мисці', s: 'готові страви', q: 4, u: 'порц.', step: 1, d: 2, kcal: 170, g: 200 },
+  // Cooked dishes stay in the closed cookware they were made in; what is inside is the item's label.
+  d_pot: { n: 'каструля', s: 'готові страви', q: 4, u: 'порц.', step: 1, d: 3, kcal: 60, g: 300 },
+  d_pan: { n: 'сковорідка', s: 'готові страви', q: 3, u: 'порц.', step: 1, d: 3, kcal: 180, g: 250 },
+  d_dish: { n: 'форма для запікання', s: 'готові страви', q: 4, u: 'порц.', step: 1, d: 3, kcal: 190, g: 200 },
+  d_bowl: { n: 'миска', s: 'готові страви', q: 3, u: 'порц.', step: 1, d: 2, kcal: 170, g: 200 },
   // On the racks.
   pasta: { n: 'макарони пене', s: SHELF, q: 500, u: 'г', step: 100, d: 365, kcal: 350 },
   rice: { n: 'рис', s: SHELF, q: 900, u: 'г', step: 100, d: 365, kcal: 344 },
@@ -356,12 +372,12 @@ const BASE_ASPECT: Record<string, number> = {};
     BASE_ASPECT[key] = NAME_ASPECT[p.name] ?? 1;
   }
 }
-// Thumbnails (picker, lists) show the full-pack picture of the real-container set.
+// Thumbnails (picker, lists) show the full-pack picture cut from the fridge photo.
 for (const k of Object.keys(CAT)) {
-  const r = RS[`${k}_1`];
+  const r = FR[`${k}_1`];
   if (!r) continue;
   ICON[k] = r;
-  BASE_ASPECT[k] = RS_SIZE[`${k}_1`][0] / RS_SIZE[`${k}_1`][1];
+  ASPECT[k] = FR_BOX[`${k}_1`][2] / FR_BOX[`${k}_1`][3];
 }
 // Products that have no spot of their own in the fridge photo: shot one by one in the same light,
 // with a version that has fewer pieces / half left (np/<key>_2, _1). NP_W is how wide the full one stands, in photo px.
@@ -426,24 +442,29 @@ const SIZE: Record<string, [number, number]> = {
 };
 const rackBox = (key: string) => RACKS.L.slots[`L:${key}`] ?? RACKS.R.slots[`R:${key}`];
 const sizeOf = (key: string): [number, number] => {
-  if (RS_SIZE[`${key}_1`]) return RS_SIZE[`${key}_1`];
+  if (FR_BOX[`${key}_1`]) return [FR_BOX[`${key}_1`][2], FR_BOX[`${key}_1`][3]];
   if (NP_W[key]) return [NP_W[key], NP_W[key] / ((NP_ASPECT as Record<string, number>)[key] ?? 1)];
   const b = SLOTS[key] ?? rackBox(key);
   return SIZE[key] ?? (b ? [b[2], b[3]] : [150, 150]);
 };
 
 type St = 'ok' | 'low' | 'none';
-type Item = { id: number; slot: string; key: string; st: St; q: number | null; exp: number; manual?: boolean };
+type Item = { id: number; slot: string; key: string; st: St; q: number | null; exp: number; manual?: boolean; label?: string };
+const isDish = (key: string) => key.startsWith('d_');
+// A dish is called by what is inside ("борщ"); everything else by the product.
+const nameOf = (it: Item) => (isDish(it.key) && it.label ? it.label : CAT[it.key].n);
 const COLOR: Record<St, string> = { ok: OK, low: LOW, none: NONE };
 const ST: Record<St, string> = { ok: 'є', low: 'мало', none: 'немає' };
 
 // [slot, status, amount, days left]; the slot names the product that stands there.
 const START: [string, St, number | null, number][] = [
-  ['eggs', 'ok', 10, 18], ['milk', 'ok', 0.75, 3], ['butter', 'ok', 180, 20], ['cheese', 'ok', 120, 12], ['chicken', 'ok', 400, 1],
-  ['sourcream', 'low', 80, 4], ['yogurt', 'ok', 2, 6], ['tomato', 'ok', 2, 2], ['cucumber', 'ok', 1, 5], ['dill', 'low', 1, 3],
-  ['lemon', 'ok', 0.5, 7], ['carrot', 'ok', 375, 21], ['onion', 'ok', 2, 30], ['potato', 'ok', 1, 30], ['oil', 'ok', 0.5, 180],
-  ['mustard', 'ok', null, 60], ['kefir', 'ok', 900, 5], ['peas', 'ok', 400, 240], ['varenyky', 'low', 6, 60], ['berries', 'ok', 300, 240],
-  ['fish', 'ok', 500, 90], ['icecream', 'ok', 1, 120],
+  ['eggs', 'ok', 10, 18], ['sourcream', 'ok', 150, 4], ['tvorog', 'ok', 400, 5], ['butter', 'ok', 180, 20], ['yogurt', 'ok', 2, 6],
+  ['d_pot', 'ok', 4, 2], ['d_pan', 'ok', 2, 1], ['cheese', 'ok', 120, 12],
+  ['sausage', 'ok', 250, 6], ['chicken', 'ok', 600, 1], ['hotdogs', 'ok', 6, 9], ['mince', 'ok', 500, 2],
+  ['tomato', 'ok', 5, 4], ['cucumber', 'ok', 2, 5], ['carrot', 'ok', 500, 21], ['pepper', 'ok', 3, 6], ['cabbage', 'ok', 0.5, 20],
+  ['ketchup', 'ok', 350, 60], ['mayo', 'ok', 150, 30], ['mustard', 'ok', null, 60], ['milk', 'ok', 1, 3], ['kefir', 'ok', 450, 5],
+  ['oil', 'ok', 1, 180], ['water', 'ok', 1.5, 180], ['pelmeni', 'ok', 800, 90], ['peas', 'ok', 200, 240], ['berries', 'ok', 300, 240],
+  ['fish', 'ok', 500, 90],
   ['L:pasta', 'ok', 500, 300], ['L:rice', 'low', 200, 300], ['L:buckwheat', 'ok', 900, 300], ['L:oats', 'ok', 400, 150], ['L:lentils', 'ok', 500, 300],
   ['L:flour', 'low', 200, 120], ['L:ryebread', 'ok', 1, 3], ['L:baguette', 'ok', 0.5, 1], ['L:spaghetti', 'ok', 500, 300], ['L:potato_r', 'ok', 2, 25],
   ['L:onion_r', 'ok', 6, 28], ['L:garlic_r', 'ok', 2, 50],
@@ -457,7 +478,8 @@ const today = () => {
   return d.getTime();
 };
 const keyOf = (slot: string) => (slot[1] === ':' ? slot.slice(2) : slot);
-const startItems = (): Item[] => START.map(([slot, st, q, d], i) => ({ id: i + 1, slot, key: keyOf(slot), st, q, exp: today() + d * DAY }));
+const START_DISH: Record<string, string> = { d_pot: 'борщ', d_pan: 'смажена картопля' };
+const startItems = (): Item[] => START.map(([slot, st, q, d], i) => ({ id: i + 1, slot, key: keyOf(slot), st, q, exp: today() + d * DAY, ...(START_DISH[slot] ? { label: START_DISH[slot] } : null) }));
 
 const daysLeft = (it: Item) => Math.round((it.exp - today()) / DAY);
 const soon = (it: Item) => it.st !== 'none' && daysLeft(it) <= 2;
@@ -485,6 +507,18 @@ const placeOf = (spec: Spec, slot: string) => (unitOf(slot) !== 'F' ? 'поли�
 // Where a product stands on its picture: its own slot fits exactly, anything else is scaled in, standing on the shelf.
 function boxOf(slots: Record<string, Box>, it: Item): Box {
   const r = slots[it.slot];
+  const fr = unitOf(it.slot) === 'F' ? frState(it) : null;
+  if (fr) {
+    // Cut from the fridge photo at its real size. In its own spot of the classic fridge it stands
+    // exactly as in the photo; anywhere else the full pack stands bottom-centre in the spot (shrunk
+    // only if it would not fit under the shelf above), and the smaller amounts keep their place in it.
+    const F = FR_BOX[`${it.key}_1`];
+    const S = FR_BOX[fr];
+    if (slots === CLASSIC && it.slot === it.key) return S;
+    const room = slots === CLASSIC ? roomOf(r) : r[3] * 1.3;
+    const sc = Math.min(1, (Math.max(r[2], 60) * 1.3) / F[2], room / F[3]);
+    return [r[0] + r[2] / 2 + (S[0] - F[0] - F[2] / 2) * sc, r[1] + r[3] + (S[1] - F[1] - F[3]) * sc, S[2] * sc, S[3] * sc];
+  }
   const own = it.key === keyOf(it.slot);
   if (own && (unitOf(it.slot) !== 'F' || r[2] === SLOTS[it.slot]?.[2])) return r;
   const [cw, ch] = sizeOf(it.key);
@@ -599,16 +633,18 @@ function npPhoto(it: Item): string | null {
   return v && NP[v] ? v : k;
 }
 
-// Every fridge product in its real container, in three amounts (rs/<key>_1 full, _2 half, _3 little).
-// Countable things pick the picture whose piece count is nearest; the rest go by how much of the pack is left.
-const RS_COUNT: Record<string, [number, number, number]> = {
+// Every fridge product as it stands in the fridge photo, in three amounts (<key>_1 full, _2 half,
+// _3 little). Countable things pick the picture whose piece count is nearest; the rest go by how
+// much of the pack is left. Closed cookware has one picture: what is inside shows on a tap.
+const FR_COUNT: Record<string, [number, number, number]> = {
   eggs: [10, 5, 2], tomato: [5, 3, 1], cucumber: [4, 2, 0.5], lemon: [2, 1, 0.5], onion: [4, 2, 0.5], apples: [4, 2, 1],
   bananas: [5, 3, 1], beets: [3, 2, 1], pepper: [3, 2, 1], garlic: [2, 1, 0.5], avocado: [3, 2, 0.5], yogurt: [2, 1, 0.5],
-  hotdogs: [6, 3, 1], varenyky: [12, 6, 3], icecream: [3, 2, 1],
+  hotdogs: [6, 3, 1], icecream: [3, 2, 1], cabbage: [1, 0.5, 0.25],
 };
-function rsState(it: Item): string | null {
-  if (!RS[`${it.key}_1`]) return null;
-  const pc = RS_COUNT[it.key];
+function frState(it: Item): string | null {
+  if (!FR[`${it.key}_1`]) return null;
+  if (!FR[`${it.key}_2`]) return `${it.key}_1`;
+  const pc = FR_COUNT[it.key];
   let n: number;
   if (pc && it.q != null && it.st !== 'low') {
     const d = pc.map((c) => Math.abs(it.q! - c));
@@ -622,23 +658,8 @@ function rsState(it: Item): string | null {
 
 function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: boolean }) {
   const key = it.key;
-  const rs = rsState(it);
-  if (rs) {
-    // Fit the full one into the box; the smaller amounts keep the same scale, standing bottom-centre.
-    const full = RS_SIZE[`${key}_1`];
-    const own = RS_SIZE[rs];
-    const k1 = Math.min(w / full[0], h / full[1]);
-    let rw = own[0] * k1;
-    let rh = own[1] * k1;
-    if (rw > w) { rh *= w / rw; rw = w; }
-    const rb: Box = [(w - rw) / 2, h - rh, rw, rh];
-    return (
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Shade b={rb} />
-        <Image source={RS[rs]} style={{ position: 'absolute', left: rb[0], top: rb[1], width: rw, height: rh }} contentFit="fill" />
-      </View>
-    );
-  }
+  const fr = photo ? frState(it) : null;
+  if (fr) return <Image source={FR[fr]} pointerEvents="none" style={{ width: w, height: h }} contentFit="fill" />;
   const ph = photo ? inPhoto(it) : null;
   if (ph) return <Image source={ph} pointerEvents="none" style={{ width: w, height: h }} contentFit="fill" />;
   const np = npPhoto(it);
@@ -701,12 +722,29 @@ function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: 
   );
 }
 
+// Each fridge has its own spots. A product whose spot this fridge does not have stands in its own
+// spot if that is free, else in any free spot of the same compartment.
+function refit(xs: Item[], spec: Spec): Item[] {
+  if (xs.every((x) => unitOf(x.slot) !== 'F' || spec.slots[x.slot])) return xs;
+  const used = new Set(xs.filter((x) => spec.slots[x.slot] && x.st !== 'none').map((x) => x.slot));
+  return xs.map((x) => {
+    if (unitOf(x.slot) !== 'F' || spec.slots[x.slot]) return x;
+    const frozen = CAT[x.key]?.s === 'морозилка';
+    const free = Object.keys(spec.slots).filter((sl) => !used.has(sl) && spec.freezer(sl) === frozen);
+    const slot = free.includes(x.key) ? x.key : free[0];
+    if (!slot) return x;
+    used.add(slot);
+    return { ...x, slot };
+  });
+}
+
 export function FridgeStage() {
   const k = useScale();
   const t = useTheme();
   const { fridgeModel } = useStore();
   const spec = MODELS[fridgeModel] ?? MODELS.classic;
-  const [items, setItems] = useState<Item[]>(startItems);
+  const [stored, setItems] = useState<Item[]>(startItems);
+  const items = useMemo(() => refit(stored, spec), [stored, spec]);
   const [ready, setReady] = useState(false);
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
@@ -720,8 +758,8 @@ export function FridgeStage() {
       .finally(() => setReady(true));
   }, []);
   useEffect(() => {
-    if (ready) AsyncStorage.setItem(KEY, JSON.stringify(items)).catch(() => {});
-  }, [items, ready]);
+    if (ready) AsyncStorage.setItem(KEY, JSON.stringify(stored)).catch(() => {});
+  }, [stored, ready]);
 
   const slotsOf = (u: Unit) => (u === 'F' ? spec.slots : RACKS[u].slots);
   const exists = (slot: string) => !!slotsOf(unitOf(slot))[slot];
@@ -729,7 +767,7 @@ export function FridgeStage() {
   const taken = (slot: string) => items.some((it) => it.slot === slot && it.st !== 'none');
   const freeSlots = [...Object.keys(spec.slots), ...Object.keys(RACKS.L.slots), ...Object.keys(RACKS.R.slots)].filter((s) => !taken(s));
   const late = have.filter(soon).sort((a, b) => a.exp - b.exp);
-  const all = [...have].sort((a, b) => CAT[a.key].n.localeCompare(CAT[b.key].n, 'uk'));
+  const all = [...have].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'uk'));
   const current = items.find((it) => it.id === open) ?? null;
   const patch = (id: number, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const remove = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
@@ -771,12 +809,12 @@ export function FridgeStage() {
         {mine.map((it) => {
           const b = boxOf(slots, it);
           return (
-            <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
+            <Pressable key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${nameOf(it)}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
               <Product it={it} w={b[2] * sc} h={b[3] * sc} photo={u === 'F'} />
             </Pressable>
           );
         })}
-        {u === 'F' && (BACKS[fridgeModel] ?? []).map((b, i) => <Image key={`bk${i}`} source={BACK_SHADE} pointerEvents="none" style={at(b)} contentFit="fill" />)}
+        {u === 'F' && fridgeModel !== 'classic' && (BACKS[fridgeModel] ?? []).map((b, i) => <Image key={`bk${i}`} source={BACK_SHADE} pointerEvents="none" style={at(b)} contentFit="fill" />)}
       </View>
     );
   };
@@ -792,7 +830,7 @@ export function FridgeStage() {
                 <BrownTile size={96 * k}>
                   <Image source={ICON[it.key]} style={{ width: 78 * k, height: 70 * k }} contentFit="contain" />
                 </BrownTile>
-                <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{nameOf(it)}</Text>
                 <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
               </Pressable>
             ))}
@@ -844,7 +882,7 @@ export function FridgeStage() {
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: 'rgba(127,127,127,0.2)', opacity: pressed ? 0.5 : 1 })}
           >
             <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: COLOR[it.st] }} />
-            <Text style={[txt, { flex: 1 }]}>{CAT[it.key].n}</Text>
+            <Text style={[txt, { flex: 1 }]}>{nameOf(it)}</Text>
             <Text style={[txt, { opacity: 0.6 }, soon(it) && { color: LOW, opacity: 1 }]}>{soon(it) ? expText(it) : fmt(it)}</Text>
           </Pressable>
         ))}
@@ -929,16 +967,27 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
         <View style={{ flexDirection: 'row', gap: 16 * k, alignItems: 'center' }}>
           <Cutout k={it.key} size={110 * k} />
           <View style={{ flex: 1, gap: 4 * k }}>
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 20.2 * k, lineHeight: 23 * k }]}>{c.n}</Text>
-            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{placeOf(spec, it.slot)}</Text>
+            {isDish(it.key) ? (
+              <TextInput
+                value={it.label ?? ''}
+                onChangeText={(v) => onPatch({ label: v })}
+                placeholder="що всередині?"
+                placeholderTextColor="rgba(127,127,127,0.7)"
+                accessibilityLabel="назва страви"
+                style={[txt, { fontFamily: fontMedium, fontSize: 20.2 * k, lineHeight: 23 * k, padding: 0, borderBottomWidth: 1, borderBottomColor: 'rgba(127,127,127,0.35)', paddingBottom: 2 * k }]}
+              />
+            ) : (
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 20.2 * k, lineHeight: 23 * k }]}>{c.n}</Text>
+            )}
+            <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>{isDish(it.key) ? `${c.n} · ${placeOf(spec, it.slot)}` : placeOf(spec, it.slot)}</Text>
             {it.st !== 'none' && <Text style={[txt, { fontSize: 12.2 * k }, soon(it) ? { color: LOW } : { opacity: 0.6 }]}>{expText(it)}</Text>}
           </View>
         </View>
         <View style={{ gap: 8 * k, paddingVertical: 4 * k, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(127,127,127,0.25)' }}>
           <View style={[line, { marginTop: 6 * k }]}>
-            <Text style={[txt, { opacity: 0.6 }]}>у тебе</Text>
+            <Text style={[txt, { opacity: 0.6 }]}>{isDish(it.key) ? 'лишилось' : 'у тебе'}</Text>
             <Text style={[txt, { fontFamily: fontMedium }]}>
-              {it.st === 'none' ? 'закінчилось' : grams == null ? fmt(it) : c.u === 'г' || c.u === 'мл' ? fmt(it) : `${fmt(it)} · ≈${Math.round(grams)} ${liquid ? 'мл' : 'г'}`}
+              {it.st === 'none' ? 'закінчилось' : grams == null || isDish(it.key) ? fmt(it) : c.u === 'г' || c.u === 'мл' ? fmt(it) : `${fmt(it)} · ≈${Math.round(grams)} ${liquid ? 'мл' : 'г'}`}
             </Text>
           </View>
           <View style={[line, { marginBottom: 6 * k }]}>
@@ -987,7 +1036,7 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
           </View>
         )}
         <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.55 }]}>
-          {it.manual ? 'термін змінено вручну' : `типовий термін для «${c.n}»: ${c.d >= 60 ? `~${Math.round(c.d / 30)} міс.` : `${c.d} дн.`} від покупки`}
+          {it.manual ? 'термін змінено вручну' : isDish(it.key) ? `готова страва зберігається до ${c.d} дн.` : `типовий термін для «${c.n}»: ${c.d >= 60 ? `~${Math.round(c.d / 30)} міс.` : `${c.d} дн.`} від покупки`}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
           <Btn label="замінити на свій" onPress={onSwap} />

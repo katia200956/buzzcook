@@ -15,7 +15,7 @@ export type Profile = {
   aim: Aim;
   diets: Diet[];
   allergies: Allergy[];
-  budget: number; // hryvnias a week for dinners
+  budget: number; // hryvnias a week for all food (used by the plan only with Buzzcook+)
   maxTime: number; // minutes a dish may take, 0 = no limit
   eatOut: Place; // where they eat when they don't cook: what the savings are counted against
   mealTimes: Record<string, number>; // when each meal is eaten, minutes after midnight, keyed by MEALS
@@ -29,7 +29,7 @@ export const LEADS: [number, string][] = [
 ];
 export const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
-export const emptyProfile: Profile = { activity: 'light', aim: 'keep', diets: [], allergies: [], budget: 600, maxTime: 40, eatOut: 'delivery', mealTimes: DEFAULT_MEAL_TIMES, lead: 60 };
+export const emptyProfile: Profile = { activity: 'light', aim: 'keep', diets: [], allergies: [], budget: 1500, maxTime: 40, eatOut: 'delivery', mealTimes: DEFAULT_MEAL_TIMES, lead: 60 };
 
 export const ACTIVITY: [Activity, string, string, number][] = [
   ['rest', 'мало руху', 'сидяча робота, без спорту', 1.2],

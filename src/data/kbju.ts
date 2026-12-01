@@ -38,8 +38,19 @@ export function makeKbjuWeek(
   const quick = o.maxTime ? fits.filter((r) => r.total <= o.maxTime!) : fits;
   const ok = quick.filter((r) => r.cat === 'Сніданок').length >= 2 && quick.filter((r) => r.cat !== 'Сніданок').length >= 4 ? quick : fits;
   const portion = (r: Recipe) => dishCost(r.id) / Math.max(1, r.serv);
-  const breakfasts = ok.filter((r) => r.cat === 'Сніданок');
-  const mains = ok.filter((r) => r.cat === 'Обід' || r.cat === 'Вечеря');
+  const allBreakfasts = ok.filter((r) => r.cat === 'Сніданок');
+  const allMains = ok.filter((r) => r.cat === 'Обід' || r.cat === 'Вечеря');
+  // Every day draws a fresh random pool from ALL the dishes (liked ones a bit more often), then
+  // finds the best fit inside it. Trying every breakfast × lunch × dinner of 300+ dishes took
+  // seconds and froze the buttons; a pool keeps it instant and still reaches every recipe.
+  const pool = (list: Recipe[], n: number) =>
+    list
+      .map((r) => ({ r, w: rand() + (o.pref?.[r.id] ?? 0) * 0.05 - (uses[r.id] ?? 0) * 0.5 }))
+      .sort((a, b) => b.w - a.w)
+      .slice(0, n)
+      .map((x) => x.r);
+  const breakfasts = allBreakfasts;
+  const mains = allMains;
   const plan: PlanItem[] = [];
   const days: DayTotal[] = [];
   const uses: Record<string, number> = {};
@@ -49,9 +60,10 @@ export function makeKbjuWeek(
   let prev: string[] = [];
   for (const day of DAYS) {
     const options: { meals: Recipe[]; score: number }[] = [];
-    for (const b of breakfasts)
-      for (const l of mains)
-        for (const d of mains) {
+    const dayMains = pool(mains, 40);
+    for (const b of pool(breakfasts, 16))
+      for (const l of dayMains)
+        for (const d of dayMains) {
           if (l.id === d.id) continue;
           const meals = [b, l, d];
           const sum = meals.reduce((a, r) => ({ kcal: a.kcal + r.kcal, p: a.p + r.p, c: a.c + r.c, f: a.f + r.f }), { kcal: 0, p: 0, c: 0, f: 0 });

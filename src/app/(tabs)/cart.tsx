@@ -94,7 +94,7 @@ function FridgeList() {
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 12 * k }}>
         <Button label="+ Додати" onPress={() => setEdit('new')} />
-        <Button label="▥ Штрихкод" ghost onPress={() => setScan(true)} />
+        <Button label="▥ Штрихкод" ghost onPress={() => (premium ? setScan(true) : showPaywall(true))} />
         <Button label="Чек" ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
       </View>
 

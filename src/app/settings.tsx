@@ -33,7 +33,22 @@ export default function Settings() {
     <SubPage title="Налаштування">
       <Text style={[txt, { opacity: 0.6, marginBottom: 8 * k }]}>Прийоми Їжі</Text>
       <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>Бюджет на всю їжу за тиждень</Text>
-      <Slider min={200} max={3000} step={50} value={profile.budget} onChange={(budget) => setProfile({ budget })} format={uah} ends={[uah(200), uah(3000)]} label="Бюджет на тиждень" />
+      {premium ? (
+        <Slider min={200} max={3000} step={50} value={profile.budget} onChange={(budget) => setProfile({ budget })} format={uah} ends={[uah(200), uah(3000)]} label="Бюджет на тиждень" />
+      ) : (
+        // The weekly budget is a Buzzcook+ setting: without it the plan ignores money.
+        <Tap
+          onPress={() => showPaywall(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Бюджет на тиждень: доступно в Buzzcook+"
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, marginTop: 8 * k, opacity: pressed ? 0.6 : 1 })}
+        >
+          <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 40 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+            <Lock still size={15} color={t.text} />
+            <Text style={txt}>Обрати бюджет у Buzzcook+</Text>
+          </Glass>
+        </Tap>
+      )}
       <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 16 * k }]}>Скільки часу готувати одну страву</Text>
       <Slider
         min={10}

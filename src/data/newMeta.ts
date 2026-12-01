@@ -62,6 +62,7 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   kimchi: { name: "кімчі", unit: "г", sec: "овочі й фрукти", alias: ["кімчі"] },
   ricecakes: { name: "рисові палички токпокі", unit: "г", sec: "крупи, хліб, бобові", alias: ["токпокі", "рисові палички"] },
   glassnoodles: { name: "фунчоза", unit: "г", sec: "крупи, хліб, бобові", alias: ["фунчоз", "склян"] },
+  pita: { name: "піта", unit: "шт", sec: "крупи, хліб, бобові", alias: ["піта", "пита"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -123,6 +124,7 @@ export const NEW_F: Record<string, [string, number?]> = {
   kimchi: ["квашена капуста"],
   ricecakes: ["рис білий"],
   glassnoodles: ["рисова локшина"],
+  pita: ["піта"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -184,6 +186,7 @@ export const NEW_PRICE: Record<string, number> = {
   kimchi: 300,
   ricecakes: 260,
   glassnoodles: 200,
+  pita: 18,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -376,6 +379,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   zhurek: [["flour", 60], ["smokedsausage", 250], ["potato", 3], ["onion", 1], ["garlic", 2], ["egg", 4], ["sourcream", 100], ["bayleaf", 0], ["herbs", 0], ["salt", 0], ["pepper", 0]],
   bigos: [["sauerkraut", 600], ["cabbage", 400], ["pork", 400], ["smokedsausage", 200], ["mushrooms", 200], ["onion", 2], ["tomatopaste", 30], ["raisins", 30], ["oil", 30], ["bayleaf", 0], ["pepper", 0]],
   kopytka: [["potato", 7], ["flour", 200], ["egg", 1], ["bacon", 100], ["onion", 1], ["butter", 30], ["salt", 0], ["dill", 0]],
+  menemen: [["egg", 4], ["tomato", 3], ["bellpepper", 1], ["onion", 1], ["butter", 20], ["oil", 15], ["paprika", 0], ["pepper", 0], ["parsley", 0], ["salt", 0]],
+  mercimek: [["lentils", 200], ["onion", 1], ["carrot", 1], ["potato", 1], ["tomatopaste", 15], ["oil", 45], ["paprika", 0], ["spices", 0], ["lemon", 0], ["salt", 0]],
+  tavukshish: [["chicken", 600], ["yogurt", 100], ["tomatopaste", 15], ["garlic", 2], ["paprika", 0], ["lemon", 0], ["bellpepper", 1], ["redonion", 1], ["oil", 30], ["salt", 0], ["pepper", 0], ["pita", 3]],
+  pide: [["flour", 350], ["yeast", 0], ["sugar", 5], ["oil", 45], ["porkbeefmince", 300], ["onion", 1], ["tomato", 1], ["bellpepper", 1], ["mozzarella", 100], ["egg", 1], ["paprika", 0], ["salt", 0], ["pepper", 0]],
+  imambayildi: [["eggplant", 2], ["onion", 2], ["tomato", 3], ["garlic", 4], ["bellpepper", 1], ["oil", 75], ["sugar", 5], ["parsley", 0], ["salt", 0]],
+  bulgurpilaf: [["bulgur", 250], ["onion", 1], ["bellpepper", 1], ["tomatopaste", 30], ["oil", 45], ["paprika", 0], ["mint", 0], ["salt", 0], ["pepper", 0]],
+  moussaka: [["eggplant", 3], ["potato", 3], ["porkbeefmince", 500], ["onion", 1], ["garlic", 2], ["tomatocan", 400], ["cinnamon", 0], ["oil", 75], ["butter", 60], ["flour", 60], ["milk", 600], ["egg", 1], ["hardcheese", 60], ["salt", 0], ["pepper", 0], ["spices", 0]],
+  souvlaki: [["pork", 600], ["lemon", 1], ["garlic", 3], ["oregano", 0], ["oil", 45], ["yogurt", 250], ["cucumber", 1], ["dill", 0], ["pita", 3], ["tomato", 1], ["redonion", 1], ["salt", 0], ["pepper", 0]],
+  spanakopita: [["puffpastry", 500], ["spinach", 500], ["feta", 200], ["egg", 2], ["greenonion", 0], ["dill", 0], ["oil", 30], ["spices", 0], ["pepper", 0]],
+  fasolada: [["beans", 300], ["carrot", 2], ["onion", 1], ["celery", 2], ["tomatocan", 400], ["tomatopaste", 15], ["oil", 75], ["bayleaf", 0], ["salt", 0], ["pepper", 0]],
+  bakedfeta: [["feta", 200], ["cherry", 250], ["bellpepper", 1], ["redonion", 1], ["oil", 45], ["oregano", 0], ["chili", 0], ["baguette", 100]],
+  avgolemono: [["chickenbreast", 300], ["broth", 1500], ["rice", 100], ["egg", 2], ["lemon", 1], ["dill", 0], ["salt", 0], ["pepper", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -567,6 +582,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   zhurek: ["Кухарський ніж і дошка", "Каструля", "Невелика каструля для яєць", "Глибока миска і ложка"],
   bigos: ["Кухарський ніж і дошка", "Каструля з товстим дном", "Сковорідка", "Тарілка і хліб"],
   kopytka: ["Каструля", "Товкачка", "Кухарський ніж і дошка", "Сковорідка", "Шумівка", "Тарілка і виделка"],
+  menemen: ["Кухарський ніж і дошка", "Сковорідка", "Лопатка", "Сковорідка на столі і хліб"],
+  mercimek: ["Кухарський ніж і дошка", "Каструля", "Занурювальний блендер", "Маленька сковорідка", "Глибока миска і ложка"],
+  tavukshish: ["Кухарський ніж і дошка", "Залізна миска", "Дерев’яні шпажки", "Сковорідка-гриль", "Тарілка або загорнути в піту"],
+  pide: ["Залізна миска", "Сковорідка", "Качалка", "Деко з пергаментом", "Дошка, ріж смужками"],
+  imambayildi: ["Кухарський ніж і дошка", "Глибока сковорідка з кришкою", "Тарілка і хліб"],
+  bulgurpilaf: ["Кухарський ніж і дошка", "Каструля з кришкою", "Тарілка і ложка"],
+  moussaka: ["Кухарський ніж і дошка", "Сковорідка", "Каструля", "Віночок", "Форма для запікання", "Деко", "Тарілка і виделка"],
+  souvlaki: ["Кухарський ніж і дошка", "Залізна миска", "Тертка", "Дерев’яні шпажки", "Сковорідка-гриль", "Тарілка з пітою"],
+  spanakopita: ["Сковорідка", "Залізна миска", "Форма для запікання", "Качалка", "Пензлик", "Тарілка і руками"],
+  fasolada: ["Кухарський ніж і дошка", "Каструля", "Миска для замочування", "Глибока миска, хліб і оливки"],
+  bakedfeta: ["Кухарський ніж і дошка", "Невелика форма для запікання", "Форма на столі і хліб"],
+  avgolemono: ["Каструля", "Залізна миска", "Віночок", "Черпак", "Глибока миска і ложка"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -758,4 +785,16 @@ export const NEW_MENU: Record<string, number> = {
   zhurek: 150,
   bigos: 170,
   kopytka: 110,
+  menemen: 120,
+  mercimek: 90,
+  tavukshish: 200,
+  pide: 60,
+  imambayildi: 140,
+  bulgurpilaf: 60,
+  moussaka: 230,
+  souvlaki: 200,
+  spanakopita: 70,
+  fasolada: 90,
+  bakedfeta: 150,
+  avgolemono: 130,
 };

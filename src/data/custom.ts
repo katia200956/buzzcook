@@ -100,8 +100,9 @@ const PREP_OF: Record<string, Prep> = {
   garlic: 'mince', ginger: 'mince', shallot: 'cut',
   butter: 'season', croutons: 'sprinkle', raisins: 'wash', greenpeas: 'wash', cannedpeas: 'drain', sauerkraut: 'drain', meltcheese: 'grate',
   orange: 'peel', mango: 'peel', avocado: 'peel', lime: 'season', lemon: 'season',
+  grapejuice: 'liquid', whitewine: 'liquid', ricotta: 'spoon', candied: 'sprinkle', marshmallow: 'sprinkle', prunes: 'wash', driedapples: 'wash', driedmushrooms: 'wash', horseradish: 'grate',
 };
-const DRY = new Set(['macaroni', 'eggnoodles', 'millet', 'barley', 'couscous', 'splitpeas', 'lasagnasheets', 'loaf', 'wheattortilla', 'rice', 'quinoa', 'spaghetti', 'buckwheat', 'bulgur', 'lentils', 'ricenoodles', 'udon', 'flour', 'semolina', 'cocoa', 'pistachioflour', 'tapioca', 'ricefloursticky', 'riceflour', 'stirfry', 'puffpastry', 'bread', 'lavash', 'tortilla']);
+const DRY = new Set(['macaroni', 'eggnoodles', 'wheat', 'millet', 'barley', 'couscous', 'splitpeas', 'lasagnasheets', 'loaf', 'wheattortilla', 'rice', 'quinoa', 'spaghetti', 'buckwheat', 'bulgur', 'lentils', 'ricenoodles', 'udon', 'flour', 'semolina', 'cocoa', 'pistachioflour', 'tapioca', 'ricefloursticky', 'riceflour', 'stirfry', 'puffpastry', 'bread', 'lavash', 'tortilla']);
 export const prepOf = (k: string): Prep => PREP_OF[k] ?? (INGREDIENTS[k]?.unit === 'є' ? 'season' : DRY.has(k) ? 'season' : 'cut');
 // Firm vegetables that are worth frying; leaves, cucumbers, tomatoes, avocado and fruit stay fresh.
 const FRESH = new Set(['lettuce', 'spinach', 'cucumber', 'cherry', 'tomato', 'avocado', 'radish', 'feta', 'mozzarella', 'banana', 'mango', 'orange', 'pear', 'strawberry', 'raspberry', 'blueberry', 'microgreens', 'redonion', 'olives', 'beans', 'chickpeas', 'tuna', 'smokedtrout', 'turkeyham']);

@@ -84,6 +84,17 @@ export default function Home() {
   // The best matches stay the pool for the top shelf, but which six of them show changes every visit.
   const top = deal(ranked.slice(0, 30), seed, (x) => x.r.id).slice(0, 6);
   const photo = deal(ranked.map(({ r }) => r), seed + 1, (r) => r.id);
+  // Holiday shelves: the one in season goes first (winter holidays from November to February).
+  const WINTER = /різдво|новий рік|зима/;
+  const winterNames = /олів|під шубою|мімоза|медовик|глінтвейн/i;
+  const winter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.some((x) => WINTER.test(x)) || winterNames.test(r.name)), seed + 4, (r) => r.id);
+  const easter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.includes('великдень')), seed + 5, (r) => r.id);
+  const month = new Date().getMonth();
+  const holidays: [string, string, Recipe[]][] = [
+    ['🎄 Зимові свята', 'Різдво, Новий рік і те, що гріє взимку', winter],
+    ['🐣 Великдень', 'святковий стіл різних країн', easter],
+  ];
+  if (month >= 2 && month <= 4) holidays.reverse();
   const quick = deal(ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r), seed + 2, (r) => r.id);
   const fromHome = ranked
     .map(({ r }) => {
@@ -126,6 +137,15 @@ export default function Home() {
                 <StripDish key={r.id} recipe={r} width={big} />
               ))}
             </Shelf>
+            {holidays.map(([title, sub, list]) =>
+              list.length ? (
+                <Shelf key={title} title={title} sub={sub} onMore={open(title, list)}>
+                  {list.map((r) => (
+                    <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
+                  ))}
+                </Shelf>
+              ) : null,
+            )}
             {!!photo.length && (
               <Shelf title="Нове: фото-рецепти" sub="кожен крок як на фото, з таймерами" onMore={open('Нове: фото-рецепти', photo)}>
                 {photo.map((r) => (

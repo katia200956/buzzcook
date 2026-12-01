@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { ReactNode, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { AppState, ScrollView, Text, View } from 'react-native';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CoverTile, Dish, StripDish } from '../../components/Cover';
@@ -21,6 +21,18 @@ const CATS: [string, string][] = [
   ['Вечеря', 'На вечерю'],
 ];
 
+// A fresh order for every visit: the same seed keeps tiles still while the person is on the page,
+// a new seed (app opened again, or brought back from the background) deals other dishes.
+const newSeed = () => (Math.random() * 0x7fffffff) | 0;
+function mix(seed: number, id: string) {
+  let h = seed ^ 0x9e3779b9;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x45d9f3b);
+  return (h ^ (h >>> 15)) >>> 0;
+}
+function deal<T>(list: T[], seed: number, id: (x: T) => string): T[] {
+  return list.map((x) => [mix(seed, id(x)), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
+
 // Home in the Apple Music layout: a big bold title with round buttons, a search field, then
 // shelves of album-style recipe covers that scroll sideways. Search turns it into a plain result list.
 export default function Home() {
@@ -31,6 +43,18 @@ export default function Home() {
   const [more, setMore] = useState<{ title: string; list: Recipe[] } | null>(null);
   const open = (title: string, list: Recipe[]) => () => setMore({ title, list });
   const { rank, fridge, saved, filters } = useStore();
+  const [seed, setSeed] = useState(newSeed);
+  const away = useRef(false);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') away.current = true;
+      else if (away.current) {
+        away.current = false;
+        setSeed(newSeed());
+      }
+    });
+    return () => sub.remove();
+  }, []);
 
   const ranked = rank(recipes.filter((r) => passes(r, filters)));
   const n = q.trim().toLowerCase();
@@ -41,9 +65,10 @@ export default function Home() {
   const meta = (r: Recipe) => `${r.total} хв · ${r.diff.toLowerCase()}`;
 
   // Shelves, each from the ranked feed so the best match always comes first.
-  const top = ranked.slice(0, 6);
-  const photo = [...ranked.map(({ r }) => r)].reverse();
-  const quick = ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r);
+  // The best matches stay the pool for the top shelf, but which six of them show changes every visit.
+  const top = deal(ranked.slice(0, 30), seed, (x) => x.r.id).slice(0, 6);
+  const photo = deal(ranked.map(({ r }) => r), seed + 1, (r) => r.id);
+  const quick = deal(ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r), seed + 2, (r) => r.id);
   const fromHome = ranked
     .map(({ r }) => {
       const needs = needsOf(r.id);
@@ -109,7 +134,7 @@ export default function Home() {
               ))}
             </Shelf>
             {CATS.map(([cat, title]) => {
-              const list = ranked.filter(({ r }) => r.cat === cat).map(({ r }) => r);
+              const list = deal(ranked.filter(({ r }) => r.cat === cat).map(({ r }) => r), seed + 3, (r) => r.id);
               return list.length ? (
                 <Shelf key={cat} title={title} onMore={open(title, list)}>
                   {list.map((r) => (

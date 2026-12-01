@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { CUISINES, Filter, FILTERS } from "../data/find";
+import { recipes } from "../data";
+import { CUISINES, cuisineOf, Filter, FILTERS } from "../data/find";
 import { fontMedium, useTheme } from "../theme";
 import { useScale } from "./scale";
 import { useStore } from "./store";
@@ -8,6 +9,10 @@ import { Fill, Tap, tick } from "./motion";
 
 // Food filters as a row of chips: sweet / savoury, meat / fish / no meat, then the cuisines. Saved for next time,
 // and used by the home feed, search, the dish picker and the random КБЖУ week.
+// Only cuisines that already have at least one recipe get a chip.
+const LIVE = new Set(recipes.map(cuisineOf));
+const SHOWN = CUISINES.filter(([c]) => LIVE.has(c));
+
 export function FilterChips({ pad = 20 }: { pad?: number }) {
   const k = useScale();
   const t = useTheme();
@@ -27,7 +32,7 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
     >
       {[
         ...FILTERS,
-        ...CUISINES.map(([c, label]) => [c, label] as [Filter, string]),
+        ...SHOWN.map(([c, label]) => [c, label] as [Filter, string]),
       ].map(([f, label], i) => {
         const on = filters.includes(f);
         return (

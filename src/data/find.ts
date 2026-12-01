@@ -37,7 +37,7 @@ export function searchByProducts(list: Recipe[], query: string): { r: Recipe; hi
 
 // Food filters: taste (sweet or savoury), what it is made of (meat, fish, no meat) and the cuisine.
 export type Filter = 'sweet' | 'savory' | 'meat' | 'fish' | 'veg' | Cuisine;
-export type Cuisine = 'ua' | 'it' | 'mx' | 'jp' | 'cn' | 'th' | 'ge' | 'in' | 'fr' | 'kr' | 'game';
+export type Cuisine = 'ua' | 'it' | 'mx' | 'jp' | 'cn' | 'th' | 'ge' | 'in' | 'fr' | 'kr' | 'pl' | 'tr' | 'gr' | 'es' | 'me' | 'us' | 'gb' | 'de' | 'vn' | 'uz' | 'id' | 'world' | 'game';
 export const FILTERS: [Filter, string][] = [
   ['sweet', 'Солодке'],
   ['savory', 'Солоне'],
@@ -58,13 +58,27 @@ export const CUISINES: [Cuisine, string, RegExp][] = [
   ['in', 'Індійська', /індійськ|масала|тікка|біріяні|наан|палак|\bдал\b/],
   ['fr', 'Французька', /французька кухня|французькі тости|рататуй|кіш |крок-месьє|креп|крем-брюле|татен|цибулевий суп/],
   ['kr', 'Корейська', /корейськ|пібімпап|кімчі|токпокі|пулькогі|кімпаб|чапче/],
+  ['pl', 'Польська', /польськ/],
+  ['tr', 'Турецька', /турецьк/],
+  ['gr', 'Грецька', /грецька кухня/],
+  ['es', 'Іспанська', /іспанськ/],
+  ['me', 'Близькосхідна', /близькосхідн/],
+  ['us', 'Американська', /американськ/],
+  ['gb', 'Британська', /британськ/],
+  ['de', 'Німецька', /німецьк/],
+  ['vn', 'В’єтнамська', /в['’]єтнамськ/],
+  ['uz', 'Узбецька', /узбецьк/],
+  ['id', 'Індонезійська', /індонезійськ/],
+  ['world', 'Інші країни', /філіппінськ|ямайськ|марокканськ|єгипетськ|аргентинськ|бразильськ|гавайськ/],
   ['game', 'Їжа з ігор', /їжа з ігор/],
 ];
 const CUISINE_KEYS = new Set<string>(CUISINES.map(([c]) => c));
 export const cuisineOf = (r: Recipe): Cuisine | undefined => {
   // The name plus only the cuisine tag: a plain "паста" tag must not make макарони по-флотськи Italian.
-  const text = `${r.name} ${r.tags.filter((x) => /кухня|їжа з ігор/.test(x)).join(' ')}`.toLowerCase();
-  return CUISINES.find(([, , re]) => re.test(text))?.[0];
+  const tag = r.tags.filter((x) => /кухня|їжа з ігор/.test(x)).join(' ').toLowerCase();
+  // An explicit cuisine tag wins over a dish-name hint (польські копитка must not turn Ukrainian).
+  const byTag = tag ? CUISINES.find(([, , re]) => re.test(tag))?.[0] : undefined;
+  return byTag ?? CUISINES.find(([, , re]) => re.test(`${r.name} ${tag}`.toLowerCase()))?.[0];
 };
 const GROUP = (f: Filter): 'taste' | 'base' | 'cuisine' => (f === 'sweet' || f === 'savory' ? 'taste' : CUISINE_KEYS.has(f) ? 'cuisine' : 'base');
 

@@ -67,6 +67,10 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   burgerbun: { name: "булочка для бургера", unit: "шт", sec: "крупи, хліб, бобові", alias: ["булочк для бург", "булочки для бург"] },
   ketchup: { name: "кетчуп", unit: "г", sec: "зелень, соуси, спеції", alias: ["кетчуп"] },
   jam: { name: "варення", unit: "г", sec: "крупи, хліб, бобові", alias: ["варення", "джем"] },
+  sausages: { name: "ковбаски для смаження", unit: "г", sec: "м’ясо й риба", alias: ["ковбаски для смаж", "сирі ковбаски"] },
+  lamb: { name: "баранина", unit: "г", sec: "м’ясо й риба", alias: ["баранин", "ягнят"] },
+  lemongrass: { name: "лемонграс", unit: "є", sec: "зелень, соуси, спеції", alias: ["лемонграс"] },
+  ricepaper: { name: "рисовий папір", unit: "є", sec: "крупи, хліб, бобові", alias: ["рисовий папір", "рисового паперу"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -133,6 +137,8 @@ export const NEW_F: Record<string, [string, number?]> = {
   burgerbun: ["булочка для бургера"],
   ketchup: ["кетчуп"],
   jam: ["варення"],
+  sausages: ["сосиски"],
+  lamb: ["баранина"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -199,6 +205,8 @@ export const NEW_PRICE: Record<string, number> = {
   burgerbun: 15,
   ketchup: 140,
   jam: 160,
+  sausages: 280,
+  lamb: 480,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -427,6 +435,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   schnitzel: [["porkloin", 600], ["flour", 50], ["egg", 2], ["breadcrumbs", 120], ["oil", 40], ["butter", 20], ["lemon", 1], ["parsley", 0], ["salt", 0], ["pepper", 0]],
   potatosalad: [["potato", 8], ["onion", 1], ["pickles", 150], ["broth", 150], ["vinegar", 30], ["mustard", 15], ["oil", 45], ["greenonion", 0], ["sugar", 0], ["salt", 0], ["pepper", 0]],
   strudel: [["puffpastry", 500], ["apple", 5], ["raisins", 50], ["walnut", 50], ["sugar", 80], ["cinnamon", 0], ["breadcrumbs", 40], ["butter", 50], ["lemon", 0]],
+  bratwurst: [["sausages", 500], ["sauerkraut", 500], ["onion", 1], ["apple", 1], ["oil", 30], ["sugar", 5], ["mustard", 30], ["pepper", 0]],
+  kaiserschmarrn: [["egg", 3], ["milk", 200], ["flour", 120], ["sugar", 30], ["raisins", 30], ["butter", 30], ["jam", 60], ["salt", 0]],
+  phobo: [["beef", 800], ["ricenoodles", 250], ["onion", 1], ["ginger", 0], ["spices", 0], ["fishsauce", 45], ["sugar", 5], ["lime", 1], ["cilantro", 0], ["mint", 0], ["greenonion", 0], ["chili", 1]],
+  banhmi: [["baguette", 250], ["chicken", 300], ["soy", 30], ["honey", 15], ["garlic", 1], ["carrot", 1], ["vinegar", 45], ["sugar", 15], ["cucumber", 1], ["cilantro", 0], ["mayo", 30], ["chili", 0], ["oil", 15]],
+  springrolls: [["ricepaper", 0], ["shrimp", 200], ["ricenoodles", 80], ["cucumber", 1], ["carrot", 1], ["lettuce", 40], ["mint", 0], ["cilantro", 0], ["peanutbutter", 30], ["soy", 15], ["lime", 0], ["honey", 5]],
+  lemongrasschicken: [["chicken", 600], ["lemongrass", 0], ["garlic", 3], ["shallot", 2], ["chili", 1], ["fishsauce", 30], ["sugar", 15], ["oil", 30], ["rice", 200], ["cilantro", 0]],
+  lagman: [["beef", 500], ["udon", 300], ["onion", 1], ["bellpepper", 2], ["carrot", 1], ["potato", 2], ["tomato", 2], ["tomatopaste", 15], ["garlic", 3], ["spices", 0], ["paprika", 0], ["oil", 45], ["herbs", 0], ["salt", 0]],
+  manty: [["flour", 400], ["egg", 1], ["lamb", 500], ["onion", 3], ["spices", 0], ["butter", 30], ["sourcream", 150], ["salt", 0], ["pepper", 0]],
+  samsa: [["puffpastry", 500], ["lamb", 400], ["onion", 2], ["spices", 0], ["egg", 1], ["sesame", 10], ["salt", 0], ["pepper", 0]],
+  shurpa: [["lamb", 700], ["potato", 4], ["carrot", 2], ["onion", 2], ["bellpepper", 1], ["tomato", 2], ["chickpeas", 200], ["spices", 0], ["cilantro", 0], ["dill", 0], ["salt", 0], ["pepper", 0]],
+  nasigoreng: [["rice", 150], ["chickenbreast", 200], ["egg", 3], ["shallot", 2], ["garlic", 2], ["chili", 1], ["soy", 45], ["honey", 15], ["cucumber", 1], ["tomato", 1], ["oil", 30]],
+  satay: [["chickenbreast", 500], ["soy", 45], ["turmeric", 0], ["spices", 0], ["honey", 15], ["garlic", 2], ["peanutbutter", 60], ["coconutmilk", 150], ["lime", 1], ["chili", 0], ["oil", 15], ["cucumber", 1], ["rice", 200]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -654,6 +674,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   schnitzel: ["Кухарський ніж і дошка", "Молоток для м’яса", "Три тарілки", "Сковорідка", "Тарілка, лимон зверху"],
   potatosalad: ["Каструля", "Кухарський ніж і дошка", "Залізна миска", "Миска, до шніцелю"],
   strudel: ["Кухарський ніж і дошка", "Залізна миска", "Сковорідка", "Качалка", "Деко з пергаментом", "Скибка з пудрою"],
+  bratwurst: ["Кухарський ніж і дошка", "Сковорідка", "Каструля", "Тарілка, гірчиця поруч"],
+  kaiserschmarrn: ["Залізна миска", "Вінчик", "Сковорідка", "Дві лопатки", "Тарілка з пудрою і варенням"],
+  phobo: ["Кухарський ніж і дошка", "Велика каструля", "Сковорідка", "Сито", "Глибока миска, зелень окремо"],
+  banhmi: ["Кухарський ніж і дошка", "Залізна миска", "Сковорідка", "Половинки багета"],
+  springrolls: ["Кухарський ніж і дошка", "Широка тарілка з водою", "Маленька миска", "Тарілка, соус для вмочування"],
+  lemongrasschicken: ["Кухарський ніж і дошка", "Сковорідка", "Каструля", "Тарілка з рисом"],
+  lagman: ["Кухарський ніж і дошка", "Казан або товстостінна каструля", "Каструля для локшини", "Глибока тарілка: локшина, зверху соус"],
+  manty: ["Залізна миска", "Кухарський ніж і дошка", "Качалка", "Пароварка або сито над каструлею", "Тарілка зі сметаною"],
+  samsa: ["Кухарський ніж і дошка", "Залізна миска", "Качалка", "Деко з пергаментом", "Тарілка, гарячою"],
+  shurpa: ["Кухарський ніж і дошка", "Велика каструля", "Шумівка", "Глибока миска, зелень зверху"],
+  nasigoreng: ["Кухарський ніж і дошка", "Вок або сковорідка", "Лопатка", "Тарілка, яйце зверху"],
+  satay: ["Кухарський ніж і дошка", "Залізна миска", "Дерев’яні шпажки", "Сковорідка-гриль", "Маленька каструля", "Тарілка з рисом і соусом"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -881,4 +913,16 @@ export const NEW_MENU: Record<string, number> = {
   schnitzel: 170,
   potatosalad: 70,
   strudel: 60,
+  bratwurst: 170,
+  kaiserschmarrn: 60,
+  phobo: 260,
+  banhmi: 180,
+  springrolls: 180,
+  lemongrasschicken: 200,
+  lagman: 220,
+  manty: 150,
+  samsa: 80,
+  shurpa: 200,
+  nasigoreng: 170,
+  satay: 210,
 };

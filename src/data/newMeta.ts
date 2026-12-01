@@ -77,6 +77,10 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   mussels: { name: "мідії", unit: "г", sec: "м’ясо й риба", alias: ["мідії", "мідій"] },
   squid: { name: "кальмар", unit: "г", sec: "м’ясо й риба", alias: ["кальмар"] },
   almond: { name: "мигдаль", unit: "г", sec: "крупи, хліб, бобові", alias: ["мигдал"] },
+  gelatin: { name: "желатин", unit: "г", sec: "крупи, хліб, бобові", alias: ["желатин"] },
+  arugula: { name: "рукола", unit: "г", sec: "зелень, соуси, спеції", alias: ["рукол"] },
+  pineapple: { name: "ананас консервований", unit: "г", sec: "овочі й фрукти", alias: ["ананас"] },
+  condensedmilk: { name: "згущене молоко", unit: "г", sec: "молочне й яйця", alias: ["згущ"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -151,6 +155,10 @@ export const NEW_F: Record<string, [string, number?]> = {
   mussels: ["мідії"],
   squid: ["кальмар"],
   almond: ["мигдаль"],
+  gelatin: ["желатин"],
+  arugula: ["шпинат"],
+  pineapple: ["ананас консервований"],
+  condensedmilk: ["молоко згущене"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -225,6 +233,10 @@ export const NEW_PRICE: Record<string, number> = {
   mussels: 320,
   squid: 260,
   almond: 600,
+  gelatin: 900,
+  arugula: 500,
+  pineapple: 180,
+  condensedmilk: 160,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -489,6 +501,20 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   honeymustardsalmon: [["salmon", 400], ["honey", 15], ["mustard", 15], ["soy", 15], ["garlic", 1], ["broccoli", 300], ["oil", 15], ["lemon", 0], ["salt", 0], ["pepper", 0]],
   fishtacos: [["hake", 400], ["tortilla", 6], ["flour", 30], ["paprika", 0], ["spices", 0], ["oil", 30], ["cabbage", 150], ["redonion", 1], ["lime", 1], ["sourcream", 45], ["mayo", 15], ["cilantro", 0], ["salt", 0]],
   calamari: [["squid", 500], ["flour", 100], ["cornstarch", 20], ["paprika", 0], ["oil", 30], ["mayo", 45], ["garlic", 1], ["lemon", 1], ["salt", 0]],
+  pannacotta: [["cream33", 400], ["milk", 100], ["sugar", 80], ["gelatin", 10], ["vanilla", 0], ["raspberry", 200]],
+  carrotcake: [["carrot", 4], ["flour", 250], ["sugar", 280], ["egg", 3], ["oil", 150], ["bakingpowder", 0], ["cinnamon", 0], ["walnut", 80], ["creamcheese", 300], ["butter", 60], ["salt", 0]],
+  applecrumble: [["apple", 5], ["sugar", 100], ["cinnamon", 0], ["lemon", 1], ["flour", 120], ["butter", 100], ["oats", 50]],
+  bananamuffins: [["banana", 3], ["egg", 2], ["sugar", 100], ["oil", 80], ["flour", 220], ["soda", 0], ["chocolate", 80], ["salt", 0]],
+  ricepudding: [["rice", 120], ["milk", 1000], ["sugar", 70], ["butter", 20], ["vanilla", 0], ["cinnamon", 0], ["strawberry", 6]],
+  lemoncake: [["butter", 150], ["sugar", 250], ["egg", 3], ["flour", 180], ["bakingpowder", 0], ["lemon", 2], ["yogurt", 80], ["salt", 0]],
+  truffles: [["chocolate", 200], ["cream33", 120], ["butter", 20], ["cocoa", 30]],
+  crepecake: [["milk", 700], ["egg", 4], ["flour", 280], ["sugar", 40], ["oil", 30], ["cream33", 400], ["condensedmilk", 200], ["mascarpone", 250], ["salt", 0]],
+  caprese: [["tomato", 3], ["mozzarella", 200], ["basil", 0], ["oil", 30], ["salt", 0], ["pepper", 0]],
+  arugulapear: [["arugula", 100], ["pear", 1], ["walnut", 40], ["feta", 60], ["honey", 5], ["oil", 20], ["lemon", 1], ["salt", 0]],
+  nicoise: [["potato", 2], ["greenbeans", 150], ["egg", 2], ["tuna", 160], ["tomato", 2], ["olives", 50], ["lettuce", 50], ["mustard", 5], ["oil", 30], ["vinegar", 10], ["salt", 0]],
+  deviledeggs: [["egg", 6], ["mayo", 45], ["mustard", 5], ["paprika", 0], ["greenonion", 10], ["salt", 0], ["pepper", 0]],
+  beetfeta: [["beet", 3], ["feta", 100], ["walnut", 40], ["arugula", 30], ["oil", 20], ["vinegar", 10], ["honey", 5], ["salt", 0]],
+  chickenpineapple: [["chickenbreast", 400], ["pineapple", 250], ["corn", 150], ["hardcheese", 100], ["egg", 3], ["mayo", 100], ["garlic", 1], ["salt", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -752,6 +778,20 @@ export const NEW_TOOLS: Record<string, string[]> = {
   honeymustardsalmon: ["Маленька миска", "Деко з пергаментом", "Пензлик", "Тарілка з броколі"],
   fishtacos: ["Кухарський ніж і дошка", "Сковорідка", "Маленька миска", "Тарілка, тако зібрані"],
   calamari: ["Кухарський ніж і дошка", "Залізна миска", "Глибока сковорідка", "Шумівка", "Тарілка, соус і лимон"],
+  pannacotta: ["Каструля", "Маленька каструля", "Склянки або формочки", "Віночок", "Склянка з соусом зверху"],
+  carrotcake: ["Залізна миска", "Тертка", "Форма для торта", "Міксер", "Лопатка", "Тарілка шматком"],
+  applecrumble: ["Дошка", "Кухарський ніж", "Залізна миска", "Форма для запікання", "Миска, теплим"],
+  bananamuffins: ["Залізна миска", "Виделка", "Форма для мафінів", "Паперові капсули", "Тарілка, ще теплими"],
+  ricepudding: ["Каструля з товстим дном", "Дерев’яна ложка", "Миска, теплим або холодним"],
+  lemoncake: ["Залізна миска", "Міксер", "Тертка", "Форма для кексу", "Тарілка скибочкою"],
+  truffles: ["Залізна миска", "Маленька каструля", "Лопатка", "Ложка", "Тарілка або коробочка"],
+  crepecake: ["Залізна миска", "Віночок", "Сковорідка", "Лопатка", "Міксер", "Тарілка шматком"],
+  caprese: ["Дошка", "Кухарський ніж", "Тарілка", "Пласка тарілка"],
+  arugulapear: ["Сковорідка", "Дошка", "Кухарський ніж", "Залізна миска", "Пласка тарілка"],
+  nicoise: ["Каструля", "Дошка", "Кухарський ніж", "Залізна миска", "Велика тарілка"],
+  deviledeggs: ["Каструля", "Дошка", "Кухарський ніж", "Залізна миска", "Виделка", "Тарілка рядами"],
+  beetfeta: ["Каструля", "Дошка", "Кухарський ніж", "Тарілка", "Пласка тарілка"],
+  chickenpineapple: ["Каструля", "Дошка", "Кухарський ніж", "Тертка", "Залізна миска", "Миска або салатник"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -1015,4 +1055,18 @@ export const NEW_MENU: Record<string, number> = {
   honeymustardsalmon: 280,
   fishtacos: 170,
   calamari: 200,
+  pannacotta: 70,
+  carrotcake: 90,
+  applecrumble: 60,
+  bananamuffins: 50,
+  ricepudding: 40,
+  lemoncake: 60,
+  truffles: 80,
+  crepecake: 90,
+  caprese: 70,
+  arugulapear: 80,
+  nicoise: 80,
+  deviledeggs: 50,
+  beetfeta: 60,
+  chickenpineapple: 60,
 };

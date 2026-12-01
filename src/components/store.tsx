@@ -378,14 +378,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const picked = recipes.filter((r) => passes(r, state.filters));
       // With too few dishes left after the filters, the week ignores them rather than repeating three dishes.
       const list = picked.length >= 6 ? picked : recipes;
-      // Personal: what this person likes, cooks and keeps at home pulls dishes up, their budget
-      // (a week of dinners, so a whole day is about 2.5 dinners) and time limit hold the week in.
+      // Personal: what this person likes, cooks and keeps at home pulls dishes up, the time limit
+      // holds the week in. The weekly budget (all food for the week) counts only with Buzzcook+.
       const pref = Object.fromEntries(rankFor(state, list).map((x) => [x.r.id, x.score]));
       const result = makeKbjuWeek(targetFor(state.profile, kcal), {
         profile: state.profile,
         list,
         pref,
-        dayBudget: state.profile.budget ? (state.profile.budget / 7) * 2.5 : undefined,
+        dayBudget: state.premium && state.profile.budget ? state.profile.budget / 7 : undefined,
         maxTime: state.profile.maxTime || undefined,
       });
       setState((s) => {

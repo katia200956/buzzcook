@@ -48,7 +48,7 @@ export function AddIngredient({
 }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
-  const { fridge, addFridge } = useStore();
+  const { fridge, addFridge, premium, showPaywall } = useStore();
   const [stage, setStage] = useState<Stage>({ at: "pick" });
   const [query, setQuery] = useState("");
   const [qty, setQty] = useState("");
@@ -227,7 +227,7 @@ export function AddIngredient({
                 <>
                   {/* Top right: any other product, by barcode or from the whole catalogue. */}
                   <Tap
-                    onPress={() => setScan(true)}
+                    onPress={() => (premium ? setScan(true) : showPaywall(true))}
                     style={round}
                     accessibilityRole="button"
                     accessibilityLabel="Додати за штрих-кодом"

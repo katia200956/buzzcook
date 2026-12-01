@@ -25,7 +25,7 @@ type Mode = { at: 'scan' } | { at: 'amount'; x: Food; sent?: Sent } | { at: 'loa
 export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () => void; onAdd: (x: Food, grams: number) => void }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
-  const { products, saveProduct } = useStore();
+  const { products, saveProduct, premium } = useStore();
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<Mode>({ at: 'scan' });
   const [typed, setTyped] = useState('');
@@ -82,6 +82,9 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
 
   const txt = { fontFamily: font, color: white };
   const pill = [s.pill, { height: 52 * k, paddingHorizontal: 22 * k }];
+
+  // Every barcode scan is a Buzzcook+ feature; the buttons open the paywall instead, this is a safety net.
+  if (!premium) return null;
 
   return (
     <Modal visible={open} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>

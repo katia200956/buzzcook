@@ -63,6 +63,7 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   ricecakes: { name: "рисові палички токпокі", unit: "г", sec: "крупи, хліб, бобові", alias: ["токпокі", "рисові палички"] },
   glassnoodles: { name: "фунчоза", unit: "г", sec: "крупи, хліб, бобові", alias: ["фунчоз", "склян"] },
   pita: { name: "піта", unit: "шт", sec: "крупи, хліб, бобові", alias: ["піта", "пита"] },
+  peas: { name: "зелений горошок", unit: "г", sec: "овочі й фрукти", alias: ["горошок"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -125,6 +126,7 @@ export const NEW_F: Record<string, [string, number?]> = {
   ricecakes: ["рис білий"],
   glassnoodles: ["рисова локшина"],
   pita: ["піта"],
+  peas: ["горошок зелений"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -187,6 +189,7 @@ export const NEW_PRICE: Record<string, number> = {
   ricecakes: 260,
   glassnoodles: 200,
   pita: 18,
+  peas: 120,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -391,6 +394,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   fasolada: [["beans", 300], ["carrot", 2], ["onion", 1], ["celery", 2], ["tomatocan", 400], ["tomatopaste", 15], ["oil", 75], ["bayleaf", 0], ["salt", 0], ["pepper", 0]],
   bakedfeta: [["feta", 200], ["cherry", 250], ["bellpepper", 1], ["redonion", 1], ["oil", 45], ["oregano", 0], ["chili", 0], ["baguette", 100]],
   avgolemono: [["chickenbreast", 300], ["broth", 1500], ["rice", 100], ["egg", 2], ["lemon", 1], ["dill", 0], ["salt", 0], ["pepper", 0]],
+  paella: [["arborio", 300], ["chicken", 400], ["shrimp", 250], ["bellpepper", 1], ["onion", 1], ["garlic", 3], ["tomato", 1], ["peas", 100], ["broth", 900], ["paprika", 0], ["turmeric", 0], ["oil", 45], ["lemon", 1], ["salt", 0]],
+  tortilla: [["potato", 4], ["onion", 1], ["egg", 6], ["oil", 75], ["salt", 0]],
+  gazpacho: [["tomato", 6], ["cucumber", 1], ["bellpepper", 1], ["garlic", 1], ["bread", 30], ["oil", 45], ["vinegar", 15], ["salt", 0]],
+  bravas: [["potato", 5], ["oil", 60], ["tomatopaste", 30], ["paprika", 0], ["chili", 0], ["garlic", 2], ["mayo", 45], ["salt", 0]],
+  gambas: [["shrimp", 300], ["garlic", 5], ["chili", 1], ["oil", 40], ["parsley", 0], ["lemon", 0], ["baguette", 120], ["salt", 0]],
+  churros: [["flour", 150], ["butter", 30], ["sugar", 60], ["cinnamon", 0], ["oil", 30], ["chocolate", 100], ["milk", 150], ["salt", 0]],
+  hummus: [["chickpeas", 400], ["tahini", 45], ["lemon", 1], ["garlic", 1], ["oil", 30], ["paprika", 0], ["salt", 0], ["pita", 2]],
+  falafel: [["chickpeas", 400], ["onion", 1], ["garlic", 2], ["parsley", 0], ["cilantro", 0], ["spices", 0], ["flour", 45], ["bakingpowder", 0], ["oil", 30], ["tahini", 30], ["lemon", 0], ["salt", 0]],
+  shawarma: [["chicken", 500], ["lavash", 3], ["yogurt", 150], ["garlic", 3], ["paprika", 0], ["turmeric", 0], ["spices", 0], ["lemon", 0], ["cabbage", 200], ["tomato", 2], ["cucumber", 1], ["oil", 30], ["salt", 0], ["pepper", 0]],
+  tabbouleh: [["bulgur", 60], ["parsley", 2], ["mint", 0], ["tomato", 3], ["cucumber", 1], ["greenonion", 0], ["lemon", 1], ["oil", 45], ["salt", 0], ["pepper", 0]],
+  babaganoush: [["eggplant", 2], ["tahini", 30], ["lemon", 0], ["garlic", 1], ["oil", 30], ["parsley", 0], ["salt", 0], ["pita", 2]],
+  mujaddara: [["lentils", 200], ["rice", 150], ["onion", 3], ["oil", 75], ["spices", 0], ["yogurt", 150], ["salt", 0], ["pepper", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -594,6 +609,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   fasolada: ["Кухарський ніж і дошка", "Каструля", "Миска для замочування", "Глибока миска, хліб і оливки"],
   bakedfeta: ["Кухарський ніж і дошка", "Невелика форма для запікання", "Форма на столі і хліб"],
   avgolemono: ["Каструля", "Залізна миска", "Віночок", "Черпак", "Глибока миска і ложка"],
+  paella: ["Кухарський ніж і дошка", "Широка сковорідка", "Лопатка", "Сковорідка на столі, лимонні часточки"],
+  tortilla: ["Кухарський ніж і дошка", "Сковорідка", "Залізна миска", "Велика тарілка", "Клинці на дошці"],
+  gazpacho: ["Кухарський ніж і дошка", "Блендер", "Залізна миска", "Холодні миски або склянки"],
+  bravas: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Маленька миска", "Тарілка, соуси зверху"],
+  gambas: ["Кухарський ніж і дошка", "Сковорідка", "Лопатка", "Сковорідка на столі і хліб"],
+  churros: ["Каструля", "Кондитерський мішок із зірочкою", "Глибока сковорідка", "Шумівка", "Тарілка і чашка шоколаду"],
+  hummus: ["Блендер", "Залізна миска", "Ложка", "Тарілка з ямкою, піта"],
+  falafel: ["Блендер", "Залізна миска", "Глибока сковорідка", "Шумівка", "Тарілка з овочами або в піті"],
+  shawarma: ["Кухарський ніж і дошка", "Залізна миска", "Сковорідка", "Загорнута, розрізана навскіс"],
+  tabbouleh: ["Кухарський ніж і дошка", "Залізна миска", "Тарілка або листя салату"],
+  babaganoush: ["Деко з пергаментом", "Виделка", "Залізна миска", "Тарілка, піта"],
+  mujaddara: ["Кухарський ніж і дошка", "Сковорідка", "Каструля", "Глибока тарілка, йогурт поруч"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -797,4 +824,16 @@ export const NEW_MENU: Record<string, number> = {
   fasolada: 90,
   bakedfeta: 150,
   avgolemono: 130,
+  paella: 220,
+  tortilla: 110,
+  gazpacho: 90,
+  bravas: 100,
+  gambas: 160,
+  churros: 60,
+  hummus: 120,
+  falafel: 100,
+  shawarma: 230,
+  tabbouleh: 80,
+  babaganoush: 80,
+  mujaddara: 90,
 };

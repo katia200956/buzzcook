@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
 import { useState, Fragment } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe } from '../../data/swipe';
 import { dishCost } from '../../data/prices';
@@ -14,6 +14,8 @@ import { ProductTile } from '../ProductTile';
 import { useStore } from '../store';
 import { fmtQty } from '../../data/pantry';
 import { AddIngredient } from './AddIngredient';
+import { Collapse, Enter, Fill, Tap, tick, toast } from '../motion';
+import { Like } from '../Like';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -47,14 +49,19 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
     <View style={{ flex: 1, backgroundColor: BG }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, paddingBottom: 230 * k }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
-          <Pressable onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
+          <Tap onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
             style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
-          </Pressable>
+          </Tap>
           <Text style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
+          <Like id={r.id} size={21.6} color={FG} />
         </View>
 
-        <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600, marginTop: 8 * k }} />
+        {/* The dish settles in first, the facts follow a beat later. */}
+        <Enter on={r.id} y={14}>
+          <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600, marginTop: 8 * k }} transition={200} />
+        </Enter>
+        <Enter on={r.id} delay={110}>
 
         <View style={{ flexDirection: 'row', gap: 18 * k, marginTop: 4 * k }}>
           <Text style={[body, { color: MUTED }]}><Text style={{ color: FG, fontFamily: body700 }}>{m.time}</Text> Всього</Text>
@@ -72,8 +79,9 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
             return (
               <Fragment key={x.key}>
                 {i > 0 && <Text style={{ fontFamily: body400, fontSize: 22.9 * k, color: MUTED, marginHorizontal: 4 * k }}>/</Text>}
-                <Pressable onPress={() => setMode(x.key)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, paddingVertical: 8 * k, paddingHorizontal: 8 * k, borderRadius: 12 * k, backgroundColor: on ? FG : 'transparent' }}>
+                <Tap onPress={() => (tick(), setMode(x.key))} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, paddingVertical: 8 * k, paddingHorizontal: 8 * k, borderRadius: 12 * k }}>
+                  <Fill on={on} color={FG} radius={12 * k} />
                   {(x.uses ?? [x.key]).map((u, j) => (
                     <Fragment key={u}>
                       {j > 0 && <Text style={{ fontFamily: body400, fontSize: 19.4 * k, color: on ? INK : MUTED }}>/</Text>}
@@ -81,17 +89,17 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
                     </Fragment>
                   ))}
                   <Text style={{ fontFamily: body700, fontSize: 12.3 * k, color: on ? INK : MUTED }}>{x.label}</Text>
-                </Pressable>
+                </Tap>
               </Fragment>
             );
           })}
         </View>
 
         {/* Right under the choice of equipment, so the person can start without scrolling to the end. */}
-        <Pressable onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
+        <Tap onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
           style={({ pressed }) => ({ marginTop: 12 * k, borderRadius: 14 * k, backgroundColor: cookGreen, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: '#FFFFFF' }}>Готувати</Text>
-        </Pressable>
+        </Tap>
 
         <Text style={label}>ЩО ТРЕБА</Text>
         {r.ing.map((x) => (
@@ -106,15 +114,15 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
             <ProductTile size={40 * k} name={x.name} />
             <Text style={[body, { color: FG, flex: 1 }]}>{x.name.charAt(0).toUpperCase() + x.name.slice(1)}</Text>
             <Text style={[body, { color: MUTED }]}>{fmtQty(x.qty, x.unit).trim() || 'за смаком'}</Text>
-            <Pressable onPress={() => setExtras(r.id, mine.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Прибрати ${x.name}`}>
+            <Tap onPress={() => setExtras(r.id, mine.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Прибрати ${x.name}`}>
               <Text style={[body, { color: MUTED, fontSize: 18 * k }]}>×</Text>
-            </Pressable>
+            </Tap>
           </View>
         ))}
-        <Pressable onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Додати свій інгредієнт"
+        <Tap onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Додати свій інгредієнт"
           style={({ pressed }) => ({ marginTop: 10 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: LINE, borderStyle: 'dashed', paddingVertical: 12 * k, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
           <Text style={{ fontFamily: body700, fontSize: 13.2 * k, color: FG }}>+ Додати свій інгредієнт</Text>
-        </Pressable>
+        </Tap>
 
         {!!TOOLS[r.id]?.length && (
           <>
@@ -129,18 +137,21 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
 
         <Text style={label}>ЩО МОЖЕ ПІТИ НЕ ТАК</Text>
         {r.warn.map(([q, a], i) => (
-          <Pressable key={q} onPress={() => setOpen(open === i ? null : i)} style={{ paddingVertical: 10 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
+          <Tap key={q} to={0.99} onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }} style={{ paddingVertical: 10 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={[body, { color: FG }]}>{q}</Text>
+              <Text style={[body, { color: FG, flex: 1 }]}>{q}</Text>
               <Text style={[body, { color: MUTED }]}>{open === i ? '−' : '+'}</Text>
             </View>
-            {open === i && <Text style={[body, { color: MUTED, marginTop: 6 * k }]}>{a}</Text>}
-          </Pressable>
+            <Collapse open={open === i}>
+              <Text style={[body, { color: MUTED, paddingTop: 6 * k }]}>{a}</Text>
+            </Collapse>
+          </Tap>
         ))}
+        </Enter>
 
       </ScrollView>
       <AddIngredient open={adding} onClose={() => setAdding(false)} skip={[...r.ing.map((x) => x.name), ...mine.map((x) => x.name)]}
-        onAdd={(x) => setExtras(r.id, [...mine.filter((y) => y.name !== x.name), x])} />
+        onAdd={(x) => (setExtras(r.id, [...mine.filter((y) => y.name !== x.name), x]), toast('Додано до рецепта'))} />
     </View>
   );
 }

@@ -1,9 +1,10 @@
 import { Fragment } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { CUISINES, Filter, FILTERS } from "../data/find";
 import { fontMedium, useTheme } from "../theme";
 import { useScale } from "./scale";
 import { useStore } from "./store";
+import { Fill, Tap, tick } from "./motion";
 
 // Food filters as a row of chips: sweet / savoury, meat / fish / no meat, then the cuisines. Saved for next time,
 // and used by the home feed, search, the dish picker and the random КБЖУ week.
@@ -11,10 +12,12 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
   const k = useScale();
   const t = useTheme();
   const { filters, setFilters } = useStore();
-  const flip = (f: Filter) =>
+  const flip = (f: Filter) => (
+    tick(),
     setFilters(
       filters.includes(f) ? filters.filter((x) => x !== f) : [...filters, f],
-    );
+    )
+  );
   return (
     <ScrollView
       horizontal
@@ -41,7 +44,7 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
                 }}
               />
             )}
-            <Pressable
+            <Tap
               onPress={() => flip(f)}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
@@ -52,10 +55,10 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
                 justifyContent: "center",
                 borderWidth: 1,
                 borderColor: on ? t.text : t.textSoft,
-                backgroundColor: on ? t.text : "transparent",
                 opacity: pressed ? 0.7 : 1,
               })}
             >
+              <Fill on={on} color={t.text} />
               <Text
                 style={{
                   fontFamily: fontMedium,
@@ -65,7 +68,7 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
               >
                 {label}
               </Text>
-            </Pressable>
+            </Tap>
           </Fragment>
         );
       })}

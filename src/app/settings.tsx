@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import { SubPage } from '../components/SubPage';
 import { Slider } from '../components/Slider';
@@ -11,6 +11,7 @@ import { PLACES, uah } from '../data/prices';
 import { ThemeMode, useStore } from '../components/store';
 import { ALLERGIES, DIETS } from '../data/profile';
 import { font, sage, useTheme } from '../theme';
+import { Tap } from '../components/motion';
 
 // The time slider's last notch means "no limit" (stored as 0).
 const NO_LIMIT = 125;
@@ -67,7 +68,7 @@ export default function Settings() {
 
       <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Акаунт</Text>
       <Text style={txt}>{user ? `увійшла через ${user.name}` : 'ти ще не увійшла'}</Text>
-      <Pressable
+      <Tap
         onPress={() => {
           signOut();
           router.replace('/login');
@@ -78,7 +79,7 @@ export default function Settings() {
         <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 34 * k, justifyContent: 'center' }}>
           <Text style={txt}>{user ? 'Вийти' : 'Увійти'}</Text>
         </Glass>
-      </Pressable>
+      </Tap>
 
       <Text style={[txt, { opacity: 0.6, marginTop: 20 * k }]}>Про тебе</Text>
       <NormCard p={profile} />
@@ -87,14 +88,14 @@ export default function Settings() {
           {[...DIETS.filter(([d]) => profile.diets.includes(d)).map(([, l]) => l), ...ALLERGIES.filter(([a]) => profile.allergies.includes(a)).map(([, l]) => `без: ${l}`)].join(' · ')}
         </Text>
       )}
-      <Pressable onPress={() => router.push('/onboarding?edit=1')} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 8 * k }}>
+      <Tap onPress={() => router.push('/onboarding?edit=1')} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 8 * k }}>
         <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 34 * k, justifyContent: 'center' }}>
           <Text style={txt}>Змінити дані</Text>
         </Glass>
-      </Pressable>
+      </Tap>
 
       <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Buzzcook+</Text>
-      <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+      <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
         {premium ? (
           <View style={{ backgroundColor: sage, borderRadius: 100, paddingHorizontal: 12 * k, height: 30 * k, justifyContent: 'center' }}>
             <Text style={[txt, { color: '#FFFFFF' }]}>Увімкнено</Text>
@@ -103,16 +104,16 @@ export default function Settings() {
           <Lock still size={16} color={t.text} />
         )}
         <Text style={[txt, { flex: 1 }]}>Що входить у Buzzcook+</Text>
-      </Pressable>
+      </Tap>
 
       <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Тема</Text>
       <View style={{ flexDirection: 'row', gap: 8 * k }}>
         {themes.map(([m, label]) => (
-          <Pressable key={m} onPress={() => setThemeMode(m)}>
+          <Tap key={m} onPress={() => setThemeMode(m)}>
             <Glass radius={100} strong={themeMode === m} style={{ paddingHorizontal: 16 * k, height: 34 * k, justifyContent: 'center', opacity: themeMode === m ? 1 : 0.55 }}>
               <Text style={txt}>{label}</Text>
             </Glass>
-          </Pressable>
+          </Tap>
         ))}
       </View>
 

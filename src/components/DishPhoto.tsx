@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DishGuess, readDish } from '../data/vision';
 import { font, fontMedium, sage, useTheme } from '../theme';
 import { pickPhoto } from './photo';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
+import { SkeletonRows, Tap } from './motion';
 
 type Draft = { name: string; grams: string; kcal: string; p: string; f: string; c: string };
 type Mode = { at: 'pick' } | { at: 'reading' } | { at: 'failed'; why: string } | { at: 'draft'; guess: DishGuess; v: Draft };
@@ -69,19 +70,19 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
         {mode.at === 'pick' && (
           <View style={{ gap: 10 * k, marginTop: 8 * k }}>
             <Text style={txt}>сфотографуй тарілку згори, і я прикину калорії. перед додаванням зможеш виправити.</Text>
-            <Pressable onPress={() => read('camera')} accessibilityRole="button" style={({ pressed }) => [pill, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+            <Tap onPress={() => read('camera')} accessibilityRole="button" style={({ pressed }) => [pill, { }]}>
               <Text style={pillT}>сфотографувати</Text>
-            </Pressable>
-            <Pressable onPress={() => read('library')} accessibilityRole="button" style={({ pressed }) => [s.pill, s.ghost, { height: 52 * k, borderColor: t.textSoft, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+            </Tap>
+            <Tap onPress={() => read('library')} accessibilityRole="button" style={({ pressed }) => [s.pill, s.ghost, { height: 52 * k, borderColor: t.textSoft }]}>
               <Text style={[pillT, { color: t.text }]}>вибрати з галереї</Text>
-            </Pressable>
+            </Tap>
             <Text style={small}>калорії за фото — це приблизна оцінка: олію, соуси й те, що під іншими продуктами, на фото не видно. ми не гарантуємо точність.</Text>
           </View>
         )}
 
         {mode.at === 'reading' && (
           <View style={{ alignItems: 'center', gap: 12 * k, paddingVertical: 30 * k }}>
-            <ActivityIndicator color={t.text} size="large" />
+            <SkeletonRows n={3} />
             <Text style={[txt, soft]}>дивлюсь на тарілку...</Text>
           </View>
         )}
@@ -89,9 +90,9 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
         {mode.at === 'failed' && (
           <View style={{ gap: 12 * k, marginTop: 8 * k }}>
             <Text style={txt}>{mode.why}</Text>
-            <Pressable onPress={() => setMode({ at: 'pick' })} accessibilityRole="button" style={pill}>
+            <Tap onPress={() => setMode({ at: 'pick' })} accessibilityRole="button" style={pill}>
               <Text style={pillT}>спробувати ще</Text>
-            </Pressable>
+            </Tap>
           </View>
         )}
 
@@ -128,7 +129,7 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
               ))}
             </View>
             {!!mode.guess.note && <Text style={[txt, soft, { fontSize: 11.5 * k, lineHeight: 13.7 * k, marginTop: 8 * k }]}>{mode.guess.note}</Text>}
-            <Pressable
+            <Tap
               disabled={!valid}
               onPress={() => {
                 const v = mode.v;
@@ -136,10 +137,10 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
                 onClose();
               }}
               accessibilityRole="button"
-              style={({ pressed }) => [pill, { marginTop: 12 * k, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+              style={({ pressed }) => [pill, { marginTop: 12 * k, opacity: valid ? 1 : 0.4 }]}
             >
               <Text style={pillT}>додати в щоденник</Text>
-            </Pressable>
+            </Tap>
             <Text style={[small, { marginTop: 8 * k, textAlign: 'center' }]}>оцінка за фото приблизна, ми не гарантуємо точність</Text>
           </View>
         )}

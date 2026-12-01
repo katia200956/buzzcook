@@ -11,6 +11,7 @@ import { Finish } from './Finish';
 import { Rich } from './Rich';
 import { Steam } from './Steam';
 import { BG } from './SwipeCard';
+import { CheckPop, cheer, EASE, Enter, ND, Tap, thud, tick } from '../motion';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -57,34 +58,50 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       const n = Math.round(value / PW);
       if (n === idxRef.current) return;
       if (n > idxRef.current) setArrived((a) => a + 1);
+      tick();
       idxRef.current = n;
       setIdx(n);
     });
     return () => x.removeListener(id);
   }, [x, PW]);
+  // "Далі" answers the press: a tick flashes in the button for a moment, then the next step slides in.
+  const [ok] = useState(() => new Animated.Value(0));
   const next = () => {
+    thud();
+    ok.setValue(0);
+    Animated.sequence([
+      Animated.spring(ok, { toValue: 1, stiffness: 320, damping: 16, mass: 0.6, useNativeDriver: ND }),
+      Animated.timing(ok, { toValue: 0, duration: 220, delay: 160, easing: EASE, useNativeDriver: ND }),
+    ]).start();
     if (idx >= steps.length - 1) return setFinished(true);
-    pager.current?.scrollTo({ x: (idx + 1) * PW, animated: true });
+    go(idx + 1);
   };
+  const go = (i: number) => pager.current?.scrollTo({ x: i * PW, animated: true });
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
+      <Enter y={0} duration={260} style={{ flex: 1 }}>
       <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, gap: 10 * k, paddingBottom: 14 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
-          <Pressable onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
+          <Tap onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
             style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
-          </Pressable>
+          </Tap>
           <Text numberOfLines={1} style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 4 }}>
           {steps.map((_, i) => {
             // Segment i is full once step i is reached and fills smoothly while dragging towards it.
             const fill = i === 0 ? 1 : x.interpolate({ inputRange: [(i - 1) * PW, i * PW], outputRange: [0, 1], extrapolate: 'clamp' });
+            // The step you are on stands out: its segment is a little thicker, the finished ones dim.
+            const thick = x.interpolate({ inputRange: [(i - 1) * PW, i * PW, (i + 1) * PW], outputRange: [1, 1.8, 1], extrapolate: 'clamp' });
+            const past = x.interpolate({ inputRange: [i * PW, (i + 1) * PW], outputRange: [1, 0.45], extrapolate: 'clamp' });
             return (
-              <View key={i} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: LINE, overflow: 'hidden' }}>
-                <Animated.View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', backgroundColor: FG, transformOrigin: 'left', transform: [{ scaleX: fill }] }} />
-              </View>
+              <Pressable key={i} onPress={() => go(i)} hitSlop={{ top: 12, bottom: 12 }} accessibilityRole="button" accessibilityLabel={`Крок ${i + 1} з ${steps.length}`} style={{ flex: 1 }}>
+                <Animated.View style={{ height: 3, borderRadius: 2, backgroundColor: LINE, overflow: 'hidden', transform: [{ scaleY: thick }] }}>
+                  <Animated.View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', backgroundColor: FG, opacity: past, transformOrigin: 'left', transform: [{ scaleX: fill }] }} />
+                </Animated.View>
+              </Pressable>
             );
           })}
         </View>
@@ -109,24 +126,29 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
         >
           {steps.map((s, i) => (
             <View key={i} style={[{ width: PW, paddingRight: GAP }, WEB && ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as any)]}>
-              <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH} />
+              <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH}
+                at={x.interpolate({ inputRange: [(i - 1) * PW, i * PW, (i + 1) * PW], outputRange: [-1, 0, 1], extrapolate: 'clamp' })} />
             </View>
           ))}
         </ScrollView>
       </View>
 
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k }}>
-        <Pressable onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'Готово' : 'Далі'}
+        <Tap onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'Готово' : 'Далі'}
           style={({ pressed }) => ({ borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK }}>{idx === steps.length - 1 ? 'Готово' : 'Далі'}</Text>
-        </Pressable>
+          <Animated.Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK, opacity: ok.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }}>{idx === steps.length - 1 ? 'Готово' : 'Далі'}</Animated.Text>
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', opacity: ok, transform: [{ scale: ok.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+            <CheckPop size={22 * k} color={FG} bg={INK} />
+          </Animated.View>
+        </Tap>
       </View>
+      </Enter>
       {finished && <Finish r={r} mode={mode} onClose={back} />}
     </View>
   );
 }
 
-function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH }: { r: SwipeRecipe; s: SwipeStep; prev?: SwipeStep; i: number; n: number; w: number; h: number; cur: boolean; arrived: number; textH: number }) {
+function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH, at }: { at: Animated.AnimatedInterpolation<number>; r: SwipeRecipe; s: SwipeStep; prev?: SwipeStep; i: number; n: number; w: number; h: number; cur: boolean; arrived: number; textH: number }) {
   const k = useScale();
   const frame = r.frames[s.f];
   // Steps with `dur` (browning) start on the previous photo and slowly turn into the new one.
@@ -164,7 +186,10 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH }: { r: SwipeRec
     const tick = () => {
       const l = Math.max(0, s.timer! - Math.floor((Date.now() - t0) / 1000));
       setLeft(l);
-      if (!l) clearInterval(id);
+      if (!l) {
+        clearInterval(id);
+        cheer(); // time is up
+      }
     };
     const first = setTimeout(tick, 0);
     const id = setInterval(tick, 500);
@@ -207,17 +232,18 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH }: { r: SwipeRec
         <Steam width={w} height={h} heat={frame.heat ?? 0} glow={frame.glow} active={cur} cy={cy} />
       </View>
       <ScrollView style={{ height: textH, flexGrow: 0 }} contentContainerStyle={{ gap: 12 * k, paddingBottom: 8 * k }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
-      <View style={{ gap: 4 * k }}>
+      {/* The words trail the picture a little while swiping and settle as the step lands. */}
+      <Animated.View style={{ gap: 4 * k, opacity: at.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.25, 1, 0.25] }), transform: [{ translateX: at.interpolate({ inputRange: [-1, 0, 1], outputRange: [18 * k, 0, -18 * k] }) }] }}>
         <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
         <Text style={{ fontFamily: display, fontSize: 18 * k, lineHeight: 23 * k, color: FG }}>{s.t}</Text>
         <Text style={body}>{s.p}</Text>
         {!!s.d && (
           <Text style={[body, { color: MUTED }]}>
             <Rich text={s.d} style={{}} bold={{ color: FG, fontFamily: body700 }} />
-            {s.timer ? <Text style={{ color: FG, fontFamily: body700 }}>  {fmt(left)}</Text> : null}
+            {s.timer ? <Text style={{ color: FG, fontFamily: body700, fontVariant: ['tabular-nums'] }}>  {fmt(left)}</Text> : null}
           </Text>
         )}
-      </View>
+      </Animated.View>
       <View style={{ borderTopWidth: 1, borderTopColor: LINE, paddingTop: 12 * k, flexDirection: 'row', gap: 10 * k }}>
         <Text style={{ fontSize: 16 * k, color: FG }}>💡</Text>
         <View style={{ flex: 1 }}>

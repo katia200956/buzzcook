@@ -35,6 +35,7 @@ export type Entry = {
 
 type State = {
   saved: string[];
+  ratings: Record<string, number>; // stars (1-5) the person gave a dish after cooking it
   done: Record<string, number>; // cooking steps finished per recipe
   current?: string; // recipe being cooked right now
   themeMode: ThemeMode;
@@ -73,6 +74,7 @@ type Store = State & {
   planOf: (week: string) => PlanItem[];
   toggleLiked: (id: string) => void;
   toggleSaved: (id: string) => void;
+  rate: (id: string, stars: number) => void;
   setDone: (id: string, n: number) => void;
   setThemeMode: (m: ThemeMode) => void;
   setMeal: (slot: Slot, recipe: string | null) => void;
@@ -97,6 +99,7 @@ type Store = State & {
   toggleShop: (id: string) => void;
   addShop: (name: string) => void;
   removeShop: (id: string) => void;
+  restoreShop: (item: ShopItem, index: number) => void;
   cookedDish: (recipe: string) => void;
   setProfile: (patch: Partial<Profile>) => void;
   finishOnboarding: () => void;
@@ -118,7 +121,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -228,6 +231,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setState((s) => ({ ...s, liked: s.liked.includes(id) ? s.liked.filter((x) => x !== id) : [...s.liked, id] })),
     toggleSaved: (id) =>
       setState((s) => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] })),
+    rate: (id, stars) => setState((s) => ({ ...s, ratings: { ...s.ratings, [id]: stars } })),
     setDone: (id, n) => setState((s) => ({ ...s, current: id, done: { ...s.done, [id]: Math.max(n, 0) } })),
     setThemeMode: (themeMode) => setState((s) => ({ ...s, themeMode })),
     setMeal: (slot, recipe) =>
@@ -316,6 +320,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addShop: (name) =>
       setState((s) => ({ ...s, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] })),
     removeShop: (id) => setState((s) => ({ ...s, shop: s.shop.filter((x) => x.id !== id) })),
+    // "Скасувати" after a swipe: the item goes back where it was.
+    restoreShop: (item, index) => setState((s) => (s.shop.some((x) => x.id === item.id) ? s : { ...s, shop: [...s.shop.slice(0, index), item, ...s.shop.slice(index)] })),
     // A finished dish uses its ingredients up and marks its next uncooked slot in this week's plan.
     // A dish that makes two portions also covers its next slot in the plan (tonight and tomorrow),
     // so both count as dinners not ordered.

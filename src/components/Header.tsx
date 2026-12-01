@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ComponentRef, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayKey } from '../data';
 import { font, sage } from '../theme';
@@ -11,6 +11,7 @@ import { Plaque } from './Plaque';
 import { Ring } from './Ring';
 import { useScale } from './scale';
 import { useStore } from './store';
+import { Tap } from './motion';
 
 // Where the header row starts, and how much room the feed leaves above its first item.
 export const headerTop = (inset: number, k: number) => Math.max(inset + 6, 14 * k);
@@ -45,11 +46,11 @@ export function Header({
       <EdgeFade edge="top" height={top + 136 * k} />
       <View style={s.row}>
         {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
-        <Pressable
+        <Tap
           onPress={() => (premium ? router.push('/diary') : showPaywall(true))}
           accessibilityRole="button"
           accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в Buzzcook+'}
-          style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
+          style={({ pressed }) => ({ })}
         >
           <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
             {/* Just the ring: a light grey track that fills green as today's calories are added. */}
@@ -60,14 +61,14 @@ export function Header({
               </View>
             )}
           </View>
-        </Pressable>
+        </Tap>
         {/* The search sits on the dark plaque so the white text reads on any background. */}
         <Plaque radius={100} style={{ flex: 1, marginHorizontal: 12 * k, height: 40 * k, flexDirection: 'row', alignItems: 'center' }}>
           {searching ? (
-            <Pressable onPress={leave} hitSlop={10} accessibilityRole="button" accessibilityLabel="Вийти з пошуку"
+            <Tap onPress={leave} hitSlop={10} accessibilityRole="button" accessibilityLabel="Вийти з пошуку"
               style={({ pressed }) => ({ width: 19 * k, marginLeft: 10 * k, alignItems: 'center', opacity: pressed ? 0.5 : 1 })}>
               <Text style={{ fontFamily: font, fontSize: 26 * k, lineHeight: 28 * k, marginTop: -3 * k, color: '#FFFFFF' }}>‹</Text>
-            </Pressable>
+            </Tap>
           ) : (
             <Image source={require('../../assets/figma/search.svg')} style={{ width: 19 * k, height: 19 * k, marginLeft: 10 * k }} />
           )}
@@ -84,26 +85,26 @@ export function Header({
           />
         </Plaque>
         {/* Gear = settings (meals, budget, time, reminders, account). */}
-        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Налаштування" style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+        <Tap onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Налаштування" style={({ pressed }) => ({ })}>
           <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
             <Image source={require('../../assets/icons/settings.svg')} style={{ width: 26 * k, height: 26 * k }} />
           </View>
-        </Pressable>
+        </Tap>
       </View>
       <View style={[s.row, { marginTop: 10 * k }]}>
         {/* The map of places nearby, under the calorie button. */}
-        <Pressable
+        <Tap
           onPress={() => router.push('/map')}
           accessibilityRole="button"
           accessibilityLabel="Карта закладів поруч"
-          style={({ pressed }) => ({ marginLeft: 4 * k, transform: [{ scale: pressed ? 0.94 : 1 }] })}
+          style={({ pressed }) => ({ marginLeft: 4 * k })}
         >
           <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
             <View style={[s.ring, { width: 35 * k, height: 35 * k }]}>
               <Image source={require('../../assets/icons/map.svg')} style={{ width: 17 * k, height: 17 * k }} tintColor="#FFFFFF" />
             </View>
           </View>
-        </Pressable>
+        </Tap>
         {/* The money saved so far; tap for the savings screen. */}
         <SavedBadge />
       </View>

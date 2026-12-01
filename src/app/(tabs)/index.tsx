@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CoverTile, Dish, StripDish } from '../../components/Cover';
@@ -13,6 +13,7 @@ import { passes, searchByName, searchByProducts } from '../../data/find';
 import { FilterChips } from '../../components/FilterChips';
 import { ShelfPage } from '../../components/DishList';
 import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
+import { Enter, Tap } from '../../components/motion';
 
 const CATS: [string, string][] = [
   ['Сніданок', 'Сніданки'],
@@ -63,8 +64,10 @@ export default function Home() {
         <FilterChips />
         {n ? (
           <View style={{ paddingHorizontal: side, marginTop: 14 * k }}>
-            {found.map((r) => (
-              <Row key={r.id} r={r} sub={`${r.cat.toLowerCase()} · ${meta(r)}`} />
+            {found.map((r, i) => (
+              <Enter key={r.id} delay={Math.min(i, 6) * 35} y={8} duration={300}>
+                <Row r={r} sub={`${r.cat.toLowerCase()} · ${meta(r)}`} />
+              </Enter>
             ))}
             {byProducts.length > 0 && (
               <Text style={{ fontFamily: fontBold, fontSize: 17 * k, color: t.text, marginTop: found.length ? 22 * k : 4 * k, marginBottom: 4 * k }}>Можна Приготувати З Цих Продуктів</Text>
@@ -89,10 +92,10 @@ export default function Home() {
                 ))}
               </Shelf>
             )}
-            <Pressable onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
+            <Tap onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>Карта поруч ›</Text>
               <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
-            </Pressable>
+            </Tap>
             {!!fromHome.length && (
               <Shelf title="З того, що вдома" sub="більшість продуктів уже є" onMore={open('З того, що вдома', fromHome.map((x) => x.r))}>
                 {fromHome.map(({ r, have, all }) => (
@@ -137,13 +140,13 @@ function Shelf({ title, sub, band, first, onMore, children }: { title: string; s
   const k = useScale();
   const t = useTheme();
   return (
-    <View style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
-      <Pressable onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 10 * k, opacity: pressed ? 0.6 : 1 })}>
+    <Enter delay={first ? 0 : 120} y={first ? 8 : 14} style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
+      <Tap onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 10 * k, opacity: pressed ? 0.6 : 1 })}>
         <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 21.6 * k, color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
         {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, lineHeight: 13.7 * k, color: t.textSoft }}>{sub}</Text>}
-      </Pressable>
+      </Tap>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -153,7 +156,7 @@ function Shelf({ title, sub, band, first, onMore, children }: { title: string; s
       >
         {children}
       </ScrollView>
-    </View>
+    </Enter>
   );
 }
 
@@ -163,12 +166,12 @@ function Row({ r, sub }: { r: Recipe; sub: string }) {
   const k = useScale();
   const t = useTheme();
   return (
-    <Pressable onPress={() => router.push(`/recipe/${r.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 7 * k, opacity: pressed ? 0.6 : 1 })}>
+    <Tap onPress={() => router.push(`/recipe/${r.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 7 * k, opacity: pressed ? 0.6 : 1 })}>
       <Dish recipe={r} size={56 * k} />
       <View style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: t.textSoft, paddingBottom: 8 * k }}>
         <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>{r.name}</Text>
         <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }}>{sub}</Text>
       </View>
-    </Pressable>
+    </Tap>
   );
 }

@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { canSendToOFF, lookupBarcode, sendToOFF } from '../data/barcode';
 import { addShared, hasShared, lookupShared } from '../data/shared';
@@ -10,6 +10,7 @@ import { font, fontMedium, ForceDark, sage, fontBold } from '../theme';
 import { Amount } from './Amount';
 import { useScale } from './scale';
 import { useStore } from './store';
+import { SkeletonRows, Tap } from './motion';
 
 const white = '#FFFFFF';
 const soft = 'rgba(255,255,255,0.65)';
@@ -87,9 +88,9 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
       <View style={[s.root, { paddingTop: insets.top + 10 * k, paddingBottom: insets.bottom + 16 * k }]}>
         <View style={[s.row, { paddingHorizontal: 18 * k, marginBottom: 12 * k }]}>
           <Text style={[txt, { flex: 1, fontFamily: fontBold, fontSize: 21.6 * k }]}>Сканувати штрихкод</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Закрити сканер">
+          <Tap onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Закрити сканер">
             <Text style={[txt, { fontSize: 18.7 * k }]}>✕</Text>
-          </Pressable>
+          </Tap>
         </View>
 
         {mode.at === 'scan' && (
@@ -110,9 +111,9 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
                       : 'потрібен доступ до камери, щоб читати штрихкоди'}
                   </Text>
                   {(!permission || permission.canAskAgain) && (
-                    <Pressable onPress={requestPermission} accessibilityRole="button" style={pill}>
+                    <Tap onPress={requestPermission} accessibilityRole="button" style={pill}>
                       <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>Дозволити камеру</Text>
-                    </Pressable>
+                    </Tap>
                   )}
                 </View>
               )}
@@ -132,9 +133,9 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
                   onSubmitEditing={() => check(typed)}
                   style={[txt, s.input, { flex: 1, height: 48 * k, fontSize: 14.4 * k, paddingHorizontal: 16 * k, borderRadius: 14 * k }] as any}
                 />
-                <Pressable onPress={() => check(typed)} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 18 * k }]}>
+                <Tap onPress={() => check(typed)} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 18 * k }]}>
                   <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k }]}>Знайти</Text>
-                </Pressable>
+                </Tap>
               </View>
             </KeyboardAvoidingView>
           </>
@@ -142,7 +143,9 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
 
         {mode.at === 'loading' && (
           <View style={[s.center, { flex: 1, gap: 12 * k }]}>
-            <ActivityIndicator color={white} size="large" />
+            <View style={{ alignSelf: 'stretch', paddingHorizontal: 32 * k }}>
+              <SkeletonRows n={2} color="rgba(255,255,255,0.22)" />
+            </View>
             <Text style={[txt, { fontSize: 14.4 * k, color: soft }]}>шукаю {mode.code}...</Text>
           </View>
         )}
@@ -150,12 +153,12 @@ export function Scanner({ open, onClose, onAdd }: { open: boolean; onClose: () =
         {mode.at === 'offline' && (
           <View style={[s.center, { flex: 1, gap: 14 * k, paddingHorizontal: 24 * k }]}>
             <Text style={[txt, { fontSize: 15.8 * k, lineHeight: 18.7 * k, textAlign: 'center' }]}>не вдалося з’єднатися з базою продуктів. перевір інтернет.</Text>
-            <Pressable onPress={() => check(mode.code)} accessibilityRole="button" style={pill}>
+            <Tap onPress={() => check(mode.code)} accessibilityRole="button" style={pill}>
               <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>Спробувати ще</Text>
-            </Pressable>
-            <Pressable onPress={() => setMode({ at: 'missing', code: mode.code })} accessibilityRole="button" hitSlop={8}>
+            </Tap>
+            <Tap onPress={() => setMode({ at: 'missing', code: mode.code })} accessibilityRole="button" hitSlop={8}>
               <Text style={[txt, { fontSize: 13.7 * k, color: soft }]}>ввести з етикетки</Text>
-            </Pressable>
+            </Tap>
           </View>
         )}
 
@@ -216,7 +219,7 @@ function LabelForm({ code, onSave, onRescan }: { code: string; onSave: (x: Food)
             />
           </View>
         ))}
-        <Pressable
+        <Tap
           disabled={!valid}
           onPress={() =>
             onSave({ id: `bc:${code}`, name: v.name.trim(), cat: 'мої продукти', kcal: Math.round(n(v.kcal)), p: opt(v.p), f: opt(v.f), c: opt(v.c), portion: 100 })
@@ -225,10 +228,10 @@ function LabelForm({ code, onSave, onRescan }: { code: string; onSave: (x: Food)
           style={[s.pill, { height: 52 * k, marginTop: 6 * k, opacity: valid ? 1 : 0.4 }]}
         >
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>Зберегти продукт</Text>
-        </Pressable>
-        <Pressable onPress={onRescan} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
+        </Tap>
+        <Tap onPress={onRescan} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
           <Text style={[txt, { fontSize: 13.7 * k, color: soft }]}>сканувати інший</Text>
-        </Pressable>
+        </Tap>
       </ScrollView>
     </KeyboardAvoidingView>
   );

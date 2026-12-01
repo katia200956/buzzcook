@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';
@@ -17,6 +17,7 @@ import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '.
 import { STORE_DATE } from '../../data/storePrices';
 import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
+import { CheckPop, EASE, ND, Tap, toast } from '../../components/motion';
 
 const white = '#FFFFFF';
 const warn = '#E0803C';
@@ -42,7 +43,7 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
   const body = { height: 44 * k, paddingHorizontal: 18 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
   const text = <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: ghost ? t.text : white }}>{label}</Text>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+    <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
       {ghost ? (
         <Glass radius={100} style={body}>
           {text}
@@ -50,7 +51,7 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
       ) : (
         <View style={[s.pill, body, { backgroundColor: sage }]}>{text}</View>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -77,13 +78,13 @@ function FridgeList() {
           so the button moves under the title instead of running off the screen. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10 * k, rowGap: 10 * k }}>
         <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
-        <Pressable
+        <Tap
           onPress={() => setModels(true)}
           accessibilityRole="button"
           style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 12 * k, height: 32 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
         >
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити Холодильник</Text>
-        </Pressable>
+        </Tap>
       </View>
       <ModelSheet open={models} onClose={() => setModels(false)} />
       {fridge.length > 0 && (
@@ -107,7 +108,7 @@ function FridgeList() {
             {list.map((x) => {
               const exp = expiryLabel(x.expires);
               return (
-                <Pressable
+                <Tap
                   key={x.id}
                   onPress={() => setEdit(x)}
                   accessibilityRole="button"
@@ -120,7 +121,7 @@ function FridgeList() {
                     {exp && <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
                   </View>
                   <Text style={[txt, { opacity: 0.8 }]}>{fmtQty(x.qty, x.unit) || 'є'}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>
@@ -196,7 +197,10 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   const save = () => {
     const data = { key: v.key ?? guessKey(v.name), name: v.name.trim(), qty: v.unit === 'є' ? 1 : qty, unit: v.unit, expires: v.expires };
     ease();
-    if (isNew) addFridge(data);
+    if (isNew) {
+      addFridge(data);
+      toast('Додано в холодильник');
+    }
     else updateFridge(cur.id, data);
     buzz();
     onClose();
@@ -221,9 +225,9 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
             {hints.length > 0 && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 * k, marginTop: 8 * k }}>
                 {hints.map(([key, x]) => (
-                  <Pressable key={key} onPress={() => setV({ ...v, name: x.name, key, unit: x.unit })} accessibilityRole="button" style={chip(false)}>
+                  <Tap key={key} onPress={() => setV({ ...v, name: x.name, key, unit: x.unit })} accessibilityRole="button" style={chip(false)}>
                     <Text style={chipT(false)}>{x.name}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
             )}
@@ -245,9 +249,9 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
             />
           )}
           {UNITS.map(([u, label]) => (
-            <Pressable key={u} onPress={() => setV({ ...v, unit: u })} accessibilityRole="radio" accessibilityState={{ selected: v.unit === u }} style={chip(v.unit === u)}>
+            <Tap key={u} onPress={() => setV({ ...v, unit: u })} accessibilityRole="radio" accessibilityState={{ selected: v.unit === u }} style={chip(v.unit === u)}>
               <Text style={chipT(v.unit === u)}>{label}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
 
@@ -258,23 +262,23 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
           {EXPIRY.map(([n, label]) => {
             const on = n === null ? !v.expires : v.expires === inDays(n);
             return (
-              <Pressable key={label} onPress={() => setV({ ...v, expires: n === null ? undefined : inDays(n) })} accessibilityRole="radio" accessibilityState={{ selected: on }} style={chip(on)}>
+              <Tap key={label} onPress={() => setV({ ...v, expires: n === null ? undefined : inDays(n) })} accessibilityRole="radio" accessibilityState={{ selected: on }} style={chip(on)}>
                 <Text style={chipT(on)}>{label}</Text>
-              </Pressable>
+              </Tap>
             );
           })}
         </View>
 
-        <Pressable
+        <Tap
           onPress={save}
           disabled={!valid}
           accessibilityRole="button"
-          style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 18 * k, backgroundColor: sage, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+          style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 18 * k, backgroundColor: sage, opacity: valid ? 1 : 0.4 }]}
         >
           <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>{isNew ? 'додати' : 'зберегти'}</Text>
-        </Pressable>
+        </Tap>
         {!isNew && (
-          <Pressable
+          <Tap
             onPress={() => {
               ease();
               removeFridge(cur.id);
@@ -285,7 +289,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
             style={{ alignSelf: 'center', marginTop: 14 * k }}
           >
             <Text style={[txt, { color: t.textSoft }]}>закінчилось, прибрати</Text>
-          </Pressable>
+          </Tap>
         )}
       </KeyboardAvoidingView>
     </Sheet>
@@ -295,14 +299,29 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
 export function ShopList() {
   const k = useScale();
   const t = useTheme();
-  const { shop, makeList, toggleShop, addShop, removeShop, premium, showPaywall } = useStore();
+  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, showPaywall } = useStore();
   const [week, setWeek] = useState<0 | 1>(0);
   const [typed, setTyped] = useState('');
   const [receipt, setReceipt] = useState(false);
+  // `wave` is on for a moment after the list is counted (and when the tab opens): rows drop in one
+  // after another. `fresh` is the name just typed in by hand: that row flies in from below.
+  const [wave, setWave] = useState(1);
+  const [fresh, setFresh] = useState('');
+  useEffect(() => {
+    if (!wave) return;
+    const id = setTimeout(() => setWave(0), 1200);
+    return () => clearTimeout(id);
+  }, [wave]);
+  useEffect(() => {
+    if (!fresh) return;
+    const id = setTimeout(() => setFresh(''), 900);
+    return () => clearTimeout(id);
+  }, [fresh]);
   const sum = totals(shop);
   const recount = (w: 0 | 1 = week) => {
     ease();
     makeList(w);
+    setWave((n) => n + 1);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
   const share = () => {
@@ -313,6 +332,15 @@ export function ShopList() {
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18.7 * k, color: t.text };
   const left = shop.filter((x) => !x.done).length;
   const bought = shop.length - left;
+  // Swiped away: the item leaves, and the toast offers to put it back.
+  const remove = (id: string) => {
+    const index = shop.findIndex((x) => x.id === id);
+    if (index < 0) return;
+    const item = shop[index];
+    ease();
+    removeShop(id);
+    toast(`Видалено: ${item.name.toLowerCase()}`, 'ok', { label: 'Скасувати', run: () => (ease(), restoreShop(item, index)) });
+  };
 
   const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, shop.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
   const chip = (on: boolean) => [s.chip, { height: 32 * k, paddingHorizontal: 12 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
@@ -321,6 +349,7 @@ export function ShopList() {
     <>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Список покупок</Text>
       <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
+      {shop.length > 0 && <Progress done={bought} all={shop.length} />}
 
       <View style={{ flexDirection: 'row', gap: 6 * k, marginTop: 12 * k }}>
         {(
@@ -329,9 +358,9 @@ export function ShopList() {
             [1, 'Наступний'],
           ] as const
         ).map(([w, label]) => (
-          <Pressable key={w} onPress={() => (setWeek(w), shop.length > 0 && w !== week && recount(w))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
+          <Tap key={w} onPress={() => (setWeek(w), shop.length > 0 && w !== week && recount(w))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
             <Text style={[txt, { fontSize: 13 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       {shop.length === 0 && (
@@ -348,8 +377,8 @@ export function ShopList() {
       {groups.length > 0 && (
         // Categories one under another; the products of each category in two columns, like a Notes checklist.
         <View style={{ gap: 18 * k, marginTop: 16 * k }}>
-          {groups.map(([sec, list]) => (
-            <ShopSection key={sec} title={cap(sec)} list={list} premium={premium} onToggle={toggleShop} onRemove={removeShop} />
+          {groups.map(([sec, list], i) => (
+            <ShopSection key={sec} title={cap(sec)} list={list} premium={premium} onToggle={toggleShop} onRemove={remove} wave={wave} from={groups.slice(0, i).reduce((n, g) => n + g[1].length, 0)} fresh={fresh} />
           ))}
         </View>
       )}
@@ -365,6 +394,8 @@ export function ShopList() {
           if (!typed.trim()) return;
           ease();
           addShop(typed.trim());
+          setFresh(typed.trim());
+          toast('Додано до списку');
           setTyped('');
         }}
         style={[txt, { marginTop: 18 * k, height: 40 * k, outlineStyle: 'none' } as any]}
@@ -374,14 +405,14 @@ export function ShopList() {
       {shop.length > 0 && (
         <Glass radius={22} style={{ marginTop: 16 * k, padding: 16 * k, gap: 4 * k }}>
           <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
-          <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k }]}>~{uah(sum.left)}</Text>
+          <Roll value={sum.left} style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k, fontVariant: ['tabular-nums'] }]} />
           {sum.left < sum.all && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
           {premium ? (
             sum.kcal > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
           ) : (
-            <Pressable onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
+            <Tap onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
               <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
-            </Pressable>
+            </Tap>
           )}
           {sum.unpriced > 0 && (
             <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
@@ -398,6 +429,45 @@ export function ShopList() {
       <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} />
     </>
   );
+}
+
+// How much of the list is bought: a thin bar that grows with every tick. When nothing is left to buy,
+// "Усе куплено" pops in under it.
+function Progress({ done, all }: { done: number; all: number }) {
+  const k = useScale();
+  const t = useTheme();
+  const part = all ? done / all : 0;
+  const [v] = useState(() => new Animated.Value(part));
+  useEffect(() => {
+    Animated.timing(v, { toValue: part, duration: 420, easing: EASE, useNativeDriver: false }).start();
+  }, [part, v]);
+  return (
+    <View style={{ marginTop: 10 * k }}>
+      <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: all, now: done }} style={{ height: 4 * k, borderRadius: 4, backgroundColor: t.glassStrong, overflow: 'hidden' }}>
+        <Animated.View style={{ height: 4 * k, borderRadius: 4, backgroundColor: t.text, width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
+      </View>
+      {done === all && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, marginTop: 10 * k }}>
+          <CheckPop size={20 * k} color={t.bg[0]} bg={t.text} />
+          <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>Усе куплено</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// The sum rolls to its new value instead of jumping.
+function Roll({ value, style }: { value: number; style: any }) {
+  const [v] = useState(() => new Animated.Value(0));
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = v.addListener((x) => setShown(x.value));
+    return () => v.removeListener(id);
+  }, [v]);
+  useEffect(() => {
+    Animated.timing(v, { toValue: value, duration: 520, easing: EASE, useNativeDriver: false }).start();
+  }, [value, v]);
+  return <Text style={style}>~{uah(shown)}</Text>;
 }
 
 // Round checkbox as in Apple Notes: an empty ring, filled with a tick once bought.
@@ -429,12 +499,18 @@ function ShopSection({
   premium,
   onToggle,
   onRemove,
+  wave,
+  from,
+  fresh,
 }: {
   title: string;
   list: ShopItem[];
   premium: boolean;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
+  wave: number;
+  from: number;
+  fresh: string;
 }) {
   const k = useScale();
   const t = useTheme();
@@ -444,10 +520,10 @@ function ShopSection({
   return (
     <View>
       <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 17 * k, color: t.textSoft, marginBottom: 4 * k }}>{title}</Text>
-      {rows.map((row) => (
-        <View key={row.map((x) => x.id).join('|')} style={{ flexDirection: 'row', gap: 10 * k }}>
+      {rows.map((row, i) => (
+        <View key={`${wave}:${row.map((x) => x.id).join('|')}`} style={{ flexDirection: 'row', gap: 10 * k }}>
           {row.map((x) => (
-            <ShopRow key={x.id} x={x} premium={premium} onToggle={onToggle} onRemove={onRemove} />
+            <ShopRow key={x.id} x={x} premium={premium} onToggle={onToggle} onRemove={onRemove} wait={wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === fresh} />
           ))}
           {row.length === 1 && <View style={{ flex: 1 }} />}
         </View>
@@ -456,12 +532,46 @@ function ShopSection({
   );
 }
 
-// One product. Tapping it pops the tick in, fades the row, then the item moves to the bottom of its
-// category and fades back in there.
-function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boolean; onToggle: (id: string) => void; onRemove: (id: string) => void }) {
+// One product. Tapping it pops the tick in, a line runs through the name, the row fades, then the
+// item moves to the bottom of its category and fades back in there. A swipe to the left removes it.
+// `wait` >= 0 means the list was just counted: the row drops in after that many ms. `fresh` is an
+// item just typed in by hand: it flies in from below.
+function ShopRow({ x, premium, onToggle, onRemove, wait, fresh }: { x: ShopItem; premium: boolean; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean }) {
   const k = useScale();
   const t = useTheme();
-  const [fade] = useState(() => new Animated.Value(1));
+  const { width } = useWindowDimensions();
+  const [fade] = useState(() => new Animated.Value(wait >= 0 || fresh ? 0 : 1));
+  const [fly] = useState(() => new Animated.Value(fresh ? 0 : 1));
+  const [strike] = useState(() => new Animated.Value(0));
+  const [dx] = useState(() => new Animated.Value(0));
+  const [gone, setGone] = useState(false); // swiped off the screen
+  const [pan] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderMove: (_, g) => dx.setValue(Math.min(0, g.dx)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dx < -64 || g.vx < -0.8) {
+          buzz();
+          Animated.timing(dx, { toValue: -width, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: ND }).start(() => setGone(true));
+        } else Animated.spring(dx, { toValue: 0, friction: 7, tension: 120, useNativeDriver: ND }).start();
+      },
+      onPanResponderTerminate: () => Animated.spring(dx, { toValue: 0, friction: 7, tension: 120, useNativeDriver: ND }).start(),
+    }),
+  );
+  useEffect(() => {
+    if (gone) onRemove(x.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gone]);
+  useEffect(() => {
+    if (fresh) {
+      Animated.parallel([
+        Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: ND }),
+        Animated.spring(fly, { toValue: 1, friction: 6, tension: 90, useNativeDriver: ND }),
+      ]).start();
+    } else if (wait >= 0) Animated.timing(fade, { toValue: 1, duration: 320, delay: wait, easing: EASE, useNativeDriver: ND }).start();
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [pop] = useState(() => new Animated.Value(1));
   const busy = useRef(false);
   const [flip, setFlip] = useState(false); // the tick changes right away, the row moves after the fade
@@ -481,6 +591,7 @@ function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boo
     busy.current = true;
     setFlip(true);
     buzz();
+    if (!x.done) Animated.timing(strike, { toValue: 1, duration: 200, easing: EASE, useNativeDriver: ND }).start();
     pop.setValue(0.5);
     // The pop runs on its own: a spring takes a while to settle and the move shouldn't wait for it.
     Animated.spring(pop, { toValue: 1, friction: 4, tension: 220, useNativeDriver: true }).start();
@@ -500,8 +611,16 @@ function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boo
   const cost = best ? `${best.store} ~${uah(best.cost)}` : price !== null ? `~${uah(price)}` : '';
   const slide = fade.interpolate({ inputRange: [0, 1], outputRange: [6 * k, 0] });
   return (
-    <Animated.View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 * k, opacity: fade, transform: [{ translateY: slide }] }}>
-      <Pressable
+    <Animated.View
+      {...pan.panHandlers}
+      style={[
+        { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 * k, opacity: Animated.multiply(fade, dx.interpolate({ inputRange: [-160, 0], outputRange: [0.2, 1], extrapolate: 'clamp' })) },
+        { transform: [{ translateX: dx }, { translateY: Animated.add(slide, fly.interpolate({ inputRange: [0, 1], outputRange: [36 * k, 0] })) }, { scale: fly.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) }] },
+        Platform.OS === 'web' && ({ touchAction: 'pan-y' } as any),
+      ]}
+    >
+      <Tap
+        to={0.985}
         onPress={press}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: x.done }}
@@ -515,15 +634,18 @@ function ShopRow({ x, premium, onToggle, onRemove }: { x: ShopItem; premium: boo
           <ProductTile size={26 * k} name={x.name} k={x.key} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[txt, x.done && { color: t.textSoft }]}>{cap(x.name.toLowerCase())}</Text>
+          <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
+            <Text style={[txt, x.done && { color: t.textSoft, textDecorationLine: 'line-through' }]}>{cap(x.name.toLowerCase())}</Text>
+            {!x.done && <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 7 * k, height: 1.2, backgroundColor: t.text, transformOrigin: 'left', opacity: strike.interpolate({ inputRange: [0, 0.05], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scaleX: strike }] }} />}
+          </View>
           {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
           {!!cost && <Text style={[small, x.done && { opacity: 0.6 }]}>{cost}</Text>}
         </View>
-      </Pressable>
+      </Tap>
       {!x.key && !x.done && (
-        <Pressable onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
+        <Tap onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
           <Text style={small}>✕</Text>
-        </Pressable>
+        </Tap>
       )}
     </Animated.View>
   );
@@ -582,7 +704,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         {MODEL_NAMES.map(([m, name, line]) => {
           const on = fridgeModel === m;
           return (
-            <Pressable
+            <Tap
               key={m}
               onPress={() => {
                 setFridgeModel(m);
@@ -598,7 +720,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 2 * k }}>{line}</Text>
               </View>
               {on && <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, color: t.text }}>✓</Text>}
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

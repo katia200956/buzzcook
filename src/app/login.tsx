@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '../components/Screen';
 import { useScale } from '../components/scale';
 import { Provider, useStore } from '../components/store';
 import { font, fontMedium, useTheme, fontBold } from '../theme';
+import { Tap } from '../components/motion';
 
 // Sign-in: Apple, Google or e-mail, or skip for now. Sign-in is a stub until real keys exist:
 // the button waits a beat and stores the chosen provider locally.
@@ -40,7 +41,7 @@ export default function Login() {
 
         <View style={{ gap: 10 * k }}>
           {buttons.map((b) => (
-            <Pressable
+            <Tap
               key={b.id}
               onPress={() => go(b.id)}
               disabled={!!busy}
@@ -49,7 +50,7 @@ export default function Login() {
               style={({ pressed }) => [
                 s.btn,
                 { height: 54 * k, gap: 10 * k, backgroundColor: b.bg, borderColor: b.rim ?? b.bg, opacity: busy && busy !== b.id ? 0.5 : 1 },
-                { transform: [{ scale: pressed ? 0.97 : 1 }] },
+                { },
               ]}
             >
               {busy === b.id ? (
@@ -60,11 +61,11 @@ export default function Login() {
                   <Text style={{ fontFamily: fontMedium, fontSize: 16.6 * k, color: b.fg }}>{b.label}</Text>
                 </>
               )}
-            </Pressable>
+            </Tap>
           ))}
         </View>
 
-        <Pressable
+        <Tap
           onPress={() => {
             continueAsGuest();
             router.replace('/');
@@ -74,7 +75,7 @@ export default function Login() {
           accessibilityRole="button"
         >
           <Text style={{ fontFamily: font, fontSize: 14.4 * k, color: t.text, textDecorationLine: 'underline' }}>Пізніше</Text>
-        </Pressable>
+        </Tap>
       </View>
     </Screen>
   );

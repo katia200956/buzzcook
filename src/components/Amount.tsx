@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Recipe } from '../data';
 import type { Food } from '../data/foods';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
+import { Tap } from './motion';
 
 export type Pick = { kind: 'recipe'; r: Recipe } | { kind: 'food'; x: Food };
 
@@ -33,9 +34,9 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
       <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginTop: 4 * k }]}>{recipe ? pick.r.name : pick.x.name}</Text>
       <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginBottom: 12 * k }]}>{recipe ? `${pick.r.kcal} ккал за порцію` : `${pick.x.kcal} ккал на 100 г`}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
-        <Pressable onPress={() => step(recipe ? -0.5 : -10)} accessibilityRole="button" accessibilityLabel="Менше" style={[s.round, group, { width: 48 * k, height: 48 * k }]}>
+        <Tap onPress={() => step(recipe ? -0.5 : -10)} accessibilityRole="button" accessibilityLabel="Менше" style={[s.round, group, { width: 48 * k, height: 48 * k }]}>
           <Text style={[txt, { fontSize: 20.2 * k, lineHeight: 21.6 * k }]}>−</Text>
-        </Pressable>
+        </Tap>
         <TextInput
           value={amount}
           onChangeText={setAmount}
@@ -44,9 +45,9 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
           accessibilityLabel={recipe ? 'Порції' : 'Грами'}
           style={[txt, group, { flex: 1, height: 48 * k, textAlign: 'center', fontSize: 18.7 * k, outlineStyle: 'none' } as any]}
         />
-        <Pressable onPress={() => step(recipe ? 0.5 : 10)} accessibilityRole="button" accessibilityLabel="Більше" style={[s.round, group, { width: 48 * k, height: 48 * k }]}>
+        <Tap onPress={() => step(recipe ? 0.5 : 10)} accessibilityRole="button" accessibilityLabel="Більше" style={[s.round, group, { width: 48 * k, height: 48 * k }]}>
           <Text style={[txt, { fontSize: 20.2 * k, lineHeight: 21.6 * k }]}>+</Text>
-        </Pressable>
+        </Tap>
         <Text style={[txt, { width: 58 * k }]}>{recipe ? 'порц.' : 'г'}</Text>
       </View>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 24.5 * k, marginTop: 14 * k }]}>{preview ? `${preview.kcal} ккал` : '—'}</Text>
@@ -55,17 +56,17 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
           білки {preview.p} г · жири {preview.f} г · вуглеводи {preview.c} г
         </Text>
       )}
-      <Pressable
+      <Tap
         onPress={() => valid && onAdd(n)}
         disabled={!valid}
         accessibilityRole="button"
-        style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+        style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4 }]}
       >
         <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>Додати</Text>
-      </Pressable>
-      <Pressable onPress={onBack} style={{ alignSelf: 'center', marginTop: 12 * k }} hitSlop={8} accessibilityRole="button">
+      </Tap>
+      <Tap onPress={onBack} style={{ alignSelf: 'center', marginTop: 12 * k }} hitSlop={8} accessibilityRole="button">
         <Text style={[txt, { color: t.textSoft }]}>{backLabel}</Text>
-      </Pressable>
+      </Tap>
     </>
   );
 }

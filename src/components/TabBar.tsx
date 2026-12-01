@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font, fontMedium } from '../theme';
 import { EdgeFade } from './EdgeFade';
 import { useScale } from './scale';
+import { ND, tick } from './motion';
 
 const icons: Record<string, number> = {
   index: require('../../assets/tabs/home.svg'),
@@ -84,29 +85,45 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
             }}
           />
         )}
-        {TABS.map((name) => {
-          const on = name === active;
-          return (
-            <Pressable
-              key={name}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={labels[name]}
-              onPress={() => press(name)}
-              style={{ width: slot, height: 50 * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k }}
-            >
-              <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k, opacity: on ? 1 : 0.6 }} contentFit="contain" />
-              <Text
-                numberOfLines={1}
-                style={{ fontFamily: on ? fontMedium : font, fontSize: 8.2 * k, lineHeight: 10 * k, letterSpacing: -0.2 * k, color: '#FFFFFF', opacity: on ? 1 : 0.6, textAlign: 'center' }}
-              >
-                {labels[name]}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {TABS.map((name) => (
+          <TabItem key={name} name={name} on={name === active} slot={slot} onPress={() => press(name)} />
+        ))}
       </View>
     </View>
     </>
+  );
+}
+
+// One tab: the icon dips under the finger, and lifts with a small spring when its tab becomes active.
+function TabItem({ name, on, slot, onPress }: { name: string; on: boolean; slot: number; onPress: () => void }) {
+  const k = useScale();
+  const [down] = useState(() => new Animated.Value(0));
+  const [lit] = useState(() => new Animated.Value(on ? 1 : 0));
+  useEffect(() => {
+    Animated.spring(lit, { toValue: on ? 1 : 0, useNativeDriver: ND, stiffness: 300, damping: 16, mass: 0.6 }).start();
+  }, [on, lit]);
+  const fade = lit.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1], extrapolate: 'clamp' });
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={labels[name]}
+      onPress={() => {
+        if (!on) tick();
+        onPress();
+      }}
+      onPressIn={() => Animated.timing(down, { toValue: 1, duration: 90, useNativeDriver: ND }).start()}
+      onPressOut={() => Animated.spring(down, { toValue: 0, useNativeDriver: ND, stiffness: 320, damping: 18, mass: 0.6 }).start()}
+      style={{ width: slot, height: 50 * k, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Animated.View style={{ alignItems: 'center', gap: 3 * k, opacity: fade, transform: [{ scale: down.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] }) }] }}>
+        <Animated.View style={{ transform: [{ scale: lit.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }, { translateY: lit.interpolate({ inputRange: [0, 1], outputRange: [1 * k, 0] }) }] }}>
+          <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k }} contentFit="contain" />
+        </Animated.View>
+        <Text numberOfLines={1} style={{ fontFamily: on ? fontMedium : font, fontSize: 8.2 * k, lineHeight: 10 * k, letterSpacing: -0.2 * k, color: '#FFFFFF', textAlign: 'center' }}>
+          {labels[name]}
+        </Text>
+      </Animated.View>
+    </Pressable>
   );
 }

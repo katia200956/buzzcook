@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { fmtQty, guessKey, INGREDIENTS } from '../data/pantry';
 import { ReceiptLine, readReceipt } from '../data/vision';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
@@ -8,6 +8,7 @@ import { pickPhoto } from './photo';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
 import { useStore } from './store';
+import { SkeletonRows, Tap } from './motion';
 
 type Mode = { at: 'pick' } | { at: 'reading' } | { at: 'failed'; why: string } | { at: 'list'; items: (ReceiptLine & { on: boolean })[] };
 
@@ -75,19 +76,19 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
       {mode.at === 'pick' && (
         <View style={{ gap: 10 * k }}>
           <Text style={[txt, soft]}>сфотографуй чек цілком і рівно. я виберу з нього продукти, а ти перевіриш перед додаванням.</Text>
-          <Pressable onPress={() => read('camera')} accessibilityRole="button" style={({ pressed }) => [pill, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+          <Tap onPress={() => read('camera')} accessibilityRole="button" style={({ pressed }) => [pill, { }]}>
             <Text style={[s.pillT, { fontSize: 17.3 * k }]}>сфотографувати</Text>
-          </Pressable>
-          <Pressable onPress={() => read('library')} accessibilityRole="button" style={({ pressed }) => [s.pill, s.ghost, { height: 52 * k, borderColor: t.textSoft, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+          </Tap>
+          <Tap onPress={() => read('library')} accessibilityRole="button" style={({ pressed }) => [s.pill, s.ghost, { height: 52 * k, borderColor: t.textSoft }]}>
             <Text style={[s.pillT, { fontSize: 17.3 * k, color: t.text }]}>вибрати з галереї</Text>
-          </Pressable>
+          </Tap>
           <Text style={[txt, soft, { fontSize: 10.1 * k, lineHeight: 12.2 * k }]}>фото чека надсилається на розпізнавання і не зберігається. ми не гарантуємо, що всі рядки прочитаються правильно.</Text>
         </View>
       )}
 
       {mode.at === 'reading' && (
         <View style={{ alignItems: 'center', gap: 12 * k, paddingVertical: 30 * k }}>
-          <ActivityIndicator color={t.text} size="large" />
+          <SkeletonRows n={3} />
           <Text style={[txt, soft]}>читаю чек...</Text>
         </View>
       )}
@@ -95,9 +96,9 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
       {mode.at === 'failed' && (
         <View style={{ gap: 12 * k }}>
           <Text style={txt}>{mode.why}</Text>
-          <Pressable onPress={() => setMode({ at: 'pick' })} accessibilityRole="button" style={pill}>
+          <Tap onPress={() => setMode({ at: 'pick' })} accessibilityRole="button" style={pill}>
             <Text style={[s.pillT, { fontSize: 17.3 * k }]}>спробувати ще</Text>
-          </Pressable>
+          </Tap>
         </View>
       )}
 
@@ -106,7 +107,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
           <Text style={[txt, soft, { fontSize: 13 * k }]}>зніми галочку з того, що не треба класти в холодильник</Text>
           <ScrollView style={{ maxHeight: 380 * k, marginTop: 8 * k }} showsVerticalScrollIndicator={false}>
             {mode.items.map((x, i) => (
-              <Pressable
+              <Tap
                 key={i}
                 onPress={() => setMode({ ...mode, items: mode.items.map((y, j) => (j === i ? { ...y, on: !y.on } : y)) })}
                 accessibilityRole="checkbox"
@@ -121,12 +122,12 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
                   </Text>
                 </View>
                 <Text style={txt}>{fmtQty(x.qty, x.unit)}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </ScrollView>
-          <Pressable onPress={add} accessibilityRole="button" style={({ pressed }) => [pill, { marginTop: 12 * k, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+          <Tap onPress={add} accessibilityRole="button" style={({ pressed }) => [pill, { marginTop: 12 * k }]}>
             <Text style={[s.pillT, { fontSize: 17.3 * k }]}>додати {mode.items.filter((x) => x.on).length} у холодильник</Text>
-          </Pressable>
+          </Tap>
         </>
       )}
     </Sheet>

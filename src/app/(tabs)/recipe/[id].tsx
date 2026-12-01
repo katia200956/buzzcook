@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { CoverArt } from '../../../components/Cover';
 import { SwipeCard } from '../../../components/swipe/SwipeCard';
 import { swipeRecipe } from '../../../data/swipe';
@@ -14,6 +14,8 @@ import { byId, heroPhoto, Recipe } from '../../../data';
 import { fmtQty, haveOf, INGREDIENTS, needsOf } from '../../../data/pantry';
 import { cookGreen, font, fontMedium, useTheme, fontBold, fontLight } from '../../../theme';
 import { ProductTile } from '../../../components/ProductTile';
+import { Enter, Tap } from '../../../components/motion';
+import { Like } from '../../../components/Like';
 
 // Recipe: the dish cover large, the name with a heart, then calories, cost, ingredients (with what is
 // at home), time and tools, and one "готувати" button. Colours follow the app theme.
@@ -33,7 +35,7 @@ function NowPlaying({ r }: { r: Recipe }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const t = useTheme();
-  const { saved, toggleSaved, done, premium, fridge } = useStore();
+  const { done, premium, fridge } = useStore();
   const white = t.text;
   const soft = t.textSoft;
   const line = t.mode === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.1)';
@@ -42,7 +44,6 @@ function NowPlaying({ r }: { r: Recipe }) {
   const steps = r.steps?.length ?? 0;
   const canCook = steps > 0;
   const progress = Math.min(done[r.id] ?? 0, steps);
-  const isSaved = saved.includes(r.id);
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const art = Math.min(width - 56 * k, 360 * k);
   // What the fridge already covers, per ingredient line (the needs list follows the recipe's order).
@@ -57,16 +58,18 @@ function NowPlaying({ r }: { r: Recipe }) {
     <View style={{ flex: 1, backgroundColor: t.bg[0] }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 6 * k, paddingHorizontal: 28 * k, paddingBottom: 240 * k }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable onPress={back} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад"
+          <Tap onPress={back} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад"
             style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, color: white, marginTop: -3 * k }}>←</Text>
-          </Pressable>
+          </Tap>
           <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, color: soft, minWidth: 30 * k, textAlign: 'right' }}>{r.cat.toLowerCase()}</Text>
         </View>
 
-        <View style={{ alignItems: 'center', marginTop: 18 * k, boxShadow: '0px 18px 40px rgba(0,0,0,0.55)' } as any}>
+        <Enter on={r.id} y={16} style={{ alignItems: 'center', marginTop: 18 * k, boxShadow: '0px 18px 40px rgba(0,0,0,0.55)' } as any}>
           <CoverArt recipe={r} size={art} radius={12 * k} />
-        </View>
+        </Enter>
+
+        <Enter on={r.id} delay={90}>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 24 * k, gap: 12 * k }}>
           <View style={{ flex: 1 }}>
@@ -75,10 +78,7 @@ function NowPlaying({ r }: { r: Recipe }) {
               {r.total} хв · {r.diff.toLowerCase()} · {r.serv} порц.
             </Text>
           </View>
-          <Pressable onPress={() => toggleSaved(r.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={isSaved ? 'Прибрати зі збережених' : 'Зберегти рецепт'}
-            style={{ width: 36 * k, height: 36 * k, borderRadius: 100, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 13 * k, color: white }}>{isSaved ? '♥' : '♡'}</Text>
-          </Pressable>
+          <Like id={r.id} size={13} color={white} style={{ width: 36 * k, height: 36 * k, borderRadius: 100, borderWidth: 1, borderColor: line }} />
         </View>
 
         <Text style={head}>НА ПОРЦІЮ</Text>
@@ -136,21 +136,22 @@ function NowPlaying({ r }: { r: Recipe }) {
             <Text style={[txt, { color: soft }]}>{r.desc}</Text>
           </>
         )}
+        </Enter>
       </ScrollView>
 
-      <Pressable
+      <Tap
         onPress={() => canCook && router.push(`/cook/${r.id}`)}
         disabled={!canCook}
         accessibilityRole="button"
         accessibilityLabel={canCook ? 'Почати готувати' : 'Покроковий режим готується'}
-        style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, opacity: canCook ? 1 : 0.5, transform: [{ scale: pressed ? 0.96 : 1 }] })}
+        style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, opacity: canCook ? 1 : 0.5 })}
       >
         <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: cookGreen, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
           <Text style={{ fontFamily: fontBold, fontSize: 23 * k, lineHeight: 27.4 * k, color: '#FFFFFF' }}>
             {canCook ? (progress > 0 && progress < steps ? 'далі' : 'готувати') : 'скоро'}
           </Text>
         </View>
-      </Pressable>
+      </Tap>
     </View>
   );
 }
@@ -162,7 +163,7 @@ function PhotoRecipe({ r }: { r: Recipe }) {
   const k = useScale();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { saved, toggleSaved, done, premium } = useStore();
+  const { done, premium } = useStore();
   const hero = heroPhoto(r.id)!;
   const dark = t.mode === 'dark';
   const bg = dark ? '#000000' : '#FFFFFF';
@@ -173,7 +174,6 @@ function PhotoRecipe({ r }: { r: Recipe }) {
   const value = { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: t.text };
   const steps = r.steps?.length ?? 0;
   const progress = done[r.id] ?? 0;
-  const isSaved = saved.includes(r.id);
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const cost = useCost(r.id);
 
@@ -187,22 +187,20 @@ function PhotoRecipe({ r }: { r: Recipe }) {
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
       <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
-        <Pressable onPress={back} accessibilityLabel="Назад" hitSlop={8}
+        <Tap onPress={back} accessibilityLabel="Назад" hitSlop={8}
           style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, color: t.text, marginTop: -3 * k }}>←</Text>
-        </Pressable>
+        </Tap>
         <Text numberOfLines={2} style={{ flex: 1, fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 19.4 * k, color: t.text }}>{r.name}</Text>
-        <Pressable onPress={() => toggleSaved(r.id)} hitSlop={8} accessibilityLabel={isSaved ? 'Прибрати зі збережених' : 'Зберегти рецепт'}>
-          <Text style={{ fontFamily: font, fontSize: 21.6 * k, color: t.text }}>{isSaved ? '♥' : '♡'}</Text>
-        </Pressable>
+        <Like id={r.id} size={21.6} color={t.text} />
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 200 * k }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 14 * k }}>
-          <View style={{ marginLeft: -22 * k, marginTop: 6 * k }}>
+          <Enter on={r.id} y={16} style={{ marginLeft: -22 * k, marginTop: 6 * k }}>
             <PhotoFx step={hero} width={224 * k} />
-          </View>
-          <View style={{ flex: 1, paddingLeft: 10 * k, paddingRight: 16 * k }}>
+          </Enter>
+          <Enter on={r.id} delay={90} style={{ flex: 1, paddingLeft: 10 * k, paddingRight: 16 * k }}>
             {fact('ЧАС', <>
               <Text style={value}>{r.total} хв</Text>
               <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>{r.prep} підготовка · {r.cook} смаження</Text>
@@ -227,10 +225,10 @@ function PhotoRecipe({ r }: { r: Recipe }) {
                 <Lock label="калорії і бжу" size={14} color={soft} />
               )}
             </>)}
-          </View>
+          </Enter>
         </View>
 
-        <View style={{ paddingHorizontal: 16 * k, marginTop: 14 * k, gap: 6 * k }}>
+        <Enter on={r.id} delay={160} style={{ paddingHorizontal: 16 * k, marginTop: 14 * k, gap: 6 * k }}>
           <Text style={[txt, { color: soft }]}>{r.desc}</Text>
           <Text style={[label, { marginTop: 12 * k }]}>СКІЛЬКИ ЦЕ КОШТУЄ</Text>
           <CostBlock recipe={r.id} color={t.text} soft={soft} />
@@ -254,20 +252,20 @@ function PhotoRecipe({ r }: { r: Recipe }) {
               <Text style={[txt, { flex: 1 }]}>{name}</Text>
             </View>
           ))}
-        </View>
+        </Enter>
       </ScrollView>
 
-      <Pressable
+      <Tap
         onPress={() => steps && router.push(`/cook/${r.id}`)}
         accessibilityLabel="Почати готувати"
-        style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k, transform: [{ scale: pressed ? 0.96 : 1 }] })}
+        style={({ pressed }) => ({ position: 'absolute', alignSelf: 'center', bottom: 104 * k })}
       >
         <View style={{ minWidth: 200 * k, height: 54 * k, paddingHorizontal: 26 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: cookGreen, boxShadow: '0px 10px 24px rgba(0,0,0,0.25)' }}>
           <Text style={{ fontFamily: fontBold, fontSize: 23 * k, lineHeight: 27.4 * k, color: '#FFFFFF' }}>
             {progress > 0 && progress < steps ? 'далі' : 'готувати'}
           </Text>
         </View>
-      </Pressable>
+      </Tap>
     </View>
   );
 }

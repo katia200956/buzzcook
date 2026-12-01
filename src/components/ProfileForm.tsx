@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { MEALS } from '../data';
 import { ACTIVITY, AIMS, ALLERGIES, dailyNorm, DEFAULT_MEAL_TIMES, DIETS, hhmm, LEADS, macroNorm, Profile } from '../data/profile';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { useStore } from './store';
+import { Fill, Tap } from './motion';
 
 // Pieces of "про тебе", shared by the first-launch questions and the profile tab.
 const buzz = () => Haptics.selectionAsync().catch(() => {});
@@ -24,17 +25,19 @@ function useStyles() {
 export function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const { chip, chipT } = useStyles();
   return (
-    <Pressable
+    <Tap
       onPress={() => {
         buzz();
         onPress();
       }}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
-      style={({ pressed }) => [chip(on), { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+      to={0.95}
+      style={[chip(on), { backgroundColor: 'transparent' }]}
     >
+      <Fill on={on} color={sage} />
       <Text style={chipT(on)}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -100,7 +103,7 @@ export function GoalFields() {
         {ACTIVITY.map(([a, label, hint], i) => {
           const on = profile.activity === a;
           return (
-            <Pressable
+            <Tap
               key={a}
               onPress={() => {
                 buzz();
@@ -118,7 +121,7 @@ export function GoalFields() {
                 <Text style={st.txt}>{label}</Text>
                 <Text style={[st.txt, { fontSize: 16 * st.k, lineHeight: 18 * st.k, color: st.t.textSoft }]}>{hint}</Text>
               </View>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -191,7 +194,7 @@ export function MealTimeFields() {
         return (
           <View key={meal} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 * k }}>
             <Text style={[st.txt, { flex: 1 }]}>{meal}</Text>
-            <Pressable
+            <Tap
               onPress={() => {
                 buzz();
                 set(meal, Math.max(lo, m - 30));
@@ -201,11 +204,11 @@ export function MealTimeFields() {
               style={btn}
             >
               <Text style={[st.txt, { fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>−</Text>
-            </Pressable>
+            </Tap>
             <Text style={[st.txt, { fontFamily: fontMedium, fontSize: 18.7 * k, width: 86 * k, textAlign: 'center' }]} accessibilityLabel={`${meal} о ${hhmm(m)}`}>
               {hhmm(m)}
             </Text>
-            <Pressable
+            <Tap
               onPress={() => {
                 buzz();
                 set(meal, Math.min(hi, m + 30));
@@ -215,7 +218,7 @@ export function MealTimeFields() {
               style={btn}
             >
               <Text style={[st.txt, { fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>+</Text>
-            </Pressable>
+            </Tap>
           </View>
         );
       })}

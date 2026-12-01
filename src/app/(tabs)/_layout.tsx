@@ -8,6 +8,7 @@ export default function TabsLayout() {
   if (ready && !user && !guest) return <Redirect href="/login" />;
   // The first-launch questions are switched off for now (Петя will say what they should ask).
 
+  // Tabs switch at once, with no fade (Петя, 2026-12-01).
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}

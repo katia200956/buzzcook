@@ -2,8 +2,11 @@ import { Unbounded_300Light, Unbounded_400Regular, Unbounded_500Medium, Unbounde
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { hideBoot } from '../components/boot';
+import { ToastHost } from '../components/motion';
 import { Paywall } from '../components/Premium';
 import { useReminders, useReminderTaps } from '../components/reminders';
 import { StoreProvider } from '../components/store';
@@ -16,6 +19,9 @@ export default function RootLayout() {
     Unbounded_500Medium,
     Unbounded_600SemiBold,
   });
+  useEffect(() => {
+    if (loaded) hideBoot();
+  }, [loaded]);
   if (!loaded) return <View style={{ flex: 1, backgroundColor: '#232323' }} />;
 
   return (
@@ -47,6 +53,7 @@ function Root() {
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
       </Stack>
       <Paywall />
+      <ToastHost />
     </>
   );
 }

@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Recipe } from '../data';
 import { display, fontLight, fontMedium, fontBold, shelf, useTheme } from '../theme';
 import { Dish } from './Cover';
 import { useScale } from './scale';
 import { useStore } from './store';
+import { Like } from './Like';
+import { Enter, Tap } from './motion';
 
 // One dish as a wide card on the dark strip: the plate photo on the left, the name and its numbers
 // on the right. `label` is a small line above the name (a meal and its time, say).
@@ -15,11 +17,11 @@ export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; la
   const { premium } = useStore();
   const pic = 124 * k;
   return (
-    <Pressable
+    <Tap
       onPress={onPress ?? (() => router.push(`/recipe/${recipe.id}`))}
       accessibilityRole="button"
       accessibilityLabel={label ? `${label}: ${recipe.name}` : recipe.name}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 12 * k, borderRadius: 18 * k, backgroundColor: shelf, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 12 * k, borderRadius: 18 * k, backgroundColor: shelf })}
     >
       <Dish recipe={recipe} size={pic} />
       <View style={{ flex: 1, gap: 3 * k }}>
@@ -36,7 +38,8 @@ export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; la
           </Text>
         )}
       </View>
-    </Pressable>
+      <Like id={recipe.id} name={recipe.name} size={17} style={{ alignSelf: 'flex-start' }} />
+    </Tap>
   );
 }
 
@@ -50,9 +53,9 @@ export function FullPage({ open, title, sub, onClose, children }: { open: boolea
     <Modal visible={open} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
       <View style={{ flex: 1, backgroundColor: t.bg[0] }}>
         <View style={{ paddingTop: Math.max(insets.top, 12 * k) + 8 * k, paddingHorizontal: 16 * k, paddingBottom: 10 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Назад" style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, paddingRight: 6 * k })}>
+          <Tap onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Назад" style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, paddingRight: 6 * k })}>
             <Text style={{ fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, color: t.text }}>‹</Text>
-          </Pressable>
+          </Tap>
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 25 * k, color: t.text }}>
               {title}
@@ -72,9 +75,9 @@ export function FullPage({ open, title, sub, onClose, children }: { open: boolea
 export function ShelfPage({ shelfOf, onClose }: { shelfOf: { title: string; list: Recipe[] } | null; onClose: () => void }) {
   return (
     <FullPage open={!!shelfOf} title={shelfOf?.title ?? ''} sub={shelfOf ? `${shelfOf.list.length} ${count(shelfOf.list.length)}` : undefined} onClose={onClose}>
-      {shelfOf?.list.map((r) => (
+      {shelfOf?.list.map((r, i) => (
+        <Enter key={r.id} delay={Math.min(i, 7) * 45} y={14}>
         <DishCard
-          key={r.id}
           recipe={r}
           label={r.cat.toLowerCase()}
           onPress={() => {
@@ -82,6 +85,7 @@ export function ShelfPage({ shelfOf, onClose }: { shelfOf: { title: string; list
             router.push(`/recipe/${r.id}`);
           }}
         />
+        </Enter>
       ))}
     </FullPage>
   );

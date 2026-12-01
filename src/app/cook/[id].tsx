@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SwipeCook } from '../../components/swipe/SwipeCook';
 import { Equip, swipeRecipe } from '../../data/swipe';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { placeOf, uah } from '../../data/prices';
 import { SavingsCard } from '../../components/Savings';
 import { stepScene } from '../../data/scenes';
 import { font, ForceDark, useTheme, fontBold } from '../../theme';
+import { Tap } from '../../components/motion';
 
 // Step-by-step cooking. Steps page vertically (swipe up for the next one); each step shows
 // an animated scene of background-free cutouts on the left (or a single cutout when the
@@ -87,15 +88,15 @@ function Cook() {
     <Screen>
       <View style={{ paddingTop: insets.top + 8 * k }}>
         <View style={[s.top, { paddingHorizontal: 18 * k }]}>
-          <Pressable onPress={close} accessibilityLabel="Закрити">
+          <Tap onPress={close} accessibilityLabel="Закрити">
             <Glass radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontFamily: font, fontSize: 18.7 * k, color: '#FFFFFF' }}>✕</Text>
             </Glass>
-          </Pressable>
+          </Tap>
           <Text style={[txt, { fontSize: 15.8 * k, opacity: 0.7 }]}>
             {page < steps.length ? `крок ${page + 1} з ${steps.length}` : 'готово'}
           </Text>
-          <Pressable
+          <Tap
             onPress={() => (premium ? setAudio((a) => !a) : showPaywall(true))}
             role="switch"
             aria-checked={audio}
@@ -109,11 +110,11 @@ function Cook() {
                 </View>
               )}
             </Glass>
-          </Pressable>
+          </Tap>
         </View>
         <View style={[s.progress, { gap: 6 * k, paddingHorizontal: 18 * k }]}>
           {steps.map((_, i) => (
-            <Pressable key={i} onPress={() => go(i)} style={{ flex: 1 }} hitSlop={8}>
+            <Tap key={i} onPress={() => go(i)} style={{ flex: 1 }} hitSlop={8}>
               <View style={[s.seg, { backgroundColor: t.border }]}>
                 <Animated.View
                   style={[
@@ -127,7 +128,7 @@ function Cook() {
                   ]}
                 />
               </View>
-            </Pressable>
+            </Tap>
           ))}
         </View>
       </View>
@@ -232,14 +233,14 @@ function Cook() {
                 </View>
               )}
               {nextRecipe && (
-                <Pressable onPress={() => router.replace(`/recipe/${nextRecipe.id}`)} style={{ alignSelf: 'stretch', marginTop: 16 * k }}>
+                <Tap onPress={() => router.replace(`/recipe/${nextRecipe.id}`)} style={{ alignSelf: 'stretch', marginTop: 16 * k }}>
                   <Glass radius={15} style={{ padding: 18 * k }}>
                     <Text style={[txt, { opacity: 0.6 }]}>
                       далі в плані · {next!.day.toLowerCase()}, {next!.meal.toLowerCase()}
                     </Text>
                     <Text style={txt}>{nextRecipe.name} →</Text>
                   </Glass>
-                </Pressable>
+                </Tap>
               )}
             </View>
           </Animated.ScrollView>
@@ -247,16 +248,16 @@ function Cook() {
       </View>
 
       <View style={[s.nav, { gap: 10 * k, paddingHorizontal: 18 * k, bottom: insets.bottom + 20 * k }]}>
-        <Pressable onPress={() => go(page - 1)} disabled={page === 0} style={{ flex: 1, opacity: page === 0 ? 0.4 : 1 }}>
+        <Tap onPress={() => go(page - 1)} disabled={page === 0} style={{ flex: 1, opacity: page === 0 ? 0.4 : 1 }}>
           <Glass radius={100} style={s.btn}>
             <Text style={[s.btnT, { fontSize: 20.2 * k }]}>назад</Text>
           </Glass>
-        </Pressable>
-        <Pressable onPress={page < steps.length ? finishStep : close} style={{ flex: 2 }}>
+        </Tap>
+        <Tap onPress={page < steps.length ? finishStep : close} style={{ flex: 2 }}>
           <Glass radius={100} strong style={s.btn}>
             <Text style={[s.btnT, { fontSize: 20.2 * k }]}>{page < steps.length ? 'готово' : 'до рецепта'}</Text>
           </Glass>
-        </Pressable>
+        </Tap>
       </View>
     </Screen>
   );

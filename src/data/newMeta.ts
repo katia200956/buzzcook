@@ -71,6 +71,8 @@ export const NEW_ING: Record<string, { name: string; unit: 'г' | 'мл' | 'шт
   lamb: { name: "баранина", unit: "г", sec: "м’ясо й риба", alias: ["баранин", "ягнят"] },
   lemongrass: { name: "лемонграс", unit: "є", sec: "зелень, соуси, спеції", alias: ["лемонграс"] },
   ricepaper: { name: "рисовий папір", unit: "є", sec: "крупи, хліб, бобові", alias: ["рисовий папір", "рисового паперу"] },
+  cauliflower: { name: "цвітна капуста", unit: "г", sec: "овочі й фрукти", alias: ["цвітн"] },
+  driedapricots: { name: "курага", unit: "г", sec: "крупи, хліб, бобові", alias: ["курага", "кураги"] },
 };
 export const NEW_F: Record<string, [string, number?]> = {
   porkbeefmince: ["фарш свинно-яловичий"],
@@ -139,6 +141,8 @@ export const NEW_F: Record<string, [string, number?]> = {
   jam: ["варення"],
   sausages: ["сосиски"],
   lamb: ["баранина"],
+  cauliflower: ["цвітна капуста"],
+  driedapricots: ["курага"],
 };
 export const NEW_PRICE: Record<string, number> = {
   porkbeefmince: 260,
@@ -207,6 +211,8 @@ export const NEW_PRICE: Record<string, number> = {
   jam: 160,
   sausages: 280,
   lamb: 480,
+  cauliflower: 80,
+  driedapricots: 220,
 };
 // What each recipe takes, in grams / ml / pieces (all portions).
 export const NEW_NEEDS: Record<string, [string, number][]> = {
@@ -447,6 +453,18 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   shurpa: [["lamb", 700], ["potato", 4], ["carrot", 2], ["onion", 2], ["bellpepper", 1], ["tomato", 2], ["chickpeas", 200], ["spices", 0], ["cilantro", 0], ["dill", 0], ["salt", 0], ["pepper", 0]],
   nasigoreng: [["rice", 150], ["chickenbreast", 200], ["egg", 3], ["shallot", 2], ["garlic", 2], ["chili", 1], ["soy", 45], ["honey", 15], ["cucumber", 1], ["tomato", 1], ["oil", 30]],
   satay: [["chickenbreast", 500], ["soy", 45], ["turmeric", 0], ["spices", 0], ["honey", 15], ["garlic", 2], ["peanutbutter", 60], ["coconutmilk", 150], ["lime", 1], ["chili", 0], ["oil", 15], ["cucumber", 1], ["rice", 200]],
+  adobo: [["chicken", 1000], ["soy", 80], ["vinegar", 60], ["garlic", 8], ["bayleaf", 0], ["pepper", 0], ["sugar", 15], ["oil", 15], ["rice", 300], ["greenonion", 0]],
+  jerkchicken: [["chicken", 1000], ["greenonion", 0], ["garlic", 3], ["chili", 2], ["ginger", 0], ["lime", 1], ["soy", 30], ["honey", 15], ["thyme", 0], ["spices", 0], ["oil", 30], ["rice", 300]],
+  tagine: [["chicken", 800], ["onion", 2], ["carrot", 2], ["chickpeas", 240], ["driedapricots", 80], ["garlic", 2], ["ginger", 0], ["turmeric", 0], ["cinnamon", 0], ["spices", 0], ["broth", 400], ["honey", 15], ["oil", 30], ["couscous", 250], ["cilantro", 0], ["lemon", 0]],
+  koshari: [["lentils", 150], ["rice", 150], ["spaghetti", 150], ["chickpeas", 200], ["onion", 3], ["tomatopaste", 45], ["tomatocan", 400], ["garlic", 3], ["vinegar", 30], ["spices", 0], ["chili", 0], ["oil", 60], ["salt", 0]],
+  empanadas: [["flour", 400], ["butter", 120], ["porkbeefmince", 400], ["onion", 2], ["bellpepper", 1], ["egg", 3], ["olives", 50], ["paprika", 0], ["spices", 0], ["oil", 15], ["salt", 0]],
+  paodequeijo: [["tapioca", 250], ["milk", 120], ["oil", 60], ["egg", 2], ["hardcheese", 120], ["salt", 0]],
+  chimichurristeak: [["beef", 500], ["parsley", 1], ["garlic", 3], ["vinegar", 30], ["oil", 60], ["oregano", 0], ["chili", 0], ["salt", 0], ["pepper", 0], ["potato", 4]],
+  poke: [["salmon", 250], ["sushirice", 160], ["soy", 45], ["sesameoil", 5], ["vinegar", 15], ["avocado", 1], ["cucumber", 1], ["edamame", 80], ["carrot", 1], ["sesame", 5], ["greenonion", 0]],
+  tomatosoup: [["tomatocan", 800], ["onion", 1], ["garlic", 2], ["butter", 20], ["broth", 400], ["cream", 100], ["sugar", 5], ["basil", 0], ["salt", 0], ["pepper", 0]],
+  mushroomcream: [["mushrooms", 500], ["potato", 2], ["onion", 1], ["garlic", 1], ["butter", 30], ["broth", 700], ["cream", 150], ["thyme", 0], ["salt", 0], ["pepper", 0]],
+  cauliflowersoup: [["cauliflower", 700], ["potato", 1], ["onion", 1], ["butter", 20], ["broth", 800], ["milk", 150], ["hardcheese", 50], ["spices", 0], ["salt", 0], ["pepper", 0]],
+  baconpotatosoup: [["potato", 6], ["bacon", 150], ["onion", 1], ["garlic", 1], ["broth", 800], ["milk", 200], ["hardcheese", 60], ["sourcream", 30], ["chives", 0], ["salt", 0], ["pepper", 0]],
 };
 export const NEW_TOOLS: Record<string, string[]> = {
   kotlety: ["Каструля", "Товкачка для пюре", "Кухарський ніж і дошка", "Залізна миска", "Сковорідка з кришкою", "Лопатка", "Тарілка, виделка і ніж"],
@@ -686,6 +704,18 @@ export const NEW_TOOLS: Record<string, string[]> = {
   shurpa: ["Кухарський ніж і дошка", "Велика каструля", "Шумівка", "Глибока миска, зелень зверху"],
   nasigoreng: ["Кухарський ніж і дошка", "Вок або сковорідка", "Лопатка", "Тарілка, яйце зверху"],
   satay: ["Кухарський ніж і дошка", "Залізна миска", "Дерев’яні шпажки", "Сковорідка-гриль", "Маленька каструля", "Тарілка з рисом і соусом"],
+  adobo: ["Глибока сковорідка з кришкою", "Каструля для рису", "Тарілка з рисом, соус зверху"],
+  jerkchicken: ["Блендер", "Залізна миска", "Деко або форма", "Тарілка з рисом"],
+  tagine: ["Кухарський ніж і дошка", "Каструля з товстим дном", "Миска для кускусу", "Глибока тарілка, кускус і курка"],
+  koshari: ["Кухарський ніж і дошка", "Сковорідка", "Дві каструлі", "Глибока тарілка шарами"],
+  empanadas: ["Залізна миска", "Сковорідка", "Качалка", "Деко з пергаментом", "Тарілка, гарячими"],
+  paodequeijo: ["Каструля", "Залізна миска", "Тертка", "Деко з пергаментом", "Кошик, гарячими"],
+  chimichurristeak: ["Кухарський ніж і дошка", "Маленька миска", "Сковорідка-гриль", "Щипці", "Нарізаний стейк, соус зверху"],
+  poke: ["Кухарський ніж і дошка", "Каструля для рису", "Залізна миска", "Глибока миска"],
+  tomatosoup: ["Кухарський ніж і дошка", "Каструля", "Занурювальний блендер", "Миска з грінками"],
+  mushroomcream: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Занурювальний блендер", "Миска з грінками"],
+  cauliflowersoup: ["Кухарський ніж і дошка", "Каструля", "Сковорідка", "Занурювальний блендер", "Миска, суцвіття зверху"],
+  baconpotatosoup: ["Кухарський ніж і дошка", "Каструля", "Товкачка", "Миска, бекон і цибуля зверху"],
 };
 export const NEW_MENU: Record<string, number> = {
   kotlety: 180,
@@ -925,4 +955,16 @@ export const NEW_MENU: Record<string, number> = {
   shurpa: 200,
   nasigoreng: 170,
   satay: 210,
+  adobo: 170,
+  jerkchicken: 180,
+  tagine: 200,
+  koshari: 90,
+  empanadas: 70,
+  paodequeijo: 60,
+  chimichurristeak: 320,
+  poke: 280,
+  tomatosoup: 90,
+  mushroomcream: 110,
+  cauliflowersoup: 80,
+  baconpotatosoup: 120,
 };

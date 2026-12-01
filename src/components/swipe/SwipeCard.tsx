@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
 import { useState, Fragment } from 'react';
@@ -59,7 +60,12 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
 
         {/* The dish settles in first, the facts follow a beat later. */}
         <Enter on={r.id} y={14}>
-          <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600, marginTop: 8 * k }} transition={200} />
+          <View style={{ marginTop: 8 * k }}>
+            <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600 }} transition={200} />
+            {/* The photo is cropped at the top and bottom: melt both cuts into the page so the plate has no hard edge. */}
+            <LinearGradient pointerEvents="none" colors={[BG, 'rgba(34,34,34,0.75)', 'rgba(34,34,34,0)']} locations={[0, 0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: -1, height: '24%' }} />
+            <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', 'rgba(34,34,34,0.75)', BG]} locations={[0, 0.65, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '24%' }} />
+          </View>
         </Enter>
         <Enter on={r.id} delay={110}>
 

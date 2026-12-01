@@ -137,7 +137,10 @@ const tools: Record<string, string[]> = {
 // Every recipe ever shipped, so old saves (diary, cook log) still find their dish.
 export const allRecipes = (raw.recipes as unknown as Recipe[]).map((r) => ({ ...r, tools: tools[r.id] ?? [] }));
 // What the app shows: only dishes in the new photo style (step-by-step photos you swipe through).
-export const recipes = allRecipes.filter((r) => !!swipeRecipe(r.id));
+// Game-food recipes are put away for now (Петя, 2026-12-01): they stay in the data so old saves and
+// links still open, but no list, shelf, filter or week plan offers them. Empty the set to bring them back.
+const HIDDEN_TAGS = new Set(['їжа з ігор']);
+export const recipes = allRecipes.filter((r) => !!swipeRecipe(r.id) && !r.tags.some((x) => HIDDEN_TAGS.has(x)));
 // Dishes the person put together from their own products. The store pushes them in on every change.
 let custom: Record<string, Recipe> = {};
 export function setCustom(list: Recipe[]) {

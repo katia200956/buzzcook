@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { recipes } from "../data";
 import { CUISINES, cuisineOf, Filter, FILTERS } from "../data/find";
+import { FILTER_EMOJI } from "../data/labels";
 import { fontMedium, useTheme } from "../theme";
 import { useScale } from "./scale";
 import { useStore } from "./store";
@@ -71,7 +72,7 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
                   color: on ? t.bg[0] : t.text,
                 }}
               >
-                {label}
+                {FILTER_EMOJI[f]} {label}
               </Text>
             </Tap>
           </Fragment>

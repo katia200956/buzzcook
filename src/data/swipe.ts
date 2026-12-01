@@ -1286,4 +1286,11 @@ const shortribs: SwipeRecipe = {
 
 const all: Record<string, SwipeRecipe> = { syrnyky, tost, pasta, omlet, oatmeal, salmonmango, eggplanttofu, carrotrings, crepes, shortribs, ...sweet, ...mains, ...bakes, ...ovens, ...extra, ...tendersRecipes, ...old1Recipes, ...old2Recipes, ...old3Recipes, ...old4Recipes, ...old5Recipes, ...newRecipes };
 export const swipeRecipe = (id?: string): SwipeRecipe | undefined => (id ? all[id] : undefined);
-export const swipeSteps = (r: SwipeRecipe, mode: Equip): SwipeStep[] => [...r.base, ...(r.byMode[mode] ?? []), ...r.end];
+// "Готово, коли…" is shown only where the eye cannot tell by itself: heat (frying, boiling, baking),
+// dough, and anything that has to rest, rise, chill or marinate for a while. A step that just cuts,
+// mixes or plates does not need it (Петя, 2026-12-01).
+const HEAT = /смаж|вар[ие]|звар|відвар|кип|туш|томи|запік|запек|випік|випек|печи|духов|гриль|фритюр|карамел|розтоп|розігр|прогр|пасеру|бланш|вогонь|вогн[іяю]/;
+const WAIT = /тіст|заміс|вимі[сш]|настоя|настоюв|постоя|відпоч|марин|охолод|охолон|застиг|холодильник|морозил|підійд|підніметься|розстой|набухн|просоч|хвилин|годин|\d\s*(хв|год)/;
+const needsDone = (s: SwipeStep) => !!s.timer || HEAT.test(`${s.t} ${s.p}`.toLowerCase()) || WAIT.test(`${s.t} ${s.p}`.toLowerCase());
+const trim = (s: SwipeStep): SwipeStep => (s.d.startsWith('**Готово, коли**') && !needsDone(s) ? { ...s, d: '' } : s);
+export const swipeSteps = (r: SwipeRecipe, mode: Equip): SwipeStep[] => [...r.base, ...(r.byMode[mode] ?? []), ...r.end].map(trim);

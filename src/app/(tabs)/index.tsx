@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, Text, View } from 'react-native';
 import { Header, headerRoom } from '../../components/Header';
@@ -10,15 +10,19 @@ import { useScale } from '../../components/scale';
 import { Recipe, recipes } from '../../data';
 import { haveOf, needsOf } from '../../data/pantry';
 import { passes, searchByName, searchByProducts } from '../../data/find';
+import { hashtagsOf } from '../../data/labels';
 import { FilterChips } from '../../components/FilterChips';
 import { ShelfPage } from '../../components/DishList';
 import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 import { Enter, Tap } from '../../components/motion';
 
 const CATS: [string, string][] = [
-  ['Сніданок', 'Сніданки'],
-  ['Обід', 'На обід'],
-  ['Вечеря', 'На вечерю'],
+  ['Сніданок', '🍳 Сніданки'],
+  ['Обід', '🍲 На обід'],
+  ['Вечеря', '🌙 На вечерю'],
+  ['Перекус', '🥪 Перекуси'],
+  ['Гарнір', '🥔 Гарніри'],
+  ['Десерт', '🍰 Десерти'],
 ];
 
 // A fresh order for every visit: the same seed keeps tiles still while the person is on the page,
@@ -43,6 +47,14 @@ export default function Home() {
   const [more, setMore] = useState<{ title: string; list: Recipe[] } | null>(null);
   const open = (title: string, list: Recipe[]) => () => setMore({ title, list });
   const { rank, fridge, saved, filters } = useStore();
+  // A hashtag tapped on a recipe page arrives here as ?tag=курка and becomes the search.
+  // `at` differs on every tap, so tapping the same hashtag again after clearing the search still works.
+  const { tag, at } = useLocalSearchParams<{ tag?: string; at?: string }>();
+  const [seenTag, setSeenTag] = useState('');
+  if (tag && `${tag}:${at}` !== seenTag) {
+    setSeenTag(`${tag}:${at}`);
+    setQ(`#${tag}`);
+  }
   const [seed, setSeed] = useState(newSeed);
   const away = useRef(false);
   useEffect(() => {
@@ -59,9 +71,13 @@ export default function Home() {
   const ranked = rank(recipes.filter((r) => passes(r, filters)));
   const n = q.trim().toLowerCase();
   // By name: names starting with the letters first, then names containing them. Then by products.
-  const found = searchByName(ranked.map(({ r }) => r), n);
+  // "#курка" (typed, or tapped on a recipe page) lists the dishes that carry this hashtag.
+  const tagQ = n.startsWith('#') ? n.slice(1).replace(/\s+/g, '_') : '';
+  const found = n.startsWith('#')
+    ? ranked.map(({ r }) => r).filter((r) => !!tagQ && hashtagsOf(r).some((x) => x.startsWith(tagQ)))
+    : searchByName(ranked.map(({ r }) => r), n);
   // Products only when asked for ("яйця, сир") or when no name matches, so "бор" shows only борщ.
-  const byProducts = n && (n.includes(',') || !found.length) ? searchByProducts(ranked.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
+  const byProducts = n && !n.startsWith('#') && (n.includes(',') || !found.length) ? searchByProducts(ranked.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
   const meta = (r: Recipe) => `${r.total} хв · ${r.diff.toLowerCase()}`;
 
   // Shelves, each from the ranked feed so the best match always comes first.
@@ -128,7 +144,7 @@ export default function Home() {
                 ))}
               </Shelf>
             )}
-            <Shelf title="Швидко, до 20 хв" onMore={open('Швидко, до 20 хв', quick)}>
+            <Shelf title="⚡ Швидко, до 20 хв" onMore={open('Швидко, до 20 хв', quick)}>
               {quick.map((r) => (
                 <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
               ))}

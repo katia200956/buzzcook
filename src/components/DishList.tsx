@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { dur } from '../data/dur';
 import { ReactNode } from 'react';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +31,7 @@ export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; la
           {recipe.name}
         </Text>
         <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: 'rgba(255,255,255,0.7)' }}>
-          {recipe.total} хв · {recipe.diff.toLowerCase()}{premium ? ` · ${recipe.kcal} ккал` : ''}
+          {dur(recipe.total)} · {recipe.diff.toLowerCase()}{premium ? ` · ${recipe.kcal} ккал` : ''}
         </Text>
         {(premium || !!extra) && (
           <Text style={{ fontFamily: fontLight, fontSize: 11 * k, lineHeight: 13 * k, color: 'rgba(255,255,255,0.55)' }}>

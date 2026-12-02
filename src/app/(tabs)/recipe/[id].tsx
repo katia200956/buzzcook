@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { dur } from '../../../data/dur';
 import { ReactNode } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { CoverArt } from '../../../components/Cover';
@@ -75,7 +76,7 @@ function NowPlaying({ r }: { r: Recipe }) {
           <View style={{ flex: 1 }}>
             <Text numberOfLines={2} style={{ fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, color: white }}>{r.name}</Text>
             <Text style={{ fontFamily: fontLight, fontSize: 13.7 * k, color: soft }}>
-              {r.total} хв · {r.diff.toLowerCase()} · {r.serv} порц.
+              {dur(r.total)} · {r.diff.toLowerCase()} · {r.serv} порц.
             </Text>
           </View>
           <Like id={r.id} size={13} color={white} style={{ width: 36 * k, height: 36 * k, borderRadius: 100, borderWidth: 1, borderColor: line }} />
@@ -202,7 +203,7 @@ function PhotoRecipe({ r }: { r: Recipe }) {
           </Enter>
           <Enter on={r.id} delay={90} style={{ flex: 1, paddingLeft: 10 * k, paddingRight: 16 * k }}>
             {fact('ЧАС', <>
-              <Text style={value}>{r.total} хв</Text>
+              <Text style={value}>{dur(r.total)}</Text>
               <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>{r.prep} підготовка · {r.cook} смаження</Text>
             </>)}
             {fact('СКЛАДНІСТЬ', <>

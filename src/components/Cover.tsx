@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { dur } from '../data/dur';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
@@ -140,7 +141,7 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
       style={({ pressed }) => ({ width, alignItems: 'center' })}
     >
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={meta}>{recipe.total} хв</Text>
+        <Text style={meta}>{dur(recipe.total)}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
           <Text style={meta}>{recipe.diff.toLowerCase()}</Text>
           <Level diff={recipe.diff} />

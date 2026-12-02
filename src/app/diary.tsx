@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
@@ -105,7 +105,7 @@ export default function Diary() {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { premium, showPaywall, diary, goal, profile, planOf, addEntry, removeEntry } = useStore();
+  const { premium, showPaywall, diary, goal, profile, planOf, addEntry, removeEntry, water, setWater } = useStore();
   const [date, setDate] = useState(today);
   const [adding, setAdding] = useState<string | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
@@ -254,6 +254,16 @@ export default function Diary() {
           })}
         </View>
 
+        {/* Two small cards under the calories: steps on the left (later, from the phone's health app), water on the right. */}
+        <View style={[s.row, { gap: 10 * k, marginTop: 24 * k }]}>
+          <StepsCard />
+          <WaterCard glasses={water?.[key] ?? 0} goal={waterGoal(profile.weight)} onChange={(n) => {
+              if (!premium) return showPaywall(true);
+              setWater(key, n);
+              buzz();
+            }} />
+        </View>
+
         {!premium && (
           <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.row, { alignItems: 'center', gap: 8 * k, marginTop: 22 * k, padding: 14 * k, borderRadius: 18 * k, borderWidth: 1, borderColor: t.border }]}>
             <Lock still size={16} color={t.text} />
@@ -384,6 +394,75 @@ export default function Diary() {
       />
       <GoalSheet open={goalOpen} onClose={() => setGoalOpen(false)} />
     </Screen>
+  );
+}
+
+// Water norm: about 30 ml per kg of body weight, in 250 ml glasses (8 glasses = 2 l without a weight).
+const GLASS = 250;
+const waterGoal = (weight?: number) => Math.max(6, Math.min(16, Math.round(((weight ?? 0) * 30 || 2000) / GLASS)));
+
+function Card({ children }: { children: ReactNode }) {
+  const k = useScale();
+  const t = useTheme();
+  return <View style={{ flex: 1, minHeight: 132 * k, padding: 14 * k, borderRadius: 20 * k, borderWidth: 1, borderColor: t.border, justifyContent: 'space-between' }}>{children}</View>;
+}
+
+// Steps: a place kept for the phone's health app (Apple Health / Health Connect), which needs the native app.
+function StepsCard() {
+  const k = useScale();
+  const t = useTheme();
+  return (
+    <Card>
+      <View style={[s.row, { alignItems: 'center', gap: 6 * k }]}>
+        <Svg width={14 * k} height={14 * k} viewBox="0 0 16 16">
+          <Ellipse cx={5} cy={5.5} rx={2.4} ry={3.6} fill={t.text} />
+          <Ellipse cx={11} cy={9.5} rx={2.4} ry={3.6} fill={t.text} />
+        </Svg>
+        <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: t.text }}>Кроки</Text>
+      </View>
+      <Text style={{ fontFamily: fontBold, fontSize: 24 * k, color: t.textSoft }}>—</Text>
+      <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, lineHeight: 13.5 * k, color: t.textSoft }}>скоро: кроки з програми «Здоров’я»</Text>
+    </Card>
+  );
+}
+
+// Water: glasses for the day, with − and +. Each filled drop is one glass of 250 ml.
+function WaterCard({ glasses, goal, onChange }: { glasses: number; goal: number; onChange: (n: number) => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const onInk = t.mode === 'dark' ? '#000000' : white;
+  const litres = (glasses * GLASS) / 1000;
+  const btn = { width: 30 * k, height: 30 * k, borderRadius: 15 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
+  return (
+    <Card>
+      <View style={[s.row, { alignItems: 'center', gap: 6 * k }]}>
+        {/* A glass, so it doesn't read as the fat drop above. */}
+        <Svg width={14 * k} height={14 * k} viewBox="0 0 16 16">
+          <Path d="M3 2h10l-1.3 12H4.3Z" stroke={t.text} strokeWidth={1.5} strokeLinejoin="round" fill="none" />
+          <Path d="M3.9 7.5h8.2l-0.75 6.5H4.65Z" fill={t.text} />
+        </Svg>
+        <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: t.text, flex: 1 }}>Вода</Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: t.textSoft }}>{litres.toLocaleString('uk-UA')} л</Text>
+      </View>
+      <View style={[s.row, { alignItems: 'center', justifyContent: 'space-between' }]}>
+        <Tap onPress={() => glasses > 0 && onChange(glasses - 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Мінус склянка води" style={[btn, { borderWidth: 1, borderColor: t.border, opacity: glasses > 0 ? 1 : 0.35 }]}>
+          <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 19 * k, color: t.text }}>−</Text>
+        </Tap>
+        <Text style={{ fontFamily: fontBold, fontSize: 24 * k, color: t.text }}>
+          {glasses}
+          <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, color: t.textSoft }}> / {goal}</Text>
+        </Text>
+        <Tap onPress={() => onChange(glasses + 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Плюс склянка води" style={[btn, { backgroundColor: t.text }]}>
+          <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 19 * k, color: onInk }}>+</Text>
+        </Tap>
+      </View>
+      <View style={[s.row, { gap: 3 * k }]}>
+        {Array.from({ length: goal }, (_, i) => (
+          <View key={i} style={{ flex: 1, height: 4 * k, borderRadius: 100, backgroundColor: i < glasses ? t.text : t.glassStrong }} />
+        ))}
+      </View>
+      <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: t.textSoft }}>склянки по 250 мл</Text>
+    </Card>
   );
 }
 

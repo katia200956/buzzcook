@@ -10,8 +10,9 @@ import { useScale } from '../scale';
 import { Finish } from './Finish';
 import { Rich } from './Rich';
 import { Steam } from './Steam';
+import { StepTimer } from './StepTimer';
 import { BG } from './SwipeCard';
-import { CheckPop, cheer, EASE, Enter, ND, Tap, thud, tick } from '../motion';
+import { CheckPop, EASE, Enter, ND, Tap, thud, tick } from '../motion';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -144,6 +145,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
           </Animated.View>
         </Tap>
       </View>
+      {!finished && <StepTimer dish={r.name} steps={steps} idx={idx} top={insets.top + 8 * k} left={16 * k + 40 * k + 12 * k} right={16 * k} />}
       </Enter>
       {finished && <Finish r={r} mode={mode} onClose={back} />}
     </View>
@@ -158,7 +160,6 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH, at }: { at: Ani
   const [top] = useState(() => new Animated.Value(s.dur ? 1 : 0));
   const [breathe] = useState(() => new Animated.Value(0));
   const [jolt] = useState(() => new Animated.Value(0));
-  const [left, setLeft] = useState(s.timer ?? 0);
 
   useEffect(() => {
     if (!cur) return;
@@ -181,25 +182,6 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH, at }: { at: Ani
       Animated.timing(jolt, { toValue: 1, duration: 450, useNativeDriver: true }).start();
     }
   }, [arrived, s.dur, s.jolt, top, jolt]);
-
-  useEffect(() => {
-    if (!cur || !s.timer) return;
-    const t0 = Date.now();
-    const tick = () => {
-      const l = Math.max(0, s.timer! - Math.floor((Date.now() - t0) / 1000));
-      setLeft(l);
-      if (!l) {
-        clearInterval(id);
-        cheer(); // time is up
-      }
-    };
-    const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 500);
-    return () => {
-      clearTimeout(first);
-      clearInterval(id);
-    };
-  }, [cur, s.timer]);
 
   const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const scale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] });
@@ -242,7 +224,6 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH, at }: { at: Ani
         {!!s.d && (
           <Text style={[body, { color: MUTED }]}>
             <Rich text={s.d} style={{}} bold={{ color: FG, fontFamily: body700 }} />
-            {s.timer ? <Text style={{ color: FG, fontFamily: body700, fontVariant: ['tabular-nums'] }}>  {fmt(left)}</Text> : null}
           </Text>
         )}
       </Animated.View>

@@ -61,7 +61,7 @@ export const hashtagsOf = (r: Recipe): string[] =>
 // A small picture for every meal, filter and cuisine, so the chips and shelves read at a glance.
 export const CAT_EMOJI: Record<string, string> = { Сніданок: '🍳', Обід: '🍲', Вечеря: '🌙', Перекус: '🥪', Гарнір: '🥔', Десерт: '🍰' };
 export const FILTER_EMOJI: Record<Filter, string> = {
-  sweet: '🍰', savory: '🧂', meat: '🥩', fish: '🐟', veg: '🥦',
+  sweet: '🍰', savory: '🧂', meat: '🥩', fish: '🐟', veg: '🥦', vegan: '🌱',
   ua: '🇺🇦', it: '🇮🇹', mx: '🇲🇽', jp: '🇯🇵', cn: '🇨🇳', th: '🇹🇭', ge: '🇬🇪', in: '🇮🇳', fr: '🇫🇷', kr: '🇰🇷', pl: '🇵🇱', tr: '🇹🇷', gr: '🇬🇷',
   es: '🇪🇸', me: '🧆', us: '🇺🇸', gb: '🇬🇧', de: '🇩🇪', vn: '🇻🇳', uz: '🇺🇿', id: '🇮🇩', world: '🌍', game: '🎮',
 };

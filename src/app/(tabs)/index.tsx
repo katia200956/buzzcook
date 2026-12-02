@@ -13,6 +13,7 @@ import { haveOf, needsOf } from '../../data/pantry';
 import { passes, searchByName, searchByProducts } from '../../data/find';
 import { hashtagsOf } from '../../data/labels';
 import { FilterChips } from '../../components/FilterChips';
+import { inSeason, offSeason } from '../../data/season';
 import { ShelfPage } from '../../components/DishList';
 import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 import { Enter, Tap } from '../../components/motion';
@@ -69,33 +70,32 @@ export default function Home() {
     return () => sub.remove();
   }, []);
 
-  const ranked = rank(recipes.filter((r) => passes(r, filters)));
+  // Search looks through everything; the shelves leave out holiday dishes whose holiday is far away.
+  const all = rank(recipes.filter((r) => passes(r, filters)));
+  const ranked = all.filter(({ r }) => !offSeason(r));
   const n = q.trim().toLowerCase();
   // By name: names starting with the letters first, then names containing them. Then by products.
   // "#курка" (typed, or tapped on a recipe page) lists the dishes that carry this hashtag.
   const tagQ = n.startsWith('#') ? n.slice(1).replace(/\s+/g, '_') : '';
   const found = n.startsWith('#')
-    ? ranked.map(({ r }) => r).filter((r) => !!tagQ && hashtagsOf(r).some((x) => x.startsWith(tagQ)))
-    : searchByName(ranked.map(({ r }) => r), n);
+    ? all.map(({ r }) => r).filter((r) => !!tagQ && hashtagsOf(r).some((x) => x.startsWith(tagQ)))
+    : searchByName(all.map(({ r }) => r), n);
   // Products only when asked for ("яйця, сир") or when no name matches, so "бор" shows only борщ.
-  const byProducts = n && !n.startsWith('#') && (n.includes(',') || !found.length) ? searchByProducts(ranked.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
+  const byProducts = n && !n.startsWith('#') && (n.includes(',') || !found.length) ? searchByProducts(all.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
   const meta = (r: Recipe) => `${dur(r.total)} · ${r.diff.toLowerCase()}`;
 
   // Shelves, each from the ranked feed so the best match always comes first.
   // The best matches stay the pool for the top shelf, but which six of them show changes every visit.
   const top = deal(ranked.slice(0, 30), seed, (x) => x.r.id).slice(0, 6);
   const photo = deal(ranked.map(({ r }) => r), seed + 1, (r) => r.id);
-  // Holiday shelves: the one in season goes first (winter holidays from November to February).
-  const WINTER = /різдво|новий рік|зима/;
+    const WINTER = /різдво|новий рік|зима/;
   const winterNames = /олів|під шубою|мімоза|медовик|глінтвейн/i;
   const winter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.some((x) => WINTER.test(x)) || winterNames.test(r.name)), seed + 4, (r) => r.id);
   const easter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.includes('великдень')), seed + 5, (r) => r.id);
-  const month = new Date().getMonth();
-  const holidays: [string, string, Recipe[]][] = [
-    ['🎄 Зимові свята', 'Різдво, Новий рік і те, що гріє взимку', winter],
-    ['🐣 Великдень', 'святковий стіл різних країн', easter],
-  ];
-  if (month >= 2 && month <= 4) holidays.reverse();
+  // A holiday shelf appears only when its holiday is near.
+  const holidays: [string, string, Recipe[]][] = [];
+  if (inSeason('easter')) holidays.push(['🐣 Великдень', 'святковий стіл різних країн', easter]);
+  if (inSeason('winter')) holidays.push(['🎄 Зимові свята', 'Різдво, Новий рік і те, що гріє взимку', winter]);
   const quick = deal(ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r), seed + 2, (r) => r.id);
   const fromHome = ranked
     .map(({ r }) => {

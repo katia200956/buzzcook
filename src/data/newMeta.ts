@@ -422,7 +422,7 @@ export const NEW_NEEDS: Record<string, [string, number][]> = {
   krapao: [["chickenmince", 400], ["basil", 0], ["garlic", 4], ["chili", 0], ["soy", 15], ["oyster", 15], ["fishsauce", 5], ["sugar", 0], ["egg", 2], ["oil", 45], ["rice", 160]],
   khaopad: [["rice", 150], ["chickenbreast", 200], ["egg", 2], ["onion", 1], ["garlic", 2], ["fishsauce", 15], ["soy", 15], ["greenonion", 0], ["cucumber", 1], ["lime", 1], ["oil", 30]],
   mangorice: [["stickyrice", 200], ["coconutmilk", 300], ["sugar", 0], ["salt", 0], ["mango", 2], ["sesame", 0]],
-  khachapuri: [["flour", 350], ["milk", 200], ["yeast", 0], ["sugar", 0], ["oil", 30], ["suluguni", 250], ["mozzarella", 150], ["egg", 4], ["butter", 40], ["salt", 0]],
+  khachapuri: [["flour", 350], ["milk", 200], ["yeast", 0], ["sugar", 0], ["oil", 30], ["suluguni", 250], ["mozzarella", 150], ["egg", 3], ["butter", 40], ["salt", 0]],
   kharcho: [["beef", 500], ["rice", 80], ["onion", 2], ["tomatopaste", 40], ["tkemali", 60], ["walnut", 60], ["garlic", 4], ["spices", 0], ["cilantro", 0], ["chili", 0], ["oil", 15], ["salt", 0]],
   chakhokhbili: [["chicken", 800], ["tomato", 5], ["onion", 2], ["bellpepper", 1], ["garlic", 4], ["spices", 0], ["cilantro", 0], ["basil", 0], ["chili", 0], ["butter", 20], ["salt", 0]],
   khinkali: [["flour", 450], ["porkbeefmince", 500], ["onion", 2], ["cilantro", 0], ["spices", 0], ["pepper", 0], ["chili", 0], ["salt", 0]],

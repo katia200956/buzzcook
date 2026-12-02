@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { dur } from '../../data/dur';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
@@ -930,7 +931,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{r.name}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
-              <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{r.total} хв ·</Text>
+              <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{dur(r.total)} ·</Text>
               {premium ? <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{r.kcal} ккал</Text> : <Lock label="ккал" size={13} color={t.textSoft} />}
             </View>
           </View>
@@ -993,7 +994,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
                     <View style={{ flex: 1 }}>
                       <Text style={txt} numberOfLines={1}>{o.name}</Text>
                       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft }]}>
-                        {o.cat.toLowerCase()} · {o.total} хв{why ? ` · ${why}` : ''}
+                        {o.cat.toLowerCase()} · {dur(o.total)}{why ? ` · ${why}` : ''}
                       </Text>
                     </View>
                   </Tap>

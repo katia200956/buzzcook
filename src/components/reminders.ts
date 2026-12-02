@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { dur } from '../data/dur';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { byId, DAYS, dayKey, MEALS, weekDates, weekKey } from '../data';
@@ -51,7 +52,7 @@ export function mealText(meal: string, recipe: { name: string; total: number }, 
   const startAt = mealAt - recipe.total;
   return {
     title: `Через ${leadWords(lead)} ${MEAL_WORD[meal] ?? meal.toLowerCase()}: ${recipe.name.toLowerCase()}`,
-    body: `${recipe.total} хв. Почни о ${hhmm(Math.max(0, startAt))}, щоб встигнути до ${hhmm(mealAt)}. Що треба, є в рецепті.`,
+    body: `${dur(recipe.total)}. Почни о ${hhmm(Math.max(0, startAt))}, щоб встигнути до ${hhmm(mealAt)}. Що треба, є в рецепті.`,
   };
 }
 

@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { dur } from '../../data/dur';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
@@ -164,7 +165,7 @@ function Shelf({ title, ids, empty }: { title: string; ids: string[]; empty: str
       {list.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 12 * k }}>
           {list.map((r) => (
-            <CoverTile key={r.id} recipe={r} size={130 * k} sub={premium ? `${r.total} хв · ${r.kcal} ккал` : `${r.total} хв`} />
+            <CoverTile key={r.id} recipe={r} size={130 * k} sub={premium ? `${dur(r.total)} · ${r.kcal} ккал` : dur(r.total)} />
           ))}
         </ScrollView>
       ) : (

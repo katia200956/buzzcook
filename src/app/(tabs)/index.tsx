@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { dur } from '../../data/dur';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, Text, View } from 'react-native';
 import { Header, headerRoom } from '../../components/Header';
@@ -78,7 +79,7 @@ export default function Home() {
     : searchByName(ranked.map(({ r }) => r), n);
   // Products only when asked for ("яйця, сир") or when no name matches, so "бор" shows only борщ.
   const byProducts = n && !n.startsWith('#') && (n.includes(',') || !found.length) ? searchByProducts(ranked.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
-  const meta = (r: Recipe) => `${r.total} хв · ${r.diff.toLowerCase()}`;
+  const meta = (r: Recipe) => `${dur(r.total)} · ${r.diff.toLowerCase()}`;
 
   // Shelves, each from the ranked feed so the best match always comes first.
   // The best matches stay the pool for the top shelf, but which six of them show changes every visit.

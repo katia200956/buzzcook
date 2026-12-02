@@ -22,7 +22,9 @@ const MUTED = '#a3a3a1';
 const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const GAP = 8; // the tiny gap between steps while swiping (Петя's choice)
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// Long waits (a night in the fridge) read as hours, not as 719 minutes.
+const two = (n: number) => String(n).padStart(2, '0');
+export const fmt = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`);
 
 const WEB = Platform.OS === 'web';
 

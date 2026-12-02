@@ -19,6 +19,7 @@ import { Collapse, Enter, Fill, Tap, tick, toast } from '../motion';
 import { Like } from '../Like';
 import { byId } from '../../data';
 import { ALLERGENS, allergensOf, hashtagsOf } from '../../data/labels';
+import { adviceFor } from '../../data/advice';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -40,6 +41,7 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
   const [picked, setMode] = useState<Equip>(r.modes[0].key);
   const [open, setOpen] = useState<number | null>(0);
   const [adding, setAdding] = useState(false);
+  const [asked, setAsked] = useState<string | null>(null);
   const { extras, setExtras, profile } = useStore();
   const base = byId(r.id);
   const allergens = base ? allergensOf(base) : [];
@@ -164,13 +166,49 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         </Tap>
 
         <Text style={label}>ЩО ТРЕБА</Text>
-        {r.ing.map((x) => (
-          <View key={x.name} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
-            <ProductTile size={40 * k} name={x.name} />
-            <Text style={[body, { color: FG, flex: 1 }]}>{x.name}</Text>
-            <Text style={[body, { color: MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
-          </View>
-        ))}
+        {/* Tap a product: which kind the recipe means, what can replace it and what changes then. */}
+        {r.ing.map((x) => {
+          const a = adviceFor(r.id, x.name);
+          const on = asked === x.name;
+          const row = (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k }}>
+              <ProductTile size={40 * k} name={x.name} />
+              <View style={{ flex: 1 }}>
+                <Text style={[body, { color: FG }]}>{x.name}</Text>
+                {a ? <Text style={{ fontFamily: body400, fontSize: 10.2 * k, lineHeight: 13 * k, color: MUTED }}>{a.swaps?.length ? 'який брати і чим замінити' : 'який брати'} {on ? '−' : '+'}</Text> : null}
+              </View>
+              <Text style={[body, { color: MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
+            </View>
+          );
+          if (!a) return <View key={x.name} style={{ paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>{row}</View>;
+          return (
+            <Tap key={x.name} to={0.99} onPress={() => (tick(), setAsked(on ? null : x.name))} accessibilityRole="button" accessibilityState={{ expanded: on }}
+              accessibilityLabel={`${x.name}: який брати і чим замінити`} style={{ paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
+              {row}
+              <Collapse open={on}>
+                <View style={{ marginTop: 8 * k, marginBottom: 2 * k, borderRadius: 12 * k, backgroundColor: '#2c2c2e', padding: 10 * k, gap: 8 * k }}>
+                  {a.pick ? (
+                    <View>
+                      <Text style={{ fontFamily: body700, fontSize: 9.2 * k, letterSpacing: 1.1 * k, color: MUTED, marginBottom: 2 * k }}>ЯКИЙ БРАТИ</Text>
+                      <Text style={[body, { color: '#e4e4e2' }]}>{a.pick}</Text>
+                    </View>
+                  ) : null}
+                  {a.swaps?.length ? (
+                    <View style={{ gap: 6 * k }}>
+                      <Text style={{ fontFamily: body700, fontSize: 9.2 * k, letterSpacing: 1.1 * k, color: MUTED }}>{a.pick ? 'ЯКЩО В ТЕБЕ ІНШЕ' : 'ЧИМ ЗАМІНИТИ'}</Text>
+                      {a.swaps.map(([what, then]) => (
+                        <View key={what}>
+                          <Text style={[body, { color: FG, fontFamily: body700, fontSize: 12.4 * k }]}>{what}</Text>
+                          <Text style={[body, { color: '#c9c9c7' }]}>Що зміниться: {then}.</Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+              </Collapse>
+            </Tap>
+          );
+        })}
         {mine.map((x, i) => (
           <View key={x.name} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
             <ProductTile size={40 * k} name={x.name} />

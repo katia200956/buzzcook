@@ -1,12 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 import { Amount, Pick } from '../components/Amount';
 import { DishPhotoSheet } from '../components/DishPhoto';
 import { Glass } from '../components/Glass';
-import { Plaque } from '../components/Plaque';
 import { Dish } from '../components/Cover';
 import { Scanner } from '../components/Scanner';
 import { Lock } from '../components/Premium';
@@ -15,50 +15,116 @@ import { Sheet } from '../components/Sheet';
 import { useScale } from '../components/scale';
 import { Entry, useStore } from '../components/store';
 import { allRecipes, byId, DAYS, DIARY_MEALS, dayKey, MONTHS, Recipe, weekKey } from '../data';
+import { targetFor } from '../data/kbju';
 import { searchByName } from '../data/find';
 import { Food, searchFoods } from '../data/foods';
 import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../theme';
 import { Tap } from '../components/motion';
 
 const white = '#FFFFFF';
-const soft = 'rgba(255,255,255,0.65)';
-const line = 'rgba(255,255,255,0.14)';
 const buzz = () => Haptics.selectionAsync().catch(() => {});
 const r0 = (n: number) => Math.round(n);
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 const shift = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+const today = () => shift(new Date(), 0);
+const mondayOf = (d: Date) => shift(d, -((d.getDay() + 6) % 7));
+const same = (a: Date, b: Date) => a.getTime() === b.getTime();
+const LETTERS = ['П', 'В', 'С', 'Ч', 'П', 'С', 'Н'];
 const dayName = (d: Date) => {
-  const diff = Math.round((d.getTime() - shift(new Date(), 0).getTime()) / 86400000);
+  const diff = Math.round((d.getTime() - today().getTime()) / 86400000);
   if (diff === 0) return 'сьогодні';
   if (diff === -1) return 'вчора';
   if (diff === 1) return 'завтра';
   return DAYS[(d.getDay() + 6) % 7].toLowerCase();
 };
+// The meal the + button adds to by default, from the time of day; the sheet lets you change it.
+const mealNow = () => {
+  const h = new Date().getHours();
+  return h < 11 ? 'Сніданок' : h < 16 ? 'Обід' : h < 18 ? 'Перекус' : 'Вечеря';
+};
 
 const sum = (list: Entry[]) =>
   list.reduce((a, e) => ({ kcal: a.kcal + e.kcal, p: a.p + e.p, c: a.c + e.c, f: a.f + e.f }), { kcal: 0, p: 0, c: 0, f: 0 });
 
-// Premium calorie diary: one day at a time, four meals, each with what was eaten.
-// A dish from the week plan goes in with one tap; anything else comes from the recipes or the product list.
+// A progress ring with round ends (SVG), drawn clockwise from the top.
+function Arc({ size, stroke, value, track, color }: { size: number; stroke: number; value: number; track: string; color: string }) {
+  const h = size / 2;
+  const r = (size - stroke) / 2 - 0.5;
+  const c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(1, value || 0));
+  return (
+    <Svg width={size} height={size}>
+      <Circle cx={h} cy={h} r={r} stroke={track} strokeWidth={stroke} fill="none" />
+      {p > 0 && (
+        <Circle cx={h} cy={h} r={r} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} transform={`rotate(-90 ${h} ${h})`} />
+      )}
+    </Svg>
+  );
+}
+
+// Small one-colour icons for the three macros: grain for carbs, a drop for fat, an egg for protein.
+function MacroIcon({ kind, size, color }: { kind: 'c' | 'f' | 'p'; size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 16 16">
+      {kind === 'c' && (
+        <>
+          <Line x1={8} y1={15} x2={8} y2={3} stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+          <Ellipse cx={8} cy={2.6} rx={1.3} ry={2} fill={color} />
+          {[5.5, 8.5, 11.5].map((y) => (
+            <Ellipse key={`l${y}`} cx={5.9} cy={y} rx={1.2} ry={2.1} fill={color} transform={`rotate(-35 5.9 ${y})`} />
+          ))}
+          {[5.5, 8.5, 11.5].map((y) => (
+            <Ellipse key={`r${y}`} cx={10.1} cy={y} rx={1.2} ry={2.1} fill={color} transform={`rotate(35 10.1 ${y})`} />
+          ))}
+        </>
+      )}
+      {kind === 'f' && <Path d="M8 1.2C8 1.2 3 7.3 3 10.4a5 5 0 0 0 10 0C13 7.3 8 1.2 8 1.2Z" fill={color} />}
+      {kind === 'p' && <Ellipse cx={8} cy={8.6} rx={4.9} ry={6.2} fill="none" stroke={color} strokeWidth={1.8} />}
+    </Svg>
+  );
+}
+
+// Empty day: a plate with a fork and a knife, in the text colour.
+function PlateIcon({ size, color }: { size: number; color: string }) {
+  return (
+    <Svg width={size * 1.5} height={size} viewBox="0 0 48 32">
+      <Circle cx={24} cy={16} r={13} stroke={color} strokeWidth={1.6} fill="none" />
+      <Circle cx={24} cy={16} r={8.5} stroke={color} strokeWidth={1.2} fill="none" opacity={0.5} />
+      <Path d="M5 4v8.5M3 4v6.5a2 2 0 0 0 4 0V4M5 12.5V28" stroke={color} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+      <Path d="M43 28V4c-2.6 1.6-3.6 5-3.6 9.5H43" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}
+
+// Calorie diary (Buzzcook+), one screen like a fitness ring: the week on top with a ring per day,
+// one big ring with what is left of the day's goal, the three macros left, then what was eaten.
+// The + at the bottom adds food; dishes from the week plan go in with one tap.
 export default function Diary() {
   const k = useScale();
   const t = useTheme();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { premium, showPaywall, diary, goal, planOf, addEntry, removeEntry } = useStore();
-  const [date, setDate] = useState(() => shift(new Date(), 0));
+  const { premium, showPaywall, diary, goal, profile, planOf, addEntry, removeEntry } = useStore();
+  const [date, setDate] = useState(today);
   const [adding, setAdding] = useState<string | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const [scanFor, setScanFor] = useState<string | null>(null);
   const [photoFor, setPhotoFor] = useState<string | null>(null);
+  const [showEaten, setShowEaten] = useState(false);
 
   const key = dayKey(date);
   const entries = diary[key] ?? [];
   const total = sum(entries);
+  const target = targetFor(profile, goal);
   const left = goal - total.kcal;
   const plan = planOf(weekKey(0, date));
   const weekday = DAYS[(date.getDay() + 6) % 7];
+  const planned = DIARY_MEALS.map((meal) => ({ meal, r: byId(plan.find((p) => p.day === weekday && p.meal === meal)?.recipe ?? '') }))
+    .filter((x): x is { meal: string; r: Recipe } => !!x.r && !entries.some((e) => e.kind === 'recipe' && e.ref === x.r!.id));
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/plan'));
+  const monday = mondayOf(date);
+  const now = today();
 
   const addRecipe = (meal: string, r: Recipe, portions: number) => {
     addEntry(key, { meal, kind: 'recipe', ref: r.id, name: r.name, amount: portions, kcal: r0(r.kcal * portions), p: r1(r.p * portions), c: r1(r.c * portions), f: r1(r.f * portions) });
@@ -69,128 +135,199 @@ export default function Diary() {
     addEntry(key, { meal, kind: 'food', ref: x.id, name: x.name, amount: grams, kcal: r0(x.kcal * q), p: r1(x.p * q), c: r1(x.c * q), f: r1(x.f * q) });
     buzz();
   };
+  const plus = () => (premium ? setAdding(mealNow()) : showPaywall(true));
 
-  const txt = { fontFamily: font, color: white };
+  const txt = { fontFamily: font, color: t.text };
+  const soft = t.textSoft;
+  const track = t.glassStrong;
+  const ink = t.text;
+  const onInk = t.mode === 'dark' ? '#000000' : white;
   const top = Math.max(insets.top + 6, 59 * k);
+  const pageW = Math.min(width, 520);
+  const dot = Math.min(42 * k, (pageW - 28 * k - 60 * k) / 7 - 6 * k);
+  const big = Math.min(236 * k, pageW * 0.62);
+
+  const macros = [
+    { kind: 'c' as const, eaten: total.c, norm: target.c, word: 'вуглеводів' },
+    { kind: 'f' as const, eaten: total.f, norm: target.f, word: 'жирів' },
+    { kind: 'p' as const, eaten: total.p, norm: target.p, word: 'білків' },
+  ];
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingTop: top + 64 * k, paddingBottom: insets.bottom + 40 * k, paddingHorizontal: 14 * k }} showsVerticalScrollIndicator={false}>
-        <View style={{ paddingHorizontal: 6 * k, marginBottom: 10 * k }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 25.9 * k, color: t.text }}>Щоденник калорій</Text>
-          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>що ти з’їла за день</Text>
+      <ScrollView contentContainerStyle={{ paddingTop: top + 56 * k, paddingBottom: insets.bottom + 120 * k, paddingHorizontal: 14 * k, maxWidth: 520, width: '100%', alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
+        <View style={{ paddingHorizontal: 6 * k, marginBottom: 14 * k }}>
+          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k, color: t.text }}>Калорії</Text>
+          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: soft }}>
+            {date.getDate()} {MONTHS[date.getMonth()]} · {dayName(date)}
+          </Text>
         </View>
 
-        {!premium ? (
-          <Plaque radius={20 * k} style={{ padding: 18 * k, alignItems: 'flex-start', gap: 10 * k }}>
-            <Lock still size={22} color={white} />
-            <Text style={[txt, { fontSize: 15.1 * k, lineHeight: 18 * k }]}>щоденник калорій доступний у premium</Text>
-            <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.pill, { height: 46 * k, paddingHorizontal: 22 * k }]}>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>Відкрити Buzzcook+</Text>
-            </Tap>
-          </Plaque>
-        ) : (
-          <>
-            {/* Day switcher */}
-            <View style={[s.row, { alignItems: 'center', gap: 8 * k, marginBottom: 10 * k }]}>
-              <Arrow dir={-1} onPress={() => setDate(shift(date, -1))} />
-              <View style={{ flex: 1, alignItems: 'center' }}>
-                <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, lineHeight: 17.3 * k, color: t.text }}>
-                  {date.getDate()} {MONTHS[date.getMonth()]}
-                </Text>
-                <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }}>{dayName(date)}</Text>
-              </View>
-              <Arrow dir={1} onPress={() => setDate(shift(date, 1))} />
+        {/* The week: a small ring per day fills with that day's calories; tap a day to open it. */}
+        <View style={[s.row, { alignItems: 'flex-start', justifyContent: 'space-between' }]}>
+          <WeekArrow dir={-1} onPress={() => setDate(shift(date, -7))} />
+          {LETTERS.map((letter, i) => {
+            const d = shift(monday, i);
+            const kc = sum(diary[dayKey(d)] ?? []).kcal;
+            const sel = same(d, date);
+            const isToday = same(d, now);
+            const hit = kc >= goal * 0.9 && kc <= goal * 1.1;
+            return (
+              <Tap
+                key={i}
+                onPress={() => {
+                  setDate(d);
+                  buzz();
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sel }}
+                accessibilityLabel={`${DAYS[i]}, ${d.getDate()} ${MONTHS[d.getMonth()]}: ${kc} ккал`}
+                style={{ alignItems: 'center', gap: 6 * k, opacity: d > now && !sel ? 0.45 : 1 }}
+              >
+                <View style={{ width: dot, height: dot, alignItems: 'center', justifyContent: 'center' }}>
+                  {sel ? (
+                    <View style={{ position: 'absolute', width: dot, height: dot, borderRadius: dot / 2, backgroundColor: ink }} />
+                  ) : (
+                    <View style={{ position: 'absolute', top: 0, left: 0, width: dot, height: dot }}>
+                      <Arc size={dot} stroke={2.6 * k} value={kc / Math.max(goal, 1)} track={track} color={ink} />
+                    </View>
+                  )}
+                  <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: sel ? onInk : t.text }}>{hit && !sel ? '✓' : d.getDate()}</Text>
+                </View>
+                <View style={{ minWidth: 20 * k, height: 18 * k, paddingHorizontal: 5 * k, borderRadius: 6 * k, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? ink : 'transparent' }}>
+                  <Text style={{ fontFamily: isToday ? fontMedium : fontLight, fontSize: 10.8 * k, color: isToday ? onInk : soft }}>{letter}</Text>
+                </View>
+              </Tap>
+            );
+          })}
+          <WeekArrow dir={1} onPress={() => setDate(shift(date, 7))} />
+        </View>
+
+        {/* The day: one big ring. Tap the middle to switch between "left" and "eaten". */}
+        <View style={{ alignItems: 'center', marginTop: 26 * k }}>
+          <Tap
+            onPress={() => {
+              setShowEaten(!showEaten);
+              buzz();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={left >= 0 ? `Залишилось ${left} ккал` : `Понад ціль на ${-left} ккал`}
+            to={0.98}
+            style={{ width: big, height: big, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <View style={{ position: 'absolute', top: 0, left: 0, width: big, height: big }}>
+              <Arc size={big} stroke={13 * k} value={total.kcal / Math.max(goal, 1)} track={track} color={ink} />
             </View>
+            <Text style={[txt, { fontFamily: fontLight, fontSize: 13 * k, color: soft }]}>{showEaten ? 'З’їдено' : left >= 0 ? 'Залишилось' : 'Понад ціль'}</Text>
+            <Text style={[txt, { fontFamily: fontBold, fontSize: 44 * k, lineHeight: 52 * k, letterSpacing: -1 * k }]} adjustsFontSizeToFit numberOfLines={1}>
+              {showEaten ? total.kcal : Math.abs(left)}
+            </Text>
+            <Text style={[txt, { fontFamily: fontLight, fontSize: 13 * k, color: soft }]}>{showEaten ? `з ${goal} ккал` : 'ккал'}</Text>
+          </Tap>
+          <Tap onPress={() => setGoalOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Змінити ціль на день" style={{ marginTop: 12 * k }}>
+            <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft }]}>
+              з’їдено {total.kcal} · ціль {goal} ккал <Text style={{ textDecorationLine: 'underline' }}>змінити</Text>
+            </Text>
+          </Tap>
+        </View>
 
-            {/* Day total against the goal */}
-            <Plaque radius={20 * k} style={{ padding: 16 * k, marginBottom: 12 * k }}>
-              <View style={[s.row, { alignItems: 'flex-end', justifyContent: 'space-between' }]}>
-                <Text style={[txt, { fontFamily: fontBold, fontSize: 31.7 * k, lineHeight: 33.1 * k }]}>
-                  {total.kcal}
-                  <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: soft }}> / {goal} ккал</Text>
+        {/* What is left of each macro for the day. */}
+        <View style={[s.row, { gap: 10 * k, marginTop: 24 * k }]}>
+          {macros.map((m) => {
+            const rest = m.norm - m.eaten;
+            return (
+              <View key={m.kind} style={{ flex: 1, gap: 7 * k }}>
+                <View style={[s.row, { alignItems: 'center', gap: 5 * k }]}>
+                  <MacroIcon kind={m.kind} size={14 * k} color={ink} />
+                  <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k }]}>{r0(Math.abs(rest))} г</Text>
+                </View>
+                <View style={{ height: 4 * k, borderRadius: 100, backgroundColor: track, overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.min(100, (m.eaten / Math.max(m.norm, 1)) * 100)}%`, height: '100%', borderRadius: 100, backgroundColor: ink }} />
+                </View>
+                <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, lineHeight: 13.5 * k, color: soft }]}>
+                  {m.word}
+                  {'\n'}
+                  {rest >= 0 ? 'залишилось' : 'понад норму'}
                 </Text>
-                <Tap onPress={() => setGoalOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Змінити ціль">
-                  <Text style={[txt, { fontSize: 13 * k, color: soft, textDecorationLine: 'underline' }]}>ціль</Text>
-                </Tap>
               </View>
-              <View style={[s.track, { height: 8 * k, marginVertical: 10 * k }]}>
-                <View style={{ width: `${Math.min(100, (total.kcal / Math.max(goal, 1)) * 100)}%`, height: '100%', borderRadius: 100, backgroundColor: left < 0 ? '#E0803C' : sage }} />
-              </View>
-              <Text style={[txt, { fontSize: 13 * k, color: soft }]}>{left >= 0 ? `лишилось ${left} ккал` : `понад ціль на ${-left} ккал`}</Text>
-              <View style={[s.row, { gap: 6 * k, marginTop: 10 * k }]}>
-                {(
-                  [
-                    ['білки', total.p],
-                    ['жири', total.f],
-                    ['вуглеводи', total.c],
-                  ] as const
-                ).map(([label, v]) => (
-                  <View key={label} style={[s.tile, { paddingVertical: 8 * k, borderRadius: 12 * k }]}>
-                    <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k, lineHeight: 17.3 * k }]}>{r0(v)} г</Text>
-                    <Text style={[txt, { fontSize: 10.8 * k, color: soft }]}>{label}</Text>
-                  </View>
-                ))}
-              </View>
-            </Plaque>
+            );
+          })}
+        </View>
 
-            {DIARY_MEALS.map((meal) => {
+        {!premium && (
+          <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.row, { alignItems: 'center', gap: 8 * k, marginTop: 22 * k, padding: 14 * k, borderRadius: 18 * k, borderWidth: 1, borderColor: t.border }]}>
+            <Lock still size={16} color={t.text} />
+            <Text style={[txt, { flex: 1, fontSize: 12.2 * k, lineHeight: 15.8 * k }]}>записувати страви можна з Buzzcook+</Text>
+          </Tap>
+        )}
+
+        {/* What was eaten, by meal. */}
+        <View style={{ marginTop: 26 * k, gap: 10 * k }}>
+          {entries.length === 0 ? (
+            <View style={{ alignItems: 'center', paddingVertical: 18 * k, gap: 8 * k }}>
+              <PlateIcon size={34 * k} color={ink} />
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k, marginTop: 4 * k }]}>Страви ще не записані</Text>
+              <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft }]}>натисніть +, щоб додати першу</Text>
+            </View>
+          ) : (
+            DIARY_MEALS.filter((meal) => entries.some((e) => e.meal === meal)).map((meal) => {
               const list = entries.filter((e) => e.meal === meal);
-              const planned = byId(plan.find((p) => p.day === weekday && p.meal === meal)?.recipe ?? '');
-              const showPlanned = planned && !list.some((e) => e.kind === 'recipe' && e.ref === planned.id);
               return (
-                <Plaque key={meal} radius={20 * k} style={{ marginBottom: 10 * k }}>
+                <View key={meal} style={{ borderRadius: 20 * k, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
                   <View style={[s.row, { alignItems: 'center', paddingHorizontal: 14 * k, paddingTop: 12 * k, paddingBottom: 6 * k }]}>
-                    <Text style={[txt, { flex: 1, fontFamily: fontMedium, fontSize: 15.8 * k }]}>{meal.toLowerCase()}</Text>
-                    <Text style={[txt, { fontSize: 13 * k, color: soft }]}>{sum(list).kcal} ккал</Text>
+                    <Text style={[txt, { flex: 1, fontFamily: fontMedium, fontSize: 14.4 * k }]}>{meal}</Text>
+                    <Text style={[txt, { fontSize: 12.2 * k, color: soft }]}>{sum(list).kcal} ккал</Text>
                   </View>
-
                   {list.map((e) => (
-                    <View key={e.id} style={[s.row, { alignItems: 'center', paddingHorizontal: 14 * k, paddingVertical: 8 * k, gap: 10 * k, borderTopWidth: 1, borderColor: line }]}>
+                    <View key={e.id} style={[s.row, { alignItems: 'center', paddingHorizontal: 14 * k, paddingVertical: 9 * k, gap: 10 * k, borderTopWidth: StyleSheet.hairlineWidth, borderColor: t.border }]}>
                       <View style={{ flex: 1 }}>
-                        <Text style={[txt, { fontSize: 13.7 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
+                        <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
                           {e.name.toLowerCase()}
                         </Text>
-                        <Text style={[txt, { fontSize: 10.8 * k, color: soft }]}>
+                        <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, color: soft }]}>
                           {e.kind === 'recipe' ? `${e.amount} порц.` : `${e.amount} г`} · б {r0(e.p)} · ж {r0(e.f)} · в {r0(e.c)}
                         </Text>
                       </View>
-                      <Text style={[txt, { fontSize: 13.7 * k }]}>{e.kcal}</Text>
+                      <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>{e.kcal}</Text>
                       <Tap onPress={() => removeEntry(key, e.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${e.name}`}>
                         <Text style={[txt, { fontSize: 13 * k, color: soft }]}>✕</Text>
                       </Tap>
                     </View>
                   ))}
-
-                  {showPlanned && (
-                    <Tap
-                      onPress={() => addRecipe(meal, planned, 1)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Додати з плану: ${planned.name}`}
-                      style={({ pressed }) => [s.row, { alignItems: 'center', gap: 10 * k, marginHorizontal: 10 * k, marginTop: 4 * k, padding: 8 * k, borderRadius: 14 * k, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.35)', opacity: pressed ? 0.6 : 1 }]}
-                    >
-                      <Dish recipe={planned} size={40 * k} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={[txt, { fontSize: 10.8 * k, color: soft }]}>з плану</Text>
-                        <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
-                          {planned.name.toLowerCase()} · {planned.kcal} ккал
-                        </Text>
-                      </View>
-                      <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, color: white }]}>+</Text>
-                    </Tap>
-                  )}
-
-                  <Tap onPress={() => setAdding(meal)} accessibilityRole="button" accessibilityLabel={`Додати: ${meal.toLowerCase()}`} style={{ paddingHorizontal: 14 * k, paddingVertical: 12 * k }}>
-                    <Text style={[txt, { fontSize: 13.7 * k, color: soft }]}>+ додати</Text>
-                  </Tap>
-                </Plaque>
+                </View>
               );
-            })}
-            <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: t.textSoft, textAlign: 'center', marginTop: 4 * k }}>
-              калорії продуктів орієнтовні: USDA і Open Food Facts
-            </Text>
-          </>
-        )}
+            })
+          )}
+
+          {/* Dishes from the week plan for this day that are not in the diary yet: one tap adds a portion. */}
+          {planned.length > 0 && (
+            <View style={{ gap: 8 * k, marginTop: 4 * k }}>
+              <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft, paddingHorizontal: 6 * k }]}>за планом на цей день</Text>
+              {planned.map(({ meal, r }) => (
+                <Tap
+                  key={meal}
+                  onPress={() => (premium ? addRecipe(meal, r, 1) : showPaywall(true))}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Додати з плану: ${r.name}`}
+                  style={[s.row, { alignItems: 'center', gap: 10 * k, padding: 8 * k, borderRadius: 18 * k, borderWidth: 1, borderStyle: 'dashed', borderColor: soft }]}
+                >
+                  <Dish recipe={r} size={44 * k} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, color: soft }]}>{meal.toLowerCase()}</Text>
+                    <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
+                      {r.name.toLowerCase()} · {r.kcal} ккал
+                    </Text>
+                  </View>
+                  <View style={{ width: 32 * k, height: 32 * k, borderRadius: 16 * k, backgroundColor: ink, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontFamily: fontMedium, fontSize: 18 * k, lineHeight: 21 * k, color: onInk }}>+</Text>
+                  </View>
+                </Tap>
+              ))}
+            </View>
+          )}
+        </View>
+
+        <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: soft, textAlign: 'center', marginTop: 22 * k }}>калорії продуктів орієнтовні: USDA і Open Food Facts</Text>
       </ScrollView>
 
       {/* Back to where the diary was opened from */}
@@ -199,6 +336,18 @@ export default function Diary() {
           <Glass radius={100} style={{ height: 44 * k, paddingHorizontal: 16 * k, justifyContent: 'center' }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: t.text }}>‹ назад</Text>
           </Glass>
+        </Tap>
+      </View>
+
+      {/* The one way to add food: a big round + at the bottom. */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 22 * k, alignItems: 'center' }}>
+        <Tap
+          onPress={plus}
+          accessibilityRole="button"
+          accessibilityLabel="Додати страву"
+          style={{ width: 64 * k, height: 64 * k, borderRadius: 32 * k, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: 'rgba(255,255,255,0.35)', boxShadow: '0px 8px 20px rgba(0,0,0,0.3)' }}
+        >
+          <Text style={{ fontFamily: fontLight, fontSize: 34 * k, lineHeight: 38 * k, color: white, marginTop: -2 * k }}>+</Text>
         </Tap>
       </View>
 
@@ -238,13 +387,12 @@ export default function Diary() {
   );
 }
 
-function Arrow({ dir, onPress }: { dir: 1 | -1; onPress: () => void }) {
+function WeekArrow({ dir, onPress }: { dir: 1 | -1; onPress: () => void }) {
   const k = useScale();
+  const t = useTheme();
   return (
-    <Tap onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Попередній день' : 'Наступний день'} style={({ pressed }) => ({ })}>
-      <Plaque radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k, color: white }}>{dir < 0 ? '‹' : '›'}</Text>
-      </Plaque>
+    <Tap onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={dir < 0 ? 'Попередній тиждень' : 'Наступний тиждень'} style={{ width: 22 * k, height: 42 * k, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontFamily: fontLight, fontSize: 22 * k, lineHeight: 26 * k, color: t.textSoft }}>{dir < 0 ? '‹' : '›'}</Text>
     </Tap>
   );
 }
@@ -281,7 +429,7 @@ function AddSheet({
     setPick(null);
   }
   if (!meal && was) setWas(false);
-  const cur = meal ?? last;
+  const cur = last ?? meal;
   if (!cur) return null;
 
   const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
@@ -298,7 +446,20 @@ function AddSheet({
   return (
     <Sheet open={!!meal} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>додати · {cur.toLowerCase()}</Text>
+        {/* Which meal it goes to: preset from the time of day, one tap to change. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 * k }}>
+          {DIARY_MEALS.map((m) => (
+            <Tap
+              key={m}
+              onPress={() => setLast(m)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: cur === m }}
+              style={[s.seg, { height: 32 * k, paddingHorizontal: 14 * k, backgroundColor: cur === m ? t.text : 'transparent', borderColor: cur === m ? t.text : t.textSoft }]}
+            >
+              <Text style={[txt, { fontSize: 12.2 * k, color: cur === m ? (t.mode === 'dark' ? '#000000' : white) : t.text }, cur === m && { fontFamily: fontMedium }]}>{m.toLowerCase()}</Text>
+            </Tap>
+          ))}
+        </ScrollView>
 
         {!pick ? (
           <>
@@ -449,8 +610,5 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 const s = StyleSheet.create({
   row: { flexDirection: 'row' },
   pill: { borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
-  track: { borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
-  tile: { flex: 1, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
   seg: { borderRadius: 100, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  round: { alignItems: 'center', justifyContent: 'center' },
 });

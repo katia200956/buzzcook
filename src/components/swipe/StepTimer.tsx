@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Text } from 'react-native';
+import { Animated, Platform, Text, View } from 'react-native';
 import { SwipeStep } from '../../data/swipe';
 import { cheer, ND, Tap, thud } from '../motion';
 import { useScale } from '../scale';
@@ -13,7 +13,8 @@ import { useScale } from '../scale';
 const body700 = 'Unbounded_600SemiBold';
 const body400 = 'Unbounded_300Light';
 const FG = '#f5f5f4';
-const INK = '#1f1f20';
+const ORANGE = '#FF9F0A';
+const ORANGE_BG = '#4a2c05';
 const MUTED = '#a3a3a1';
 const WEB = Platform.OS === 'web';
 const ID = 'cooktimer';
@@ -138,32 +139,45 @@ export function StepTimer({ dish, steps, idx, top, left: x0, right }: { dish: st
     if (!run) setShut(idx);
   };
 
-  const btn = { borderRadius: 100, paddingVertical: 7 * k, paddingHorizontal: 14 * k, backgroundColor: INK };
+  // Looks like the phone's own timer on the lock screen (Петя's reference): a black pill, the round
+  // orange button and the grey cross on the left, the word and the big orange time on the right.
+  const round = { width: 36 * k, height: 36 * k, borderRadius: 100, alignItems: 'center' as const, justifyContent: 'center' as const };
   const label = show.done ? 'Час вийшов' : steps[show.i]?.t ?? '';
+  const state = show.done ? 'Готово' : show.endAt ? 'Таймер' : show.left < show.total ? 'Пауза' : 'Старт';
   return (
     <Animated.View
       style={{
-        position: 'absolute', top, left: x0, right, height: 40 * k, borderRadius: 100, backgroundColor: FG, flexDirection: 'row', alignItems: 'center', gap: 8 * k, paddingLeft: 14 * k, paddingRight: 5 * k,
-        opacity: y, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [-(top + 48 * k), 0] }) }],
+        position: 'absolute', top, left: x0, right, height: 48 * k, borderRadius: 100, backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center', gap: 6 * k, paddingLeft: 6 * k, paddingRight: 16 * k,
+        opacity: y, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [-(top + 56 * k), 0] }) }],
         shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8,
       }}
     >
-      <Text style={{ fontFamily: body700, fontSize: 15 * k, color: INK, fontVariant: ['tabular-nums'] }}>{clock(show.left)}</Text>
-      <Text numberOfLines={1} style={{ flex: 1, fontFamily: body400, fontSize: 10.5 * k, color: '#55555a' }}>{label}</Text>
       {show.done ? (
-        <Tap onPress={close} accessibilityLabel="Гаразд, закрити таймер" style={btn}>
-          <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: FG }}>Гаразд</Text>
+        <Tap onPress={close} accessibilityLabel="Гаразд, закрити таймер" style={[round, { backgroundColor: ORANGE_BG }]}>
+          <Text style={{ fontFamily: body700, fontSize: 14 * k, color: ORANGE }}>✓</Text>
         </Tap>
       ) : (
         <>
-          <Tap onPress={show.endAt ? pause : start} accessibilityLabel={show.endAt ? 'Пауза' : `Старт таймера на ${clock(show.left)}`} style={btn}>
-            <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: FG }}>{show.endAt ? 'Пауза' : show.left < show.total ? 'Далі' : 'Старт'}</Text>
+          <Tap onPress={show.endAt ? pause : start} accessibilityLabel={show.endAt ? 'Пауза' : `Старт таймера на ${clock(show.left)}`} style={[round, { backgroundColor: ORANGE_BG }]}>
+            {show.endAt ? (
+              <View style={{ flexDirection: 'row', gap: 4 * k }}>
+                <View style={{ width: 4 * k, height: 13 * k, borderRadius: 1.5 * k, backgroundColor: ORANGE }} />
+                <View style={{ width: 4 * k, height: 13 * k, borderRadius: 1.5 * k, backgroundColor: ORANGE }} />
+              </View>
+            ) : (
+              <View style={{ marginLeft: 3 * k, width: 0, height: 0, borderTopWidth: 7 * k, borderBottomWidth: 7 * k, borderLeftWidth: 11 * k, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: ORANGE }} />
+            )}
           </Tap>
-          <Tap onPress={close} accessibilityLabel="Закрити таймер" hitSlop={6} style={{ width: 30 * k, height: 30 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: body700, fontSize: 13 * k, color: MUTED }}>✕</Text>
+          <Tap onPress={close} accessibilityLabel="Закрити таймер" hitSlop={4} style={[round, { backgroundColor: '#2c2c2e' }]}>
+            <Text style={{ fontFamily: body700, fontSize: 13 * k, color: FG }}>✕</Text>
           </Tap>
         </>
       )}
+      <View style={{ flex: 1, alignItems: 'flex-end' }}>
+        <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 11 * k, color: ORANGE }}>{state}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 8.5 * k, color: MUTED, maxWidth: '100%' }}>{label}</Text>
+      </View>
+      <Text style={{ fontFamily: body400, fontSize: 25 * k, color: ORANGE, fontVariant: ['tabular-nums'] }}>{clock(show.left)}</Text>
     </Animated.View>
   );
 }

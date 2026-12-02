@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
-import { useState, Fragment } from 'react';
+import { useMemo, useState, Fragment } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe } from '../../data/swipe';
@@ -20,6 +20,7 @@ import { Like } from '../Like';
 import { byId } from '../../data';
 import { ALLERGENS, allergensOf } from '../../data/labels';
 import { adviceFor } from '../../data/advice';
+import { isVeg, veganize, veganKind, veganNotes } from '../../data/diet';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
 const body400 = 'Unbounded_300Light';
@@ -35,16 +36,22 @@ const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const WARN = '#F5B544';
 
-export function SwipeCard({ r }: { r: SwipeRecipe }) {
+export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
+  const { extras, setExtras, profile } = useStore();
+  const base = byId(raw.id);
+  // A vegan sees the vegan version right away; anyone else can switch it on.
+  const kind = base ? veganKind(base) : null;
+  const [wantVegan, setVegan] = useState(profile.diets.includes('vegan'));
+  const vegan = wantVegan && kind === 'swap';
+  const r = useMemo(() => (vegan ? veganize(raw) : raw), [raw, vegan]);
   const insets = useSafeAreaInsets();
   const [picked, setMode] = useState<Equip>(r.modes[0].key);
   const [open, setOpen] = useState<number | null>(0);
   const [adding, setAdding] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
-  const { extras, setExtras, profile } = useStore();
-  const base = byId(r.id);
-  const allergens = base ? allergensOf(base) : [];
+  const allergens = (base ? allergensOf(base) : []).filter((a) => !vegan || (a !== 'milk' && a !== 'egg'));
+  const diet = kind === 'vegan' || vegan ? '🌱 Веганське' : base && isVeg(base) ? '🥦 Вегетаріанське' : '';
   const mine = extras[r.id] ?? [];
   // The screen can be reused for another recipe; fall back to its first way of cooking.
   const m = r.modes.find((x) => x.key === picked) ?? r.modes[0];
@@ -124,6 +131,33 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
           </View>
         )}
 
+        {!!diet && (
+          <View style={{ marginTop: 12 * k, gap: 8 * k }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, flexWrap: 'wrap' }}>
+              <View style={{ paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE }}>
+                <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: FG }}>{diet}</Text>
+              </View>
+              {kind === 'swap' && (
+                <Tap onPress={() => setVegan(!wantVegan)} role="switch" aria-checked={vegan} accessibilityLabel="Веганська версія рецепта"
+                  style={{ paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, borderWidth: 1, borderColor: vegan ? FG : LINE, backgroundColor: vegan ? FG : 'transparent' }}>
+                  <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: vegan ? INK : FG }}>{vegan ? 'Веганська версія ✓' : '🌱 Веганська версія'}</Text>
+                </Tap>
+              )}
+            </View>
+            {vegan && base && (
+              <View style={{ borderRadius: 14 * k, borderWidth: 1, borderColor: LINE, padding: 10 * k, gap: 8 * k }}>
+                <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>ЩО ЗАМІНЕНО</Text>
+                {veganNotes(base).map(([a, b]) => (
+                  <View key={a}>
+                    <Text style={[body, { color: FG, fontFamily: body700 }]}>{a}</Text>
+                    <Text style={[body, { fontSize: 12 * k, lineHeight: 16.5 * k }]}>{b}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+
         <Text style={label}>ЧИМ ГОТУЄШ</Text>
         {/* All ways of cooking in one strip, split by a slash: tap one to see its steps. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16 * k, borderWidth: 1, borderColor: LINE, padding: 4 * k }}>
@@ -149,7 +183,7 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         </View>
 
         {/* Right under the choice of equipment, so the person can start without scrolling to the end. */}
-        <Tap onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode } })} accessibilityLabel="Готувати"
+        <Tap onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode, ...(vegan ? { vegan: '1' } : {}) } })} accessibilityLabel="Готувати"
           style={({ pressed }) => ({ marginTop: 12 * k, borderRadius: 14 * k, backgroundColor: cookGreen, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: '#FFFFFF' }}>Готувати</Text>
         </Tap>
@@ -157,7 +191,8 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
         <Text style={label}>ЩО ТРЕБА</Text>
         {/* Tap a product: which kind the recipe means, what can replace it and what changes then. */}
         {r.ing.map((x) => {
-          const a = adviceFor(r.id, x.name);
+          // A swapped product has its own note above; the dairy advice would no longer be about it.
+          const a = vegan && !raw.ing.some((y) => y.name === x.name) ? undefined : adviceFor(r.id, x.name);
           const on = asked === x.name;
           const row = (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k }}>

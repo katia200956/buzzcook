@@ -1,4 +1,5 @@
 import { Recipe } from '.';
+import { isVeg, veganKind } from './diet';
 import { FridgeItem, haveOf, INGREDIENTS, needsOf } from './pantry';
 import { Profile } from './profile';
 
@@ -41,11 +42,14 @@ const flagsOf = (r: Recipe) => new Set(needsOf(r.id).flatMap(([key]) => FLAGS[ke
 
 // Diets and allergies are hard rules: a dish that breaks one never shows up.
 export function allowed(r: Recipe, p: Profile) {
+  // Vegetarian and vegan are read from the recipe itself; a vegan sees every dish that has a vegan version.
+  if (p.diets.includes('vegan') && !veganKind(r)) return false;
+  if (p.diets.includes('veg') && !isVeg(r)) return false;
   const f = flagsOf(r);
   const no = new Set<Flag>();
   for (const d of p.diets) {
     if (d === 'veg') ['meat', 'fish', 'seafood'].forEach((x) => no.add(x as Flag));
-    if (d === 'vegan') ['meat', 'fish', 'seafood', 'egg', 'milk', 'honey'].forEach((x) => no.add(x as Flag));
+    if (d === 'vegan') ['meat', 'fish', 'seafood', 'egg'].forEach((x) => no.add(x as Flag));
     if (d === 'pesc') no.add('meat');
     if (d === 'nogluten') no.add('gluten');
     if (d === 'nolactose') no.add('milk');

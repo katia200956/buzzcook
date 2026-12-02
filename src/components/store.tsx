@@ -1,3 +1,4 @@
+import { offSeason } from '../data/season';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { byId, DAYS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, weekKey } from '../data';
@@ -182,7 +183,8 @@ function withList(s: State, offset: 0 | 1): State {
 
 const rankFor = (s: State, list: Recipe[]) =>
   rank(
-    list,
+    // The week is planned without holiday dishes whose holiday is far away.
+    list.filter((r) => !offSeason(r)),
     {
       liked: s.liked,
       saved: s.saved,

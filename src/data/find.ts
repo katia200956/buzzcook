@@ -1,3 +1,4 @@
+import { hasFish, hasMeat, isVeg, veganKind } from './diet';
 import type { Recipe } from '.';
 
 // Search by name: dishes whose name starts with the typed letters come first, then dishes with a
@@ -36,14 +37,15 @@ export function searchByProducts(list: Recipe[], query: string): { r: Recipe; hi
 }
 
 // Food filters: taste (sweet or savoury), what it is made of (meat, fish, no meat) and the cuisine.
-export type Filter = 'sweet' | 'savory' | 'meat' | 'fish' | 'veg' | Cuisine;
+export type Filter = 'sweet' | 'savory' | 'meat' | 'fish' | 'veg' | 'vegan' | Cuisine;
 export type Cuisine = 'ua' | 'it' | 'mx' | 'jp' | 'cn' | 'th' | 'ge' | 'in' | 'fr' | 'kr' | 'pl' | 'tr' | 'gr' | 'es' | 'me' | 'us' | 'gb' | 'de' | 'vn' | 'uz' | 'id' | 'world' | 'game';
 export const FILTERS: [Filter, string][] = [
   ['sweet', 'Солодке'],
   ['savory', 'Солоне'],
   ['meat', 'М’ясне'],
   ['fish', 'Рибне'],
-  ['veg', 'Без м’яса'],
+  ['veg', 'Вегетаріанське'],
+  ['vegan', 'Веганське'],
 ];
 // Cuisines, shown after the food filters. A new recipe carries its cuisine as a tag ("італійська кухня");
 // older recipes are recognised by name.
@@ -82,17 +84,14 @@ export const cuisineOf = (r: Recipe): Cuisine | undefined => {
 };
 const GROUP = (f: Filter): 'taste' | 'base' | 'cuisine' => (f === 'sweet' || f === 'savory' ? 'taste' : CUISINE_KEYS.has(f) ? 'cuisine' : 'base');
 
-const MEAT = /курк|кур’|куряч|яловичин|свинин|фарш|бекон|ребр|індич|шинк|ковбас|сосиск|м['’]яс|телятин|качк/;
-const FISH = /лосос|тунц|тунець|форел|хек|риб|кревет|сьомг|скумбр|оселед|мідії|кальмар|філадельф/;
 const SWEET = /солодк|десерт|випічк|шоколад|ягод|банан|панкейк|мочі|печиво|татен|млинц|чізкейк|ванільн|фісташк|карамел/;
 
 export function traits(r: Recipe) {
-  const text = `${r.name} ${r.tags.join(' ')} ${r.ing.map(([, n]) => n).join(' ')}`.toLowerCase();
   const tags = `${r.name} ${r.tags.join(' ')}`.toLowerCase();
-  const fish = FISH.test(text);
-  const meat = !fish && MEAT.test(text);
+  const fish = hasFish(r);
+  const meat = !fish && hasMeat(r);
   const sweet = SWEET.test(tags) || r.tags.includes('солодке');
-  return { sweet, meat, fish: FISH.test(text), veg: !meat && !fish };
+  return { sweet, meat, fish, veg: isVeg(r), vegan: !!veganKind(r) };
 }
 
 // Within a group any picked filter may match (sweet OR savoury); across groups all must (sweet AND fish).
@@ -100,7 +99,7 @@ export function passes(r: Recipe, picked: Filter[]) {
   if (!picked.length) return true;
   const t = traits(r);
   const c = cuisineOf(r);
-  const ok = (f: Filter) => (f === 'savory' ? !t.sweet : CUISINE_KEYS.has(f) ? c === f : t[f as 'sweet' | 'meat' | 'fish' | 'veg']);
+  const ok = (f: Filter) => (f === 'savory' ? !t.sweet : CUISINE_KEYS.has(f) ? c === f : t[f as 'sweet' | 'meat' | 'fish' | 'veg' | 'vegan']);
   const groups = new Set(picked.map(GROUP));
   return [...groups].every((g) => picked.filter((f) => GROUP(f) === g).some(ok));
 }

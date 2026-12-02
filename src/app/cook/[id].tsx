@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { ComponentRef, useEffect, useRef, useState } from 'react';
+import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SwipeCook } from '../../components/swipe/SwipeCook';
 import { Equip, swipeRecipe } from '../../data/swipe';
+import { veganize } from '../../data/diet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../../components/Glass';
 import { Plate } from '../../components/Plate';
@@ -28,9 +29,10 @@ import { Tap } from '../../components/motion';
 // for the "етапи готовки" tab.
 // Cooking always runs on the black stage, whatever the app theme is.
 export default function CookScreen() {
-  const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>();
+  const { id, mode, vegan } = useLocalSearchParams<{ id: string; mode?: string; vegan?: string }>();
   // Photo-swipe recipes: carousel cook mode for the equipment picked on the card.
-  const sw = swipeRecipe(id);
+  const raw = swipeRecipe(id);
+  const sw = useMemo(() => (raw && vegan ? veganize(raw) : raw), [raw, vegan]);
   const { ready, user, guest } = useStore();
   // Opened from a link before signing in: go through the sign-in screen like the tabs do.
   if (ready && !user && !guest) return <Redirect href="/login" />;

@@ -253,7 +253,7 @@
  "granola": 1.02,
  "poachedtoast": 1.02,
  "pbtoast": 1.02,
- "greensmoothie": 1.02,
+ "greensmoothie": 0.85,
  "omeletroll": 1.02,
  "cottagecream": 1.02,
  "mussels": 1.02,
@@ -287,7 +287,7 @@
  "capirotada": 1.01,
  "chakapuli": 1.01,
  "kutia": 1.02,
- "uzvar": 1.01,
+ "uzvar": 0.85,
  "kholodets": 1.01,
  "vushka": 1.01,
  "duckapples": 1.01,
@@ -296,6 +296,6 @@
  "stollen": 1.01,
  "buche": 1.02,
  "jansson": 1.27,
- "hotchocolate": 1.01,
- "spicedpunch": 1.01
+ "hotchocolate": 0.7,
+ "spicedpunch": 0.7
 }

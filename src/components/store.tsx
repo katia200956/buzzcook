@@ -1,4 +1,5 @@
 import { offSeason } from '../data/season';
+import { veganText } from '../data/diet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { byId, DAYS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, weekKey } from '../data';
@@ -180,7 +181,9 @@ function withList(s: State, offset: 0 | 1): State {
     list = buildList(needOf(mealsAhead(weekPlan(s, w1), s.cooked[w1] ?? [], false)), left);
   }
   const mine = s.shop.filter((x) => !x.key && !x.done);
-  return { ...s, shop: [...list.map((x) => ({ ...x, id: newId(), done: false })), ...mine] };
+  // A vegan cooks the vegan versions, so the list names the plant products they will actually buy.
+  const vegan = s.profile.diets.includes('vegan');
+  return { ...s, shop: [...list.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: newId(), done: false })), ...mine] };
 }
 
 const rankFor = (s: State, list: Recipe[]) =>

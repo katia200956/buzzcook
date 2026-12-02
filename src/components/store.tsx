@@ -50,6 +50,7 @@ type State = {
   guest: boolean; // chose "пізніше" on the sign-in screen
   diary: Record<string, Entry[]>; // calorie diary per day, keyed yyyy-mm-dd (premium)
   goal: number; // daily calorie goal the user typed in
+  water: Record<string, number>; // glasses of water (250 ml) drunk per day, keyed yyyy-mm-dd
   products: Record<string, Food>; // scanned or typed-in products, by id ("bc:<barcode>" or "my:<time>")
   fridge: FridgeItem[]; // what is at home
   shop: ShopItem[]; // the shopping list; a ticked item has gone into the fridge
@@ -91,6 +92,7 @@ type Store = State & {
   addEntry: (day: string, e: Omit<Entry, 'id'>) => void;
   removeEntry: (day: string, id: string) => void;
   setGoal: (kcal: number) => void;
+  setWater: (day: string, glasses: number) => void;
   saveProduct: (x: Food) => void;
   addFridge: (x: Omit<FridgeItem, 'id'>) => string;
   updateFridge: (id: string, patch: Partial<FridgeItem>) => void;
@@ -121,7 +123,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -295,6 +297,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ...s, diary: rest.length ? { ...diary, [day]: rest } : diary };
       }),
     setGoal: (goal) => setState((s) => ({ ...s, goal })),
+    setWater: (day, glasses) =>
+      setState((s) => {
+        const { [day]: _, ...water } = s.water ?? {};
+        return { ...s, water: glasses > 0 ? { ...water, [day]: Math.min(30, glasses) } : water };
+      }),
     saveProduct: (x) => setState((s) => ({ ...s, products: { ...s.products, [x.id]: x } })),
     addFridge: (x) => {
       const id = newId();

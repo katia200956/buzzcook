@@ -18,7 +18,7 @@ import { AddIngredient } from './AddIngredient';
 import { Collapse, Enter, Fill, Tap, tick, toast } from '../motion';
 import { Like } from '../Like';
 import { byId } from '../../data';
-import { ALLERGENS, allergensOf, hashtagsOf } from '../../data/labels';
+import { ALLERGENS, allergensOf } from '../../data/labels';
 import { adviceFor } from '../../data/advice';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
@@ -45,7 +45,6 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
   const { extras, setExtras, profile } = useStore();
   const base = byId(r.id);
   const allergens = base ? allergensOf(base) : [];
-  const hashtags = base ? hashtagsOf(base) : [];
   const mine = extras[r.id] ?? [];
   // The screen can be reused for another recipe; fall back to its first way of cooking.
   const m = r.modes.find((x) => x.key === picked) ?? r.modes[0];
@@ -101,16 +100,6 @@ export function SwipeCard({ r }: { r: SwipeRecipe }) {
                 <Collapse open={open === i}>
                   <Text style={[body, { color: '#c9c9c7', paddingTop: 6 * k }]}>{a}</Text>
                 </Collapse>
-              </Tap>
-            ))}
-          </View>
-        )}
-
-        {hashtags.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10 * k, rowGap: 2 * k, marginTop: 8 * k }}>
-            {hashtags.map((x) => (
-              <Tap key={x} hitSlop={4} accessibilityRole="link" accessibilityLabel={`Страви з хештегом ${x}`} onPress={() => (tick(), router.navigate({ pathname: '/', params: { tag: x, at: String(Date.now()) } }))}>
-                <Text style={{ fontFamily: body700, fontSize: 11.5 * k, lineHeight: 20 * k, color: MUTED }}>#{x}</Text>
               </Tap>
             ))}
           </View>

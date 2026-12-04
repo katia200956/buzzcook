@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { dur } from '../../data/dur';
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, Text, View } from 'react-native';
+import { ComponentRef, Fragment, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, Text, View } from 'react-native';
+import { PullScroll } from '../../components/PullScroll';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CoverTile, Dish, StripDish } from '../../components/Cover';
@@ -12,6 +13,7 @@ import { Recipe, recipes } from '../../data';
 import { haveOf, needsOf } from '../../data/pantry';
 import { passes, searchByName, searchByProducts } from '../../data/find';
 import { hashtagsOf } from '../../data/labels';
+import { dislikedIn } from '../../data/recommend';
 import { FilterChips } from '../../components/FilterChips';
 import { inSeason, offSeason } from '../../data/season';
 import { ShelfPage } from '../../components/DishList';
@@ -48,7 +50,7 @@ export default function Home() {
   const [q, setQ] = useState('');
   const [more, setMore] = useState<{ title: string; list: Recipe[] } | null>(null);
   const open = (title: string, list: Recipe[]) => () => setMore({ title, list });
-  const { rank, fridge, saved, filters } = useStore();
+  const { rank, fridge, saved, filters, profile } = useStore();
   // A hashtag tapped on a recipe page arrives here as ?tag=курка and becomes the search.
   // `at` differs on every tap, so tapping the same hashtag again after clearing the search still works.
   const { tag, at } = useLocalSearchParams<{ tag?: string; at?: string }>();
@@ -70,9 +72,10 @@ export default function Home() {
     return () => sub.remove();
   }, []);
 
-  // Search looks through everything; the shelves leave out holiday dishes whose holiday is far away.
+  // Search looks through everything; the shelves leave out holiday dishes whose holiday is far away
+  // and dishes with a product the person said they don't eat, so no reshuffle can bring those up.
   const all = rank(recipes.filter((r) => passes(r, filters)));
-  const ranked = all.filter(({ r }) => !offSeason(r));
+  const ranked = all.filter(({ r }) => !offSeason(r) && !dislikedIn(r, profile));
   const n = q.trim().toLowerCase();
   // By name: names starting with the letters first, then names containing them. Then by products.
   // "#курка" (typed, or tapped on a recipe page) lists the dishes that carry this hashtag.
@@ -107,16 +110,50 @@ export default function Home() {
     .sort((a, b) => b.have / b.all - a.have / a.all)
     .slice(0, 10);
   const liked = ranked.map(({ r }) => r).filter((r) => saved.includes(r.id));
+  // Pulling the feed down from the top deals a new set of dishes, the same way a new visit does.
+  const reshuffle = useCallback(() => setSeed(newSeed()), []);
+  // Leaving the search (a tap on any empty spot of the results) puts the home back where it was.
+  const feed = useRef<ComponentRef<typeof ScrollView>>(null);
+  const homeY = useRef(0);
+  const searchingNow = !!n;
+  const onFeedScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!searchingNow) homeY.current = Math.max(0, e.nativeEvent.contentOffset.y);
+  };
+  const wasSearching = useRef(false);
+  useEffect(() => {
+    if (wasSearching.current && !searchingNow) {
+      const y = homeY.current;
+      requestAnimationFrame(() => feed.current?.scrollTo({ y, animated: false }));
+    } else if (!wasSearching.current && searchingNow) {
+      feed.current?.scrollTo({ y: 0, animated: false });
+    }
+    wasSearching.current = searchingNow;
+  }, [searchingNow]);
+  const leaveSearch = () => {
+    Keyboard.dismiss();
+    setQ('');
+  };
   const side = 20 * k;
   const big = 250 * k;
   const tile = 150 * k;
 
   return (
     <Screen>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: headerRoom(insets.top, k), paddingBottom: 160 * k }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <PullScroll
+        ref={feed}
+        top={headerRoom(insets.top, k)}
+        onRefresh={reshuffle}
+        enabled={!n}
+        onScroll={onFeedScroll}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: headerRoom(insets.top, k), paddingBottom: 160 * k }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <FilterChips />
         {n ? (
-          <View style={{ paddingHorizontal: side, marginTop: 14 * k }}>
+          // The empty space around the results is one big "back" button: dishes keep their own taps.
+          <Pressable onPress={leaveSearch} accessible={false} style={{ flexGrow: 1, paddingHorizontal: side, paddingTop: 14 * k, cursor: 'auto' } as object}>
             {found.map((r, i) => (
               <Enter key={r.id} delay={Math.min(i, 6) * 35} y={8} duration={300}>
                 <Row r={r} sub={`${r.cat.toLowerCase()} · ${meta(r)}`} />
@@ -130,9 +167,10 @@ export default function Home() {
             ))}
             {!found.length && !byProducts.length && <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>Нічого не знайшлося</Text>}
             <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft, marginTop: 16 * k, textAlign: 'center' }}>Шукай за назвою або за продуктами через кому: «яйця, сир»</Text>
-          </View>
+          </Pressable>
         ) : (
-          <>
+          // Keyed by the deal, so after a pull the shelves come in again with the new dishes from their start.
+          <Fragment key={seed}>
             <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
               {top.map(({ r }) => (
                 <StripDish key={r.id} recipe={r} width={big} />
@@ -187,9 +225,9 @@ export default function Home() {
                 ))}
               </Shelf>
             )}
-          </>
+          </Fragment>
         )}
-      </ScrollView>
+      </PullScroll>
       <Header query={q} onQuery={setQ} />
       <ShelfPage shelfOf={more} onClose={() => setMore(null)} />
     </Screen>

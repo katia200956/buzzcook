@@ -6,7 +6,7 @@ import { byId, DAYS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, we
 import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
 import { Filter, passes } from '../data/find';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
-import { Pick, rank } from '../data/recommend';
+import { dislikedIn, Pick, rank } from '../data/recommend';
 import { buildList, FridgeItem, guessKey, haveOf, INGREDIENTS, mealsAhead, needOf, ShopItem, slotId, takeOut } from '../data/pantry';
 import type { Food } from '../data/foods';
 import { applyPrices, outPrice, Place, portionCost } from '../data/prices';
@@ -389,7 +389,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const kcal = dailyNorm(state.profile) ?? state.goal ?? 2000;
       const picked = recipes.filter((r) => passes(r, state.filters));
       // With too few dishes left after the filters, the week ignores them rather than repeating three dishes.
-      const list = picked.length >= 6 ? picked : recipes;
+      const base = picked.length >= 6 ? picked : recipes;
+      // Products the person said they don't eat stay out of the week, unless that leaves too little to choose from.
+      const liked = base.filter((r) => !dislikedIn(r, state.profile));
+      const list = liked.length >= 40 ? liked : base;
       // Personal: what this person likes, cooks and keeps at home pulls dishes up, the time limit
       // holds the week in. The weekly budget (all food for the week) counts only with Buzzcook+.
       const pref = Object.fromEntries(rankFor(state, list).map((x) => [x.r.id, x.score]));

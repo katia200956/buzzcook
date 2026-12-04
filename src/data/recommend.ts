@@ -1,8 +1,9 @@
 import { Recipe } from '.';
-import { isVeg, veganKind } from './diet';
+import { hasFish, isVeg, veganKind } from './diet';
 import { allergensOf } from './labels';
 import { FridgeItem, haveOf, INGREDIENTS, needsOf } from './pantry';
-import { Profile } from './profile';
+import { Cuisine as Kitchen, Dislike, Profile } from './profile';
+import { cuisineOf, Cuisine } from './find';
 
 // What an ingredient rules out. Soy and teriyaki sauce carry wheat; granola often carries nuts.
 type Flag = 'meat' | 'fish' | 'seafood' | 'egg' | 'milk' | 'gluten' | 'nuts' | 'sesame' | 'honey';
@@ -41,6 +42,32 @@ const FLAGS: Record<string, Flag[]> = {
 
 const flagsOf = (r: Recipe) => new Set(needsOf(r.id).flatMap(([key]) => FLAGS[key] ?? []));
 
+// Answers from the first-launch slides (welcome.tsx), matched against the recipe's own lines.
+const lines = (r: Recipe) => r.ing.map(([, n]) => n.toLowerCase()).join(' | ');
+const DISLIKE: Record<Dislike, (r: Recipe) => boolean> = {
+  onion: (r) => /цибул/.test(lines(r)),
+  garlic: (r) => /часник/.test(lines(r)),
+  mushroom: (r) => /гриб|печериц|шампіньйон|глив/.test(lines(r)),
+  liver: (r) => /печінк|печінц/.test(lines(r)),
+  fish: (r) => hasFish(r),
+  cilantro: (r) => /кінз|коріандр/.test(lines(r)),
+  olives: (r) => /олив(к|и )|маслин/.test(lines(r)),
+  spicy: (r) => r.tags.includes('гостре') || /чилі|гострий соус|шрірач|халапеньйо/.test(lines(r)),
+  cottage: (r) => /кисломолочн|сир(ок|ник)|творог/.test(`${lines(r)} ${r.name.toLowerCase()}`),
+  eggplant: (r) => /баклажан/.test(lines(r)),
+};
+// A word typed in by the person ("кріп", "броколі") matched by its first letters.
+const stem = (w: string) => w.toLowerCase().trim().slice(0, Math.max(4, w.trim().length - 2));
+const typed = (r: Recipe, words: string[] = []) => words.some((w) => w.trim().length >= 3 && lines(r).includes(stem(w)));
+const KITCHEN: Record<Kitchen, Cuisine[]> = {
+  ua: ['ua'], it: ['it'], asia: ['jp', 'cn', 'th', 'kr', 'vn', 'id', 'in'], georgia: ['ge'], mexico: ['mx'], usa: ['us'], france: ['fr'], middle: ['me', 'tr'],
+};
+export const dislikedIn = (r: Recipe, p: Profile) => (p.dislikes ?? []).some((d) => DISLIKE[d]?.(r)) || typed(r, p.dislikesOwn);
+export const likedKitchen = (r: Recipe, p: Profile) => {
+  const c = cuisineOf(r);
+  return !!c && (p.cuisines ?? []).some((k) => KITCHEN[k]?.includes(c));
+};
+
 // Diets and allergies are hard rules: a dish that breaks one never shows up.
 export function allowed(r: Recipe, p: Profile) {
   // Vegetarian and vegan are read from the recipe itself; a vegan sees every dish that has a vegan version.
@@ -57,6 +84,8 @@ export function allowed(r: Recipe, p: Profile) {
   }
   // Alcohol is read from the recipe's own ingredient lines (labels.ts), not from the fridge keys.
   if (p.allergies.includes('alcohol') && allergensOf(r).includes('alcohol')) return false;
+  // Allergies the person typed in themselves are hard rules too.
+  if (typed(r, p.allergiesOwn)) return false;
   for (const a of p.allergies) if (a !== 'alcohol') no.add(a as Flag);
   return ![...no].some((x) => f.has(x));
 }
@@ -107,6 +136,13 @@ export function rank(list: Recipe[], s: Signals, p: Profile, now = Date.now()): 
         parts.push([-Math.min(off, 1) * 1.2, undefined]);
         if (off < 0.25) parts.push([0.3, 'вписується в твою норму']);
       }
+
+      // What they told us on the first launch: kitchens they like, products they don't, why they came.
+      if (likedKitchen(r, p)) parts.push([1.5, 'кухня, яку ти любиш']);
+      if (dislikedIn(r, p)) parts.push([-4, undefined]);
+      if (p.goals?.includes('easy') && r.total <= 30) parts.push([0.6, undefined]);
+      if (p.goals?.includes('save') && r.tags.includes('бюджетно')) parts.push([0.8, 'бюджетно']);
+      if (p.goals?.includes('healthy') && (r.tags.includes('овочі') || r.tags.includes('салат'))) parts.push([0.5, undefined]);
 
       // Taken out of the plan before, or cooked in the last two days: let something else through.
       const skip = s.skipped[r.id] ?? 0;

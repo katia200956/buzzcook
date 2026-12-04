@@ -39,6 +39,19 @@ export default function Welcome() {
     Animated.spring(anim, { toValue: 1, useNativeDriver: ND, damping: 20, stiffness: 180 }).start();
   }, [step, anim]);
 
+  // The buttons wait until the slide has been scrolled to its end, so nobody misses the questions
+  // further down (Петя). A slide that fits the screen shows them at once. Once seen, they stay.
+  const bar = 54 * k + 18 * k + insets.bottom;
+  const [box, setBox] = useState({ view: 0, content: 0, y: 0 });
+  const [seen, setSeen] = useState(-1);
+  const atEnd = box.view > 0 && box.content > 0 && box.y + box.view >= box.content - bar - 8 * k;
+  if (atEnd && seen !== step) setSeen(step);
+  const ready = seen === step || atEnd;
+  const [showBar] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(showBar, { toValue: ready ? 1 : 0, duration: ready ? 260 : 0, useNativeDriver: ND }).start();
+  }, [ready, showBar]);
+
   const toLogin = () => {
     finishOnboarding();
     router.replace('/login?from=welcome');
@@ -46,7 +59,10 @@ export default function Welcome() {
   const go = (to: number) => {
     setDir(to > step ? 1 : -1);
     if (to >= SLIDES.length) toLogin();
-    else setStep(to);
+    else {
+      setBox((b) => ({ ...b, content: 0, y: 0 }));
+      setStep(to);
+    }
   };
 
   const txt = { fontFamily: font, color: t.text };
@@ -64,7 +80,21 @@ export default function Welcome() {
           </Tap>
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 22 * k, paddingTop: 34 * k, paddingBottom: 30 * k }} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          key={step}
+          contentContainerStyle={{ paddingHorizontal: 22 * k, paddingTop: 34 * k, paddingBottom: bar + 30 * k }}
+          keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={32}
+          onLayout={(e) => {
+            const view = e.nativeEvent.layout.height;
+            setBox((b) => ({ ...b, view }));
+          }}
+          onContentSizeChange={(_, content) => setBox((b) => ({ ...b, content }))}
+          onScroll={(e) => {
+            const y = e.nativeEvent.contentOffset.y;
+            setBox((b) => ({ ...b, y }));
+          }}
+        >
           <Animated.View
             key={step}
             style={{ opacity: anim, transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [40 * k * dir, 0] }) }] }}
@@ -142,7 +172,21 @@ export default function Welcome() {
           </Animated.View>
         </ScrollView>
 
-        <View style={{ flexDirection: 'row', gap: 10 * k, paddingHorizontal: 22 * k, paddingBottom: insets.bottom + 18 * k }}>
+        <Animated.View
+          pointerEvents={ready ? 'auto' : 'none'}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            flexDirection: 'row',
+            gap: 10 * k,
+            paddingHorizontal: 22 * k,
+            paddingBottom: insets.bottom + 18 * k,
+            opacity: showBar,
+            transform: [{ translateY: showBar.interpolate({ inputRange: [0, 1], outputRange: [24 * k, 0] }) }],
+          }}
+        >
           {step > 0 && (
             <Tap onPress={() => go(step - 1)} accessibilityRole="button" style={{ height: 54 * k, paddingHorizontal: 18 * k, justifyContent: 'center' }}>
               <Text style={[txt, { fontSize: 16 * k, color: t.textSoft }]}>назад</Text>
@@ -155,7 +199,7 @@ export default function Welcome() {
           >
             <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, color: '#FFFFFF' }}>далі</Text>
           </Tap>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Screen>
   );

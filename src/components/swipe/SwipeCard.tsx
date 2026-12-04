@@ -13,7 +13,7 @@ import { useScale } from '../scale';
 import { EquipIcon } from './EquipIcon';
 import { ProductTile } from '../ProductTile';
 import { useStore } from '../store';
-import { fmtQty } from '../../data/pantry';
+import { enoughAtHome, fmtQty } from '../../data/pantry';
 import { AddIngredient } from './AddIngredient';
 import { Collapse, Enter, Fill, Tap, tick, toast } from '../motion';
 import { Like } from '../Like';
@@ -35,10 +35,11 @@ const MUTED = '#a3a3a1';
 const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const WARN = '#F5B544';
+const HOME = '#4ADE80'; // already at home in the right amount
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { extras, setExtras, profile } = useStore();
+  const { extras, setExtras, profile, fridge } = useStore();
   const base = byId(raw.id);
   // A vegan sees the vegan version right away; anyone else can switch it on.
   const kind = base ? veganKind(base) : null;
@@ -194,14 +195,17 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           // A swapped product has its own note above; the dairy advice would no longer be about it.
           const a = vegan && !raw.ing.some((y) => y.name === x.name) ? undefined : adviceFor(r.id, x.name);
           const on = asked === x.name;
+          // Already in the fridge in the amount needed: the name and amount turn green.
+          const home = enoughAtHome(r.id, x.name, fridge);
           const row = (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 * k }}>
               <ProductTile size={40 * k} name={x.name} />
               <View style={{ flex: 1 }}>
-                <Text style={[body, { color: FG }]}>{x.name}</Text>
+                <Text style={[body, { color: home ? HOME : FG }]}>{x.name}</Text>
+                {home ? <Text style={{ fontFamily: body400, fontSize: 10.2 * k, lineHeight: 13 * k, color: HOME }}>є в холодильнику</Text> : null}
                 {a ? <Text style={{ fontFamily: body400, fontSize: 10.2 * k, lineHeight: 13 * k, color: MUTED }}>{a.swaps?.length ? 'який брати і чим замінити' : 'який брати'} {on ? '−' : '+'}</Text> : null}
               </View>
-              <Text style={[body, { color: MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
+              <Text style={[body, { color: home ? HOME : MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
             </View>
           );
           if (!a) return <View key={x.name} style={{ paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>{row}</View>;

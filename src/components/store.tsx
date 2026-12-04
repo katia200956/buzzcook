@@ -401,11 +401,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         maxTime: state.profile.maxTime || undefined,
       });
       setState((s) => {
-        // In this week the days that have passed keep what was on them.
-        const today = week === weekKey(0) ? (new Date().getDay() + 6) % 7 : 0;
-        const past = weekPlan(s, week).filter((p) => DAYS.indexOf(p.day) < today);
-        const fresh = result.plan.filter((p) => DAYS.indexOf(p.day) >= today);
-        const next = { ...s, plans: { ...s.plans, [week]: [...past, ...fresh] } };
+        // The whole week is rebuilt, so every press shows a visibly new plan. Only meals already
+        // cooked stay where they are (they happened); everything else gets new dishes.
+        const done = new Set(s.cooked[week] ?? []);
+        const kept = weekPlan(s, week).filter((p) => done.has(slotId(p)));
+        const fresh = result.plan.filter((p) => !done.has(slotId(p)));
+        const next = { ...s, plans: { ...s.plans, [week]: [...kept, ...fresh] } };
         return week === weekKey(0) ? withList(next, 0) : week === weekKey(1) ? withList(next, 1) : next;
       });
       return result;

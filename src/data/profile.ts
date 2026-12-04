@@ -23,6 +23,9 @@ export type Profile = {
   // From the first-launch slides (src/app/welcome.tsx). Saved only on the phone for now; nothing uses them yet.
   cuisines?: Cuisine[]; // kitchens they like
   dislikes?: Dislike[]; // products they don't like
+  cuisinesOwn?: string[]; // typed in by the person when the list didn't have it
+  dislikesOwn?: string[];
+  allergiesOwn?: string[];
   goals?: Goal[]; // why they downloaded the app
   heard?: Heard; // where they heard about Buzzcook
   heardNick?: string; // the account that told them (Instagram, TikTok, YouTube)
@@ -30,7 +33,7 @@ export type Profile = {
 
 export type Cuisine = 'ua' | 'it' | 'asia' | 'georgia' | 'mexico' | 'usa' | 'france' | 'middle';
 export type Dislike = 'onion' | 'garlic' | 'mushroom' | 'liver' | 'fish' | 'cilantro' | 'olives' | 'spicy' | 'cottage' | 'eggplant';
-export type Goal = 'cook' | 'easy' | 'save' | 'healthy' | 'lose' | 'gain';
+export type Goal = 'cook' | 'easy' | 'save' | 'healthy' | 'lose' | 'gain' | 'keep';
 export type Heard = 'instagram' | 'tiktok' | 'youtube' | 'telegram' | 'friends' | 'store' | 'other';
 
 export const CUISINES: [Cuisine, string][] = [
@@ -65,6 +68,7 @@ export const GOALS: [Goal, string, string][] = [
   ['healthy', 'їсти корисніше', 'більше домашньої їжі, менше випадкової'],
   ['lose', 'схуднути', 'страви і порції під мою норму'],
   ['gain', 'набрати масу', 'більше білка і калорій щодня'],
+  ['keep', 'лишатися у своїй формі', 'нічого не міняти, просто тримати свою вагу і форму'],
 ];
 
 export const HEARD: [Heard, string][] = [

@@ -82,24 +82,34 @@ export default function Welcome() {
 
             {step === 1 && (
               <>
-                <Text style={label}>кухні, які подобаються</Text>
-                <View style={row}>
-                  {CUISINES.map(([c, l]) => (
-                    <Chip key={c} on={!!profile.cuisines?.includes(c)} label={l} onPress={() => setProfile({ cuisines: toggle(profile.cuisines, c) })} />
-                  ))}
-                </View>
-                <Text style={label}>не люблю</Text>
-                <View style={row}>
-                  {DISLIKES.map(([d, l]) => (
-                    <Chip key={d} on={!!profile.dislikes?.includes(d)} label={l} onPress={() => setProfile({ dislikes: toggle(profile.dislikes, d) })} />
-                  ))}
-                </View>
-                <Text style={label}>алергія</Text>
-                <View style={row}>
-                  {ALLERGIES.map(([a, l]) => (
-                    <Chip key={a} on={profile.allergies.includes(a)} label={l} onPress={() => setProfile({ allergies: toggle(profile.allergies, a) })} />
-                  ))}
-                </View>
+                <Pick
+                  title="кухні, які подобаються"
+                  options={CUISINES}
+                  picked={profile.cuisines ?? []}
+                  onToggle={(c) => setProfile({ cuisines: toggle(profile.cuisines, c) })}
+                  own={profile.cuisinesOwn ?? []}
+                  setOwn={(cuisinesOwn) => setProfile({ cuisinesOwn })}
+                  other
+                  hint="яка ще кухня"
+                />
+                <Pick
+                  title="не люблю"
+                  options={DISLIKES}
+                  picked={profile.dislikes ?? []}
+                  onToggle={(d) => setProfile({ dislikes: toggle(profile.dislikes, d) })}
+                  own={profile.dislikesOwn ?? []}
+                  setOwn={(dislikesOwn) => setProfile({ dislikesOwn })}
+                  hint="знайти або додати продукт"
+                />
+                <Pick
+                  title="алергія"
+                  options={ALLERGIES}
+                  picked={profile.allergies}
+                  onToggle={(a) => setProfile({ allergies: toggle(profile.allergies, a) })}
+                  own={profile.allergiesOwn ?? []}
+                  setOwn={(allergiesOwn) => setProfile({ allergiesOwn })}
+                  hint="знайти або додати"
+                />
               </>
             )}
 
@@ -113,7 +123,7 @@ export default function Welcome() {
                   ))}
                 </View>
                 <Collapse open={!!profile.heard && HEARD_NICK.includes(profile.heard)}>
-                  <Text style={label}>який це був акаунт? можна не писати</Text>
+                  <Text style={label}>{"який це був акаунт? (не обов'язково)"}</Text>
                   <View style={[s.field, { height: 48 * k, paddingHorizontal: 14 * k, borderRadius: 14 * k, backgroundColor: t.glass }]}>
                     <TextInput
                       value={profile.heardNick ?? ''}
@@ -151,6 +161,84 @@ export default function Welcome() {
   );
 }
 
+// One block of slide 2: ready-made chips, the person's own words as chips, and a search field that
+// narrows the chips and adds whatever isn't there. With `other` the field hides behind an "інше" chip.
+function Pick<T extends string>({ title, options, picked, onToggle, own, setOwn, other, hint }: {
+  title: string;
+  options: [T, string][];
+  picked: T[];
+  onToggle: (x: T) => void;
+  own: string[];
+  setOwn: (list: string[]) => void;
+  other?: boolean;
+  hint: string;
+}) {
+  const k = useScale();
+  const t = useTheme();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(!other || own.length > 0);
+  const query = q.trim().toLowerCase();
+  const shown = query ? options.filter(([id, l]) => picked.includes(id) || l.includes(query)) : options;
+  const exists = !!query && (options.some(([, l]) => l === query) || own.some((x) => x.toLowerCase() === query));
+  const add = () => {
+    if (!query) return;
+    const hit = options.find(([, l]) => l === query);
+    if (hit) {
+      if (!picked.includes(hit[0])) onToggle(hit[0]);
+    } else if (!exists) setOwn([...own, q.trim()]);
+    tick();
+    setQ('');
+  };
+  const txt = { fontFamily: font, color: t.text };
+  const row = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 8 * k };
+
+  return (
+    <>
+      <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, marginTop: 22 * k, marginBottom: 8 * k }]}>{title}</Text>
+      {!other && <Search value={q} onChange={setQ} onSubmit={add} hint={hint} />}
+      <View style={row}>
+        {shown.map(([id, l]) => (
+          <Chip key={id} on={picked.includes(id)} label={l} onPress={() => onToggle(id)} />
+        ))}
+        {own.map((x) => (
+          <Chip key={`own:${x}`} on label={`${x}  ×`} onPress={() => setOwn(own.filter((y) => y !== x))} />
+        ))}
+        {query && !exists && <Chip on={false} label={`+ додати «${q.trim()}»`} onPress={add} />}
+        {other && !open && <Chip on={false} label="інше" onPress={() => setOpen(true)} />}
+      </View>
+      {other && (
+        <Collapse open={open}>
+          <View style={{ paddingTop: 8 * k }}>
+            <Search value={q} onChange={setQ} onSubmit={add} hint={hint} />
+          </View>
+        </Collapse>
+      )}
+    </>
+  );
+}
+
+function Search({ value, onChange, onSubmit, hint }: { value: string; onChange: (x: string) => void; onSubmit: () => void; hint: string }) {
+  const k = useScale();
+  const t = useTheme();
+  return (
+    <View style={[s.field, { height: 44 * k, paddingHorizontal: 14 * k, borderRadius: 14 * k, backgroundColor: t.glass, marginBottom: 10 * k, gap: 8 * k }]}>
+      <Text style={{ fontFamily: font, fontSize: 15 * k, color: t.textSoft }}>⌕</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        onSubmitEditing={onSubmit}
+        submitBehavior="submit"
+        returnKeyType="done"
+        placeholder={hint}
+        placeholderTextColor={t.textSoft}
+        autoCorrect={false}
+        accessibilityLabel={hint}
+        style={[{ fontFamily: font, color: t.text, flex: 1, fontSize: 14.4 * k, outlineStyle: 'none' } as any]}
+      />
+    </View>
+  );
+}
+
 // Slide 3: why they came. Losing or gaining weight brings a quiet word about Buzzcook+,
 // which counts calories and macros for them.
 function Goals() {
@@ -161,9 +249,9 @@ function Goals() {
   const pick = (g: Goal) => {
     tick();
     let next = toggle(goals, g);
-    // Losing and gaining can't both be the goal.
-    if (g === 'lose' && next.includes('lose')) next = next.filter((x) => x !== 'gain');
-    if (g === 'gain' && next.includes('gain')) next = next.filter((x) => x !== 'lose');
+    // Losing, gaining and staying as they are exclude each other.
+    const body: Goal[] = ['lose', 'gain', 'keep'];
+    if (body.includes(g) && next.includes(g)) next = next.filter((x) => x === g || !body.includes(x));
     const aim = next.includes('lose') ? 'lose' : next.includes('gain') ? 'gain' : 'keep';
     setProfile({ goals: next, aim });
   };

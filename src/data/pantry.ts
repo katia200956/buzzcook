@@ -282,6 +282,17 @@ export function convert(qty: number, from: Unit, to: Unit, key?: string): number
 }
 
 // How much of an ingredient is at home, in the catalog's unit (1 for a staple that is there).
+// An ingredient line of a recipe that is already at home in the amount the recipe takes
+// (for a staple: that it is at home at all). Lines the catalog can't match are never marked.
+export function enoughAtHome(recipe: string, line: string, fridge: FridgeItem[]) {
+  const key = guessKey(line);
+  if (!key || !INGREDIENTS[key]) return false;
+  const need = needsOf(recipe).filter(([x]) => x === key).reduce((a, [, n]) => a + n, 0);
+  if (!needsOf(recipe).some(([x]) => x === key)) return false;
+  const have = haveOf(fridge, key);
+  return INGREDIENTS[key].unit === 'є' || need <= 0 ? have > 0 : have >= need - 0.01;
+}
+
 export function haveOf(fridge: FridgeItem[], key: string) {
   const ing = INGREDIENTS[key];
   let sum = 0;

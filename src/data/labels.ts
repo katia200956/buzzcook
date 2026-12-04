@@ -5,7 +5,7 @@ import { Filter } from './find';
 // Allergens and hashtags, worked out from what the recipe already says (its ingredient lines, tags and
 // category), so a new recipe gets them without anyone filling in extra fields.
 
-export type Allergen = 'milk' | 'egg' | 'gluten' | 'nuts' | 'peanut' | 'fish' | 'seafood' | 'sesame' | 'soy' | 'mustard' | 'celery';
+export type Allergen = 'milk' | 'egg' | 'gluten' | 'nuts' | 'peanut' | 'fish' | 'seafood' | 'sesame' | 'soy' | 'mustard' | 'celery' | 'alcohol';
 
 // Order = how they are listed on the recipe page.
 export const ALLERGENS: Record<Allergen, { label: string; emoji: string; profile?: Allergy }> = {
@@ -20,6 +20,7 @@ export const ALLERGENS: Record<Allergen, { label: string; emoji: string; profile
   soy: { label: 'Соя', emoji: '🫘' },
   mustard: { label: 'Гірчиця', emoji: '🟡' },
   celery: { label: 'Селера', emoji: '🥬' },
+  alcohol: { label: 'Алкоголь', emoji: '🍷', profile: 'alcohol' },
 };
 
 // Things that only sound like an allergen: plant "milk", nutmeg, rice noodles, tomato "paste".
@@ -39,6 +40,8 @@ const RULES: [Allergen, RegExp][] = [
   ['soy', w('соєв|тофу|едамаме|місо|теріякі|доубаньцзян|гочуджан')],
   ['mustard', w('гірчиц')],
   ['celery', w('селер')],
+  // Any kind of alcohol, even a spoonful in a sauce or dough. Wine vinegar and grape juice are not alcohol.
+  ['alcohol', w('вин(о|а|у|ом|і)([^а-яіїєґ]|$)|ром(у|ом)?([^а-яіїєґ]|$)|коньяк|віскі|пив(о|а|у|ом)([^а-яіїєґ]|$)|горілк|лікер|куантро|бренді|вермут|портвейн|шампанськ|ігрист|сидр|текіл|джин(у|ом)?([^а-яіїєґ]|$)|саке([^а-яіїєґ]|$)|марсал|херес|мірин|амарет|кальвадос|граппа|настоянк|алкогол')],
 ];
 
 const cache = new Map<string, Allergen[]>();

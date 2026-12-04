@@ -16,7 +16,7 @@ function useStyles() {
   const t = useTheme();
   const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
   const label = [txt, { color: t.textSoft, fontSize: 13 * k, marginTop: 14 * k, marginBottom: 6 * k }];
-  const field = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 14 * k };
+  const field = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)', borderRadius: 14 * k };
   const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
   const chipT = (on: boolean) => [txt, { fontSize: 13.7 * k }, on && { color: '#FFFFFF', fontFamily: fontMedium }];
   return { k, t, txt, label, field, chip, chipT };
@@ -42,7 +42,7 @@ export function Chip({ on, label, onPress }: { on: boolean; label: string; onPre
 }
 
 // A number box that only reports values inside the range; anything else is "not set".
-function NumberField({ label, unit, value, min, max, onChange }: { label: string; unit: string; value?: number; min: number; max: number; onChange: (n?: number) => void }) {
+export function NumberField({ label, unit, value, min, max, onChange }: { label: string; unit: string; value?: number; min: number; max: number; onChange: (n?: number) => void }) {
   const st = useStyles();
   const [text, setText] = useState(value ? String(value) : '');
   return (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Recipe } from '../data';
-import type { Food } from '../data/foods';
+import { isDrink, type Food } from '../data/foods';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { Tap } from './motion';
@@ -17,6 +17,7 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
   const k = useScale();
   const t = useTheme();
   const recipe = pick.kind === 'recipe';
+  const unit = !recipe && isDrink(pick.x) ? 'мл' : 'г';
   const per = recipe ? pick.r : pick.x;
   const [amount, setAmount] = useState(recipe ? '1' : String(pick.x.portion));
 
@@ -32,7 +33,7 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
   return (
     <>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginTop: 4 * k }]}>{recipe ? pick.r.name : pick.x.name}</Text>
-      <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginBottom: 12 * k }]}>{recipe ? `${pick.r.kcal} ккал за порцію` : `${pick.x.kcal} ккал на 100 г`}</Text>
+      <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginBottom: 12 * k }]}>{recipe ? `${pick.r.kcal} ккал за порцію` : `${pick.x.kcal} ккал на 100 ${unit}`}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
         <Tap onPress={() => step(recipe ? -0.5 : -10)} accessibilityRole="button" accessibilityLabel="Менше" style={[s.round, group, { width: 48 * k, height: 48 * k }]}>
           <Text style={[txt, { fontSize: 20.2 * k, lineHeight: 21.6 * k }]}>−</Text>
@@ -42,13 +43,13 @@ export function Amount({ pick, onAdd, onBack, backLabel = 'назад' }: { pick
           onChangeText={setAmount}
           keyboardType="decimal-pad"
           selectTextOnFocus
-          accessibilityLabel={recipe ? 'Порції' : 'Грами'}
+          accessibilityLabel={recipe ? 'Порції' : unit === 'мл' ? 'Мілілітри' : 'Грами'}
           style={[txt, group, { flex: 1, height: 48 * k, textAlign: 'center', fontSize: 18.7 * k, outlineStyle: 'none' } as any]}
         />
         <Tap onPress={() => step(recipe ? 0.5 : 10)} accessibilityRole="button" accessibilityLabel="Більше" style={[s.round, group, { width: 48 * k, height: 48 * k }]}>
           <Text style={[txt, { fontSize: 20.2 * k, lineHeight: 21.6 * k }]}>+</Text>
         </Tap>
-        <Text style={[txt, { width: 58 * k }]}>{recipe ? 'порц.' : 'г'}</Text>
+        <Text style={[txt, { width: 58 * k }]}>{recipe ? 'порц.' : unit}</Text>
       </View>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 24.5 * k, marginTop: 14 * k }]}>{preview ? `${preview.kcal} ккал` : '—'}</Text>
       {preview && (

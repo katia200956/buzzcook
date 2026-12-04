@@ -11,7 +11,7 @@ import { RACKS, RACK_SPRITE } from './Pantry';
 import { ASPECT, EMPTY, LEVEL, SHADOW, UNIT, VAR, VAR_ASPECT } from './fridgeArt';
 import { BACKS, BACK_SHADE } from './fridgeFronts';
 import { BrownTile } from './ProductTile';
-import { products, type Place } from '../data/foods';
+import { DRINK_CATS, products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
 import { Tap } from './motion';
@@ -346,7 +346,8 @@ const BASE_ASPECT: Record<string, number> = {};
     if (!src || have.has(p.name)) continue;
     have.add(p.name);
     const key = `p:${p.id}`;
-    CAT[key] = { n: p.name, s: SEC[p.place] || p.cat, q: p.portion, u: 'г', step: p.portion >= 100 ? 50 : 10, d: p.days, kcal: p.kcal };
+    // Drinks (alcohol too) are counted in millilitres.
+    CAT[key] = { n: p.name, s: SEC[p.place] || p.cat, q: p.portion, u: DRINK_CATS.has(p.cat) ? 'мл' : 'г', step: p.portion >= 100 ? 50 : 10, d: p.days, kcal: p.kcal };
     ICON[key] = src;
     BASE_ASPECT[key] = NAME_ASPECT[p.name] ?? 1;
   }

@@ -4,7 +4,7 @@ export type Sex = 'f' | 'm';
 export type Activity = 'rest' | 'light' | 'mid' | 'high' | 'max';
 export type Aim = 'lose' | 'keep' | 'gain';
 export type Diet = 'veg' | 'vegan' | 'pesc' | 'nogluten' | 'nolactose';
-export type Allergy = 'nuts' | 'seafood' | 'fish' | 'egg' | 'milk' | 'sesame';
+export type Allergy = 'nuts' | 'seafood' | 'fish' | 'egg' | 'milk' | 'sesame' | 'alcohol';
 
 export type Profile = {
   sex?: Sex;
@@ -20,7 +20,68 @@ export type Profile = {
   eatOut: Place; // where they eat when they don't cook: what the savings are counted against
   mealTimes: Record<string, number>; // when each meal is eaten, minutes after midnight, keyed by MEALS
   lead: number; // minutes before a meal its reminder comes: 60 or 90
+  // From the first-launch slides (src/app/welcome.tsx). Saved only on the phone for now; nothing uses them yet.
+  cuisines?: Cuisine[]; // kitchens they like
+  dislikes?: Dislike[]; // products they don't like
+  cuisinesOwn?: string[]; // typed in by the person when the list didn't have it
+  dislikesOwn?: string[];
+  allergiesOwn?: string[];
+  goals?: Goal[]; // why they downloaded the app
+  heard?: Heard; // where they heard about Buzzcook
+  heardNick?: string; // the account that told them (Instagram, TikTok, YouTube)
 };
+
+export type Cuisine = 'ua' | 'it' | 'asia' | 'georgia' | 'mexico' | 'usa' | 'france' | 'middle';
+export type Dislike = 'onion' | 'garlic' | 'mushroom' | 'liver' | 'fish' | 'cilantro' | 'olives' | 'spicy' | 'cottage' | 'eggplant';
+export type Goal = 'cook' | 'easy' | 'save' | 'healthy' | 'lose' | 'gain' | 'keep';
+export type Heard = 'instagram' | 'tiktok' | 'youtube' | 'telegram' | 'friends' | 'store' | 'other';
+
+export const CUISINES: [Cuisine, string][] = [
+  ['ua', 'українська'],
+  ['it', 'італійська'],
+  ['asia', 'азійська'],
+  ['georgia', 'грузинська'],
+  ['mexico', 'мексиканська'],
+  ['usa', 'американська'],
+  ['france', 'французька'],
+  ['middle', 'близькосхідна'],
+];
+
+export const DISLIKES: [Dislike, string][] = [
+  ['onion', 'цибуля'],
+  ['garlic', 'часник'],
+  ['mushroom', 'гриби'],
+  ['liver', 'печінка'],
+  ['fish', 'риба'],
+  ['cilantro', 'кінза'],
+  ['olives', 'оливки'],
+  ['spicy', 'гостре'],
+  ['cottage', 'сир кисломолочний'],
+  ['eggplant', 'баклажани'],
+];
+
+// Lose and gain are the goals Buzzcook+ helps with: calories and macros counted for them.
+export const GOALS: [Goal, string, string][] = [
+  ['cook', 'навчитися готувати', 'смачніше і впевненіше, крок за кроком'],
+  ['easy', 'менше думати про їжу', 'що готувати і що купити, вирішено за мене'],
+  ['save', 'витрачати менше', 'готувати вдома замість доставки'],
+  ['healthy', 'їсти корисніше', 'більше домашньої їжі, менше випадкової'],
+  ['lose', 'схуднути', 'страви і порції під мою норму'],
+  ['gain', 'набрати масу', 'більше білка і калорій щодня'],
+  ['keep', 'лишатися у своїй формі', 'нічого не міняти, просто тримати свою вагу і форму'],
+];
+
+export const HEARD: [Heard, string][] = [
+  ['instagram', 'Instagram'],
+  ['tiktok', 'TikTok'],
+  ['youtube', 'YouTube'],
+  ['telegram', 'Telegram'],
+  ['friends', 'друзі порадили'],
+  ['store', 'App Store / Google Play'],
+  ['other', 'інше'],
+];
+// Where a nickname makes sense: we ask which account it was.
+export const HEARD_NICK: Heard[] = ['instagram', 'tiktok', 'youtube'];
 
 export const DEFAULT_MEAL_TIMES: Record<string, number> = { Сніданок: 8 * 60, Обід: 13 * 60, Вечеря: 19 * 60 };
 export const LEADS: [number, string][] = [
@@ -60,6 +121,7 @@ export const ALLERGIES: [Allergy, string][] = [
   ['egg', 'яйця'],
   ['milk', 'молоко'],
   ['sesame', 'кунжут'],
+  ['alcohol', 'алкоголь'],
 ];
 
 export const hasBody = (p: Profile) => !!(p.sex && p.age && p.height && p.weight);

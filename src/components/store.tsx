@@ -6,7 +6,7 @@ import { byId, DAYS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, we
 import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
 import { Filter, passes } from '../data/find';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
-import { Pick, rank } from '../data/recommend';
+import { dislikedIn, Pick, rank } from '../data/recommend';
 import { buildList, FridgeItem, guessKey, haveOf, INGREDIENTS, mealsAhead, needOf, ShopItem, slotId, takeOut } from '../data/pantry';
 import type { Food } from '../data/foods';
 import { applyPrices, outPrice, Place, portionCost } from '../data/prices';
@@ -389,7 +389,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const kcal = dailyNorm(state.profile) ?? state.goal ?? 2000;
       const picked = recipes.filter((r) => passes(r, state.filters));
       // With too few dishes left after the filters, the week ignores them rather than repeating three dishes.
-      const list = picked.length >= 6 ? picked : recipes;
+      const base = picked.length >= 6 ? picked : recipes;
+      // Products the person said they don't eat stay out of the week, unless that leaves too little to choose from.
+      const liked = base.filter((r) => !dislikedIn(r, state.profile));
+      const list = liked.length >= 40 ? liked : base;
       // Personal: what this person likes, cooks and keeps at home pulls dishes up, the time limit
       // holds the week in. The weekly budget (all food for the week) counts only with Buzzcook+.
       const pref = Object.fromEntries(rankFor(state, list).map((x) => [x.r.id, x.score]));
@@ -401,11 +404,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         maxTime: state.profile.maxTime || undefined,
       });
       setState((s) => {
-        // In this week the days that have passed keep what was on them.
-        const today = week === weekKey(0) ? (new Date().getDay() + 6) % 7 : 0;
-        const past = weekPlan(s, week).filter((p) => DAYS.indexOf(p.day) < today);
-        const fresh = result.plan.filter((p) => DAYS.indexOf(p.day) >= today);
-        const next = { ...s, plans: { ...s.plans, [week]: [...past, ...fresh] } };
+        // The whole week is rebuilt, so every press shows a visibly new plan. Only meals already
+        // cooked stay where they are (they happened); everything else gets new dishes.
+        const done = new Set(s.cooked[week] ?? []);
+        const kept = weekPlan(s, week).filter((p) => done.has(slotId(p)));
+        const fresh = result.plan.filter((p) => !done.has(slotId(p)));
+        const next = { ...s, plans: { ...s.plans, [week]: [...kept, ...fresh] } };
         return week === weekKey(0) ? withList(next, 0) : week === weekKey(1) ? withList(next, 1) : next;
       });
       return result;

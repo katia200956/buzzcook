@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { useScale } from '../components/scale';
 import { Provider, useStore } from '../components/store';
 import { font, fontMedium, useTheme, fontBold } from '../theme';
 import { Tap } from '../components/motion';
+import { Progress, WELCOME_SLIDES, WELCOME_STEPS } from '../components/WelcomeProgress';
 
 // Sign-in: Apple, Google or e-mail, or skip for now. Sign-in is a stub until real keys exist:
 // the button waits a beat and stores the chosen provider locally.
@@ -23,6 +24,9 @@ export default function Login() {
   const insets = useSafeAreaInsets();
   const { signIn, continueAsGuest } = useStore();
   const [busy, setBusy] = useState<Provider | null>(null);
+  // After the first-launch slides this is the fifth one: the same progress bar on top, and a way back.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const slide = from === 'welcome';
 
   const go = (p: Provider) => {
     if (busy) return;
@@ -36,6 +40,11 @@ export default function Login() {
   // Only the name in the middle of the screen, and the sign-in buttons under it.
   return (
     <Screen>
+      {slide && (
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, zIndex: 1, paddingTop: insets.top + 14 * k, paddingHorizontal: 22 * k, flexDirection: 'row', alignItems: 'center' }}>
+          <Progress step={WELCOME_STEPS - 1} />
+        </View>
+      )}
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 22 * k, paddingTop: insets.top, paddingBottom: insets.bottom + 20 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 40 * k, lineHeight: 48 * k, color: t.text, textAlign: 'center', marginBottom: 36 * k }}>Buzzcook</Text>
 
@@ -77,6 +86,13 @@ export default function Login() {
           <Text style={{ fontFamily: font, fontSize: 14.4 * k, color: t.text, textDecorationLine: 'underline' }}>Пізніше</Text>
         </Tap>
       </View>
+      {slide && (
+        <View style={{ position: 'absolute', left: 22 * k, bottom: insets.bottom + 18 * k }}>
+          <Tap onPress={() => router.replace(`/welcome?step=${WELCOME_SLIDES - 1}`)} hitSlop={10} accessibilityRole="button" style={{ height: 54 * k, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: font, fontSize: 16 * k, color: t.textSoft }}>назад</Text>
+          </Tap>
+        </View>
+      )}
     </Screen>
   );
 }

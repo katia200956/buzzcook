@@ -3,10 +3,9 @@ import { TabBar } from '../../components/TabBar';
 import { useStore } from '../../components/store';
 
 export default function TabsLayout() {
-  const { ready, user, guest } = useStore();
-  // First launch: sign in (or choose "пізніше") before the app opens.
-  if (ready && !user && !guest) return <Redirect href="/login" />;
-  // The first-launch questions are switched off for now (Петя will say what they should ask).
+  const { ready, user, guest, onboarded } = useStore();
+  // First launch: four question slides (welcome.tsx), then sign in (or "пізніше") before the app opens.
+  if (ready && !user && !guest) return <Redirect href={onboarded ? '/login' : '/welcome'} />;
 
   // Tabs switch at once, with no fade (Петя, 2026-12-01).
   return (

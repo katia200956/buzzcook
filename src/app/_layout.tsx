@@ -51,6 +51,7 @@ function Root() {
         <Stack.Screen name="savings" />
         <Stack.Screen name="login" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+        <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
       <Paywall />
       <ToastHost />

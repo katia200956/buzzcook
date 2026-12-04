@@ -21,6 +21,9 @@ const slug = (name: string) =>
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 
+// Products renamed later keep their first id, so what people already put in the fridge stays.
+const KEEP_ID: Record<string, string> = { 'вино червоне сухе': 'vyno-sukhe', 'вино біле напівсолодке': 'vyno-napivsolodke' };
+
 // The base lives in foodbase.ts as plain text lines; parsed once here.
 export const products: Product[] = (() => {
   const out: Product[] = [];
@@ -30,7 +33,7 @@ export const products: Product[] = (() => {
       const parts = line.split('|').map((x) => x.trim());
       if (parts.length !== 8) continue;
       const [name, kcal, p, c, f, portion, place, days] = parts;
-      let id = slug(name);
+      let id = KEEP_ID[name] ?? slug(name);
       if (seen.has(id)) id = `${id}-${slug(cat)}`;
       seen.add(id);
       out.push({ id, name, cat, kcal: +kcal, p: +p, c: +c, f: +f, portion: +portion, place: PLACE[place] ?? 'fridge', days: +days });
@@ -38,6 +41,10 @@ export const products: Product[] = (() => {
   }
   return out;
 })();
+
+// Product groups measured in millilitres (per 100 ml in the base).
+export const DRINK_CATS = new Set(['напої', 'алкоголь']);
+export const isDrink = (x: { cat: string }) => DRINK_CATS.has(x.cat);
 
 // The diary lists each name once (a dish sold frozen and cooked at home is the same food to count).
 export const foods: Food[] = products.filter((x, i) => products.findIndex((y) => y.name === x.name) === i);

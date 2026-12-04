@@ -4,7 +4,7 @@ export type Sex = 'f' | 'm';
 export type Activity = 'rest' | 'light' | 'mid' | 'high' | 'max';
 export type Aim = 'lose' | 'keep' | 'gain';
 export type Diet = 'veg' | 'vegan' | 'pesc' | 'nogluten' | 'nolactose';
-export type Allergy = 'nuts' | 'seafood' | 'fish' | 'egg' | 'milk' | 'sesame';
+export type Allergy = 'nuts' | 'seafood' | 'fish' | 'egg' | 'milk' | 'sesame' | 'alcohol';
 
 export type Profile = {
   sex?: Sex;
@@ -121,6 +121,7 @@ export const ALLERGIES: [Allergy, string][] = [
   ['egg', 'яйця'],
   ['milk', 'молоко'],
   ['sesame', 'кунжут'],
+  ['alcohol', 'алкоголь'],
 ];
 
 export const hasBody = (p: Profile) => !!(p.sex && p.age && p.height && p.weight);

@@ -53,7 +53,7 @@ export function makeKbjuWeek(
   const homeMains = anyMain.filter((r) => isFamiliar(r));
   const allMains = o.familiar && homeMains.length >= 14 ? homeMains : anyMain;
   // How much this person would want a dish: their own signals, plus a nudge to familiar home food.
-  const want = (r: Recipe) => (o.pref?.[r.id] ?? 0) + (isFamiliar(r) ? (o.familiar ? 3 : 2) : 0);
+  const want = (r: Recipe) => (o.pref?.[r.id] ?? 0) + (isFamiliar(r) ? (o.familiar ? 3 : o.profile?.cuisines?.length ? 0.8 : 2) : 0);
   // Every day draws a fresh random pool from ALL the dishes (liked ones a bit more often), then
   // finds the best fit inside it. Trying every breakfast × lunch × dinner of 300+ dishes took
   // seconds and froze the buttons; a pool keeps it instant and still reaches every recipe.

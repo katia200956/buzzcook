@@ -1,5 +1,6 @@
 import { Recipe } from '.';
 import { isVeg, veganKind } from './diet';
+import { allergensOf } from './labels';
 import { FridgeItem, haveOf, INGREDIENTS, needsOf } from './pantry';
 import { Profile } from './profile';
 
@@ -54,7 +55,9 @@ export function allowed(r: Recipe, p: Profile) {
     if (d === 'nogluten') no.add('gluten');
     if (d === 'nolactose') no.add('milk');
   }
-  for (const a of p.allergies) no.add(a as Flag);
+  // Alcohol is read from the recipe's own ingredient lines (labels.ts), not from the fridge keys.
+  if (p.allergies.includes('alcohol') && allergensOf(r).includes('alcohol')) return false;
+  for (const a of p.allergies) if (a !== 'alcohol') no.add(a as Flag);
   return ![...no].some((x) => f.has(x));
 }
 

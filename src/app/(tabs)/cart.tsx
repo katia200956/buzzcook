@@ -83,7 +83,7 @@ function FridgeList() {
           accessibilityRole="button"
           style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 12 * k, height: 32 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
         >
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити Холодильник</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити холодильник</Text>
         </Tap>
       </View>
       <ModelSheet open={models} onClose={() => setModels(false)} />

@@ -335,7 +335,7 @@ export default function Plan() {
           accessibilityRole="button"
           style={({ pressed }) => ({ alignSelf: 'stretch', marginTop: 18 * k, backgroundColor: t.text, borderRadius: 100, height: 50 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k })}
         >
-          <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.bg[0] }}>✨  Скласти План Під Мене</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.bg[0] }}>✨  Скласти план під мене</Text>
         </Tap>
         <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft, textAlign: 'center', marginTop: 6 * k, paddingHorizontal: 10 * k }}>
           за твоєю нормою КБЖУ, алергіями, бюджетом і часом, з тим, що тобі сподобалось, що ти готуєш і що є вдома. Натисни ще раз для іншого варіанту
@@ -350,7 +350,7 @@ export default function Plan() {
           </Animated.View>
         )}
         <Tap onPress={() => resetPlan(week)} hitSlop={8} style={{ alignSelf: 'center', marginTop: 14 * k }} accessibilityRole="button">
-          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>Повернути План За Замовчуванням</Text>
+          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>Повернути план за замовчуванням</Text>
         </Tap>
       </ScrollView>
 
@@ -615,7 +615,7 @@ function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week
   const dish = items.length ? buildDish(items, meal ?? 'Перекус') : null;
   return (
     <Sheet open={open} onClose={onClose}>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k }]}>Своя Страва</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k }]}>Своя страва</Text>
       <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>обери продукти, а застосунок складе страву, назву й кроки</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 * k, paddingVertical: 10 * k }}>
         {DAY_MEALS.map((m) => (

@@ -31,11 +31,12 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const uah = (n: number) => `${Math.round(n).toLocaleString('uk-UA').replace(/,/g, ' ')} ₴`;
 
-type Stage = 'done' | 'checking' | 'no' | 'ok' | 'card' | 'streak';
+type Stage = 'done' | 'checking' | 'no' | 'ok' | 'plain' | 'card' | 'streak';
 
 // The end of a recipe. "Смачного!" with the dish landing on the screen (Петя's option A), then the
-// person photographs what they cooked. Only a photo that passes the check counts the dish: the
-// cooked-dishes number, the fridge, the plan and the savings all move on "Зараховано", never before.
+// person photographs what they cooked. A photo that passes the check counts the dish, and so does
+// "Зарахувати без фото" (2026-12-05 review: cooking without a photo earned nothing, which felt unfair):
+// the cooked-dishes number, the fridge, the plan and the savings move then. The photo stays for the story card.
 // After that the photo becomes a story card with a swipeable sticker of numbers (the photo can be
 // retaken there), and on the way out a streak screen shows up when it is the third day in a row or more.
 export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onClose: () => void }) {
@@ -64,7 +65,7 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
     const mine = last && last.recipe === r.id ? last : null;
     return { n: (pending ?? 0) + 1, saved: mine ? Math.max(0, mine.delivery - mine.home) : 0, home: mine ? mine.home : 0, streak: streakOf(cookLog.map((x) => x.at)) };
   }, [isIn, pending, savings, r.id, cookLog]);
-  const view: Stage = stage === 'card' || stage === 'streak' ? stage : isIn ? 'ok' : stage;
+  const view: Stage = stage === 'card' || stage === 'streak' ? stage : isIn ? (photo ? 'ok' : 'plain') : stage;
   const run = counted?.streak.run ?? 0;
   const leave = () => (run >= 3 && stage !== 'streak' ? setStage('streak') : onClose());
   // Close the cooking screen first, then open the profile, so "back" from there doesn't return to this screen.
@@ -76,6 +77,21 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
   const retake = async () => {
     const img = await pickPhoto('camera').catch(() => null);
     if (img) setPhoto(`data:image/jpeg;base64,${img}`);
+  };
+
+  // Counts the dish without a photo; a photo for the story can still be taken afterwards.
+  const plain = () => {
+    if (pending !== null) return;
+    setPhoto(null);
+    setPending(cookLog.length);
+    cookedDish(r.id);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  };
+  const storyPhoto = async () => {
+    const img = await pickPhoto('camera').catch(() => null);
+    if (!img) return;
+    setPhoto(`data:image/jpeg;base64,${img}`);
+    setStage('card');
   };
 
   const shoot = async () => {
@@ -119,7 +135,13 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
       {view === 'done' && (
         <>
           <Landing r={r} n={cookLog.length + 1} time={info.time} />
-          {foot(<>{btn('Сфотографувати страву', shoot)}{btn('Пізніше', onClose, false)}</>)}
+          {foot(<>{btn('Сфотографувати страву', shoot)}{btn('Зарахувати без фото', plain, false)}</>)}
+        </>
+      )}
+      {view === 'plain' && counted && (
+        <>
+          <Landing r={r} n={counted.n} time={info.time} saved={counted.saved} />
+          {foot(<><Enter delay={900}><Rate id={r.id} name={r.name} /></Enter>{btn('Фото для сторіс', storyPhoto)}{btn('На головну', leave, false)}</>)}
         </>
       )}
       {(view === 'checking' || view === 'no') && photo && (
@@ -127,7 +149,7 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
           <Enter y={0} duration={300} style={{ flex: 1 }}>
             <Checking photo={photo} busy={view === 'checking'} note={view === 'no' ? note : ''} />
           </Enter>
-          {view === 'no' && foot(<>{btn('Перезняти', shoot)}{btn('Пізніше', onClose, false)}</>)}
+          {view === 'no' && foot(<>{btn('Перезняти', shoot)}{btn('Зарахувати без фото', plain, false)}</>)}
         </>
       )}
       {view === 'ok' && photo && counted && (
@@ -183,8 +205,10 @@ function Rate({ id, name }: { id: string; name: string }) {
   );
 }
 
-// Before the photo: the dish drops into the same ring, which stops at 75%. The photo finishes it.
-function Landing({ r, n, time }: { r: SwipeRecipe; n: number; time?: string }) {
+// Before the photo: the dish drops into the same ring, which stops at 75%. The photo finishes it;
+// counted without a photo (saved is set), the ring closes and the line says what was counted.
+function Landing({ r, n, time, saved }: { r: SwipeRecipe; n: number; time?: string; saved?: number }) {
+  const done = saved !== undefined;
   const k = useScale();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -209,7 +233,7 @@ function Landing({ r, n, time }: { r: SwipeRecipe; n: number; time?: string }) {
         <Svg width={S} height={S} viewBox="0 0 200 200" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
           <Circle cx={100} cy={100} r={R} stroke="rgba(255,255,255,0.14)" strokeWidth={5} fill="none" />
           <AnimatedCircle cx={100} cy={100} r={R} stroke={FG} strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={`${C}`}
-            strokeDashoffset={ring.interpolate({ inputRange: [0, 1], outputRange: [C, C * 0.25] })} />
+            strokeDashoffset={ring.interpolate({ inputRange: [0, 1], outputRange: [C, done ? 0 : C * 0.25] })} />
         </Svg>
         <Animated.View style={{ position: 'absolute', left: S * 0.11, top: S * 0.11, width: S * 0.78, height: S * 0.78, transform: [
           { translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-height * 0.7, 0] }) },
@@ -224,8 +248,10 @@ function Landing({ r, n, time }: { r: SwipeRecipe; n: number; time?: string }) {
       </View>
       <Animated.View style={{ alignItems: 'center', gap: 8 * k, marginTop: 22 * k, opacity: txt, transform: [{ translateY: txt.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
         <Text style={{ fontFamily: BOLD, fontSize: 38 * k, color: FG }}>Смачного!</Text>
-        <Text style={{ fontFamily: REG, fontSize: 12 * k, color: MUTED }}>{r.name.toLowerCase()} готові{time ? ` · ${time}` : ''}</Text>
-        <Text style={{ fontFamily: REG, fontSize: 11 * k, color: MUTED, textAlign: 'center', marginTop: 6 * k, paddingHorizontal: 24 * k }}>страва №{n} зарахується, коли зробиш фото: воно замкне кільце</Text>
+        <Text style={{ fontFamily: REG, fontSize: 12 * k, color: MUTED }}>{r.name}{time ? ` · ${time}` : ''}</Text>
+        <Text style={{ fontFamily: REG, fontSize: 11 * k, color: done ? FG : MUTED, textAlign: 'center', marginTop: 6 * k, paddingHorizontal: 24 * k }}>
+          {done ? `страва №${n} зарахована${saved ? ` · +${uah(saved)} у твоїй кишені` : ''}` : `зроби фото, і страва №${n} зарахується, або зарахуй без фото`}
+        </Text>
       </Animated.View>
     </View>
   );

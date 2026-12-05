@@ -39,7 +39,7 @@ const HOME = '#4ADE80'; // already at home in the right amount
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { extras, setExtras, profile, fridge } = useStore();
+  const { extras, setExtras, profile, fridge, addRecipeToShop } = useStore();
   const base = byId(raw.id);
   // A vegan sees the vegan version right away; anyone else can switch it on.
   const kind = base ? veganKind(base) : null;
@@ -48,9 +48,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const r = useMemo(() => (vegan ? veganize(raw) : raw), [raw, vegan]);
   const insets = useSafeAreaInsets();
   const [picked, setMode] = useState<Equip>(r.modes[0].key);
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null); // all closed on entry (Петя, 2026-12-05)
   const [adding, setAdding] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
+  const [listed, setListed] = useState<string | null>(null); // recipe whose products were just put on the list
   const allergens = (base ? allergensOf(base) : []).filter((a) => !vegan || (a !== 'milk' && a !== 'egg'));
   const diet = kind === 'vegan' || vegan ? '🌱 Веганське' : base && isVeg(base) ? '🥦 Вегетаріанське' : '';
   const mine = extras[r.id] ?? [];
@@ -87,7 +88,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           <Text style={[body, { color: MUTED }]}><Text style={{ color: FG, fontFamily: body700 }}>{m.time}</Text> Всього</Text>
           <Text style={[body, { color: MUTED }]}>{r.portion}</Text>
           {/* Counted from the ingredients at current store prices, so it never drifts from the shopping list. */}
-          <Text style={[body, { color: FG, fontFamily: body700 }]}>{dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price}</Text>
+          <Text style={[body, { color: FG, fontFamily: body700 }]}>{dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴ за все` : r.price}</Text>
         </View>
         {/* Where the description used to be: what can go wrong, in a bright frame so it is read before cooking. */}
         {r.warn.length > 0 && (
@@ -187,6 +188,12 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         <Tap onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode, ...(vegan ? { vegan: '1' } : {}) } })} accessibilityLabel="Готувати"
           style={({ pressed }) => ({ marginTop: 12 * k, borderRadius: 14 * k, backgroundColor: cookGreen, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: '#FFFFFF' }}>Готувати</Text>
+        </Tap>
+        {/* What the dish needs minus what is at home goes on the shopping list; a second tap opens the list. */}
+        <Tap onPress={() => (listed === r.id ? router.navigate('/process') : (addRecipeToShop(r.id), setListed(r.id)))}
+          accessibilityRole="button" accessibilityLabel={listed === r.id ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
+          style={({ pressed }) => ({ marginTop: 8 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: '#4a4a4c', paddingVertical: 12 * k, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
+          <Text style={{ fontFamily: body700, fontSize: 13 * k, color: FG }}>{listed === r.id ? '✓ У списку · відкрити' : 'В список покупок'}</Text>
         </Tap>
 
         <Text style={label}>ЩО ТРЕБА</Text>

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 import { Amount, Pick } from '../components/Amount';
 import { DishPhotoSheet } from '../components/DishPhoto';
+import { EdgeFade } from '../components/EdgeFade';
 import { Glass } from '../components/Glass';
 import { Dish } from '../components/Cover';
 import { Scanner } from '../components/Scanner';
@@ -325,7 +326,7 @@ export default function Diary() {
                   <View style={{ flex: 1 }}>
                     <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, color: soft }]}>{meal.toLowerCase()}</Text>
                     <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
-                      {r.name.toLowerCase()} · {r.kcal} ккал
+                      {r.name.toLowerCase()}{premium ? ` · ${r.kcal} ккал` : ''}
                     </Text>
                   </View>
                   <View style={{ width: 32 * k, height: 32 * k, borderRadius: 16 * k, backgroundColor: ink, alignItems: 'center', justifyContent: 'center' }}>
@@ -340,6 +341,9 @@ export default function Diary() {
         <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: soft, textAlign: 'center', marginTop: 22 * k }}>калорії продуктів орієнтовні: USDA і Open Food Facts</Text>
       </ScrollView>
 
+      {/* Content fades under the back button and the + instead of running into them (2026-12-05 review). */}
+      <EdgeFade edge="top" height={top + 84 * k} />
+      <EdgeFade edge="bottom" height={insets.bottom + 100 * k} />
       {/* Back to where the diary was opened from */}
       <View style={{ position: 'absolute', top, left: 18 * k }}>
         <Tap onPress={back} accessibilityRole="button" accessibilityLabel="Назад">

@@ -55,6 +55,8 @@ export function Header({
           <View style={[s.kcal, { width: 52 * k, height: 52 * k }]}>
             {/* Just the ring: a light grey track that fills green as today's calories are added. */}
             <Ring size={40 * k} width={3 * k} value={eaten / Math.max(goal, 1)} />
+            {/* Says what the ring is for, so it isn't a mystery black circle (2026-12-05 review). */}
+            <Text pointerEvents="none" style={{ position: 'absolute', fontFamily: font, fontSize: 9 * k, color: '#FFFFFF', opacity: 0.85 }}>ккал</Text>
             {!premium && (
               <View style={[s.badge, { width: 20 * k, height: 20 * k, top: -2 * k, right: -2 * k }]}>
                 <Image source={require('../../assets/icons/lock.svg')} style={{ width: 11 * k, height: 11 * k }} tintColor="#FFFFFF" />

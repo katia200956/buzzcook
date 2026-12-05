@@ -44,6 +44,9 @@ async function pickAvatar(): Promise<string | null> {
 // The profile: avatar on the left, nickname on the right with three numbers under it
 // (dishes cooked, streak, a third one still to come), then friends, saved recipes and
 // followed authors. Settings live behind the gear on the home screen.
+// Friends and followed authors are empty promises until they exist: hidden for launch (2026-12-05 review).
+const SOCIAL = false;
+
 export default function Profile() {
   const k = useScale();
   const t = useTheme();
@@ -128,6 +131,7 @@ export default function Profile() {
         {streak.run === 0 && <Text style={soft}>Приготуй страву сьогодні, і стрік почнеться.</Text>}
       </Glass>
 
+      {SOCIAL && (<>
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>
       <Glass radius={16} style={{ padding: 16 * k, alignItems: 'center', gap: 10 * k }}>
         <Text style={[txt, { color: t.textSoft, textAlign: 'center' }]}>Тут будуть твої друзі: що вони готують і де їдять.</Text>
@@ -140,13 +144,16 @@ export default function Profile() {
         </Tap>
         {soon && <Text style={soft}>Скоро: додавання друзів з’явиться в наступному оновленні.</Text>}
       </Glass>
+      </>)}
 
-      <Shelf title="Збережені Рецепти" ids={saved} empty="Натисни «Зберегти» на страві, щоб готувати її пізніше." />
+      <Shelf title="Збережені рецепти" ids={saved} empty="Натисни «Зберегти» на страві, щоб готувати її пізніше." />
 
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Автори, На Яких Ти Підписаний</Text>
+      {SOCIAL && (<>
+      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Автори, на яких ти підписаний(-а)</Text>
       <Glass radius={16} style={{ padding: 16 * k, alignItems: 'center' }}>
         <Text style={[txt, { color: t.textSoft, textAlign: 'center' }]}>Поки нікого. Скоро тут будуть кухарі й блогери з їхніми рецептами.</Text>
       </Glass>
+      </>)}
     </Page>
   );
 }

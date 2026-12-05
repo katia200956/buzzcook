@@ -156,7 +156,7 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
       </Text>
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 * k }}>
         {premium ? <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text> : <Lock label="ккал" size={13} color="rgba(255,255,255,0.6)" />}
-        <Text style={[meta, { color: soft }]}>≈ {uah(portionCost(recipe.id))}</Text>
+        <Text style={[meta, { color: soft }]}>≈ {uah(portionCost(recipe.id))} / порція</Text>
       </View>
     </Tap>
   );

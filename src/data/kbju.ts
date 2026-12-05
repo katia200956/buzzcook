@@ -110,5 +110,6 @@ export function makeKbjuWeek(
 }
 
 // The week everyone starts with, until they build their own: 2000 kcal, always the same dishes.
-// Familiar dishes first, so a new person sees borshch and buckwheat, not something exotic.
-export const defaultPlan = makeKbjuWeek({ kcal: 2000, p: 90, c: 250, f: 67 }, { seed: 7, familiar: true }).plan;
+// Familiar dishes first, so a new person sees borshch and buckwheat, not something exotic; and at most
+// an hour per dish (2026-12-05 review: 2-hour dumplings on a Tuesday put people off).
+export const defaultPlan = makeKbjuWeek({ kcal: 2000, p: 90, c: 250, f: 67 }, { seed: 7, familiar: true, maxTime: 60 }).plan;

@@ -1,7 +1,6 @@
 import { Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import { Dish } from '../components/Cover';
-import { SavingsCard } from '../components/Savings';
 import { useScale } from '../components/scale';
 import { useStore } from '../components/store';
 import { SubPage } from '../components/SubPage';
@@ -32,7 +31,7 @@ export default function SavingsScreen() {
     <SubPage title="Економія">
       <Text style={soft}>Зекономлено за весь час</Text>
       <Text style={{ fontFamily: fontBold, fontSize: 44 * k, lineHeight: 52 * k, color: t.text }}>{uah(all.saved)}</Text>
-      <Text style={soft}>{all.dinners ? `${all.dinners} порцій вдома замість закладу` : 'Приготуй першу страву, і тут з’явиться сума'}</Text>
+      <Text style={soft}>{all.dinners ? `${all.dinners} ${all.dinners % 10 === 1 && all.dinners % 100 !== 11 ? 'порція' : [2, 3, 4].includes(all.dinners % 10) && ![12, 13, 14].includes(all.dinners % 100) ? 'порції' : 'порцій'} вдома замість закладу` : 'Приготуй першу страву, і тут з’явиться сума'}</Text>
 
       <View style={{ flexDirection: 'row', gap: 10 * k, marginTop: 18 * k }}>
         {[
@@ -44,10 +43,6 @@ export default function SavingsScreen() {
             <Text style={{ fontFamily: fontMedium, fontSize: 20 * k, lineHeight: 26 * k, color: t.text }}>{uah(sum as number)}</Text>
           </Glass>
         ))}
-      </View>
-
-      <View style={{ marginTop: 10 * k }}>
-        <SavingsCard compact />
       </View>
 
       <Text style={[txt, { fontFamily: fontMedium, marginTop: 24 * k, marginBottom: 8 * k }]}>Історія</Text>

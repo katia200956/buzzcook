@@ -20,7 +20,8 @@ import { Tap } from './motion';
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
 // background; every product is its own cut-out layer standing in a slot. Tap a product to see how much
 // is left (and its calories with Buzzcook+), remove it or swap it; tap an empty spot to put one there.
-// Demo data, kept on the phone between launches; "повернути як було" resets it.
+// A new user starts with an empty fridge (2026-12-05 review: a stranger's 46 products confused people);
+// the example set is one tap away while it's empty. Kept on the phone between launches.
 
 const W = 880;
 const H = 1168;
@@ -656,7 +657,7 @@ export function FridgeStage() {
   const t = useTheme();
   const { fridgeModel } = useStore();
   const spec = MODELS[fridgeModel] ?? MODELS.classic;
-  const [items, setItems] = useState<Item[]>(startItems);
+  const [items, setItems] = useState<Item[]>([]);
   const [ready, setReady] = useState(false);
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
@@ -750,7 +751,7 @@ export function FridgeStage() {
         </View>
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={[txt, { opacity: 0.7 }]}>{have.length} продуктів удома</Text>
+        <Text style={[txt, { opacity: 0.7, flex: 1, marginRight: 8 * k }]}>{have.length ? `${have.length} ${have.length % 10 === 1 && have.length % 100 !== 11 ? 'продукт' : [2, 3, 4].includes(have.length % 10) && ![12, 13, 14].includes(have.length % 100) ? 'продукти' : 'продуктів'} удома` : 'Поки порожньо: додай, що є вдома'}</Text>
         <Tap onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
           <Text style={[txt, { fontSize: 13 * k }]}>+ Свій продукт</Text>
         </Tap>
@@ -780,12 +781,14 @@ export function FridgeStage() {
       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
         торкнись продукту: скільки лишилось, прибрати або замінити. Торкнись порожнього місця, щоб поставити туди продукт. Гортай убік: там полиці.
       </Text>
-      <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
-        <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>повернути як було</Text>
-      </Tap>
+      {have.length === 0 && (
+        <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
+          <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>заповнити прикладом, щоб подивитись</Text>
+        </Tap>
+      )}
 
       <View style={{ marginTop: 18 * k }}>
-        <Text style={[txt, { opacity: 0.6, marginBottom: 4 * k }]}>Усі продукти · {all.length}</Text>
+        {all.length > 0 && <Text style={[txt, { opacity: 0.6, marginBottom: 4 * k }]}>Усі продукти · {all.length}</Text>}
         {all.map((it) => (
           <Tap
             key={it.id}

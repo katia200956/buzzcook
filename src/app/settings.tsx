@@ -31,7 +31,7 @@ export default function Settings() {
 
   return (
     <SubPage title="Налаштування">
-      <Text style={[txt, { opacity: 0.6, marginBottom: 8 * k }]}>Прийоми Їжі</Text>
+      <Text style={[txt, { opacity: 0.6, marginBottom: 8 * k }]}>Прийоми їжі</Text>
       <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>Бюджет на всю їжу за тиждень</Text>
       {premium ? (
         <Slider min={200} max={3000} step={50} value={profile.budget} onChange={(budget) => setProfile({ budget })} format={uah} ends={[uah(200), uah(3000)]} label="Бюджет на тиждень" />
@@ -56,7 +56,7 @@ export default function Settings() {
         step={5}
         value={profile.maxTime || NO_LIMIT}
         onChange={(m) => setProfile({ maxTime: m >= NO_LIMIT ? 0 : m })}
-        format={(m) => (m >= NO_LIMIT ? 'Без Обмежень' : `До ${m} хв`)}
+        format={(m) => (m >= NO_LIMIT ? 'Без обмежень' : `До ${m} хв`)}
         ends={['10 хв', 'без обмежень']}
         label="Час на страву"
       />
@@ -82,7 +82,7 @@ export default function Settings() {
       </Text>
 
       <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Акаунт</Text>
-      <Text style={txt}>{user ? `увійшла через ${user.name}` : 'ти ще не увійшла'}</Text>
+      <Text style={txt}>{user ? `вхід через ${user.name}` : 'вхід ще не виконано'}</Text>
       <Tap
         onPress={() => {
           signOut();

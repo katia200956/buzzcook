@@ -41,14 +41,15 @@ async function allow(): Promise<boolean> {
   }
 }
 
-const unplan = () => {
-  if (!WEB) void Notifications.cancelScheduledNotificationAsync(ID).catch(() => {});
+// One scheduled notification per step, so several timers can ring on their own.
+const unplan = (i: number) => {
+  if (!WEB) void Notifications.cancelScheduledNotificationAsync(`${ID}-${i}`).catch(() => {});
 };
-async function plan(endAt: number, dish: string, step: string) {
+async function plan(i: number, endAt: number, dish: string, step: string) {
   if (!(await allow()) || WEB) return;
-  unplan();
+  unplan(i);
   await Notifications.scheduleNotificationAsync({
-    identifier: ID,
+    identifier: `${ID}-${i}`,
     content: { title: 'Час вийшов', body: `${dish}: ${step}`, sound: true },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(endAt) },
   }).catch(() => {});
@@ -76,20 +77,25 @@ function beep() {
 
 type Run = { i: number; total: number; left: number; endAt: number | null; done: boolean };
 
+// Several timers can run at once (2026-12-05 review: the sauce still simmers while the next step
+// needs its own clock). The big pill belongs to the step on the screen; the other running timers
+// sit under it as small pills until they ring and are dismissed.
 export function StepTimer({ dish, steps, idx, top, left: x0, right }: { dish: string; steps: SwipeStep[]; idx: number; top: number; left: number; right: number }) {
   const k = useScale();
-  const [run, setRun] = useState<Run | null>(null);
+  const [runs, setRuns] = useState<Run[]>([]);
   const [shut, setShut] = useState(-1); // the step whose offer the person closed
   const [y] = useState(() => new Animated.Value(0));
-  const runRef = useRef<Run | null>(null);
+  const runsRef = useRef<Run[]>([]);
   useEffect(() => {
-    runRef.current = run;
-  }, [run]);
+    runsRef.current = runs;
+  }, [runs]);
 
-  // What the pill shows: the timer that is already going (or paused, or just rang), otherwise an
-  // offer for the step on the screen.
+  // The big pill: this step's timer if it exists, otherwise an offer for this step, otherwise the
+  // first timer that is going on from another step.
+  const mine = runs.find((r) => r.i === idx);
   const offer = steps[idx]?.timer && shut !== idx ? { i: idx, total: steps[idx].timer!, left: steps[idx].timer!, endAt: null, done: false } : null;
-  const show: Run | null = run ?? offer;
+  const show: Run | null = mine ?? offer ?? runs[0] ?? null;
+  const others = runs.filter((r) => r.i !== show?.i);
   const key = show ? `${show.i}` : '';
 
   useEffect(() => {
@@ -98,45 +104,51 @@ export function StepTimer({ dish, steps, idx, top, left: x0, right }: { dish: st
     Animated.spring(y, { toValue: 1, stiffness: 260, damping: 20, mass: 0.7, useNativeDriver: ND }).start();
   }, [key, y]);
 
-  const going = !!run?.endAt;
+  const going = runs.some((r) => r.endAt);
   useEffect(() => {
     if (!going) return;
     const id = setInterval(() => {
-      const r = runRef.current;
-      if (!r?.endAt) return;
-      const l = Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000));
-      if (l === r.left) return;
-      if (l) return setRun({ ...r, left: l });
-      setRun({ ...r, left: 0, endAt: null, done: true });
-      cheer();
-      beep();
-      if (WEB) {
-        try {
-          const N = (globalThis as any).Notification;
-          if (N?.permission === 'granted') new N('Час вийшов', { body: `${dish}: ${steps[r.i]?.t ?? ''}` });
-        } catch {}
-      }
+      let changed = false;
+      const next = runsRef.current.map((r) => {
+        if (!r.endAt) return r;
+        const l = Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000));
+        if (l === r.left) return r;
+        changed = true;
+        if (l) return { ...r, left: l };
+        cheer();
+        beep();
+        if (WEB) {
+          try {
+            const N = (globalThis as any).Notification;
+            if (N?.permission === 'granted') new N('Час вийшов', { body: `${dish}: ${steps[r.i]?.t ?? ''}` });
+          } catch {}
+        }
+        return { ...r, left: 0, endAt: null, done: true };
+      });
+      if (changed) setRuns(next);
     }, 250);
     return () => clearInterval(id);
   }, [going, dish, steps]);
-  useEffect(() => unplan, []);
+  useEffect(() => () => runsRef.current.forEach((r) => unplan(r.i)), []);
 
   if (!show) return null;
+  const put = (r: Run) => setRuns((xs) => (xs.some((x) => x.i === r.i) ? xs.map((x) => (x.i === r.i ? r : x)) : [...xs, r]));
+  const drop = (i: number) => setRuns((xs) => xs.filter((x) => x.i !== i));
   const start = () => {
     thud();
     const endAt = Date.now() + show.left * 1000;
-    setRun({ ...show, endAt, done: false });
-    void plan(endAt, dish, steps[show.i]?.t ?? '');
+    put({ ...show, endAt, done: false });
+    void plan(show.i, endAt, dish, steps[show.i]?.t ?? '');
   };
   const pause = () => {
     thud();
-    unplan();
-    setRun({ ...show, endAt: null });
+    unplan(show.i);
+    put({ ...show, endAt: null });
   };
   const close = () => {
-    unplan();
-    setRun(null);
-    if (!run) setShut(idx);
+    unplan(show.i);
+    if (runs.some((r) => r.i === show.i)) drop(show.i);
+    if (show.i === idx) setShut(idx);
   };
 
   // Looks like the phone's own timer on the lock screen (Петя's reference): a black pill, the round
@@ -145,6 +157,7 @@ export function StepTimer({ dish, steps, idx, top, left: x0, right }: { dish: st
   const label = show.done ? 'Час вийшов' : steps[show.i]?.t ?? '';
   const state = show.done ? 'Готово' : show.endAt ? 'Таймер' : show.left < show.total ? 'Пауза' : 'Старт';
   return (
+    <>
     <Animated.View
       style={{
         position: 'absolute', top, left: x0, right, height: 48 * k, borderRadius: 100, backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center', gap: 6 * k, paddingLeft: 6 * k, paddingRight: 16 * k,
@@ -179,5 +192,23 @@ export function StepTimer({ dish, steps, idx, top, left: x0, right }: { dish: st
       </View>
       <Text style={{ fontFamily: body400, fontSize: 25 * k, color: ORANGE, fontVariant: ['tabular-nums'] }}>{clock(show.left)}</Text>
     </Animated.View>
+    {others.length > 0 && (
+      <View style={{ position: 'absolute', top: top + 54 * k, right, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6 * k, maxWidth: '70%' }}>
+        {others.map((r) => (
+          <Tap
+            key={r.i}
+            onPress={() => (unplan(r.i), drop(r.i))}
+            accessibilityRole="button"
+            accessibilityLabel={r.done ? `Час вийшов: ${steps[r.i]?.t ?? ''}. Закрити` : `Таймер кроку ${r.i + 1}: ${clock(r.left)}. Скасувати`}
+            style={{ height: 28 * k, borderRadius: 100, backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center', gap: 6 * k, paddingHorizontal: 10 * k }}
+          >
+            <Text style={{ fontFamily: body700, fontSize: 9.5 * k, color: r.done ? ORANGE : MUTED }}>{r.done ? '✓' : '✕'}</Text>
+            <Text style={{ fontFamily: body400, fontSize: 9.5 * k, color: MUTED }}>крок {r.i + 1}</Text>
+            <Text style={{ fontFamily: body400, fontSize: 13 * k, color: ORANGE, fontVariant: ['tabular-nums'] }}>{r.done ? 'готово' : clock(r.left)}</Text>
+          </Tap>
+        ))}
+      </View>
+    )}
+    </>
   );
 }

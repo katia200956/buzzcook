@@ -253,7 +253,8 @@ export type FridgeItem = {
   price?: number; // later: what it cost, for the week's budget
 };
 
-export type ShopItem = { id: string; key?: string; name: string; qty: number; unit: Unit; sec: Section; done: boolean };
+// `from`: the recipe it was added for with «В список покупок»; such items survive a recount of the list.
+export type ShopItem = { id: string; key?: string; name: string; qty: number; unit: Unit; sec: Section; done: boolean; from?: string };
 
 // The longest alias that appears in the name wins, so "червона цибуля" beats "цибуля".
 export function guessKey(name: string) {

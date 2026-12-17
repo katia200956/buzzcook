@@ -1,4 +1,5 @@
 import { Unbounded_300Light, Unbounded_400Regular, Unbounded_500Medium, Unbounded_600SemiBold } from '@expo-google-fonts/unbounded';
+import { InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold, InterTight_800ExtraBold, InterTight_900Black } from '@expo-google-fonts/inter-tight';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -18,6 +19,12 @@ export default function RootLayout() {
     Unbounded_400Regular,
     Unbounded_500Medium,
     Unbounded_600SemiBold,
+    InterTight_400Regular,
+    InterTight_500Medium,
+    InterTight_600SemiBold,
+    InterTight_700Bold,
+    InterTight_800ExtraBold,
+    InterTight_900Black,
   });
   useEffect(() => {
     if (loaded) hideBoot();

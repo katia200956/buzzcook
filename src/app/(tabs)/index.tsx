@@ -17,7 +17,7 @@ import { dislikedIn } from '../../data/recommend';
 import { FilterChips } from '../../components/FilterChips';
 import { inSeason, offSeason } from '../../data/season';
 import { ShelfPage } from '../../components/DishList';
-import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
+import { fontMedium, shelf, useTheme, fontLight, fontBold, fontHeavy } from '../../theme';
 import { Enter, Tap } from '../../components/motion';
 
 const CATS: [string, string][] = [
@@ -193,7 +193,7 @@ export default function Home() {
               </Shelf>
             )}
             <Tap onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
-              <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>Карта поруч ›</Text>
+              <Text style={{ fontFamily: fontHeavy, fontSize: 20 * k, lineHeight: 21 * k, letterSpacing: -0.5 * k, textTransform: 'uppercase', color: '#FFFFFF' }}>Карта поруч ›</Text>
               <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
             </Tap>
             {!!fromHome.length && (
@@ -242,7 +242,7 @@ function Shelf({ title, sub, band, first, onMore, children }: { title: string; s
   return (
     <Enter delay={first ? 0 : 120} y={first ? 8 : 14} style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
       <Tap onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 10 * k, opacity: pressed ? 0.6 : 1 })}>
-        <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 21.6 * k, color: t.text }}>
+        <Text style={{ fontFamily: fontHeavy, fontSize: 24 * k, lineHeight: 25 * k, letterSpacing: -0.6 * k, textTransform: 'uppercase', color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
         {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, lineHeight: 13.7 * k, color: t.textSoft }}>{sub}</Text>}

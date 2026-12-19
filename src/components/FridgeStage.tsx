@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font, fontMedium, useTheme } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';
@@ -692,10 +693,17 @@ export function FridgeStage() {
   // The fridge body fills the screen minus a strip on each side where the racks peek in; the racks
   // stand right against it (4 pt apart) and come into view with a sideways swipe. All three pictures
   // are 1168 tall, so they share one scale.
-  const peek = 26 * k;
   const gap = 2 * k;
   const [bx0, bx1] = spec.body;
-  const sc = width > 0 ? (width - 2 * peek) / (bx1 - bx0) : 0;
+  // The whole fridge is on screen as the tab opens: its height is what is left between its top
+  // and the tab bar, so on a short phone it gets narrower and more of the racks shows at the sides.
+  const { height: winH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [stageY, setStageY] = useState(0);
+  const anchor = useRef<ComponentRef<typeof View>>(null);
+  const room = winH - stageY - (Math.max(insets.bottom - 4 * k, 18 * k) + 62 * k) - 30 * k;
+  const sc = width > 0 ? Math.min((width - 52 * k) / (bx1 - bx0), stageY > 0 ? Math.max(room, 260 * k) / spec.H : Infinity) : 0;
+  const peek = (width - (bx1 - bx0) * sc) / 2;
   const stageH = spec.H * sc;
   const scrollTo = RACKS.L.W * sc + gap - peek;
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -733,32 +741,23 @@ export function FridgeStage() {
   };
 
   return (
-    <View style={{ marginTop: 16 * k }}>
-      {late.length > 0 && (
-        <View style={{ marginBottom: 12 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
-            {late.map((it) => (
-              <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 96 * k, alignItems: 'center', gap: 4 * k })}>
-                <BrownTile size={96 * k}>
-                  <Image source={ICON[it.key]} style={{ width: 78 * k, height: 70 * k }} contentFit="contain" />
-                </BrownTile>
-                <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
-                <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
-              </Tap>
-            ))}
-          </ScrollView>
-        </View>
-      )}
+    <View style={{ marginTop: 10 * k }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={[txt, { opacity: 0.7, flex: 1, marginRight: 8 * k }]}>{have.length ? `${have.length} ${have.length % 10 === 1 && have.length % 100 !== 11 ? 'продукт' : [2, 3, 4].includes(have.length % 10) && ![12, 13, 14].includes(have.length % 100) ? 'продукти' : 'продуктів'} удома` : 'Поки порожньо: додай, що є вдома'}</Text>
-        <Tap onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 12 * k, paddingVertical: 4 * k, opacity: pressed ? 0.5 : 1 })}>
-          <Text style={[txt, { fontSize: 13 * k }]}>+ Свій продукт</Text>
+        <Text numberOfLines={1} style={[txt, { opacity: 0.7, flex: 1, marginRight: 8 * k, fontSize: 12.2 * k }]}>{have.length ? `${have.length} ${have.length % 10 === 1 && have.length % 100 !== 11 ? 'продукт' : [2, 3, 4].includes(have.length % 10) && ![12, 13, 14].includes(have.length % 100) ? 'продукти' : 'продуктів'} удома` : 'Поки порожньо'}</Text>
+        <Tap onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>+ Свій продукт</Text>
         </Tap>
       </View>
 
       {/* Rack, fridge, rack, side by side; the fridge photo's empty margins tuck under the racks. */}
-      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%', marginTop: 10 * k }} />
+      <View
+        ref={anchor}
+        onLayout={(e) => {
+          setWidth(e.nativeEvent.layout.width);
+          if (!stageY) anchor.current?.measureInWindow((_x, y) => y > 0 && setStageY(y));
+        }}
+        style={{ width: '100%', marginTop: 8 * k }}
+      />
       {width > 0 && (
         <ScrollView
           horizontal
@@ -779,12 +778,29 @@ export function FridgeStage() {
         </ScrollView>
       )}
       <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
-        торкнись продукту: скільки лишилось, прибрати або замінити. Торкнись порожнього місця, щоб поставити туди продукт. Гортай убік: там полиці.
+        торкнись продукту чи вільного місця · збоку полиці
       </Text>
       {have.length === 0 && (
         <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
           <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>заповнити прикладом, щоб подивитись</Text>
         </Tap>
+      )}
+
+      {late.length > 0 && (
+        <View style={{ marginTop: 18 * k }}>
+          <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
+            {late.map((it) => (
+              <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 72 * k, alignItems: 'center', gap: 4 * k })}>
+                <BrownTile size={72 * k}>
+                  <Image source={ICON[it.key]} style={{ width: 58 * k, height: 52 * k }} contentFit="contain" />
+                </BrownTile>
+                <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
+              </Tap>
+            ))}
+          </ScrollView>
+        </View>
       )}
 
       <View style={{ marginTop: 18 * k }}>

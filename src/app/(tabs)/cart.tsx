@@ -40,7 +40,7 @@ export default function Fridge() {
 function Button({ label, onPress, ghost }: { label: string; onPress: () => void; ghost?: boolean }) {
   const k = useScale();
   const t = useTheme();
-  const body = { height: 44 * k, paddingHorizontal: 18 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const body = { height: 36 * k, paddingHorizontal: 16 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
   const text = <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: ghost ? t.text : white }}>{label}</Text>;
   return (
     <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
@@ -75,25 +75,25 @@ function FridgeList() {
     <>
       {/* Unbounded is a wide font: on most phones the title and the button don't fit on one line,
           so the button moves under the title instead of running off the screen. */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10 * k, rowGap: 10 * k }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 * k }}>
         <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Холодильник</Text>
         <Tap
           onPress={() => setModels(true)}
           accessibilityRole="button"
-          style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 12 * k, height: 32 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+          style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
         >
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити холодильник</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Змінити</Text>
         </Tap>
       </View>
       <ModelSheet open={models} onClose={() => setModels(false)} />
       {fridge.length > 0 && (
-        <Text style={[txt, { opacity: 0.6 }]}>
+        <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k, marginTop: 2 * k }]}>
           {`${fridge.length} ${plural(fridge.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
         </Text>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 12 * k }}>
+      <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 10 * k }}>
         <Button label="+ Додати" onPress={() => setEdit('new')} />
-        <Button label="▥ Штрихкод" ghost onPress={() => (premium ? setScan(true) : showPaywall(true))} />
+        <Button label="Штрихкод" ghost onPress={() => (premium ? setScan(true) : showPaywall(true))} />
         <Button label="Чек" ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
       </View>
 

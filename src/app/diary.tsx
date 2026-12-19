@@ -146,7 +146,7 @@ export default function Diary() {
   const top = Math.max(insets.top, 12 * k) + 8 * k; // the same line as SubPage's header
   const pageW = Math.min(width, 520);
   const dot = Math.min(42 * k, (pageW - 28 * k - 60 * k) / 7 - 6 * k);
-  const big = Math.min(236 * k, pageW * 0.62);
+  const big = Math.min(196 * k, pageW * 0.52);
 
   const macros = [
     { kind: 'c' as const, eaten: total.c, norm: target.c, word: 'вуглеводів' },
@@ -156,8 +156,8 @@ export default function Diary() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingTop: top + 56 * k, paddingBottom: insets.bottom + 120 * k, paddingHorizontal: 14 * k, maxWidth: 520, width: '100%', alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
-        <View style={{ paddingHorizontal: 6 * k, marginBottom: 14 * k }}>
+      <ScrollView contentContainerStyle={{ paddingTop: top + 52 * k, paddingBottom: insets.bottom + 110 * k, paddingHorizontal: 14 * k, maxWidth: 520, width: '100%', alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
+        <View style={{ paddingHorizontal: 6 * k, marginBottom: 8 * k }}>
           <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: soft }}>
             {date.getDate()} {MONTHS[date.getMonth()]} · {dayName(date)}
           </Text>
@@ -204,7 +204,7 @@ export default function Diary() {
         </View>
 
         {/* The day: one big ring. Tap the middle to switch between "left" and "eaten". */}
-        <View style={{ alignItems: 'center', marginTop: 26 * k }}>
+        <View style={{ alignItems: 'center', marginTop: 12 * k }}>
           <Tap
             onPress={() => {
               setShowEaten(!showEaten);
@@ -216,7 +216,7 @@ export default function Diary() {
             style={{ width: big, height: big, alignItems: 'center', justifyContent: 'center' }}
           >
             <View style={{ position: 'absolute', top: 0, left: 0, width: big, height: big }}>
-              <Arc size={big} stroke={13 * k} value={total.kcal / Math.max(goal, 1)} track={track} color={ink} />
+              <Arc size={big} stroke={11 * k} value={total.kcal / Math.max(goal, 1)} track={track} color={ink} />
             </View>
             <Text style={[txt, { fontFamily: fontLight, fontSize: 13 * k, color: soft }]}>{showEaten ? 'З’їдено' : left >= 0 ? 'Залишилось' : 'Понад ціль'}</Text>
             <Text style={[txt, { fontFamily: fontBold, fontSize: 44 * k, lineHeight: 52 * k, letterSpacing: -1 * k }]} adjustsFontSizeToFit numberOfLines={1}>
@@ -224,7 +224,7 @@ export default function Diary() {
             </Text>
             <Text style={[txt, { fontFamily: fontLight, fontSize: 13 * k, color: soft }]}>{showEaten ? `з ${goal} ккал` : 'ккал'}</Text>
           </Tap>
-          <Tap onPress={() => setGoalOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Змінити ціль на день" style={{ marginTop: 12 * k }}>
+          <Tap onPress={() => setGoalOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Змінити ціль на день" style={{ marginTop: 8 * k }}>
             <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft }]}>
               з’їдено {total.kcal} · ціль {goal} ккал <Text style={{ textDecorationLine: 'underline' }}>змінити</Text>
             </Text>
@@ -232,7 +232,7 @@ export default function Diary() {
         </View>
 
         {/* What is left of each macro for the day. */}
-        <View style={[s.row, { gap: 10 * k, marginTop: 24 * k }]}>
+        <View style={[s.row, { gap: 10 * k, marginTop: 14 * k }]}>
           {macros.map((m) => {
             const rest = m.norm - m.eaten;
             return (
@@ -255,7 +255,7 @@ export default function Diary() {
         </View>
 
         {/* Two small cards under the calories: steps on the left (later, from the phone's health app), water on the right. */}
-        <View style={[s.row, { gap: 10 * k, marginTop: 24 * k }]}>
+        <View style={[s.row, { gap: 10 * k, marginTop: 14 * k }]}>
           <StepsCard />
           <WaterCard glasses={water?.[key] ?? 0} goal={waterGoal(profile.weight)} onChange={(n) => {
               if (!premium) return showPaywall(true);
@@ -272,11 +272,11 @@ export default function Diary() {
         )}
 
         {/* What was eaten, by meal. */}
-        <View style={{ marginTop: 26 * k, gap: 10 * k }}>
+        <View style={{ marginTop: 14 * k, gap: 10 * k }}>
           {entries.length === 0 ? (
-            <View style={{ alignItems: 'center', paddingVertical: 18 * k, gap: 8 * k }}>
-              <PlateIcon size={34 * k} color={ink} />
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.8 * k, marginTop: 4 * k }]}>Страви ще не записані</Text>
+            <View style={{ alignItems: 'center', paddingVertical: 4 * k, gap: 4 * k }}>
+              <PlateIcon size={26 * k} color={ink} />
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, marginTop: 2 * k }]}>Страви ще не записані</Text>
               <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft }]}>натисніть +, щоб додати першу</Text>
             </View>
           ) : (
@@ -409,7 +409,7 @@ const waterGoal = (weight?: number) => Math.max(6, Math.min(16, Math.round(((wei
 function Card({ children }: { children: ReactNode }) {
   const k = useScale();
   const t = useTheme();
-  return <View style={{ flex: 1, minHeight: 132 * k, padding: 14 * k, borderRadius: 20 * k, borderWidth: 1, borderColor: t.border, justifyContent: 'space-between' }}>{children}</View>;
+  return <View style={{ flex: 1, minHeight: 112 * k, padding: 12 * k, borderRadius: 20 * k, borderWidth: 1, borderColor: t.border, justifyContent: 'space-between' }}>{children}</View>;
 }
 
 // Steps: a place kept for the phone's health app (Apple Health / Health Connect), which needs the native app.

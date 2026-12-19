@@ -653,7 +653,8 @@ function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: 
   );
 }
 
-export function FridgeStage() {
+// `ask`: a counter from the screen's plus button; each new value opens the product picker.
+export function FridgeStage({ ask = 0 }: { ask?: number }) {
   const k = useScale();
   const t = useTheme();
   const { fridgeModel } = useStore();
@@ -665,6 +666,11 @@ export function FridgeStage() {
   const [picker, setPicker] = useState<string | null>(null); // slot to fill, or '' for "first free one"
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
 
+  const [seen, setSeen] = useState(ask);
+  if (ask !== seen) {
+    setSeen(ask);
+    setPicker('');
+  }
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((s) => s && setItems(JSON.parse(s)))
@@ -744,9 +750,6 @@ export function FridgeStage() {
     <View style={{ marginTop: 10 * k }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text numberOfLines={1} style={[txt, { opacity: 0.7, flex: 1, marginRight: 8 * k, fontSize: 12.2 * k }]}>{have.length ? `${have.length} ${have.length % 10 === 1 && have.length % 100 !== 11 ? 'продукт' : [2, 3, 4].includes(have.length % 10) && ![12, 13, 14].includes(have.length % 100) ? 'продукти' : 'продуктів'} удома` : 'Поки порожньо'}</Text>
-        <Tap onPress={() => setPicker('')} accessibilityRole="button" style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 999, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>+ Свій продукт</Text>
-        </Tap>
       </View>
 
       {/* Rack, fridge, rack, side by side; the fridge photo's empty margins tuck under the racks. */}

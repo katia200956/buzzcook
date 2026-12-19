@@ -53,6 +53,7 @@ export default function Profile() {
   const t = useTheme();
   const { me, setMe, cookLog, saved, savedSince } = useStore();
   const [soon, setSoon] = useState(false);
+  const [allBadges, setAllBadges] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: t.textSoft };
   const streak = streakOf(proofTimes(cookLog));
@@ -135,11 +136,17 @@ export default function Profile() {
       </Glass>
 
       {/* Achievements: small goals between the big ones. An earned badge is filled, the rest wait as outlines. */}
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>
-        Досягнення <Text style={{ color: t.textSoft }}>{badges.filter((b) => b.done).length}/{badges.length}</Text>
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 30 * k, marginBottom: 10 * k }}>
+        <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k }]}>
+          Досягнення <Text style={{ color: t.textSoft }}>{badges.filter((b) => b.done).length}/{badges.length}</Text>
+        </Text>
+        <Tap onPress={() => setAllBadges(!allBadges)} hitSlop={10} accessibilityRole="button" style={{ height: 36 * k, justifyContent: 'center' }}>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: t.textSoft }]}>{allBadges ? 'Згорнути' : 'Усі ›'}</Text>
+        </Tap>
+      </View>
+      {/* One row by default: what is earned first, then the nearest goals; «Усі» opens the whole grid. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 * k }}>
-        {badges.map((b, i) => (
+        {(allBadges ? badges : [...badges.filter((b) => b.done), ...badges.filter((b) => !b.done)].slice(0, 4)).map((b, i) => (
           <Enter key={b.id} delay={i * 40} y={10} style={{ width: '25%', alignItems: 'center', gap: 6 * k }}>
             <View accessibilityLabel={`${b.title}: ${b.done ? 'отримано' : b.hint}`} style={{ width: 56 * k, height: 56 * k, borderRadius: 100, borderWidth: 1.5, borderColor: b.done ? t.text : t.border, backgroundColor: b.done ? t.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontFamily: fontBold, fontSize: 13 * k, color: b.done ? t.bg[0] : t.textSoft }}>{b.mark}</Text>

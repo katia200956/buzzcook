@@ -16,7 +16,7 @@ import { Sheet } from '../../components/Sheet';
 import { useScale } from '../../components/scale';
 import { Slot, useStore } from '../../components/store';
 import { byId, DAYS, dayKey, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
-import { font, fontMedium, sage, useTheme, fontBold, fontLight } from '../../theme';
+import { font, fontMedium, useTheme, fontBold, fontLight } from '../../theme';
 import { dishCost, lineCost, uah } from '../../data/prices';
 import { KbjuWeek } from '../../data/kbju';
 import { passes, searchByName, searchByProducts } from '../../data/find';
@@ -267,22 +267,18 @@ export default function Plan() {
                 const kcal = MEALS.reduce((sum, m) => sum + (at(day, m)?.kcal ?? 0), 0);
                 const isToday = offset === 0 && d === today;
                 return (
-                  <View key={day} style={[s.row, { height: rowH }, d < DAYS.length - 1 && { borderBottomWidth: 1, borderColor: line }]}>
+                  <View key={day} style={[s.row, { height: rowH }, d < DAYS.length - 1 && { borderBottomWidth: 1, borderColor: line }, isToday && { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
                     <Tap
                       onPress={() => (buzz(), setDayOpen(d))}
                       accessibilityRole="button"
                       accessibilityLabel={`Відкрити весь день: ${day}`}
                       style={({ pressed }) => ({ width: 50 * k, alignItems: 'center', justifyContent: 'center', gap: 2 * k, opacity: pressed ? 0.5 : 1 })}
                     >
-                      <View style={{ paddingHorizontal: 7 * k, borderRadius: 100, backgroundColor: isToday ? sage : 'transparent' }}>
-                        <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k, lineHeight: 17.3 * k }]}>{SHORT[d]}</Text>
+                      <View style={{ paddingHorizontal: 7 * k, borderRadius: 100, backgroundColor: isToday ? '#FFFFFF' : 'transparent' }}>
+                        <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k, lineHeight: 17.3 * k }, isToday && { color: '#1C1C1E' }]}>{SHORT[d]}</Text>
                       </View>
                       <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 10.8 * k, opacity: 0.8 }]}>{shortDate(dates[d])}</Text>
-                      {premium ? (
-                        <Text style={[txt, { fontSize: 9.4 * k, lineHeight: 10.1 * k, opacity: 0.7, textAlign: 'center' }]}>{kcal} ккал</Text>
-                      ) : (
-                        <Lock size={11} />
-                      )}
+                      {premium && <Text style={[txt, { fontSize: 9.4 * k, lineHeight: 10.1 * k, opacity: 0.7, textAlign: 'center' }]}>{kcal} ккал</Text>}
                       <Image source={icon.chevron} style={{ width: 11 * k, height: 11 * k, opacity: 0.6 }} />
                     </Tap>
                     {MEALS.map((meal, m) => {
@@ -928,8 +924,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{r.name}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
-              <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{dur(r.total)} ·</Text>
-              {premium ? <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{r.kcal} ккал</Text> : <Lock label="ккал" size={13} color={t.textSoft} />}
+              <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{dur(r.total)}{premium ? ` · ${r.kcal} ккал` : ''}</Text>
             </View>
           </View>
         </View>

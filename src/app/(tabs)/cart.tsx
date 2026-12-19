@@ -15,7 +15,7 @@ import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, Section, SECTIO
 import { uah } from '../../data/prices';
 import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
 import { STORE_DATE } from '../../data/storePrices';
-import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
+import { cap, font, fontLight, fontMedium, sage, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
 import { CheckPop, EASE, ND, Tap, toast } from '../../components/motion';
 
@@ -40,8 +40,8 @@ export default function Fridge() {
 function Button({ label, onPress, ghost }: { label: string; onPress: () => void; ghost?: boolean }) {
   const k = useScale();
   const t = useTheme();
-  const body = { height: 36 * k, paddingHorizontal: 16 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
-  const text = <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: ghost ? t.text : white }}>{label}</Text>;
+  const body = { height: (ghost ? 36 : 44) * k, paddingHorizontal: (ghost ? 16 : 20) * k, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const text = <Text style={{ fontFamily: fontMedium, fontSize: (ghost ? 13 : 15) * k, color: ghost ? t.text : white }}>{label}</Text>;
   return (
     <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
       {ghost ? (
@@ -60,6 +60,8 @@ function FridgeList() {
   const { fridge, addFridge, premium, showPaywall } = useStore();
   const [edit, setEdit] = useState<FridgeItem | 'new' | null>(null);
   const [models, setModels] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [ask, setAsk] = useState(0);
   const [scan, setScan] = useState(false);
   const [receipt, setReceipt] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
@@ -77,27 +79,53 @@ function FridgeList() {
           so the button moves under the title instead of running off the screen. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 * k }}>
         <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Холодильник</Text>
-        <Tap
-          onPress={() => setModels(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
-        >
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Змінити</Text>
-        </Tap>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+          <Tap
+            onPress={() => setModels(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+          >
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Змінити</Text>
+          </Tap>
+          {/* One plus for every way to add: by hand, onto a shelf, by barcode, from a receipt. */}
+          <Tap onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Додати продукт" style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontLight, fontSize: 26 * k, lineHeight: 30 * k, marginTop: -2 * k, color: t.bg[0] }}>+</Text>
+          </Tap>
+        </View>
       </View>
+      <Sheet open={menu} onClose={() => setMenu(false)}>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 24 * k, marginBottom: 6 * k }]}>Додати продукт</Text>
+        {(
+          [
+            ['Поставити на полицю', 'обрати зі списку з картинками', false, () => setAsk((n) => n + 1)],
+            ['Вписати вручну', 'назва, кількість і термін', false, () => setEdit('new')],
+            ['Сканувати штрихкод', 'Buzzcook+', true, () => (premium ? setScan(true) : showPaywall(true))],
+            ['Сфотографувати чек', 'Buzzcook+', true, () => (premium ? setReceipt(true) : showPaywall(true))],
+          ] as [string, string, boolean, () => void][]
+        ).map(([label, sub, plus, go]) => (
+          <Tap
+            key={label}
+            onPress={() => {
+              setMenu(false);
+              setTimeout(go, 320);
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ minHeight: 56 * k, justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.textSoft, opacity: pressed ? 0.5 : 1 })}
+          >
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k }]}>{label}</Text>
+            <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 14 * k, opacity: plus && !premium ? 1 : 0.6 }]}>{sub}</Text>
+          </Tap>
+        ))}
+        {/* Room for the tab bar, which floats over the bottom of the sheet. */}
+        <View style={{ height: 70 * k }} />
+      </Sheet>
       <ModelSheet open={models} onClose={() => setModels(false)} />
       {fridge.length > 0 && (
         <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k, marginTop: 2 * k }]}>
           {`${fridge.length} ${plural(fridge.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
         </Text>
       )}
-      <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 10 * k }}>
-        <Button label="+ Додати" onPress={() => setEdit('new')} />
-        <Button label="Штрихкод" ghost onPress={() => (premium ? setScan(true) : showPaywall(true))} />
-        <Button label="Чек" ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
-      </View>
-
-      <FridgeStage />
+      <FridgeStage ask={ask} />
 
 
       {groups.map(([title, list]) =>
@@ -342,7 +370,7 @@ export function ShopList() {
   };
 
   const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, shop.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
-  const chip = (on: boolean) => [s.chip, { height: 32 * k, paddingHorizontal: 12 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
+  const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
 
   return (
     <>

@@ -91,7 +91,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, gap: 10 * k, paddingBottom: 14 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
           <Tap onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
-            style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
           <Text numberOfLines={1} style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>

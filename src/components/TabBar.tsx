@@ -120,7 +120,7 @@ function TabItem({ name, on, slot, onPress }: { name: string; on: boolean; slot:
         <Animated.View style={{ transform: [{ scale: lit.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }, { translateY: lit.interpolate({ inputRange: [0, 1], outputRange: [1 * k, 0] }) }] }}>
           <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k }} contentFit="contain" />
         </Animated.View>
-        <Text numberOfLines={1} style={{ fontFamily: on ? fontMedium : font, fontSize: 8.2 * k, lineHeight: 10 * k, letterSpacing: -0.2 * k, color: '#FFFFFF', textAlign: 'center' }}>
+        <Text numberOfLines={1} style={{ fontFamily: on ? fontMedium : font, fontSize: 9 * k, lineHeight: 11 * k, letterSpacing: -0.4 * k, color: '#FFFFFF', textAlign: 'center' }}>
           {labels[name]}
         </Text>
       </Animated.View>

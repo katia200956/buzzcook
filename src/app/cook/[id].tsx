@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,6 +52,7 @@ function Cook() {
   const k = useScale();
   const t = useTheme();
   const { done, setDone, plan, premium, showPaywall, cookedDish, savings } = useStore();
+  useKeepAwake(); // the screen stays on while cooking
   const [y] = useState(() => new Animated.Value(0));
   const [pageH, setPageH] = useState(0);
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);

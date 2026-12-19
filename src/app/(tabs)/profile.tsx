@@ -9,10 +9,11 @@ import { Page } from '../../components/Page';
 import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
 import { byId, isShown, Recipe, weekStart } from '../../data';
-import { DAYS, daysWord, streakOf } from '../../data/streak';
+import { DAYS, daysWord, proofTimes, streakOf } from '../../data/streak';
+import { achievements } from '../../data/achievements';
 import { CoverTile } from '../../components/Cover';
 import { cap, font, fontBold, fontLight, fontMedium, useTheme } from '../../theme';
-import { Tap } from '../../components/motion';
+import { Tap, Enter } from '../../components/motion';
 
 // Weeks in a row (this one or the last counting as the latest) with at least one dish cooked.
 function weeksInRow(log: { at: number }[]) {
@@ -50,11 +51,12 @@ const SOCIAL = false;
 export default function Profile() {
   const k = useScale();
   const t = useTheme();
-  const { me, setMe, cookLog, saved } = useStore();
+  const { me, setMe, cookLog, saved, savedSince } = useStore();
   const [soon, setSoon] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: t.textSoft };
-  const streak = streakOf(cookLog.map((x) => x.at));
+  const streak = streakOf(proofTimes(cookLog));
+  const badges = achievements(cookLog, savedSince(0).saved, streak.best);
   const stats: [string, string][] = [
     [String(cookLog.length), 'Страв'],
     [String(weeksInRow(cookLog)), 'Тижнів поспіль'],
@@ -128,8 +130,24 @@ export default function Profile() {
             </View>
           ))}
         </View>
-        {streak.run === 0 && <Text style={soft}>Приготуй страву сьогодні, і стрік почнеться.</Text>}
+        {streak.run === 0 && <Text style={soft}>Приготуй страву і сфотографуй її сьогодні, і стрік почнеться.</Text>}
+        {streak.run > 0 && <Text style={soft}>{streak.freeze ? 'Стрік росте за фото страви. Один пропущений день на тиждень прощається.' : 'Пропущений день цього тижня вже прощено: наступний обнулить стрік.'}</Text>}
       </Glass>
+
+      {/* Achievements: small goals between the big ones. An earned badge is filled, the rest wait as outlines. */}
+      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>
+        Досягнення <Text style={{ color: t.textSoft }}>{badges.filter((b) => b.done).length}/{badges.length}</Text>
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 * k }}>
+        {badges.map((b, i) => (
+          <Enter key={b.id} delay={i * 40} y={10} style={{ width: '25%', alignItems: 'center', gap: 6 * k }}>
+            <View accessibilityLabel={`${b.title}: ${b.done ? 'отримано' : b.hint}`} style={{ width: 56 * k, height: 56 * k, borderRadius: 100, borderWidth: 1.5, borderColor: b.done ? t.text : t.border, backgroundColor: b.done ? t.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontFamily: fontBold, fontSize: 13 * k, color: b.done ? t.bg[0] : t.textSoft }}>{b.mark}</Text>
+            </View>
+            <Text numberOfLines={2} style={[soft, { textAlign: 'center', fontSize: 9.4 * k, lineHeight: 11.5 * k, color: b.done ? t.text : t.textSoft, paddingHorizontal: 2 * k }]}>{b.done ? b.title : b.hint}</Text>
+          </Enter>
+        ))}
+      </View>
 
       {SOCIAL && (<>
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>

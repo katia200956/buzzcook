@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -42,6 +43,9 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [x] = useState(() => new Animated.Value(0));
   const idxRef = useRef(0);
+  // The screen stays on while a recipe is open: hands are busy or dirty, nobody can wake the phone.
+  useKeepAwake();
+  const [startedAt] = useState(() => Date.now());
   const PW = width - 32 * k + GAP;
   const IW = width - 32 * k;
   // The picture shrinks so picture + text + "Далі" fit on one screen: only swipe sideways, never scroll down.
@@ -131,6 +135,10 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
             <View key={i} style={[{ width: PW, paddingRight: GAP }, WEB && ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as any)]}>
               <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH}
                 at={x.interpolate({ inputRange: [(i - 1) * PW, i * PW, (i + 1) * PW], outputRange: [-1, 0, 1], extrapolate: 'clamp' })} />
+              {/* Tap the right part of the picture for the next step, the left part for the previous one:
+                  a knuckle is enough, no need to aim at "Далі" with messy hands. */}
+              {i > 0 && <Pressable onPress={() => go(i - 1)} accessibilityLabel="Попередній крок" style={{ position: 'absolute', left: 0, top: 0, width: IW * 0.3, height: IH }} />}
+              <Pressable onPress={next} accessibilityLabel="Наступний крок" style={{ position: 'absolute', left: IW * 0.6, top: 0, width: IW * 0.4, height: IH }} />
             </View>
           ))}
         </ScrollView>
@@ -147,7 +155,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       </View>
       {!finished && <StepTimer dish={r.name} steps={steps} idx={idx} top={insets.top + 8 * k} left={16 * k + 40 * k + 12 * k} right={16 * k} />}
       </Enter>
-      {finished && <Finish r={r} mode={mode} onClose={back} />}
+      {finished && <Finish r={r} mode={mode} startedAt={startedAt} onClose={back} />}
     </View>
   );
 }

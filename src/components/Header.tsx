@@ -4,6 +4,7 @@ import { ComponentRef, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayKey } from '../data';
+import { daysWord, proofTimes, streakOf } from '../data/streak';
 import { font, sage } from '../theme';
 import { SavedBadge } from './Cost';
 import { EdgeFade } from './EdgeFade';
@@ -28,7 +29,8 @@ export function Header({
   const k = useScale();
   const insets = useSafeAreaInsets();
   const top = headerTop(insets.top, k);
-  const { premium, showPaywall, diary, goal } = useStore();
+  const { premium, showPaywall, diary, goal, cookLog } = useStore();
+  const run = streakOf(proofTimes(cookLog)).run;
   const eaten = (diary[dayKey(new Date())] ?? []).reduce((a, e) => a + e.kcal, 0);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
@@ -107,8 +109,17 @@ export function Header({
             </View>
           </View>
         </Tap>
-        {/* The money saved so far; tap for the savings screen. */}
-        <SavedBadge />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+          {/* The streak, seen every day: days in a row with a photographed dish; tap for the profile. */}
+          <Tap onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={`Стрік: ${run} ${daysWord(run)} поспіль`} hitSlop={6}>
+            <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, height: 32 * k, paddingHorizontal: 11 * k }}>
+              <Text style={{ fontSize: 12 * k }}>🔥</Text>
+              <Text style={{ fontFamily: font, fontSize: 12.2 * k, color: '#FFFFFF', opacity: run ? 1 : 0.7 }}>{run} {daysWord(run)}</Text>
+            </Plaque>
+          </Tap>
+          {/* The money saved so far; tap for the savings screen. */}
+          <SavedBadge />
+        </View>
       </View>
     </View>
   );

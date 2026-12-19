@@ -1,12 +1,32 @@
+// Only a dish with a checked photo makes a streak day (Петя, 2026-12-20: tapping through the steps
+// must not fake a streak). Entries from before that rule have no `photo` field and still count.
+export const proofTimes = (log: { at: number; photo?: boolean }[]) => log.filter((x) => x.photo !== false).map((x) => x.at);
+
 // Days in a row with a cooked dish. `run` ends today (or yesterday, while today is still open),
 // `week` says which of this week's days (Mon..Sun) had a dish, `best` is the longest run ever.
+// One missed day in any seven is forgiven (the "freeze"): it doesn't add to the run and doesn't break it.
+// `frozen` counts the forgiven days inside the current run, `freeze` says whether one is still unused.
 export function streakOf(times: number[], now = new Date()) {
   const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   const days = new Set(times.map((t) => key(new Date(t))));
   const from = new Date(now);
   if (!days.has(key(from))) from.setDate(from.getDate() - 1);
   let run = 0;
-  for (const d = new Date(from); days.has(key(d)); d.setDate(d.getDate() - 1)) run++;
+  let frozen = 0;
+  let since = 7; // days walked since the last forgiven one
+  for (const d = new Date(from); ; d.setDate(d.getDate() - 1)) {
+    if (days.has(key(d))) {
+      run++;
+      since++;
+      continue;
+    }
+    const before = new Date(d);
+    before.setDate(before.getDate() - 1);
+    if (since < 7 || !days.has(key(before))) break;
+    frozen++;
+    since = 0;
+  }
+  const freeze = since >= 7;
   const today = (now.getDay() + 6) % 7;
   const mon = new Date(now);
   mon.setDate(now.getDate() - today);
@@ -24,7 +44,7 @@ export function streakOf(times: number[], now = new Date()) {
     for (const x = new Date(t); days.has(key(x)); x.setDate(x.getDate() - 1)) n++;
     best = Math.max(best, n);
   }
-  return { run, week, today, best };
+  return { run, week, today, best: Math.max(best, run), frozen, freeze };
 }
 
 export const DAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];

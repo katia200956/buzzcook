@@ -164,8 +164,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
 // The little glowing counter at the side of the screen: all the money saved so far. It pulses when
 // the sum grows (after a dinner) and opens its own savings screen.
 // With no top/right it sits in the layout (the home header); with them it floats.
-// `flat`: one of the equal capsules of the home header, without the glow.
-export function SavedBadge({ top, right, flat }: { top?: number; right?: number; flat?: boolean }) {
+export function SavedBadge({ top, right }: { top?: number; right?: number }) {
   const k = useScale();
   const { savedSince } = useStore();
   const total = Math.round(savedSince(0).saved);
@@ -183,13 +182,13 @@ export function SavedBadge({ top, right, flat }: { top?: number; right?: number;
   }, [total, pulse]);
 
   return (
-    <Animated.View style={{ position: top === undefined ? 'relative' : 'absolute', top, right, zIndex: 11, flex: flat ? 1 : undefined, transform: [{ scale: pulse }] }}>
+    <Animated.View style={{ position: top === undefined ? 'relative' : 'absolute', top, right, zIndex: 11, transform: [{ scale: pulse }] }}>
       <Tap onPress={() => router.push('/savings')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
-        <Plaque radius={100} style={(flat ? { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 * k, height: 36 * k, paddingHorizontal: 6 * k } : { flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 32 * k, paddingLeft: 8 * k, paddingRight: 12 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` }) as any}>
-          <View style={{ width: 18 * k, height: 18 * k, borderRadius: 100, backgroundColor: flat ? 'rgba(255,255,255,0.18)' : sage, alignItems: 'center', justifyContent: 'center', boxShadow: flat ? undefined : `0px 0px ${8 * k}px ${sage}` }}>
+        <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 32 * k, paddingLeft: 8 * k, paddingRight: 12 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` } as any}>
+          <View style={{ width: 18 * k, height: 18 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 0px ${8 * k}px ${sage}` }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 9.4 * k, lineHeight: 10.8 * k, color: '#FFFFFF' }}>₴</Text>
           </View>
-          <Text numberOfLines={1} style={{ fontFamily: flat ? font : fontMedium, fontSize: (flat ? 12 : 13) * k, lineHeight: 15.1 * k, color: '#FFFFFF', flexShrink: 1 }}>{uah(total)}</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 15.1 * k, color: '#FFFFFF' }}>{uah(total)}</Text>
         </Plaque>
       </Tap>
     </Animated.View>

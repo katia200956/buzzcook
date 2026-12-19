@@ -184,7 +184,7 @@ export function SavedBadge({ top, right }: { top?: number; right?: number }) {
   return (
     <Animated.View style={{ position: top === undefined ? 'relative' : 'absolute', top, right, zIndex: 11, transform: [{ scale: pulse }] }}>
       <Tap onPress={() => router.push('/savings')} accessibilityRole="button" accessibilityLabel={`Зекономлено ${total} гривень. Відкрити підсумок`} hitSlop={6}>
-        <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 32 * k, paddingLeft: 8 * k, paddingRight: 12 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` } as any}>
+        <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 36 * k, paddingLeft: 10 * k, paddingRight: 14 * k, boxShadow: `0px 0px ${14 * k}px rgba(157,181,122,0.75)` } as any}>
           <View style={{ width: 18 * k, height: 18 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center', boxShadow: `0px 0px ${8 * k}px ${sage}` }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 9.4 * k, lineHeight: 10.8 * k, color: '#FFFFFF' }}>₴</Text>
           </View>

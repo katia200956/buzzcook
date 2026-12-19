@@ -252,13 +252,13 @@ function Today() {
   return (
     <Enter y={8} style={{ marginTop: 16 * k, marginHorizontal: 20 * k }}>
       <Tap onPress={go} accessibilityRole="button" accessibilityLabel={`Сьогодні готуємо: ${r.name}`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 14 * k, borderRadius: 18 * k, backgroundColor: shelf }}>
-        <Dish recipe={r} size={84 * k} />
-        <View style={{ flex: 1, gap: 4 * k }}>
-          <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>Сьогодні готуємо · {slot.meal.toLowerCase()}</Text>
-          <Text numberOfLines={2} style={{ fontFamily: fontMedium, fontSize: 15.8 * k, lineHeight: 19 * k, color: '#FFFFFF' }}>{r.name}</Text>
-          <View style={{ alignSelf: 'flex-start', marginTop: 4 * k, height: 34 * k, paddingHorizontal: 18 * k, borderRadius: 100, backgroundColor: cookGreen, justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }}>Готувати</Text>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 16 * k, padding: 16 * k, borderRadius: 22 * k, backgroundColor: shelf }}>
+        <Dish recipe={r} size={90 * k} />
+        <View style={{ flex: 1, gap: 5 * k }}>
+          <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>Сьогодні готуємо · {slot.meal.toLowerCase()}</Text>
+          <Text numberOfLines={3} style={{ fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 20 * k, color: '#FFFFFF' }}>{r.name}</Text>
+          <View style={{ alignSelf: 'flex-start', marginTop: 7 * k, height: 40 * k, paddingHorizontal: 24 * k, borderRadius: 100, backgroundColor: cookGreen, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: '#FFFFFF' }}>Готувати</Text>
           </View>
         </View>
       </Tap>

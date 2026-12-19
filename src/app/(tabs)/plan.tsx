@@ -224,7 +224,7 @@ export default function Plan() {
         showsVerticalScrollIndicator={false}
       >
         <View style={{ paddingHorizontal: 6 * k, marginBottom: 10 * k }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 25.9 * k, color: t.text }}>План тижня</Text>
+          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k, color: t.text }}>План тижня</Text>
           <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>натисни або затисни страву, щоб змінити її</Text>
         </View>
 

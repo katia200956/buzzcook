@@ -77,7 +77,7 @@ function FridgeList() {
       {/* Unbounded is a wide font: on most phones the title and the button don't fit on one line,
           so the button moves under the title instead of running off the screen. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10 * k, rowGap: 10 * k }}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Холодильник</Text>
         <Tap
           onPress={() => setModels(true)}
           accessibilityRole="button"
@@ -347,7 +347,7 @@ export function ShopList() {
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Список покупок</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Список покупок</Text>
       <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
       {shop.length > 0 && <Progress done={bought} all={shop.length} />}
 
@@ -699,7 +699,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { fridgeModel, setFridgeModel } = useStore();
   return (
     <Sheet open={open} onClose={onClose}>
-      <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, color: t.text, marginBottom: 12 * k }}>Який У Тебе Холодильник?</Text>
+      <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, color: t.text, marginBottom: 12 * k }}>Який у тебе холодильник?</Text>
       <View style={{ gap: 10 * k }}>
         {MODEL_NAMES.map(([m, name, line]) => {
           const on = fridgeModel === m;

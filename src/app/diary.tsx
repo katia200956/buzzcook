@@ -143,7 +143,7 @@ export default function Diary() {
   const track = t.glassStrong;
   const ink = t.text;
   const onInk = t.mode === 'dark' ? '#000000' : white;
-  const top = Math.max(insets.top + 6, 59 * k);
+  const top = Math.max(insets.top, 12 * k) + 8 * k; // the same line as SubPage's header
   const pageW = Math.min(width, 520);
   const dot = Math.min(42 * k, (pageW - 28 * k - 60 * k) / 7 - 6 * k);
   const big = Math.min(236 * k, pageW * 0.62);
@@ -158,7 +158,6 @@ export default function Diary() {
     <Screen>
       <ScrollView contentContainerStyle={{ paddingTop: top + 56 * k, paddingBottom: insets.bottom + 120 * k, paddingHorizontal: 14 * k, maxWidth: 520, width: '100%', alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ paddingHorizontal: 6 * k, marginBottom: 14 * k }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k, color: t.text }}>Калорії</Text>
           <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: soft }}>
             {date.getDate()} {MONTHS[date.getMonth()]} · {dayName(date)}
           </Text>
@@ -342,15 +341,17 @@ export default function Diary() {
       </ScrollView>
 
       {/* Content fades under the back button and the + instead of running into them (2026-12-05 review). */}
-      <EdgeFade edge="top" height={top + 84 * k} />
+      <EdgeFade edge="top" height={top + 58 * k} />
       <EdgeFade edge="bottom" height={insets.bottom + 100 * k} />
       {/* Back to where the diary was opened from */}
-      <View style={{ position: 'absolute', top, left: 18 * k }}>
-        <Tap onPress={back} accessibilityRole="button" accessibilityLabel="Назад">
-          <Glass radius={100} style={{ height: 44 * k, paddingHorizontal: 16 * k, justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: t.text }}>‹ назад</Text>
+      {/* Same header as the other screens opened from home (SubPage): round back button, title beside it. */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', top, left: 20 * k, right: 20 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
+        <Tap onPress={back} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад">
+          <Glass radius={100} style={{ width: 40 * k, height: 40 * k, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 20 * k, lineHeight: 22 * k, color: t.text, marginTop: -2 * k }}>‹</Text>
           </Glass>
         </Tap>
+        <Text style={{ flex: 1, fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 26 * k, color: t.text }}>Калорії</Text>
       </View>
 
       {/* The one way to add food: a big round + at the bottom. */}

@@ -64,7 +64,7 @@ export default function Profile() {
 
   return (
     <Page>
-      <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 30 * k, color: t.text, marginBottom: 18 * k }}>Профіль</Text>
+      <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k, color: t.text, marginBottom: 18 * k }}>Профіль</Text>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 * k }}>
         <Tap

@@ -7,7 +7,7 @@ import { ScrollView, View } from 'react-native';
 import { Text } from '../Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe, swipeSteps } from '../../data/swipe';
-import { Icon } from '../Icon';
+import { Icon, IconName } from '../Icon';
 import { dishCost } from '../../data/prices';
 import { cookGreen, display } from '../../theme';
 
@@ -38,8 +38,6 @@ const MUTED = '#bdbdbb';
 const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const WARN = '#F5B544';
-// TEMP while Петя picks: ?panels=tabs shows the tabbed variant.
-const STYLE: 'tiles' | 'tabs' = typeof location !== 'undefined' && /panels=tabs/.test(location.search) ? 'tabs' : 'tiles';
 const HOME = '#4ADE80'; // already at home in the right amount
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
@@ -69,81 +67,82 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const [sec, setSec] = useState<string | null>(null);
+  const [full, setFull] = useState(false); // the products as a detailed list instead of pictures
   // The recipe page has no tab bar: the button sits at the bottom of the screen.
   const barBottom = Math.max(insets.bottom, 16 * k);
   const myAllergen = allergens.some((a) => !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!));
   const total = r.ing.length + mine.length;
   type Bodies = { need: ReactNode; tools: ReactNode; warn: ReactNode; allergens: ReactNode };
-  const panels = (b: Bodies) => {
-    const small = ([
-      ['tools', 'Обладнання', 'pot', TOOLS[r.id]?.length ?? 0, b.tools, false],
-      ['warn', 'Поради', 'bulb', r.warn.length, b.warn, false],
-      ['allergens', 'Алергени', 'alert', allergens.length, b.allergens, myAllergen],
-    ] as const).filter((x) => x[4]);
-    if (STYLE === 'tabs') {
-      // One row of tabs, one list under it: nothing folds, the products are open from the start.
-      const tabs = [['need', 'Продукти', total] as const, ...small.map((x) => [x[0], x[1], x[3]] as const)];
-      const cur = sec && tabs.some((x) => x[0] === sec) ? sec : 'need';
-      return (
-        <View style={{ marginTop: 20 * k }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 * k }} contentContainerStyle={{ paddingHorizontal: 16 * k, gap: 6 * k }}>
-            {tabs.map(([id, title, n]) => (
-              <Tap key={id} onPress={() => (tick(), setSec(id))} accessibilityRole="tab" accessibilityState={{ selected: cur === id }}
-                style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, backgroundColor: cur === id ? FG : CARD, flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
-                <Text style={{ fontFamily: body700, fontSize: 13 * k, color: cur === id ? INK : FG }}>{title}</Text>
-                <Text style={{ fontFamily: body400, fontSize: 12 * k, color: cur === id ? '#5a5a5c' : MUTED }}>{n}</Text>
-              </Tap>
-            ))}
-          </ScrollView>
-          <View style={{ marginTop: 10 * k }}>{b[cur as keyof Bodies]}</View>
+  const qtyOf = (x: SwipeRecipe['ing'][number]) => (typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0] ?? '');
+  const missing = r.ing.filter((x) => !enoughAtHome(r.id, x.name, fridge)).length;
+  const added = listed === r.id;
+  const toList = () => (added ? router.navigate('/process') : (tick(), addRecipeToShop(r.id), setListed(r.id), toast('Продукти додано в список покупок')));
+  // One calm row per thing; it opens on a tap. A small sign on the left tells the rows apart.
+  const row = (id: string, title: string, icon: IconName, count: string, inside: ReactNode, tint?: string, peek?: ReactNode) => (
+    <View key={id} style={{ borderRadius: 18 * k, backgroundColor: CARD, paddingHorizontal: 12 * k }}>
+      <Tap to={0.99} onPress={() => (tick(), setSec(sec === id ? null : id))} accessibilityRole="button" accessibilityState={{ expanded: sec === id }}
+        style={{ height: 56 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+        <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={17 * k} color={tint ?? FG} />
         </View>
-      );
-    }
-    // Every panel looks like what is inside it: the products as a shelf of pictures, the rest as three small tiles.
-    return (
-      <View style={{ marginTop: 20 * k, gap: 8 * k }}>
-        <View style={{ borderRadius: 20 * k, backgroundColor: CARD, padding: 14 * k }}>
-          <Tap to={0.99} onPress={() => (tick(), setSec(sec === 'need' ? null : 'need'))} accessibilityRole="button" accessibilityState={{ expanded: sec === 'need' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k }}>
-              <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>Що треба</Text>
-              <Text style={{ flex: 1, fontFamily: body400, fontSize: 12.5 * k, color: atHome > 0 ? HOME : MUTED }}>{atHome > 0 ? `${atHome} з ${total} вдома` : `${total} продуктів`}</Text>
-              <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED }}>{sec === 'need' ? 'згорнути' : 'усі з кількістю ›'}</Text>
-            </View>
-            {sec !== 'need' && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 * k, rowGap: 10 * k }}>
-                {r.ing.slice(0, 8).map((x) => (
-                  <View key={x.name} style={{ width: '25%', alignItems: 'center', gap: 4 * k }}>
-                    <ProductTile size={52 * k} name={x.name} />
-                    <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, color: '#d6d6d4', maxWidth: '92%' }}>{x.name.split(' ').slice(-1)[0].toLowerCase()}</Text>
+        <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>{title}</Text>
+        <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: tint ?? MUTED }}>{count}</Text>
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end' }}>{sec === id ? null : peek}</View>
+        <Text style={{ fontFamily: body400, fontSize: 18 * k, lineHeight: 20 * k, color: MUTED, width: 16 * k, textAlign: 'center' }}>{sec === id ? '−' : '+'}</Text>
+      </Tap>
+      <Collapse open={sec === id}>
+        <View style={{ paddingBottom: 12 * k }}>{inside}</View>
+      </Collapse>
+    </View>
+  );
+  const panels = (b: Bodies) => (
+    <View style={{ marginTop: 18 * k, gap: 8 * k }}>
+      {row('need', 'Що треба', 'cart', atHome > 0 ? `${atHome} з ${total} вдома` : `${total}`, <>
+        {full ? b.need : (
+          <>
+            {/* The products as pictures: what is at home carries a green tick, what goes to the list lights up. */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 * k, marginTop: 2 * k }}>
+              {r.ing.map((x) => {
+                const home = enoughAtHome(r.id, x.name, fridge);
+                const lit = added && !home;
+                return (
+                  <View key={x.name} style={{ width: '25%', alignItems: 'center' }}>
+                    <View style={{ borderRadius: 14 * k, borderWidth: 2, borderColor: lit ? FG : 'transparent', padding: 2 * k }}>
+                      <ProductTile size={54 * k} name={x.name} />
+                      {(home || lit) && (
+                        <View style={{ position: 'absolute', right: -5 * k, top: -5 * k, width: 20 * k, height: 20 * k, borderRadius: 100, backgroundColor: home ? HOME : FG, alignItems: 'center', justifyContent: 'center' }}>
+                          <Icon name={home ? 'check' : 'cart'} size={12 * k} color={INK} width={2.6} />
+                        </View>
+                      )}
+                    </View>
+                    <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, height: 30 * k, color: '#e4e4e2', marginTop: 4 * k, width: '94%', textAlign: 'center' }}>{x.name.toLowerCase()}</Text>
+                    <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, color: home ? HOME : MUTED, width: '94%', textAlign: 'center' }}>{home ? 'є вдома' : qtyOf(x)}</Text>
                   </View>
-                ))}
-              </View>
+                );
+              })}
+            </View>
+            {missing > 0 && (
+              <Tap onPress={toList} accessibilityRole="button" accessibilityLabel={added ? 'Додано. Відкрити список покупок' : 'Додати в список покупок те, чого бракує'}
+                style={({ pressed }) => ({ marginTop: 14 * k, height: 44 * k, borderRadius: 100, backgroundColor: added ? '#3A3A3C' : FG, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.8 : 1 })}>
+                <Icon name={added ? 'check' : 'cart'} size={17 * k} color={added ? FG : INK} width={2} />
+                <Text style={{ fontFamily: body700, fontSize: 13.5 * k, color: added ? FG : INK }}>{added ? 'У списку покупок' : `Додати в кошик ${missing} з ${r.ing.length}`}</Text>
+              </Tap>
             )}
-          </Tap>
-          <Collapse open={sec === 'need'}>
-            <View style={{ paddingTop: 8 * k }}>{b.need}</View>
-          </Collapse>
+          </>
+        )}
+        <Tap onPress={() => setFull(!full)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', marginTop: 12 * k }}>
+          <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED }}>{full ? 'показати картинками' : 'списком: який брати, чим замінити і свій продукт'}</Text>
+        </Tap>
+      </>, atHome > 0 ? HOME : undefined, (
+        <View style={{ flexDirection: 'row', gap: 4 * k, marginRight: 6 * k }}>
+          {r.ing.slice(0, atHome > 0 ? 2 : 3).map((x) => <ProductTile key={x.name} size={30 * k} name={x.name} />)}
         </View>
-        <View style={{ flexDirection: 'row', gap: 8 * k }}>
-          {small.map(([id, title, icon, n, , alert]) => (
-            <Tap key={id} onPress={() => (tick(), setSec(sec === id ? null : id))} accessibilityRole="button" accessibilityState={{ expanded: sec === id }}
-              style={{ flex: 1, height: 84 * k, borderRadius: 20 * k, backgroundColor: sec === id ? FG : CARD, padding: 12 * k, justifyContent: 'space-between' }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Icon name={icon} size={20 * k} color={sec === id ? INK : alert ? '#E5484D' : FG} />
-                <Text style={{ fontFamily: body700, fontSize: 15 * k, color: sec === id ? INK : alert ? '#E5484D' : FG }}>{n}</Text>
-              </View>
-              <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, color: sec === id ? INK : MUTED }}>{title}</Text>
-            </Tap>
-          ))}
-        </View>
-        {small.map(([id, , , , body]) => (
-          <Collapse key={id} open={sec === id}>
-            <View style={{ borderRadius: 20 * k, backgroundColor: CARD, paddingHorizontal: 14 * k, paddingVertical: 8 * k }}>{body}</View>
-          </Collapse>
-        ))}
-      </View>
-    );
-  };
+      ))}
+      {b.tools && row('tools', 'Обладнання', 'pot', `${TOOLS[r.id].length}`, b.tools)}
+      {b.warn && row('warn', 'Що може піти не так', 'bulb', `${r.warn.length}`, b.warn)}
+      {b.allergens && row('allergens', 'Алергени', 'alert', `${allergens.length}`, b.allergens, myAllergen ? '#E5484D' : undefined)}
+    </View>
+  );
   const label = { fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED, marginTop: 18 * k, marginBottom: 6 * k };
 
   return (
@@ -156,7 +155,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           </Tap>
           {/* Top right, the two things to keep a dish for later: onto the shopping list, into the saved ones. */}
           <View style={{ flexDirection: 'row', gap: 8 * k }}>
-          <Tap onPress={() => (listed === r.id ? router.navigate('/process') : (addRecipeToShop(r.id), setListed(r.id), toast('Продукти додано в список покупок')))}
+          <Tap onPress={toList}
             accessibilityRole="button" accessibilityLabel={listed === r.id ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
             style={({ pressed }) => ({ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: listed === r.id ? FG : CARD, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
             <Icon name={listed === r.id ? 'check' : 'cart'} size={20 * k} color={listed === r.id ? INK : FG} width={2} />
@@ -189,12 +188,12 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             [r.portion.replace(/\s*порц.*$/i, ''), /^1\s*порц/i.test(r.portion) ? 'порція' : 'порції', 'people'],
             [dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price, 'за все', 'cart'],
           ] as const).map(([v, l, icon]) => (
-            <View key={l} style={{ flex: 1, height: 84 * k, borderRadius: 20 * k, backgroundColor: CARD, padding: 12 * k, justifyContent: 'space-between' }}>
-              <Icon name={icon} size={20 * k} color={MUTED} />
-              <View>
+            <View key={l} style={{ flex: 1, height: 60 * k, borderRadius: 18 * k, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
+                <Icon name={icon} size={15 * k} color={MUTED} />
                 <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 15 * k, color: FG }}>{v}</Text>
-                <Text style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED }}>{l}</Text>
               </View>
+              <Text style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED }}>{l}</Text>
             </View>
           ))}
         </View>

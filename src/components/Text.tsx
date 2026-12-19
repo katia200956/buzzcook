@@ -22,11 +22,13 @@ const tidy = (c: ReactNode): ReactNode => (typeof c === 'string' ? nice(c) : c);
 const WEB = Platform.OS === 'web';
 
 // The app's Text: the same as React Native's, with the line-break rules applied to every string in it.
+// On the web only the wrap *style* is set: the `text-wrap` shorthand would also switch wrapping back on
+// and break one-line labels that must cut off with an ellipsis.
 // `balance` evens out the lines of a short heading, so a title never leaves one word alone below.
 export function Text({ children, balance, style, ...rest }: TextProps & { balance?: boolean }) {
   const kids = Array.isArray(children) ? Children.map(children, tidy) : tidy(children);
   return (
-    <RNText textBreakStrategy="balanced" lineBreakStrategyIOS="standard" {...rest} style={WEB ? [{ textWrap: balance ? 'balance' : 'pretty' } as object, style] : style}>
+    <RNText textBreakStrategy="balanced" lineBreakStrategyIOS="standard" {...rest} style={WEB ? [{ textWrapStyle: balance ? 'balance' : 'pretty' } as object, style] : style}>
       {kids}
     </RNText>
   );

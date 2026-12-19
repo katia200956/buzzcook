@@ -10,7 +10,6 @@ import { display, fontMedium, shelf, useTheme, fontLight } from '../theme';
 import { Plate } from './Plate';
 import { useScale } from './scale';
 import { useStore } from './store';
-import { Lock } from './Premium';
 import { Tap } from './motion';
 import { Like } from './Like';
 
@@ -151,11 +150,12 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
         <Dish recipe={recipe} size={width * 0.82} />
         <Like id={recipe.id} name={recipe.name} size={19} style={{ position: 'absolute', right: -8 * k, top: -4 * k }} />
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 17 * k, lineHeight: 22 * k, color: '#FFFFFF', textAlign: 'center', marginTop: 14 * k }}>
+      <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 17 * k, lineHeight: 22 * k, minHeight: 44 * k, color: '#FFFFFF', textAlign: 'center', marginTop: 14 * k }}>
         {recipe.name}
       </Text>
-      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 * k }}>
-        {premium ? <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text> : <Lock label="ккал" size={13} color="rgba(255,255,255,0.6)" />}
+      {/* Calories show only with Buzzcook+; without it the price stands alone in the middle. */}
+      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: premium ? 'space-between' : 'center', marginTop: 8 * k }}>
+        {premium && <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text>}
         <Text style={[meta, { color: soft }]}>≈ {uah(portionCost(recipe.id))} / порція</Text>
       </View>
     </Tap>
@@ -178,7 +178,7 @@ export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number;
         <Dish recipe={recipe} size={size * 0.78} />
         <Like id={recipe.id} name={recipe.name} size={15} style={{ position: 'absolute', right: 2 * k, top: 2 * k }} />
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 14 * k, lineHeight: 18 * k, color: t.text, marginTop: 8 * k }}>
+      <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 14 * k, lineHeight: 18 * k, minHeight: 36 * k, color: t.text, marginTop: 8 * k }}>
         {recipe.name}
       </Text>
       {!!sub && (

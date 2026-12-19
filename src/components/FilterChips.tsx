@@ -55,7 +55,7 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               style={({ pressed }) => ({
-                height: 34 * k,
+                height: 36 * k,
                 paddingHorizontal: 14 * k,
                 borderRadius: 100,
                 justifyContent: "center",

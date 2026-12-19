@@ -115,9 +115,13 @@ export default function Home() {
   // Leaving the search (a tap on any empty spot of the results) puts the home back where it was.
   const feed = useRef<ComponentRef<typeof ScrollView>>(null);
   const homeY = useRef(0);
+  const [compact, setCompact] = useState(false);
   const searchingNow = !!n;
   const onFeedScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!searchingNow) homeY.current = Math.max(0, e.nativeEvent.contentOffset.y);
+    // Further down the feed the second header row steps aside and the dishes get its room.
+    const far = e.nativeEvent.contentOffset.y > 60;
+    if (far !== compact) setCompact(far);
   };
   const wasSearching = useRef(false);
   useEffect(() => {
@@ -228,7 +232,7 @@ export default function Home() {
           </Fragment>
         )}
       </PullScroll>
-      <Header query={q} onQuery={setQ} />
+      <Header query={q} onQuery={setQ} compact={compact} />
       <ShelfPage shelfOf={more} onClose={() => setMore(null)} />
     </Screen>
   );

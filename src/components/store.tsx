@@ -60,7 +60,7 @@ type State = {
   profile: Profile;
   onboarded: boolean; // went through (or skipped) the first-launch questions
   // What the person does, for recommendations: dishes cooked, dishes taken out of the plan, ingredients bought.
-  cookLog: { id: string; at: number }[];
+  cookLog: { id: string; at: number; photo?: boolean }[]; // photo: false = counted without a photo (no streak day)
   skipped: Record<string, number>;
   bought: Record<string, number>;
   savings: Saving[];
@@ -105,7 +105,7 @@ type Store = State & {
   addRecipeToShop: (recipe: string) => void; // what the dish needs minus what is at home and already on the list
   removeShop: (id: string) => void;
   restoreShop: (item: ShopItem, index: number) => void;
-  cookedDish: (recipe: string) => void;
+  cookedDish: (recipe: string, photo?: boolean) => void;
   setProfile: (patch: Partial<Profile>) => void;
   finishOnboarding: () => void;
   rank: (list: Recipe[]) => Pick[];
@@ -346,7 +346,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // A finished dish uses its ingredients up and marks its next uncooked slot in this week's plan.
     // A dish that makes two portions also covers its next slot in the plan (tonight and tomorrow),
     // so both count as dinners not ordered.
-    cookedDish: (recipe) =>
+    cookedDish: (recipe, photo = true) =>
       setState((s) => {
         const w = weekKey(0);
         const done = s.cooked[w] ?? [];
@@ -359,7 +359,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...s,
           fridge: takeOut(s.fridge, recipe, slots[0]?.add),
           cooked: slots.length ? { ...s.cooked, [w]: [...done, ...slots.map(slotId)] } : s.cooked,
-          cookLog: [...s.cookLog, { id: recipe, at: Date.now() }].slice(-100),
+          cookLog: [...s.cookLog, { id: recipe, at: Date.now(), photo }].slice(-100),
           savings: [...s.savings, saving].slice(-500),
         };
       }),

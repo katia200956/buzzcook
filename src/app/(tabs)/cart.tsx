@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Glass } from '../../components/Glass';
@@ -8,14 +8,16 @@ import { Page } from '../../components/Page';
 import { ReceiptSheet } from '../../components/Receipt';
 import { Scanner } from '../../components/Scanner';
 import { Sheet } from '../../components/Sheet';
+import { Measurable, Popover } from '../../components/Popover';
 import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
-import { dayKey } from '../../data';
-import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, Section, SECTIONS, ShopItem, Unit } from '../../data/pantry';
+import { byId, dayKey, DAYS, sortPlan, weekKey } from '../../data';
+import { Dish } from '../../components/Cover';
+import { expiryLabel, FridgeItem, fmtQty, guessKey, haveOf, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
 import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
 import { STORE_DATE } from '../../data/storePrices';
-import { cap, font, fontMedium, sage, useTheme, fontBold } from '../../theme';
+import { cap, font, fontLight, fontMedium, sage, shelf, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
 import { CheckPop, EASE, ND, Tap, toast } from '../../components/motion';
 
@@ -36,18 +38,17 @@ export default function Fridge() {
   );
 }
 
-// Sage pill for the main action; `ghost` is the frosted glass pill used for the second one.
+// One filled pill for the main action of a screen; `ghost` is the outlined pill for the rest.
 function Button({ label, onPress, ghost }: { label: string; onPress: () => void; ghost?: boolean }) {
   const k = useScale();
   const t = useTheme();
-  const body = { height: 44 * k, paddingHorizontal: 18 * k, alignItems: 'center' as const, justifyContent: 'center' as const };
-  const text = <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: ghost ? t.text : white }}>{label}</Text>;
+  const body = { height: (ghost ? 36 : 44) * k, paddingHorizontal: (ghost ? 16 : 20) * k, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const text = <Text style={{ fontFamily: fontMedium, fontSize: (ghost ? 13 : 15) * k, color: ghost ? t.text : white }}>{label}</Text>;
   return (
     <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
       {ghost ? (
-        <Glass radius={100} style={body}>
-          {text}
-        </Glass>
+        // The second action is an outline, the same as every other secondary button in the app.
+        <View style={[s.pill, body, { borderWidth: 1, borderColor: t.textSoft }]}>{text}</View>
       ) : (
         <View style={[s.pill, body, { backgroundColor: sage }]}>{text}</View>
       )}
@@ -61,6 +62,10 @@ function FridgeList() {
   const { fridge, addFridge, premium, showPaywall } = useStore();
   const [edit, setEdit] = useState<FridgeItem | 'new' | null>(null);
   const [models, setModels] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const plusBtn = useRef<Measurable>(null);
+  const modelsBtn = useRef<Measurable>(null);
+  const [ask, setAsk] = useState(0);
   const [scan, setScan] = useState(false);
   const [receipt, setReceipt] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
@@ -76,29 +81,53 @@ function FridgeList() {
     <>
       {/* Unbounded is a wide font: on most phones the title and the button don't fit on one line,
           so the button moves under the title instead of running off the screen. */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10 * k, rowGap: 10 * k }}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Холодильник</Text>
-        <Tap
-          onPress={() => setModels(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 12 * k, height: 32 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
-        >
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 12.5 * k }]}>Змінити холодильник</Text>
-        </Tap>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 * k }}>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Холодильник</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+          <Tap
+            ref={modelsBtn as any}
+            onPress={() => setModels(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+          >
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Змінити</Text>
+          </Tap>
+          {/* One plus for every way to add: by hand, onto a shelf, by barcode, from a receipt. */}
+          <Tap ref={plusBtn as any} onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Додати продукт" style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontLight, fontSize: 26 * k, lineHeight: 30 * k, marginTop: -2 * k, color: t.bg[0] }}>+</Text>
+          </Tap>
+        </View>
       </View>
-      <ModelSheet open={models} onClose={() => setModels(false)} />
+      <Popover open={menu} onClose={() => setMenu(false)} anchor={plusBtn}>
+        {(
+          [
+            ['Поставити на полицю', 'обрати зі списку з картинками', false, () => setAsk((n) => n + 1)],
+            ['Вписати вручну', 'назва, кількість і термін', false, () => setEdit('new')],
+            ['Сканувати штрихкод', 'Buzzcook+', true, () => (premium ? setScan(true) : showPaywall(true))],
+            ['Сфотографувати чек', 'Buzzcook+', true, () => (premium ? setReceipt(true) : showPaywall(true))],
+          ] as [string, string, boolean, () => void][]
+        ).map(([label, sub, plus, go]) => (
+          <Tap
+            key={label}
+            onPress={() => {
+              setMenu(false);
+              setTimeout(go, 120);
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ minHeight: 52 * k, justifyContent: 'center', borderTopWidth: label === 'Поставити на полицю' ? 0 : StyleSheet.hairlineWidth, borderTopColor: t.textSoft, opacity: pressed ? 0.5 : 1 })}
+          >
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k }]}>{label}</Text>
+            <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 14 * k, opacity: plus && !premium ? 1 : 0.6 }]}>{sub}</Text>
+          </Tap>
+        ))}
+      </Popover>
+      <ModelSheet open={models} onClose={() => setModels(false)} anchor={modelsBtn} />
       {fridge.length > 0 && (
-        <Text style={[txt, { opacity: 0.6 }]}>
+        <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k, marginTop: 2 * k }]}>
           {`${fridge.length} ${plural(fridge.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
         </Text>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 12 * k }}>
-        <Button label="+ Додати" onPress={() => setEdit('new')} />
-        <Button label="▥ Штрихкод" ghost onPress={() => (premium ? setScan(true) : showPaywall(true))} />
-        <Button label="Чек" ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
-      </View>
-
-      <FridgeStage />
+      <FridgeStage ask={ask} />
 
 
       {groups.map(([title, list]) =>
@@ -299,7 +328,14 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
 export function ShopList() {
   const k = useScale();
   const t = useTheme();
-  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, showPaywall } = useStore();
+  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, showPaywall, plan, cooked, fridge } = useStore();
+  // For the empty list: the dishes still ahead this week and how many products they need beyond the fridge.
+  const [now] = useState(() => new Date());
+  const todayIdx = (now.getDay() + 6) % 7;
+  const ahead = sortPlan(plan).filter((p) => DAYS.indexOf(p.day) >= todayIdx && !(cooked[weekKey(0)] ?? []).includes(slotId(p)) && byId(p.recipe));
+  const need = new Map<string, number>();
+  for (const p of ahead) for (const [key, qty] of needsOf(p.recipe)) need.set(key, (need.get(key) ?? 0) + qty);
+  const toBuy = [...need].filter(([key, qty]) => INGREDIENTS[key] && haveOf(fridge, key) < qty).length;
   const [week, setWeek] = useState<0 | 1>(0);
   const [typed, setTyped] = useState('');
   const [receipt, setReceipt] = useState(false);
@@ -343,11 +379,11 @@ export function ShopList() {
   };
 
   const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, shop.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
-  const chip = (on: boolean) => [s.chip, { height: 32 * k, paddingHorizontal: 12 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
+  const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Список покупок</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Список покупок</Text>
       <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
       {shop.length > 0 && <Progress done={bought} all={shop.length} />}
 
@@ -365,11 +401,28 @@ export function ShopList() {
       </View>
       {shop.length === 0 && (
         <>
-          <View style={{ flexDirection: 'row', marginTop: 10 * k }}>
-            <Button label="Згенерувати список" onPress={() => recount()} />
+          {/* Not an empty page: what is planned next and how much there is to buy for it. */}
+          {week === 0 && ahead.length > 0 && (
+            <View style={{ marginTop: 16 * k, borderRadius: 20 * k, backgroundColor: shelf, padding: 14 * k, gap: 10 * k }}>
+              <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>
+                попереду {ahead.length} {ahead.length % 10 === 1 && ahead.length % 100 !== 11 ? 'страва' : [2, 3, 4].includes(ahead.length % 10) && ![12, 13, 14].includes(ahead.length % 100) ? 'страви' : 'страв'} · докупити {toBuy} {plural(toBuy)}
+              </Text>
+              {ahead.slice(0, 3).map((p) => (
+                <View key={slotId(p)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
+                  <Dish recipe={byId(p.recipe)!} size={44 * k} />
+                  <View style={{ flex: 1 }}>
+                    <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14 * k, color: white }}>{byId(p.recipe)!.name}</Text>
+                    <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>{DAYS.indexOf(p.day) === todayIdx ? 'сьогодні' : p.day.toLowerCase()} · {p.meal.toLowerCase()}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+          <View style={{ flexDirection: 'row', marginTop: 12 * k }}>
+            <Button label="Скласти список" onPress={() => recount()} />
           </View>
           <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
-            страви, які ще попереду, мінус те, що вже є в холодильнику
+            усі страви, які ще попереду, мінус те, що вже є в холодильнику
           </Text>
         </>
       )}
@@ -693,14 +746,14 @@ const s = StyleSheet.create({
 });
 
 // Pick one of three fridges: the photo of each, its name and one line on what it is.
-function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function ModelSheet({ open, onClose, anchor }: { open: boolean; onClose: () => void; anchor: RefObject<Measurable | null> }) {
   const k = useScale();
   const t = useTheme();
   const { fridgeModel, setFridgeModel } = useStore();
   return (
-    <Sheet open={open} onClose={onClose}>
-      <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, color: t.text, marginBottom: 12 * k }}>Який У Тебе Холодильник?</Text>
-      <View style={{ gap: 10 * k }}>
+    <Popover open={open} onClose={onClose} anchor={anchor} width={330}>
+      <Text style={{ fontFamily: fontBold, fontSize: 17 * k, color: t.text, marginTop: 6 * k, marginBottom: 10 * k }}>Який у тебе холодильник?</Text>
+      <View style={{ gap: 8 * k, marginBottom: 8 * k }}>
         {MODEL_NAMES.map(([m, name, line]) => {
           const on = fridgeModel === m;
           return (
@@ -714,7 +767,7 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               accessibilityState={{ selected: on }}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, padding: 10 * k, borderRadius: 16 * k, borderWidth: 1.5, borderColor: on ? t.text : 'rgba(127,127,127,0.35)', opacity: pressed ? 0.7 : 1 })}
             >
-              <Image source={MODEL_IMG[m]} style={{ width: 72 * k, height: 76 * k }} contentFit="contain" />
+              <Image source={MODEL_IMG[m]} style={{ width: 54 * k, height: 58 * k }} contentFit="contain" />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fontMedium, fontSize: 15.5 * k, color: t.text }}>{name}</Text>
                 <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 2 * k }}>{line}</Text>
@@ -724,6 +777,6 @@ function ModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           );
         })}
       </View>
-    </Sheet>
+    </Popover>
   );
 }

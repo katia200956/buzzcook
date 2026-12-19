@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { ComponentProps, ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fontMedium } from '../theme';
 import { useScale } from './scale';
@@ -87,11 +88,23 @@ export function Enter({ children, delay = 0, y = 10, on, style, duration = SLOW 
   );
 }
 
+// Where each small heart ends up (x, y), its size and its tilt.
+const HEARTS: [number, number, number, number][] = [
+  [-26, -34, 11, -18],
+  [-10, -52, 14, -6],
+  [12, -46, 10, 10],
+  [28, -30, 13, 20],
+  [-34, -8, 9, -24],
+  [34, -6, 9, 24],
+];
+
 // The favourite heart keeps its glyph; saving makes it pop and sends one thin ring outwards.
 export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: boolean; onPress: () => void; style: StyleProp<TextStyle>; label: string; hitSlop?: number; box?: StyleProp<ViewStyle> }) {
   const [pop] = useState(() => new Animated.Value(1));
   const [ring] = useState(() => new Animated.Value(1));
+  const [fly] = useState(() => new Animated.Value(1));
   const color = (StyleSheet.flatten(style) as TextStyle)?.color ?? '#FFFFFF';
+  const glyph = ((StyleSheet.flatten(style) as TextStyle)?.fontSize ?? 18) * 1.2;
   const press = () => {
     if (!on) {
       cheer();
@@ -99,6 +112,8 @@ export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: bo
       Animated.spring(pop, { toValue: 1, stiffness: 300, damping: 9, mass: 0.6, useNativeDriver: ND }).start();
       ring.setValue(0);
       Animated.timing(ring, { toValue: 1, duration: 520, easing: EASE, useNativeDriver: ND }).start();
+      fly.setValue(0);
+      Animated.timing(fly, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
     } else {
       tick();
       pop.setValue(0.85);
@@ -112,7 +127,40 @@ export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: bo
         pointerEvents="none"
         style={{ position: 'absolute', width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: color, opacity: ring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.6, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1.7] }) }] }}
       />
-      <Animated.Text style={[style, { transform: [{ scale: pop }] }]}>{on ? '♥' : '♡'}</Animated.Text>
+      {/* Saving sends a few small hearts up and apart; they fade on the way. */}
+      {HEARTS.map(([dx, dy, size, turn], i) => (
+        <Animated.Text
+          key={i}
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            fontSize: size,
+            lineHeight: size * 1.25,
+            color,
+            opacity: fly.interpolate({ inputRange: [0, 0.08, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [
+              { translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [0, dx] }) },
+              { translateY: fly.interpolate({ inputRange: [0, 1], outputRange: [0, dy] }) },
+              { scale: fly.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.3, 1.1, 0.8] }) },
+              { rotate: `${turn}deg` },
+            ],
+          }}
+        >
+          ♥
+        </Animated.Text>
+      ))}
+      {/* Drawn, not typed: the outline is thick enough to read on a photo, and looks the same on every phone. */}
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <Svg width={glyph} height={glyph} viewBox="0 0 24 24">
+          <Path
+            d="M12 20.5C7 16.6 3 13.2 3 8.9 3 6.2 5.1 4 7.8 4c1.6 0 3.2.8 4.2 2.2C13 4.8 14.6 4 16.2 4 18.9 4 21 6.2 21 8.9c0 4.3-4 7.7-9 11.6z"
+            fill={on ? String(color) : 'none'}
+            stroke={String(color)}
+            strokeWidth={2.6}
+            strokeLinejoin="round"
+          />
+        </Svg>
+      </Animated.View>
     </Pressable>
   );
 }

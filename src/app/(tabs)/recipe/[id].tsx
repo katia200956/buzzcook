@@ -6,7 +6,6 @@ import { CoverArt } from '../../../components/Cover';
 import { SwipeCard } from '../../../components/swipe/SwipeCard';
 import { swipeRecipe } from '../../../data/swipe';
 import { CostBlock, useCost } from '../../../components/Cost';
-import { Lock } from '../../../components/Premium';
 import { useScale } from '../../../components/scale';
 import { useStore } from '../../../components/store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -97,9 +96,7 @@ function NowPlaying({ r }: { r: Recipe }) {
               </View>
             ))}
           </View>
-        ) : (
-          <Lock label="Калорії і БЖУ в Buzzcook+" size={15} color={white} />
-        )}
+        ) : null}
 
         <View style={{ marginTop: 18 * k }}>
           <CostBlock recipe={r.id} color={white} soft={soft} />
@@ -216,15 +213,9 @@ function PhotoRecipe({ r }: { r: Recipe }) {
             {fact('ПОРЦІЇ', <>
               <Text style={value}>{r.serv}</Text>
             </>)}
-            {fact('НА ПОРЦІЮ', <>
-              {premium ? (
-                <>
-                  <Text style={value}>{r.kcal} ккал</Text>
-                  <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>б {r.p} · ж {r.f} · в {r.c}</Text>
-                </>
-              ) : (
-                <Lock label="калорії і бжу" size={14} color={soft} />
-              )}
+            {premium && fact('НА ПОРЦІЮ', <>
+              <Text style={value}>{r.kcal} ккал</Text>
+              <Text style={[txt, { fontSize: 10.8 * k, lineHeight: 12.2 * k, color: soft }]}>б {r.p} · ж {r.f} · в {r.c}</Text>
             </>)}
           </Enter>
         </View>

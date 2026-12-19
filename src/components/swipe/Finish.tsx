@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { byId } from '../../data';
 import { Equip, SwipeRecipe } from '../../data/swipe';
-import { DAYS, daysWord, streakOf } from '../../data/streak';
+import { DAYS, daysWord, proofTimes, streakOf } from '../../data/streak';
 import { verifyDish } from '../../data/vision';
 import { pickPhoto } from '../photo';
 import { useScale } from '../scale';
@@ -15,7 +15,7 @@ import { useStore } from '../store';
 import { CardInfo, CardView, PRESETS, shareCard, Target } from './ShareCard';
 import { Steam } from './Steam';
 import { BG } from './SwipeCard';
-import { cheer, Confetti, Dots, EASE, Enter, ND, Tap, thud, tick } from '../motion';
+import { cheer, Confetti, Dots, EASE, Enter, ND, Tap, thud, tick, toast } from '../motion';
 import { Like } from '../Like';
 
 const BOLD = 'Unbounded_600SemiBold';
@@ -39,7 +39,9 @@ type Stage = 'done' | 'checking' | 'no' | 'ok' | 'plain' | 'card' | 'streak';
 // the cooked-dishes number, the fridge, the plan and the savings move then. The photo stays for the story card.
 // After that the photo becomes a story card with a swipeable sticker of numbers (the photo can be
 // retaken there), and on the way out a streak screen shows up when it is the third day in a row or more.
-export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onClose: () => void }) {
+const clock = () => Date.now();
+
+export function Finish({ r, mode, startedAt, onClose }: { r: SwipeRecipe; mode: Equip; startedAt: number; onClose: () => void }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
   const { cookLog, savings, cookedDish } = useStore();
@@ -63,7 +65,7 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
     if (!isIn) return null;
     const last = savings[savings.length - 1];
     const mine = last && last.recipe === r.id ? last : null;
-    return { n: (pending ?? 0) + 1, saved: mine ? Math.max(0, mine.delivery - mine.home) : 0, home: mine ? mine.home : 0, streak: streakOf(cookLog.map((x) => x.at)) };
+    return { n: (pending ?? 0) + 1, saved: mine ? Math.max(0, mine.delivery - mine.home) : 0, home: mine ? mine.home : 0, streak: streakOf(proofTimes(cookLog)) };
   }, [isIn, pending, savings, r.id, cookLog]);
   const view: Stage = stage === 'card' || stage === 'streak' ? stage : isIn ? (photo ? 'ok' : 'plain') : stage;
   const run = counted?.streak.run ?? 0;
@@ -84,7 +86,7 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
     if (pending !== null) return;
     setPhoto(null);
     setPending(cookLog.length);
-    cookedDish(r.id);
+    cookedDish(r.id, false); // into the history and the savings, but not a streak day
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
   const storyPhoto = async () => {
@@ -104,11 +106,19 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
     if (!img) return;
     setPhoto(`data:image/jpeg;base64,${img}`);
     setStage('checking');
+    // The streak counts days, so only the first photo of a day goes to the AI check; later ones
+    // the same day are taken on trust (they cannot add a day anyway) and cost nothing.
+    const day = new Date(clock()).toDateString();
+    const provenToday = cookLog.some((x) => x.photo === true && new Date(x.at).toDateString() === day);
+    // Nobody cooks a dish in a fraction of its time: paged-through steps give no streak day.
+    const need = Math.min(5 * 60, ((parseInt(String(info.time ?? ''), 10) || 15) * 60) / 3) * 1000;
+    const rushed = clock() - startedAt < need;
     try {
-      const res = await verifyDish(img, r.name);
+      const res = provenToday ? { food: true, match: true, note: '' } : await verifyDish(img, r.name);
       if (res.food && res.match) {
         setPending(cookLog.length);
-        cookedDish(r.id);
+        cookedDish(r.id, !rushed);
+        if (rushed) toast('Страву зараховано, але для стріку зашвидко: рецепт пройдено за лічені хвилини');
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       } else {
         setNote(res.note || `не бачимо на фото страви «${r.name.toLowerCase()}». спробуй ще раз, щоб було видно всю тарілку.`);
@@ -135,7 +145,7 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
       {view === 'done' && (
         <>
           <Landing r={r} n={cookLog.length + 1} time={info.time} />
-          {foot(<>{btn('Сфотографувати страву', shoot)}{btn('Зарахувати без фото', plain, false)}</>)}
+          {foot(<>{btn('Сфотографувати страву', shoot)}{btn('Без фото (стрік не росте)', plain, false)}</>)}
         </>
       )}
       {view === 'plain' && counted && (
@@ -149,7 +159,7 @@ export function Finish({ r, mode, onClose }: { r: SwipeRecipe; mode: Equip; onCl
           <Enter y={0} duration={300} style={{ flex: 1 }}>
             <Checking photo={photo} busy={view === 'checking'} note={view === 'no' ? note : ''} />
           </Enter>
-          {view === 'no' && foot(<>{btn('Перезняти', shoot)}{btn('Зарахувати без фото', plain, false)}</>)}
+          {view === 'no' && foot(<>{btn('Перезняти', shoot)}{btn('Без фото (стрік не росте)', plain, false)}</>)}
         </>
       )}
       {view === 'ok' && photo && counted && (

@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -42,6 +43,9 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [x] = useState(() => new Animated.Value(0));
   const idxRef = useRef(0);
+  // The screen stays on while a recipe is open: hands are busy or dirty, nobody can wake the phone.
+  useKeepAwake();
+  const [startedAt] = useState(() => Date.now());
   const PW = width - 32 * k + GAP;
   const IW = width - 32 * k;
   // The picture shrinks so picture + text + "Далі" fit on one screen: only swipe sideways, never scroll down.
@@ -87,7 +91,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       <View style={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, gap: 10 * k, paddingBottom: 14 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
           <Tap onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
-            style={{ width: 40 * k, height: 40 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
           <Text numberOfLines={1} style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
@@ -101,7 +105,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
             const past = x.interpolate({ inputRange: [i * PW, (i + 1) * PW], outputRange: [1, 0.45], extrapolate: 'clamp' });
             return (
               <Pressable key={i} onPress={() => go(i)} hitSlop={{ top: 12, bottom: 12 }} accessibilityRole="button" accessibilityLabel={`Крок ${i + 1} з ${steps.length}`} style={{ flex: 1 }}>
-                <Animated.View style={{ height: 3, borderRadius: 2, backgroundColor: LINE, overflow: 'hidden', transform: [{ scaleY: thick }] }}>
+                <Animated.View style={{ height: 5, borderRadius: 3, backgroundColor: LINE, overflow: 'hidden', transform: [{ scaleY: thick }] }}>
                   <Animated.View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', backgroundColor: FG, opacity: past, transformOrigin: 'left', transform: [{ scaleX: fill }] }} />
                 </Animated.View>
               </Pressable>
@@ -131,6 +135,10 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
             <View key={i} style={[{ width: PW, paddingRight: GAP }, WEB && ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as any)]}>
               <StepPane r={r} s={s} prev={steps[i - 1]} i={i} n={steps.length} w={IW} h={IH} cur={i === idx} arrived={i === idx ? arrived : -1} textH={TH}
                 at={x.interpolate({ inputRange: [(i - 1) * PW, i * PW, (i + 1) * PW], outputRange: [-1, 0, 1], extrapolate: 'clamp' })} />
+              {/* Tap the right part of the picture for the next step, the left part for the previous one:
+                  a knuckle is enough, no need to aim at "Далі" with messy hands. */}
+              {i > 0 && <Pressable onPress={() => go(i - 1)} accessibilityLabel="Попередній крок" style={{ position: 'absolute', left: 0, top: 0, width: IW * 0.3, height: IH }} />}
+              <Pressable onPress={next} accessibilityLabel="Наступний крок" style={{ position: 'absolute', left: IW * 0.6, top: 0, width: IW * 0.4, height: IH }} />
             </View>
           ))}
         </ScrollView>
@@ -147,7 +155,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       </View>
       {!finished && <StepTimer dish={r.name} steps={steps} idx={idx} top={insets.top + 8 * k} left={16 * k + 40 * k + 12 * k} right={16 * k} />}
       </Enter>
-      {finished && <Finish r={r} mode={mode} onClose={back} />}
+      {finished && <Finish r={r} mode={mode} startedAt={startedAt} onClose={back} />}
     </View>
   );
 }
@@ -183,7 +191,7 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH, at }: { at: Ani
     }
   }, [arrived, s.dur, s.jolt, top, jolt]);
 
-  const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
+  const body = { fontFamily: body400, fontSize: 15 * k, lineHeight: 21.5 * k, color: '#e4e4e2' };
   const scale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] });
   const ty = Animated.add(
     breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }),
@@ -218,8 +226,8 @@ function StepPane({ r, s, prev, i, n, w, h, cur, arrived, textH, at }: { at: Ani
       <ScrollView style={{ height: textH, flexGrow: 0 }} contentContainerStyle={{ gap: 12 * k, paddingBottom: 8 * k }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
       {/* The words trail the picture a little while swiping and settle as the step lands. */}
       <Animated.View style={{ gap: 4 * k, opacity: at.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.25, 1, 0.25] }), transform: [{ translateX: at.interpolate({ inputRange: [-1, 0, 1], outputRange: [18 * k, 0, -18 * k] }) }] }}>
-        <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
-        <Text style={{ fontFamily: display, fontSize: 18 * k, lineHeight: 23 * k, color: FG }}>{s.t}</Text>
+        <Text style={{ fontFamily: body700, fontSize: 11.5 * k, letterSpacing: 1.2 * k, color: MUTED }}>{i + 1} / {n}</Text>
+        <Text style={{ fontFamily: display, fontSize: 22 * k, lineHeight: 27 * k, color: FG }}>{s.t}</Text>
         <Text style={body}>{s.p}</Text>
         {!!s.d && (
           <Text style={[body, { color: MUTED }]}>

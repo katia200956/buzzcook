@@ -4,7 +4,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Recipe } from '../data';
 import { font, fontMedium, fontLight } from '../theme';
 import { Plaque } from './Plaque';
-import { Lock } from './Premium';
 import { Plate } from './Plate';
 import { useScale } from './scale';
 import { useStore } from './store';
@@ -58,9 +57,11 @@ export function DishRow({ recipe, note }: { recipe: Recipe; note?: string }) {
             </View>
           </View>
           {/* Calories are premium: a plain lock stands in for the number. */}
-          <View style={{ marginTop: 4 * k }}>
-            {premium ? <Text style={[s.kcal, { fontSize: 11.5 * k }]}>{recipe.kcal} ккал</Text> : <Lock label="ккал" size={13} color="rgba(255,255,255,0.6)" />}
-          </View>
+          {premium && (
+            <View style={{ marginTop: 4 * k }}>
+              <Text style={[s.kcal, { fontSize: 11.5 * k }]}>{recipe.kcal} ккал</Text>
+            </View>
+          )}
           {/* Why this dish is up here: what the person buys, cooks, has at home. */}
           {note && (
             <Text style={[s.note, { fontSize: 10.8 * k, lineHeight: 11.5 * k, marginTop: 4 * k }]} numberOfLines={2}>

@@ -16,7 +16,7 @@ import { BG } from './SwipeCard';
 import { CheckPop, EASE, Enter, ND, Tap, thud, tick } from '../motion';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
-const body400 = 'Unbounded_300Light';
+const body400 = 'Unbounded_400Regular';
 const body700 = 'Unbounded_600SemiBold';
 
 const LINE = '#3a3a3c';

@@ -55,7 +55,7 @@ export default function Profile() {
   const [soon, setSoon] = useState(false);
   const [allBadges, setAllBadges] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
-  const soft = { fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: t.textSoft };
+  const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 14 * k, color: t.textSoft };
   const streak = streakOf(proofTimes(cookLog));
   const badges = achievements(cookLog, savedSince(0).saved, streak.best);
   const stats: [string, string][] = [
@@ -67,7 +67,7 @@ export default function Profile() {
 
   return (
     <Page>
-      <Text style={{ fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k, color: t.text, marginBottom: 18 * k }}>Профіль</Text>
+      <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text, marginBottom: 18 * k }}>Профіль</Text>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 * k }}>
         <Tap

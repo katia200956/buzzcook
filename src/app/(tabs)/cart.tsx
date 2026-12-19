@@ -47,8 +47,8 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
   return (
     <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
       {ghost ? (
-        // The second action is an outline, the same as every other secondary button in the app.
-        <View style={[s.pill, body, { borderWidth: 1, borderColor: t.textSoft }]}>{text}</View>
+        // The second action is a soft flat fill, the same as every other secondary button in the app.
+        <View style={[s.pill, body, { backgroundColor: t.glass }]}>{text}</View>
       ) : (
         <View style={[s.pill, body, { backgroundColor: sage }]}>{text}</View>
       )}
@@ -82,13 +82,13 @@ function FridgeList() {
       {/* Unbounded is a wide font: on most phones the title and the button don't fit on one line,
           so the button moves under the title instead of running off the screen. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 * k }}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Холодильник</Text>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Холодильник</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
           <Tap
             ref={modelsBtn as any}
             onPress={() => setModels(true)}
             accessibilityRole="button"
-            style={({ pressed }) => ({ borderWidth: 1, borderColor: t.text, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+            style={({ pressed }) => ({ backgroundColor: t.glass, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
           >
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Змінити</Text>
           </Tap>
@@ -117,7 +117,7 @@ function FridgeList() {
             style={({ pressed }) => ({ minHeight: 52 * k, justifyContent: 'center', borderTopWidth: label === 'Поставити на полицю' ? 0 : StyleSheet.hairlineWidth, borderTopColor: t.textSoft, opacity: pressed ? 0.5 : 1 })}
           >
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k }]}>{label}</Text>
-            <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 14 * k, opacity: plus && !premium ? 1 : 0.6 }]}>{sub}</Text>
+            <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: plus && !premium ? 1 : 0.6 }]}>{sub}</Text>
           </Tap>
         ))}
       </Popover>
@@ -147,7 +147,7 @@ function FridgeList() {
                   <ProductTile size={40 * k} name={x.name} k={x.key} />
                   <View style={{ flex: 1 }}>
                     <Text style={txt}>{x.name.toLowerCase()}</Text>
-                    {exp && <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
+                    {exp && <Text style={[txt, { fontSize: 12 * k, lineHeight: 13 * k }, exp.soon ? { color: warn } : { opacity: 0.6 }]}>{exp.text}</Text>}
                   </View>
                   <Text style={[txt, { opacity: 0.8 }]}>{fmtQty(x.qty, x.unit) || 'є'}</Text>
                 </Tap>
@@ -214,7 +214,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k };
   const input = [txt, group, { paddingHorizontal: 16 * k, height: 48 * k, outlineStyle: 'none' } as any];
-  const chip = (on: boolean) => [s.chip, { height: 34 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
+  const chip = (on: boolean) => [s.chip, { height: 34 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
   const chipT = (on: boolean) => [txt, { fontSize: 13 * k }, on && { color: white, fontFamily: fontMedium }];
 
   const qty = Number(v.qty.replace(',', '.'));
@@ -379,11 +379,11 @@ export function ShopList() {
   };
 
   const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, shop.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
-  const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
+  const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
 
   return (
     <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 28 * k }]}>Список покупок</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Список покупок</Text>
       <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
       {shop.length > 0 && <Progress done={bought} all={shop.length} />}
 
@@ -412,7 +412,7 @@ export function ShopList() {
                   <Dish recipe={byId(p.recipe)!} size={44 * k} />
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14 * k, color: white }}>{byId(p.recipe)!.name}</Text>
-                    <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>{DAYS.indexOf(p.day) === todayIdx ? 'сьогодні' : p.day.toLowerCase()} · {p.meal.toLowerCase()}</Text>
+                    <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>{DAYS.indexOf(p.day) === todayIdx ? 'сьогодні' : p.day.toLowerCase()} · {p.meal.toLowerCase()}</Text>
                   </View>
                 </View>
               ))}
@@ -421,7 +421,7 @@ export function ShopList() {
           <View style={{ flexDirection: 'row', marginTop: 12 * k }}>
             <Button label="Скласти список" onPress={() => recount()} />
           </View>
-          <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
+          <Text style={[txt, { fontSize: 12 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
             усі страви, які ще попереду, мінус те, що вже є в холодильнику
           </Text>
         </>
@@ -453,22 +453,22 @@ export function ShopList() {
         }}
         style={[txt, { marginTop: 18 * k, height: 40 * k, outlineStyle: 'none' } as any]}
       />
-      {bought > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, marginTop: 6 * k }]}>куплене вже в холодильнику</Text>}
+      {bought > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, marginTop: 6 * k }]}>куплене вже в холодильнику</Text>}
 
       {shop.length > 0 && (
         <Glass radius={22} style={{ marginTop: 16 * k, padding: 16 * k, gap: 4 * k }}>
           <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
           <Roll value={sum.left} style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k, fontVariant: ['tabular-nums'] }]} />
-          {sum.left < sum.all && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
+          {sum.left < sum.all && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
           {premium ? (
-            sum.kcal > 0 && <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
+            sum.kcal > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
           ) : (
             <Tap onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
-              <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
+              <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
             </Tap>
           )}
           {sum.unpriced > 0 && (
-            <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
+            <Text style={[txt, { fontSize: 12 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
             <Button label="Перерахувати" onPress={() => recount()} />
@@ -655,7 +655,7 @@ function ShopRow({ x, premium, onToggle, onRemove, wait, fresh }: { x: ShopItem;
     });
   };
 
-  const txt = { fontFamily: font, fontSize: 11.5 * k, lineHeight: 14.4 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 12 * k, lineHeight: 14.4 * k, color: t.text };
   const small = { fontFamily: font, fontSize: 9.4 * k, lineHeight: 11.5 * k, color: t.textSoft };
   const best = cheapest(x);
   const price = itemPrice(x);
@@ -712,7 +712,7 @@ function WhereToBuy() {
   const st = storeTotals(shop);
   if (!st.count) return null;
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18.7 * k, color: t.text };
-  const small = [txt, { fontSize: 11.5 * k, lineHeight: 14 * k, opacity: 0.6 }];
+  const small = [txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }];
   const [best, other] = st.bothSums;
   const splitText = Object.entries(st.split)
     .map(([store, n]) => `${store}: ${n} ${plural(n!)}`)
@@ -735,7 +735,7 @@ function WhereToBuy() {
       ))}
       <Text style={[txt, { marginTop: 4 * k }]}>Найвигідніше розділити: ~{uah(st.splitSum)}</Text>
       {!!splitText && <Text style={small}>{splitText}. Біля кожного продукту написано, де він дешевший.</Text>}
-      <Text style={[...small, { fontSize: 10.1 * k }]}>ціни з каталогів АТБ і Varus у Києві на {STORE_DATE.split('-').reverse().join('.')}</Text>
+      <Text style={[...small, { fontSize: 12 * k }]}>ціни з каталогів АТБ і Varus у Києві на {STORE_DATE.split('-').reverse().join('.')}</Text>
     </Glass>
   );
 }

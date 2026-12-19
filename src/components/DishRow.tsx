@@ -59,12 +59,12 @@ export function DishRow({ recipe, note }: { recipe: Recipe; note?: string }) {
           {/* Calories are premium: a plain lock stands in for the number. */}
           {premium && (
             <View style={{ marginTop: 4 * k }}>
-              <Text style={[s.kcal, { fontSize: 11.5 * k }]}>{recipe.kcal} ккал</Text>
+              <Text style={[s.kcal, { fontSize: 12 * k }]}>{recipe.kcal} ккал</Text>
             </View>
           )}
           {/* Why this dish is up here: what the person buys, cooks, has at home. */}
           {note && (
-            <Text style={[s.note, { fontSize: 10.8 * k, lineHeight: 11.5 * k, marginTop: 4 * k }]} numberOfLines={2}>
+            <Text style={[s.note, { fontSize: 12 * k, lineHeight: 11.5 * k, marginTop: 4 * k }]} numberOfLines={2}>
               {note}
             </Text>
           )}

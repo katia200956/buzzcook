@@ -23,7 +23,7 @@ import { adviceFor } from '../../data/advice';
 import { isVeg, veganize, veganKind, veganNotes } from '../../data/diet';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
-const body400 = 'Unbounded_300Light';
+const body400 = 'Unbounded_400Regular';
 const body700 = 'Unbounded_600SemiBold';
 
 // Recipe card for photo-swipe recipes: everything you decide before cooking lives here
@@ -113,12 +113,12 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           <View style={{ marginTop: 12 * k, gap: 8 * k }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, flexWrap: 'wrap' }}>
               <View style={{ paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE }}>
-                <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: FG }}>{diet}</Text>
+                <Text style={{ fontFamily: body700, fontSize: 12 * k, color: FG }}>{diet}</Text>
               </View>
               {kind === 'swap' && (
                 <Tap onPress={() => setVegan(!wantVegan)} role="switch" aria-checked={vegan} accessibilityLabel="Веганська версія рецепта"
                   style={{ paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, borderWidth: 1, borderColor: vegan ? FG : LINE, backgroundColor: vegan ? FG : 'transparent' }}>
-                  <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: vegan ? INK : FG }}>{vegan ? 'Веганська версія ✓' : '🌱 Веганська версія'}</Text>
+                  <Text style={{ fontFamily: body700, fontSize: 12 * k, color: vegan ? INK : FG }}>{vegan ? 'Веганська версія ✓' : '🌱 Веганська версія'}</Text>
                 </Tap>
               )}
             </View>
@@ -175,8 +175,8 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
               <ProductTile size={40 * k} name={x.name} />
               <View style={{ flex: 1 }}>
                 <Text style={[body, { color: home ? HOME : FG }]}>{x.name}</Text>
-                {home ? <Text style={{ fontFamily: body400, fontSize: 10.2 * k, lineHeight: 13 * k, color: HOME }}>є в холодильнику</Text> : null}
-                {a ? <Text style={{ fontFamily: body400, fontSize: 10.2 * k, lineHeight: 13 * k, color: MUTED }}>{a.swaps?.length ? 'який брати і чим замінити' : 'який брати'} {on ? '−' : '+'}</Text> : null}
+                {home ? <Text style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 13 * k, color: HOME }}>є в холодильнику</Text> : null}
+                {a ? <Text style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 13 * k, color: MUTED }}>{a.swaps?.length ? 'який брати і чим замінити' : 'який брати'} {on ? '−' : '+'}</Text> : null}
               </View>
               <Text style={[body, { color: home ? HOME : MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
             </View>
@@ -255,7 +255,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
                 return (
                   <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: mine ? '#E5484D' : 'rgba(245,181,68,0.16)', borderWidth: 1, borderColor: mine ? '#E5484D' : 'rgba(245,181,68,0.6)' }}>
                     <Text style={{ fontSize: 12 * k }}>{ALLERGENS[a].emoji}</Text>
-                    <Text style={{ fontFamily: body700, fontSize: 11.5 * k, color: mine ? '#FFFFFF' : WARN }}>{ALLERGENS[a].label}</Text>
+                    <Text style={{ fontFamily: body700, fontSize: 12 * k, color: mine ? '#FFFFFF' : WARN }}>{ALLERGENS[a].label}</Text>
                   </View>
                 );
               })}
@@ -275,7 +275,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         </Tap>
         <Tap onPress={() => (listed === r.id ? router.navigate('/process') : (addRecipeToShop(r.id), setListed(r.id)))}
           accessibilityRole="button" accessibilityLabel={listed === r.id ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
-          style={({ pressed }) => ({ height: 50 * k, paddingHorizontal: 18 * k, borderRadius: 100, borderWidth: 1, borderColor: '#6a6a6c', backgroundColor: BG, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+          style={({ pressed }) => ({ height: 50 * k, paddingHorizontal: 18 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
           <Text style={{ fontFamily: body700, fontSize: 13 * k, color: FG }}>{listed === r.id ? '✓ У списку' : 'В список'}</Text>
         </Tap>
       </View>

@@ -43,7 +43,8 @@ export type Palette = typeof light | typeof dark | typeof stage;
 export const bgStops = [0, 0.13942, 0.86058, 1] as const;
 
 // One family for the whole app (Unbounded), the face of the dish names; only weight and size change.
-export const fontLight = 'Unbounded_300Light';
+// Thin text was hard to read at small sizes (2026-12-20): the light face is retired, small text is regular.
+export const fontLight = 'Unbounded_400Regular';
 export const font = 'Unbounded_400Regular';
 export const fontMedium = 'Unbounded_500Medium';
 export const fontBold = 'Unbounded_600SemiBold';

@@ -780,12 +780,12 @@ export function FridgeStage({ ask = 0 }: { ask?: number }) {
           {unit('R', RACKS.R.img, RACKS.R.W)}
         </ScrollView>
       )}
-      <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
+      <Text style={[txt, { fontSize: 12 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
         торкнись продукту чи вільного місця · збоку полиці
       </Text>
       {have.length === 0 && (
         <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
-          <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>заповнити прикладом, щоб подивитись</Text>
+          <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>заповнити прикладом, щоб подивитись</Text>
         </Tap>
       )}
 
@@ -799,7 +799,7 @@ export function FridgeStage({ ask = 0 }: { ask?: number }) {
                   <Image source={ICON[it.key]} style={{ width: 58 * k, height: 52 * k }} contentFit="contain" />
                 </BrownTile>
                 <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
-                <Text numberOfLines={1} style={[txt, { fontSize: 11 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
               </Tap>
             ))}
           </ScrollView>
@@ -958,7 +958,7 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
             </View>
           </View>
         )}
-        <Text style={[txt, { fontSize: 11.5 * k, opacity: 0.55 }]}>
+        <Text style={[txt, { fontSize: 12 * k, opacity: 0.55 }]}>
           {it.manual ? 'термін змінено вручну' : `типовий термін для «${c.n}»: ${c.d >= 60 ? `~${Math.round(c.d / 30)} міс.` : `${c.d} дн.`} від покупки`}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
@@ -1022,7 +1022,7 @@ function Picker({ spec, slot, freeSlots, taken, onClose, onPick }: { spec: Spec;
               {shown.map((x) => (
                 <Tap key={x} onPress={() => (buzz(), setQ(''), onPick(target, x))} accessibilityRole="button" style={({ pressed }) => ({ width: tile, alignItems: 'center', gap: 4 * k, opacity: pressed ? 0.5 : 1 })}>
                   <Cutout k={x} size={tile} />
-                  <Text numberOfLines={2} style={[txt, { fontSize: 10.8 * k, lineHeight: 11.5 * k, textAlign: 'center' }]}>{CAT[x].n}</Text>
+                  <Text numberOfLines={2} style={[txt, { fontSize: 12 * k, lineHeight: 11.5 * k, textAlign: 'center' }]}>{CAT[x].n}</Text>
                 </Tap>
               ))}
               {!shown.length && <Text style={[txt, { opacity: 0.6 }]}>такого поки немає в каталозі.</Text>}

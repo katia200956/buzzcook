@@ -9,6 +9,7 @@ import { font, sage } from '../theme';
 import { SavedBadge } from './Cost';
 import { EdgeFade } from './EdgeFade';
 import { Plaque } from './Plaque';
+import { Icon } from './Icon';
 import { Ring } from './Ring';
 import { useScale } from './scale';
 import { useStore } from './store';
@@ -117,7 +118,7 @@ export function Header({
           {/* The streak, seen every day: days in a row with a photographed dish; tap for the profile. */}
           <Tap onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={`Стрік: ${run} ${daysWord(run)} поспіль`} hitSlop={6}>
             <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 36 * k, paddingHorizontal: 14 * k }}>
-              <Text style={{ fontSize: 13 * k }}>🔥</Text>
+              <Icon name="flame" size={15 * k} />
               <Text style={{ fontFamily: font, fontSize: 13 * k, color: '#FFFFFF', opacity: run ? 1 : 0.7 }}>{run} {daysWord(run)}</Text>
             </Plaque>
           </Tap>
@@ -131,7 +132,7 @@ export function Header({
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  kcal: { borderRadius: 100, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', boxShadow: '0px 2px 8px 2px rgba(0,0,0,0.15)' },
+  kcal: { borderRadius: 100, backgroundColor: '#1F1F21', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, fontFamily: font, color: '#FFFFFF', paddingVertical: 0, position: 'relative', zIndex: 1, outlineStyle: 'none' } as any,
 });

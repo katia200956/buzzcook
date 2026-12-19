@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { font, fontMedium } from '../theme';
+import { font, fontBold, useTheme } from '../theme';
 import { EdgeFade } from './EdgeFade';
 import { useScale } from './scale';
 import { ND, tick } from './motion';
@@ -27,6 +27,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const k = useScale();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const t = useTheme();
   const focused = state.routes[state.index]?.name;
   const active = icons[focused] ? focused : 'index';
   const routeOf = (name: string) => state.routes.find((r) => r.name === name)!;
@@ -64,10 +65,10 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
           alignItems: 'center',
           paddingHorizontal: pad,
           borderRadius: 100,
-          backgroundColor: '#141414',
+          backgroundColor: t.mode === 'dark' ? 'rgba(30,30,32,0.94)' : 'rgba(255,255,255,0.94)',
           borderWidth: 1,
-          borderColor: 'rgba(255,255,255,0.12)',
-          boxShadow: '0px 8px 24px rgba(0,0,0,0.22)',
+          borderColor: t.border,
+          boxShadow: '0px 4px 18px rgba(0,0,0,0.08)',
         }}
       >
         {TABS.includes(active) && (
@@ -80,7 +81,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               width: slot,
               height: 50 * k,
               borderRadius: 100,
-              backgroundColor: 'rgba(255,255,255,0.16)',
+              backgroundColor: t.glass,
               transform: [{ translateX: Animated.multiply(pill, slot) }],
             }}
           />
@@ -97,12 +98,13 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
 // One tab: the icon dips under the finger, and lifts with a small spring when its tab becomes active.
 function TabItem({ name, on, slot, onPress }: { name: string; on: boolean; slot: number; onPress: () => void }) {
   const k = useScale();
+  const t = useTheme();
   const [down] = useState(() => new Animated.Value(0));
   const [lit] = useState(() => new Animated.Value(on ? 1 : 0));
   useEffect(() => {
     Animated.spring(lit, { toValue: on ? 1 : 0, useNativeDriver: ND, stiffness: 300, damping: 16, mass: 0.6 }).start();
   }, [on, lit]);
-  const fade = lit.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1], extrapolate: 'clamp' });
+  const fade = lit.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1], extrapolate: 'clamp' });
   return (
     <Pressable
       accessibilityRole="tab"
@@ -118,9 +120,9 @@ function TabItem({ name, on, slot, onPress }: { name: string; on: boolean; slot:
     >
       <Animated.View style={{ alignItems: 'center', gap: 3 * k, opacity: fade, transform: [{ scale: down.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] }) }] }}>
         <Animated.View style={{ transform: [{ scale: lit.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }, { translateY: lit.interpolate({ inputRange: [0, 1], outputRange: [1 * k, 0] }) }] }}>
-          <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k }} contentFit="contain" />
+          <Image source={icons[name]} style={{ width: 22 * k, height: 22 * k }} contentFit="contain" tintColor={t.text} />
         </Animated.View>
-        <Text numberOfLines={1} style={{ fontFamily: on ? fontMedium : font, fontSize: 9 * k, lineHeight: 11 * k, letterSpacing: -0.4 * k, color: '#FFFFFF', textAlign: 'center' }}>
+        <Text numberOfLines={1} style={{ fontFamily: on ? fontBold : font, fontSize: 9 * k, lineHeight: 11 * k, letterSpacing: -0.4 * k, color: t.text, textAlign: 'center' }}>
           {labels[name]}
         </Text>
       </Animated.View>

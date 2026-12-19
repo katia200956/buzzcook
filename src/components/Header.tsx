@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ComponentRef, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { ComponentRef, useEffect, useRef, useState } from 'react';
+import { Animated, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayKey } from '../data';
 import { daysWord, proofTimes, streakOf } from '../data/streak';
@@ -12,7 +12,7 @@ import { Plaque } from './Plaque';
 import { Ring } from './Ring';
 import { useScale } from './scale';
 import { useStore } from './store';
-import { Tap } from './motion';
+import { EASE, ND, Tap } from './motion';
 
 // Where the header row starts, and how much room the feed leaves above its first item.
 export const headerTop = (inset: number, k: number) => Math.max(inset + 6, 14 * k);
@@ -22,9 +22,11 @@ export const headerRoom = (inset: number, k: number) => headerTop(inset, k) + 10
 export function Header({
   query,
   onQuery,
+  compact = false,
 }: {
   query?: string;
   onQuery?: (q: string) => void;
+  compact?: boolean; // the feed is scrolled: only the search row stays
 }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
@@ -32,6 +34,10 @@ export function Header({
   const { premium, showPaywall, diary, goal, cookLog } = useStore();
   const run = streakOf(proofTimes(cookLog)).run;
   const eaten = (diary[dayKey(new Date())] ?? []).reduce((a, e) => a + e.kcal, 0);
+  const [row2] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    Animated.timing(row2, { toValue: compact ? 0 : 1, duration: 200, easing: EASE, useNativeDriver: ND }).start();
+  }, [compact, row2]);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
   // While searching, the magnifier turns into a back arrow: one tap leaves the search, whatever is typed.
@@ -45,7 +51,7 @@ export function Header({
   // The header stays put over the feed; the feed scrolls under a see-through, slightly blurred edge.
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: top, paddingHorizontal: 20 * k, zIndex: 10 }}>
-      <EdgeFade edge="top" height={top + 126 * k} />
+      <EdgeFade edge="top" height={top + (compact ? 70 : 126) * k} />
       <View style={s.row}>
         {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
         <Tap
@@ -95,7 +101,7 @@ export function Header({
           </View>
         </Tap>
       </View>
-      <View style={[s.row, { marginTop: 12 * k }]}>
+      <Animated.View pointerEvents={compact ? 'none' : 'box-none'} style={[s.row, { marginTop: 12 * k, opacity: row2, transform: [{ translateY: row2.interpolate({ inputRange: [0, 1], outputRange: [-14 * k, 0] }) }] }]}>
         {/* The map of places nearby, under the calorie button. */}
         <Tap
           onPress={() => router.push('/map')}
@@ -118,7 +124,7 @@ export function Header({
           {/* The money saved so far; tap for the savings screen. */}
           <SavedBadge />
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }

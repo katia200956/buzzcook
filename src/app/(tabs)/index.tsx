@@ -197,7 +197,7 @@ export default function Home() {
                 ))}
               </Shelf>
             )}
-            <Tap onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
+            <Tap onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: '#2C2C2E', opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>Карта поруч ›</Text>
               <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
             </Tap>

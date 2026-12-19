@@ -133,7 +133,7 @@ export function Header({
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  kcal: { borderRadius: 100, backgroundColor: '#1F1F21', alignItems: 'center', justifyContent: 'center' },
+  kcal: { borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, fontFamily: font, color: '#FFFFFF', paddingVertical: 0, position: 'relative', zIndex: 1, outlineStyle: 'none' } as any,
 });

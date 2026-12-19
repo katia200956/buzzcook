@@ -18,7 +18,7 @@ import { expiryLabel, FridgeItem, fmtQty, guessKey, haveOf, INGREDIENTS, needsOf
 import { uah } from '../../data/prices';
 import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
 import { STORE_DATE } from '../../data/storePrices';
-import { cap, font, fontLight, fontMedium, sage, shelf, useTheme, fontBold } from '../../theme';
+import { cap, font, fontLight, fontMedium, sage, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
 import { CheckPop, EASE, ND, Tap, toast } from '../../components/motion';
 
@@ -404,7 +404,7 @@ export function ShopList() {
         <>
           {/* Not an empty page: what is planned next and how much there is to buy for it. */}
           {week === 0 && ahead.length > 0 && (
-            <View style={{ marginTop: 16 * k, borderRadius: 20 * k, backgroundColor: shelf, padding: 14 * k, gap: 10 * k }}>
+            <View style={{ marginTop: 16 * k, borderRadius: 20 * k, backgroundColor: '#2C2C2E', padding: 14 * k, gap: 10 * k }}>
               <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>
                 попереду {ahead.length} {ahead.length % 10 === 1 && ahead.length % 100 !== 11 ? 'страва' : [2, 3, 4].includes(ahead.length % 10) && ![12, 13, 14].includes(ahead.length % 100) ? 'страви' : 'страв'} · докупити {toBuy} {plural(toBuy)}
               </Text>

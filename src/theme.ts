@@ -21,18 +21,19 @@ const light = {
 
 // Main call to action. v3: the app uses only near-black and white, so the old sage accent is now
 // near-black (white text on it reads in both themes; in dark mode buttons carry a light rim).
-export const sage = '#1C1C1E';
+export const sage = '#3A3A3C';
 // The one exception to the two colours (Петя, 2026-11-30): the "Готувати" button is green.
 export const cookGreen = '#2E9E5B';
 
 const dark = {
   mode: 'dark' as const,
-  bg: ['#0B0B0B', '#0B0B0B', '#0B0B0B', '#0B0B0B'] as const,
+  // The same dark grey as the background of the dish photos, so a dish never sits in a visible box.
+  bg: ['#222222', '#222222', '#222222', '#222222'] as const,
   text: '#FFFFFF',
   textSoft: 'rgba(255,255,255,0.55)',
   glass: 'rgba(255,255,255,0.06)',
   glassStrong: 'rgba(255,255,255,0.14)',
-  border: 'rgba(255,255,255,0.28)',
+  border: 'rgba(255,255,255,0.14)',
   blurTint: 'dark' as const,
   logoBg: '#000000',
   accent: '#FFFFFF',
@@ -51,7 +52,7 @@ export const fontBold = 'Unbounded_600SemiBold';
 // Dish names on the home shelves: the display face of the recipe pages ("Сирники", "Тости з авокадо").
 export const display = 'Unbounded_500Medium';
 // The dish strip and tiles stay this dark grey in both themes.
-export const shelf = '#1F1F21';
+export const shelf = '#222222';
 
 // Screens inside <ForceDark.Provider value> always use the dark palette.
 export const ForceDark = createContext(false);
@@ -59,13 +60,16 @@ export const ForceDark = createContext(false);
 // The cooking "stage": pure black, so the black backdrop of the step videos disappears into it.
 export const stage = { ...dark, bg: ['#000000', '#000000', '#000000', '#000000'] as const };
 
+const DARK_ONLY = true;
+
 export function useTheme(): Palette {
   const forced = useContext(ForceDark);
   const system = useColorScheme();
   const { themeMode } = useStore();
   const mode = themeMode === 'system' ? (system === 'dark' ? 'dark' : 'light') : themeMode;
   if (forced) return stage;
-  return mode === 'dark' ? dark : light;
+  // Dark only for now (Петя, 2026-12-20): the light theme comes back once the dish photos are cut out of their dark background.
+  return DARK_ONLY || mode === 'dark' ? dark : light;
 }
 
 // Headings and titles start with a capital letter (Петя's rule); the rest of the text stays lower-case.

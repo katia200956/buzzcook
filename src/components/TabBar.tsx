@@ -10,7 +10,6 @@ import { font, fontBold, useTheme } from '../theme';
 import { EdgeFade } from './EdgeFade';
 import { useScale } from './scale';
 import { ND, tick } from './motion';
-import { swipeRecipe } from '../data/swipe';
 
 const icons: Record<string, number> = {
   index: require('../../assets/tabs/home.svg'),
@@ -33,9 +32,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const t = useTheme();
   const focused = state.routes[state.index]?.name;
   const active = icons[focused] ? focused : 'index';
-  // The photo recipe card is a dark page in any theme: the fade around the bar takes its colour.
   const here = state.routes[state.index];
-  const onDark = here?.name === 'recipe/[id]' && !!swipeRecipe(String((here.params as { id?: string } | undefined)?.id ?? ''));
   const routeOf = (name: string) => state.routes.find((r) => r.name === name)!;
 
   const pad = 6 * k;
@@ -76,10 +73,12 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   });
 
   const bottom = Math.max(insets.bottom - 4 * k, 16 * k);
+  // A page about one dish has no tab bar: a back arrow on top and its own button below.
+  if (here?.name === 'recipe/[id]') return null;
   return (
     <>
     {/* Content scrolls under a see-through, slightly blurred edge around the bar. */}
-    <EdgeFade edge="bottom" height={bottom + 64 * k + 40 * k} color={onDark ? '#222222' : undefined} />
+    <EdgeFade edge="bottom" height={bottom + 64 * k + 40 * k} />
     <View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, bottom, alignItems: 'center' }}

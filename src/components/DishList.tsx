@@ -5,7 +5,7 @@ import { Modal, ScrollView, View } from 'react-native';
 import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Recipe } from '../data';
-import { display, fontLight, fontMedium, fontBold, shelf, useTheme } from '../theme';
+import { display, fontLight, fontMedium, fontBold, useTheme } from '../theme';
 import { Dish } from './Cover';
 import { useScale } from './scale';
 import { useStore } from './store';
@@ -23,7 +23,7 @@ export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; la
       onPress={onPress ?? (() => router.push(`/recipe/${recipe.id}`))}
       accessibilityRole="button"
       accessibilityLabel={label ? `${label}: ${recipe.name}` : recipe.name}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 12 * k, borderRadius: 18 * k, backgroundColor: shelf })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 12 * k, borderRadius: 18 * k, backgroundColor: '#2C2C2E' })}
     >
       <Dish recipe={recipe} size={pic} />
       <View style={{ flex: 1, gap: 3 * k }}>

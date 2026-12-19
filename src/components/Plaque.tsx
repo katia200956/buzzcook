@@ -11,7 +11,7 @@ export function Plaque({ children, radius = 20, style }: { children?: ReactNode;
     <View style={[s.plaque, { borderRadius: radius }, style]}>
       {/* No backdrop blur on the web: it repaints on every scroll frame and makes the site lag. */}
       {!WEB && <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.fill, WEB && { backgroundColor: '#1F1F21' }, { borderRadius: radius }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.fill, WEB && { backgroundColor: '#3A3A3C' }, { borderRadius: radius }]} />
       {children}
     </View>
   );

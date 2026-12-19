@@ -34,7 +34,7 @@ const body700 = 'Unbounded_600SemiBold';
 export const BG = '#222222';
 const LINE = '#3a3a3c';
 const CARD = '#2c2c2e'; // flat tiles and buttons on the dark page
-const MUTED = '#a3a3a1';
+const MUTED = '#bdbdbb';
 const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const WARN = '#F5B544';
@@ -67,8 +67,8 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const [sec, setSec] = useState<string | null>(null);
-  // Above the tab bar, which floats over the bottom of the screen.
-  const barBottom = Math.max(insets.bottom - 4 * k, 16 * k) + 64 * k + 16 * k;
+  // The recipe page has no tab bar: the button sits at the bottom of the screen.
+  const barBottom = Math.max(insets.bottom, 16 * k);
   // One folded list: its name, how many things are inside, and a plus that turns into a minus.
   const section = (id: string, title: string, count: string, inside: ReactNode, alert?: boolean, peek?: ReactNode) => (
     <View key={id} style={{ borderRadius: 16 * k, backgroundColor: CARD, paddingHorizontal: 14 * k }}>
@@ -124,22 +124,11 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         {/* The name sits under the dish, centred, in one line or two even ones. */}
         <Text balance numberOfLines={2} style={{ fontFamily: display, fontSize: 22 * k, lineHeight: 27 * k, color: FG, textAlign: 'center', marginTop: 4 * k, paddingHorizontal: 8 * k }}>{r.name}</Text>
 
-        {/* Three facts to decide by: how long, for how many, how much. Counted from the ingredients at current store prices. */}
-        <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 14 * k }}>
-          {([
-            [String(m.time), 'час', 'clock'],
-            [r.portion.replace(/\s*порц.*$/i, ''), /^1\s*порц/i.test(r.portion) ? 'порція' : 'порції', 'people'],
-            [dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price, 'за все', null],
-          ] as const).map(([v, l, icon]) => (
-            <View key={l} style={{ flex: 1, height: 58 * k, borderRadius: 16 * k, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k }}>
-                {icon && <Icon name={icon} size={15 * k} color={MUTED} />}
-                <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 15 * k, color: FG }}>{v}</Text>
-              </View>
-              <Text style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED }}>{l}</Text>
-            </View>
-          ))}
-        </View>
+        {/* Three facts to decide by, in one light line: how long, for how many, how much (from the ingredients at current store prices). */}
+        <Text style={{ fontFamily: body400, fontSize: 13.5 * k, lineHeight: 19 * k, color: MUTED, textAlign: 'center', marginTop: 8 * k }}>
+          <Text style={{ color: FG, fontFamily: body700 }}>{String(m.time)}</Text>{'  ·  '}{r.portion.replace(/\s*·.*$/, '')}{'  ·  '}
+          <Text style={{ color: FG, fontFamily: body700 }}>{dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price}</Text>{dishCost(r.id) > 0 ? ' за все' : ''}
+        </Text>
 
         {/* The whole cooking at a glance: every step as its photo, in order. Any of them starts cooking. */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, marginTop: 18 * k, marginBottom: 8 * k }}>

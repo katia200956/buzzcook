@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { ComponentProps, ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fontMedium } from '../theme';
 import { useScale } from './scale';
@@ -103,6 +104,7 @@ export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: bo
   const [ring] = useState(() => new Animated.Value(1));
   const [fly] = useState(() => new Animated.Value(1));
   const color = (StyleSheet.flatten(style) as TextStyle)?.color ?? '#FFFFFF';
+  const glyph = ((StyleSheet.flatten(style) as TextStyle)?.fontSize ?? 18) * 1.2;
   const press = () => {
     if (!on) {
       cheer();
@@ -147,7 +149,18 @@ export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: bo
           ♥
         </Animated.Text>
       ))}
-      <Animated.Text style={[style, { transform: [{ scale: pop }] }]}>{on ? '♥' : '♡'}</Animated.Text>
+      {/* Drawn, not typed: the outline is thick enough to read on a photo, and looks the same on every phone. */}
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <Svg width={glyph} height={glyph} viewBox="0 0 24 24">
+          <Path
+            d="M12 20.5C7 16.6 3 13.2 3 8.9 3 6.2 5.1 4 7.8 4c1.6 0 3.2.8 4.2 2.2C13 4.8 14.6 4 16.2 4 18.9 4 21 6.2 21 8.9c0 4.3-4 7.7-9 11.6z"
+            fill={on ? String(color) : 'none'}
+            stroke={String(color)}
+            strokeWidth={2.6}
+            strokeLinejoin="round"
+          />
+        </Svg>
+      </Animated.View>
     </Pressable>
   );
 }

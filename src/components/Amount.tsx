@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Text } from './Text';
 import type { Recipe } from '../data';
 import { isDrink, type Food } from '../data/foods';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';

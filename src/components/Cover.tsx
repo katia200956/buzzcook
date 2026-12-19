@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { dur } from '../data/dur';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
 import { portionCost, uah } from '../data/prices';

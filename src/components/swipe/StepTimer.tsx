@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Text, View } from 'react-native';
+import { Animated, Platform, View } from 'react-native';
+import { Text } from '../Text';
 import { SwipeStep } from '../../data/swipe';
 import { cheer, ND, Tap, thud } from '../motion';
 import { useScale } from '../scale';

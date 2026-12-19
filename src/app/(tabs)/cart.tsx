@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';

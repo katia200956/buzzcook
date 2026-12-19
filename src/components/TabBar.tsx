@@ -2,12 +2,15 @@ import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
-import { Animated, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { Animated, PanResponder, Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font, fontBold, useTheme } from '../theme';
 import { EdgeFade } from './EdgeFade';
 import { useScale } from './scale';
 import { ND, tick } from './motion';
+import { swipeRecipe } from '../data/swipe';
 
 const icons: Record<string, number> = {
   index: require('../../assets/tabs/home.svg'),
@@ -30,6 +33,9 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const t = useTheme();
   const focused = state.routes[state.index]?.name;
   const active = icons[focused] ? focused : 'index';
+  // The photo recipe card is a dark page in any theme: the fade around the bar takes its colour.
+  const here = state.routes[state.index];
+  const onDark = here?.name === 'recipe/[id]' && !!swipeRecipe(String((here.params as { id?: string } | undefined)?.id ?? ''));
   const routeOf = (name: string) => state.routes.find((r) => r.name === name)!;
 
   const pad = 6 * k;
@@ -41,17 +47,39 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
     Animated.spring(pill, { toValue: TABS.indexOf(active), useNativeDriver: Platform.OS !== 'web', damping: 20, stiffness: 260, mass: 0.7 }).start();
   }, [active, pill]);
 
+  const dark = t.mode === 'dark';
+  // The pill can be dragged along the bar like a drop of glass; where it is let go, that tab opens.
+  const [held] = useState(() => new Animated.Value(0));
   const press = (name: string) => {
     const route = routeOf(name);
     const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (!e.defaultPrevented && focused !== name) navigateToTab(route.key);
   };
+  const settle = (to: number) => {
+    Animated.spring(held, { toValue: 0, useNativeDriver: ND, stiffness: 300, damping: 18 }).start();
+    Animated.spring(pill, { toValue: to, useNativeDriver: Platform.OS !== 'web', damping: 20, stiffness: 260, mass: 0.7 }).start();
+  };
+  // Where the finger is along the bar, in tabs (0 = the first one).
+  const at = (pageX: number) => (pageX - (width - barW) / 2 - pad) / slot;
+  const last = TABS.length - 1;
+  const drag = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderGrant: () => Animated.spring(held, { toValue: 1, useNativeDriver: ND, stiffness: 300, damping: 18 }).start(),
+    onPanResponderMove: (e) => pill.setValue(Math.max(0, Math.min(last, at(e.nativeEvent.pageX) - 0.5))),
+    onPanResponderRelease: (e) => {
+      const i = Math.max(0, Math.min(last, Math.floor(at(e.nativeEvent.pageX))));
+      settle(i);
+      tick();
+      press(TABS[i]);
+    },
+    onPanResponderTerminate: () => settle(TABS.indexOf(active)),
+  });
 
   const bottom = Math.max(insets.bottom - 4 * k, 16 * k);
   return (
     <>
     {/* Content scrolls under a see-through, slightly blurred edge around the bar. */}
-    <EdgeFade edge="bottom" height={bottom + 64 * k + 40 * k} />
+    <EdgeFade edge="bottom" height={bottom + 64 * k + 40 * k} color={onDark ? '#222222' : undefined} />
     <View
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, bottom, alignItems: 'center' }}
@@ -65,12 +93,14 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
           alignItems: 'center',
           paddingHorizontal: pad,
           borderRadius: 100,
-          backgroundColor: t.mode === 'dark' ? 'rgba(30,30,32,0.94)' : 'rgba(255,255,255,0.94)',
-          borderWidth: 1,
-          borderColor: t.border,
-          boxShadow: '0px 4px 18px rgba(0,0,0,0.08)',
+          // Glass: what scrolls behind shows through, blurred and a touch brighter, with a lit upper edge.
+          backgroundColor: dark ? 'rgba(44,44,46,0.62)' : 'rgba(255,255,255,0.62)',
+          boxShadow: `0px 6px 24px rgba(0,0,0,0.12), inset 0px 1px 0px ${dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.9)'}, inset 0px 0px 0px 1px ${dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)'}`,
+          ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px) saturate(180%)', WebkitBackdropFilter: 'blur(22px) saturate(180%)' } as object) : null),
         }}
+        {...drag.panHandlers}
       >
+        {Platform.OS !== 'web' && <BlurView intensity={40} tint={dark ? 'dark' : 'light'} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 100, overflow: 'hidden' }} />}
         {TABS.includes(active) && (
           <Animated.View
             pointerEvents="none"
@@ -81,8 +111,10 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               width: slot,
               height: 50 * k,
               borderRadius: 100,
-              backgroundColor: t.glass,
-              transform: [{ translateX: Animated.multiply(pill, slot) }],
+              // The drop of glass under the finger: brighter than the bar, and it swells a little while it is dragged.
+              backgroundColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.85)',
+              boxShadow: `0px 2px 10px rgba(0,0,0,0.10), inset 0px 1px 0px ${dark ? 'rgba(255,255,255,0.25)' : '#FFFFFF'}`,
+              transform: [{ translateX: Animated.multiply(pill, slot) }, { scaleX: held.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }, { scaleY: held.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }],
             }}
           />
         )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, PanResponder, Platform, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, View } from 'react-native';
+import { Text } from './Text';
 import { ND } from './motion';
 import { fontMedium, fontLight, useTheme } from '../theme';
 import { useScale } from './scale';

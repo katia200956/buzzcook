@@ -3,7 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
 import { useMemo, useState, Fragment, ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '../Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe } from '../../data/swipe';
 import { dishCost } from '../../data/prices';
@@ -31,6 +32,7 @@ const body700 = 'Unbounded_600SemiBold';
 // opens a separate screen. Dark grey #222222 is the same grey as the photos' background.
 export const BG = '#222222';
 const LINE = '#3a3a3c';
+const CARD = '#2c2c2e'; // flat tiles and buttons on the dark page
 const MUTED = '#a3a3a1';
 const FG = '#f5f5f4';
 const INK = '#1f1f20';
@@ -62,15 +64,16 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const [sec, setSec] = useState<string | null>(null);
   // Above the tab bar, which floats over the bottom of the screen.
-  const barBottom = Math.max(insets.bottom - 4 * k, 18 * k) + 62 * k + 10 * k;
+  const barBottom = Math.max(insets.bottom - 4 * k, 16 * k) + 64 * k + 16 * k;
   // One folded list: its name, how many things are inside, and a plus that turns into a minus.
-  const section = (id: string, title: string, count: string, inside: ReactNode, alert?: boolean) => (
-    <View key={id} style={{ borderBottomWidth: 1, borderBottomColor: LINE }}>
+  const section = (id: string, title: string, count: string, inside: ReactNode, alert?: boolean, peek?: ReactNode) => (
+    <View key={id} style={{ borderRadius: 16 * k, backgroundColor: CARD, paddingHorizontal: 14 * k }}>
       <Tap to={0.99} onPress={() => (tick(), setSec(sec === id ? null : id))} accessibilityRole="button" accessibilityState={{ expanded: sec === id }}
-        style={{ minHeight: 48 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
-        <Text style={{ flex: 1, fontFamily: body700, fontSize: 14 * k, color: FG }}>{title}</Text>
+        style={{ minHeight: 54 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+        <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>{title}</Text>
         <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: alert ? '#E5484D' : MUTED }}>{count}</Text>
-        <View style={{ width: 28 * k, height: 28 * k, borderRadius: 100, borderWidth: 1, borderColor: '#5a5a5c', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end' }}>{sec === id ? null : peek}</View>
+        <View style={{ width: 28 * k, height: 28 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: body400, fontSize: 16 * k, lineHeight: 19 * k, color: FG }}>{sec === id ? '−' : '+'}</Text>
         </View>
       </Tap>
@@ -83,19 +86,20 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, paddingBottom: 250 * k }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, paddingBottom: barBottom + 90 * k }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Tap onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
-            style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
-          <Text style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
-          <Like id={r.id} size={21.6} color={FG} />
+          <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
+            <Like id={r.id} size={21.6} color={FG} />
+          </View>
         </View>
 
         {/* The dish settles in first, the facts follow a beat later. */}
         <Enter on={r.id} y={14}>
-          <View style={{ marginTop: 4 * k, width: '64%', alignSelf: 'center' }}>
+          <View style={{ marginTop: -30 * k, width: '74%', alignSelf: 'center' }} pointerEvents="none">
             <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600 }} transition={200} />
             {/* The photo is cropped at the bottom: melt that cut into the page so the plate has no hard edge (Петя: bottom only). */}
             <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', 'rgba(34,34,34,0.75)', BG]} locations={[0, 0.65, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '24%' }} />
@@ -103,11 +107,21 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         </Enter>
         <Enter on={r.id} delay={110}>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18 * k, marginTop: 2 * k }}>
-          <Text style={[body, { color: MUTED }]}><Text style={{ color: FG, fontFamily: body700 }}>{m.time}</Text> Всього</Text>
-          <Text style={[body, { color: MUTED }]}>{r.portion}</Text>
-          {/* Counted from the ingredients at current store prices, so it never drifts from the shopping list. */}
-          <Text style={[body, { color: FG, fontFamily: body700 }]}>{dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴ за все` : r.price}</Text>
+        {/* The name sits under the dish, centred, in one line or two even ones. */}
+        <Text balance numberOfLines={2} style={{ fontFamily: display, fontSize: 22 * k, lineHeight: 27 * k, color: FG, textAlign: 'center', marginTop: 4 * k, paddingHorizontal: 8 * k }}>{r.name}</Text>
+
+        {/* Three facts to decide by: how long, for how many, how much. Counted from the ingredients at current store prices. */}
+        <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 14 * k }}>
+          {([
+            [String(m.time), 'час'],
+            [r.portion.replace(/\s*порц.*$/i, ''), /^1\s*порц/i.test(r.portion) ? 'порція' : 'порції'],
+            [dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price, 'за все'],
+          ] as const).map(([v, l]) => (
+            <View key={l} style={{ flex: 1, height: 58 * k, borderRadius: 16 * k, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}>
+              <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 15 * k, color: FG }}>{v}</Text>
+              <Text style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED }}>{l}</Text>
+            </View>
+          ))}
         </View>
         {!!diet && (
           <View style={{ marginTop: 12 * k, gap: 8 * k }}>
@@ -136,9 +150,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           </View>
         )}
 
+        {r.modes.length > 1 && <>
         <Text style={label}>ЧИМ ГОТУЄШ</Text>
         {/* All ways of cooking in one strip, split by a slash: tap one to see its steps. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16 * k, borderWidth: 1, borderColor: LINE, padding: 4 * k }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16 * k, backgroundColor: CARD, padding: 4 * k }}>
           {r.modes.map((x, i) => {
             const on = x.key === mode;
             return (
@@ -159,9 +174,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             );
           })}
         </View>
+        </>}
 
         {/* Everything else is folded: the whole page fits on one screen, a plus opens a list and closes it again. */}
-        <View style={{ marginTop: 14 * k, borderTopWidth: 1, borderTopColor: LINE }}>
+        <View style={{ marginTop: 10 * k, gap: 8 * k }}>
           {section('need', 'Що треба', `${r.ing.length + mine.length}`, <>
         {/* Tap a product: which kind the recipe means, what can replace it and what changes then. */}
         {r.ing.map((x) => {
@@ -176,7 +192,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
               <View style={{ flex: 1 }}>
                 <Text style={[body, { color: home ? HOME : FG }]}>{x.name}</Text>
                 {home ? <Text style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 13 * k, color: HOME }}>є в холодильнику</Text> : null}
-                {a ? <Text style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 13 * k, color: MUTED }}>{a.swaps?.length ? 'який брати і чим замінити' : 'який брати'} {on ? '−' : '+'}</Text> : null}
+                {a ? <Text style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 13 * k, color: MUTED }}>{a.swaps?.length ? 'який брати, чим замінити' : 'який брати'} {on ? '−' : '+'}</Text> : null}
               </View>
               <Text style={[body, { color: home ? HOME : MUTED, textAlign: 'right', maxWidth: '50%' }]}>{typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0]}</Text>
             </View>
@@ -225,7 +241,11 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           <Text style={{ fontFamily: body700, fontSize: 13.2 * k, color: FG }}>+ Додати свій інгредієнт</Text>
         </Tap>
 
-          </>)}
+          </>, false, (
+            <View style={{ flexDirection: 'row', gap: 4 * k }}>
+              {r.ing.slice(0, 4).map((x) => <ProductTile key={x.name} size={30 * k} name={x.name} />)}
+            </View>
+          ))}
           {!!TOOLS[r.id]?.length && section('tools', 'Обладнання', `${TOOLS[r.id].length}`, <>
             {TOOLS[r.id].map((x) => (
               <View key={x} style={{ paddingVertical: 9 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
@@ -267,7 +287,8 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
 
       </ScrollView>
       {/* Always in reach: start cooking, or put what is missing on the shopping list. */}
-      <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', BG]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: barBottom + 96 * k }} />
+      <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', BG]} style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom + 50 * k, height: 40 * k }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: barBottom + 50 * k, backgroundColor: BG }} />
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: barBottom, flexDirection: 'row', gap: 8 * k }}>
         <Tap onPress={() => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode, ...(vegan ? { vegan: '1' } : {}) } })} accessibilityLabel="Готувати"
           style={({ pressed }) => ({ flex: 1, height: 50 * k, borderRadius: 100, backgroundColor: cookGreen, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>

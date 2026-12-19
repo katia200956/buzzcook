@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { dur } from '../data/dur';
 import { ReactNode } from 'react';
-import { Modal, ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
+import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Recipe } from '../data';
 import { display, fontLight, fontMedium, fontBold, shelf, useTheme } from '../theme';

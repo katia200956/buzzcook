@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { dur } from '../../../data/dur';
 import { ReactNode } from 'react';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { Text } from '../../../components/Text';
 import { CoverArt } from '../../../components/Cover';
 import { SwipeCard } from '../../../components/swipe/SwipeCard';
 import { swipeRecipe } from '../../../data/swipe';

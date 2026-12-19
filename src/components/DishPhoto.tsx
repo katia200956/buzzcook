@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from './Text';
 import { DishGuess, readDish } from '../data/vision';
 import { font, fontMedium, sage, useTheme } from '../theme';
 import { pickPhoto } from './photo';

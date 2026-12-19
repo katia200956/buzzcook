@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { Text } from './Text';
 import { byId } from '../data';
 import { INGREDIENTS, needsOf } from '../data/pantry';
 import { currentPlace, isMyOut, isMyPrice, ourOutPrice, ourPrice, outPrice, PLACES, portionCost, priceOf, priceUnit, uah } from '../data/prices';

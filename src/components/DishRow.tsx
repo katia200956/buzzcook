@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { dur } from '../data/dur';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { Recipe } from '../data';
 import { font, fontMedium, fontLight } from '../theme';
 import { Plaque } from './Plaque';

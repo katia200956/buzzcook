@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { dur } from '../../data/dur';
 import { ComponentRef, Fragment, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { PullScroll } from '../../components/PullScroll';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

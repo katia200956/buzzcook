@@ -9,15 +9,15 @@ import { CoverTile, Dish, StripDish } from '../../components/Cover';
 import { Screen } from '../../components/Screen';
 import { useStore } from '../../components/store';
 import { useScale } from '../../components/scale';
-import { Recipe, recipes } from '../../data';
-import { haveOf, needsOf } from '../../data/pantry';
+import { byId, DAYS, MEALS, Recipe, recipes, sortPlan, weekKey } from '../../data';
+import { haveOf, needsOf, slotId } from '../../data/pantry';
 import { passes, searchByName, searchByProducts } from '../../data/find';
 import { hashtagsOf } from '../../data/labels';
 import { dislikedIn } from '../../data/recommend';
 import { FilterChips } from '../../components/FilterChips';
 import { inSeason, offSeason } from '../../data/season';
 import { ShelfPage } from '../../components/DishList';
-import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
+import { cookGreen, fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 import { Enter, Tap } from '../../components/motion';
 
 const CATS: [string, string][] = [
@@ -171,6 +171,7 @@ export default function Home() {
         ) : (
           // Keyed by the deal, so after a pull the shelves come in again with the new dishes from their start.
           <Fragment key={seed}>
+            <Today />
             <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
               {top.map(({ r }) => (
                 <StripDish key={r.id} recipe={r} width={big} />
@@ -231,6 +232,37 @@ export default function Home() {
       <Header query={q} onQuery={setQ} />
       <ShelfPage shelfOf={more} onClose={() => setMore(null)} />
     </Screen>
+  );
+}
+
+// The one obvious place to start: today's next meal from the plan with a "Готувати" button.
+// Before 11 it is breakfast, before 16 lunch, then dinner; a meal already cooked gives way to the next one.
+function Today() {
+  const k = useScale();
+  const { plan, cooked } = useStore();
+  const cookedSlots = cooked[weekKey(0)] ?? [];
+  const [now] = useState(() => new Date());
+  const day = DAYS[(now.getDay() + 6) % 7];
+  const from = now.getHours() < 11 ? 0 : now.getHours() < 16 ? 1 : 2;
+  const today = sortPlan(plan).filter((p) => p.day === day && !cookedSlots.includes(slotId(p)));
+  const slot = today.find((p) => MEALS.indexOf(p.meal) >= from) ?? today[today.length - 1];
+  const r = slot && byId(slot.recipe);
+  if (!slot || !r) return null;
+  const go = () => router.push(`/recipe/${r.id}`);
+  return (
+    <Enter y={8} style={{ marginTop: 16 * k, marginHorizontal: 20 * k }}>
+      <Tap onPress={go} accessibilityRole="button" accessibilityLabel={`Сьогодні готуємо: ${r.name}`}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 14 * k, padding: 14 * k, borderRadius: 18 * k, backgroundColor: shelf }}>
+        <Dish recipe={r} size={84 * k} />
+        <View style={{ flex: 1, gap: 4 * k }}>
+          <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>Сьогодні готуємо · {slot.meal.toLowerCase()}</Text>
+          <Text numberOfLines={2} style={{ fontFamily: fontMedium, fontSize: 15.8 * k, lineHeight: 19 * k, color: '#FFFFFF' }}>{r.name}</Text>
+          <View style={{ alignSelf: 'flex-start', marginTop: 4 * k, height: 34 * k, paddingHorizontal: 18 * k, borderRadius: 100, backgroundColor: cookGreen, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }}>Готувати</Text>
+          </View>
+        </View>
+      </Tap>
+    </Enter>
   );
 }
 

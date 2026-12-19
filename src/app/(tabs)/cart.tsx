@@ -36,7 +36,7 @@ export default function Fridge() {
   );
 }
 
-// Sage pill for the main action; `ghost` is the frosted glass pill used for the second one.
+// One filled pill for the main action of a screen; `ghost` is the outlined pill for the rest.
 function Button({ label, onPress, ghost }: { label: string; onPress: () => void; ghost?: boolean }) {
   const k = useScale();
   const t = useTheme();
@@ -45,9 +45,8 @@ function Button({ label, onPress, ghost }: { label: string; onPress: () => void;
   return (
     <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
       {ghost ? (
-        <Glass radius={100} style={body}>
-          {text}
-        </Glass>
+        // The second action is an outline, the same as every other secondary button in the app.
+        <View style={[s.pill, body, { borderWidth: 1, borderColor: t.textSoft }]}>{text}</View>
       ) : (
         <View style={[s.pill, body, { backgroundColor: sage }]}>{text}</View>
       )}

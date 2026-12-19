@@ -91,13 +91,21 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, paddingBottom: barBottom + 96 * k }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
           <Tap onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
             style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
-          <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
-            <Like id={r.id} size={21.6} color={FG} />
+          {/* Top right, the two things to keep a dish for later: onto the shopping list, into the saved ones. */}
+          <View style={{ flexDirection: 'row', gap: 8 * k }}>
+          <Tap onPress={() => (listed === r.id ? router.navigate('/process') : (addRecipeToShop(r.id), setListed(r.id), toast('Продукти додано в список покупок')))}
+            accessibilityRole="button" accessibilityLabel={listed === r.id ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
+            style={({ pressed }) => ({ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: listed === r.id ? FG : CARD, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+            <Icon name={listed === r.id ? 'check' : 'cart'} size={20 * k} color={listed === r.id ? INK : FG} width={2} />
+          </Tap>
+            <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
+              <Like id={r.id} size={21.6} color={FG} />
+            </View>
           </View>
         </View>
 
@@ -318,15 +326,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
       <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', BG]} style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom + 54 * k, height: 40 * k }} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: barBottom + 54 * k, backgroundColor: BG }} />
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: barBottom, flexDirection: 'row', gap: 8 * k }}>
-        {/* «Готувати» reads in the middle of the screen; the round button beside it puts the products on the shopping list. */}
+        {/* One wide button, centred. */}
         <Tap onPress={cook} accessibilityLabel="Готувати"
-          style={({ pressed }) => ({ flex: 1, height: 54 * k, paddingLeft: 62 * k, borderRadius: 100, backgroundColor: cookGreen, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+          style={({ pressed }) => ({ flex: 1, height: 54 * k, borderRadius: 100, backgroundColor: cookGreen, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
           <Text style={{ fontFamily: body700, fontSize: 16 * k, color: '#FFFFFF' }}>Готувати</Text>
-        </Tap>
-        <Tap onPress={() => (listed === r.id ? router.navigate('/process') : (addRecipeToShop(r.id), setListed(r.id), toast('Продукти додано в список покупок')))}
-          accessibilityRole="button" accessibilityLabel={listed === r.id ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
-          style={({ pressed }) => ({ width: 54 * k, height: 54 * k, borderRadius: 100, backgroundColor: listed === r.id ? FG : '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-          <Icon name={listed === r.id ? 'check' : 'cart'} size={22 * k} color={listed === r.id ? INK : FG} width={2} />
         </Tap>
       </View>
 

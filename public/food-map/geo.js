@@ -23,7 +23,7 @@ export function placesToGeoJSON(places) {
         type: 'FeatureCollection',
         features: places.map((p, i) => ({
             type: 'Feature', id: i,
-            properties: { i, k: p.status === 'confirmed' ? 'c' : p.status === 'review' ? 'r' : 'n' },
+            properties: { i, n: p.name, k: p.status === 'confirmed' ? 'c' : p.status === 'review' ? 'r' : 'n' },
             geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
         })),
     };

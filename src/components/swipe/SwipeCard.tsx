@@ -242,12 +242,11 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
 
         {/* The dish settles in first, the facts follow a beat later. */}
         <Enter on={r.id} y={14}>
-          <View style={{ marginTop: -30 * k, width: '74%', alignSelf: 'center' }} pointerEvents="none">
-            {/* A soft warm light under the plate, as if a lamp hangs over the table. */}
-            <View style={{ position: 'absolute', left: '22%', right: '22%', top: '26%', bottom: '30%', borderRadius: 999, boxShadow: `0px 0px ${90 * k}px ${46 * k}px rgba(255,214,160,0.10)` }} />
-            <Image source={r.hero} contentFit="cover" contentPosition={{ top: '45%' }} style={{ width: '100%', aspectRatio: 720 / 600 }} transition={200} />
-            {/* The photo is cropped at the bottom: melt that cut into the page so the plate has no hard edge (Петя: bottom only). */}
-            <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', 'rgba(34,34,34,0.75)', BG]} locations={[0, 0.65, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '24%' }} />
+          {/* The whole plate must be seen: plates take up to 0.9 of the photo's width in height, so the frame is almost square
+              and centred on the plate. The empty top of the photo slides under the buttons. */}
+          <View style={{ marginTop: -52 * k, marginBottom: -22 * k, width: '74%', alignSelf: 'center' }} pointerEvents="none">
+            {/* No light behind the photo: the photo is not see-through, and a glow around it shows its rectangle (Петя, 2026-12-20). */}
+            <Image source={r.hero} contentFit="cover" contentPosition="center" style={{ width: '100%', aspectRatio: 720 / 700 }} transition={200} />
           </View>
         </Enter>
         <Enter on={r.id} delay={110}>

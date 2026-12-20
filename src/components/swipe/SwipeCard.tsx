@@ -3,12 +3,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, Fragment, ReactNode } from 'react';
-import { Animated, Platform, ScrollView, View } from 'react-native';
+import { Animated, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Text } from '../Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe, swipeSteps } from '../../data/swipe';
 import { Icon, IconName } from '../Icon';
-import { dishCost } from '../../data/prices';
+import { currentPlace, dishCost, savedPerPortion } from '../../data/prices';
 import { cookGreen, display } from '../../theme';
 
 import { useScale } from '../scale';
@@ -39,6 +39,8 @@ const FG = '#f5f5f4';
 const INK = '#1f1f20';
 const WARN = '#F5B544';
 const HOME = '#4ADE80'; // already at home in the right amount
+const STEEL = '#A9BCD0'; // the sign of the equipment row
+const times = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'раз' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'рази' : 'разів'}`;
 
 // One product in the recipe's grid. No ticks: light tells the state.
 // home: full colour, warm light under it and a green ring that glows.
@@ -78,7 +80,7 @@ function Product({ name, qty, state, i, size, onPress }: { name: string; qty: st
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { extras, setExtras, profile, fridge, shop, addShop, addRecipeToShop } = useStore();
+  const { extras, setExtras, profile, fridge, shop, cookLog, addShop, addRecipeToShop } = useStore();
   const base = byId(raw.id);
   // A vegan sees the vegan version right away; anyone else can switch it on.
   const kind = base ? veganKind(base) : null;
@@ -86,6 +88,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const vegan = wantVegan && kind === 'swap';
   const r = useMemo(() => (vegan ? veganize(raw) : raw), [raw, vegan]);
   const insets = useSafeAreaInsets();
+  const W = useWindowDimensions().width;
   const [picked, setMode] = useState<Equip>(r.modes[0].key);
   const [open, setOpen] = useState<number | null>(null); // all closed on entry (Петя, 2026-12-05)
   const [adding, setAdding] = useState(false);
@@ -106,9 +109,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const [full, setFull] = useState(false); // the products as a detailed list instead of pictures
   // The recipe page has no tab bar: the button sits at the bottom of the screen.
   const barBottom = Math.max(insets.bottom, 16 * k);
-  const myAllergen = allergens.some((a) => !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!));
   const total = r.ing.length + mine.length;
-  type Bodies = { need: ReactNode; tools: ReactNode; warn: ReactNode; allergens: ReactNode };
+  const saves = savedPerPortion(r.id);
+  const cookedN = cookLog.filter((x) => x.id === r.id).length;
+  type Bodies = { need: ReactNode; tools: ReactNode; warn: ReactNode };
   const qtyOf = (x: SwipeRecipe['ing'][number]) => (typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0] ?? '');
   const home = (x: SwipeRecipe['ing'][number]) => enoughAtHome(r.id, x.name, fridge);
   const onList = (x: SwipeRecipe['ing'][number]) => { const key = guessKey(x.name); return shop.some((y) => !y.done && (key ? y.key === key : y.name === x.name)); };
@@ -127,17 +131,17 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
     toast(xs.length === 1 ? 'Додано в список покупок' : `Додано в список покупок: ${xs.length}`);
   };
   const toList = () => (added ? router.navigate('/process') : put(rest));
-  // One calm row per thing; it opens on a tap. A small sign on the left tells the rows apart.
-  const row = (id: string, title: string, icon: IconName, count: string, inside: ReactNode, tint?: string, peek?: ReactNode) => (
-    <View key={id} style={{ borderRadius: 18 * k, backgroundColor: CARD, paddingHorizontal: 12 * k }}>
+  // One block holds the rows, thin lines between them. A closed row already shows what is inside; its sign has its own colour.
+  const row = (id: string, title: string, icon: IconName, count: string, inside: ReactNode, tint: string, peek?: ReactNode, first?: boolean) => (
+    <View key={id} style={{ borderTopWidth: first ? 0 : 1, borderTopColor: LINE }}>
       <Tap to={0.99} onPress={() => (tick(), setSec(sec === id ? null : id))} accessibilityRole="button" accessibilityState={{ expanded: sec === id }}
-        style={{ height: 56 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
-        <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={19 * k} color={tint ?? FG} />
+        style={{ height: 58 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+        <View style={{ width: 34 * k, height: 34 * k, borderRadius: 100, backgroundColor: `${tint}26`, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={19 * k} color={tint} />
         </View>
         <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>{title}</Text>
-        <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: tint ?? MUTED }}>{count}</Text>
-        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end' }}>{sec === id ? null : peek}</View>
+        {!!count && <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: tint === STEEL ? MUTED : tint }}>{count}</Text>}
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end', minWidth: 0 }}>{sec === id ? null : peek}</View>
         <Text style={{ fontFamily: body400, fontSize: 18 * k, lineHeight: 20 * k, color: MUTED, width: 16 * k, textAlign: 'center' }}>{sec === id ? '−' : '+'}</Text>
       </Tap>
       <Collapse open={sec === id}>
@@ -146,7 +150,8 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
     </View>
   );
   const panels = (b: Bodies) => (
-    <View style={{ marginTop: 18 * k, gap: 8 * k }}>
+    <>
+    <View style={{ marginTop: 18 * k, borderRadius: 22 * k, backgroundColor: CARD, paddingHorizontal: 12 * k }}>
       {row('need', 'Що треба', 'cart', atHome > 0 ? `${atHome} з ${total} вдома` : `${total}`, <>
         {full ? b.need : (
           <>
@@ -184,15 +189,17 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         <Tap onPress={() => setFull(!full)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', marginTop: 12 * k }}>
           <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED }}>{full ? 'показати картинками' : 'списком: який брати, чим замінити і свій продукт'}</Text>
         </Tap>
-      </>, atHome > 0 ? HOME : undefined, (
+      </>, HOME, (
         <View style={{ flexDirection: 'row', gap: 4 * k, marginRight: 6 * k }}>
           {r.ing.slice(0, atHome > 0 ? 2 : 3).map((x) => <ProductTile key={x.name} size={30 * k} name={x.name} />)}
         </View>
+      ), true)}
+      {b.tools && row('tools', 'Обладнання', 'pot', '', b.tools, STEEL, (
+        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{TOOLS[r.id].slice(0, 2).join(', ').toLowerCase()}</Text>
       ))}
-      {b.tools && row('tools', 'Обладнання', 'pot', `${TOOLS[r.id].length}`, b.tools)}
-      {b.warn && row('warn', 'Що може піти не так', 'bulb', `${r.warn.length}`, b.warn)}
-      {b.allergens && row('allergens', 'Алергени', 'alert', `${allergens.length}`, b.allergens, myAllergen ? '#E5484D' : undefined)}
     </View>
+    {b.warn}
+    </>
   );
   const label = { fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED, marginTop: 18 * k, marginBottom: 6 * k };
 
@@ -248,6 +255,34 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             </View>
           ))}
         </View>
+
+        {/* A quiet note under the facts: what this dish saves and how often it was cooked here. Then the allergens as small labels. */}
+        {(saves >= 10 || cookedN > 0 || allergens.length > 0) && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 6 * k, rowGap: 6 * k, marginTop: 12 * k }}>
+            {saves >= 10 && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: 'rgba(74,222,128,0.12)' }}>
+                <Icon name="save" size={15 * k} color={HOME} />
+                <Text style={{ fontFamily: body400, fontSize: 12 * k, color: HOME }}>{`≈${Math.round(saves / 5) * 5} ₴ з порції ${currentPlace().instead}`}</Text>
+              </View>
+            )}
+            {cookedN > 0 && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: CARD }}>
+                <Icon name="check" size={13 * k} color={FG} soft={0} />
+                <Text style={{ fontFamily: body400, fontSize: 12 * k, color: FG }}>{`приготовано тобою ${times(cookedN)}`}</Text>
+              </View>
+            )}
+            {allergens.map((a) => {
+              // An allergen the person marked in their profile stands out in red.
+              const mine = !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!);
+              return (
+                <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: mine ? '#E5484D' : 'transparent', borderWidth: 1, borderColor: mine ? '#E5484D' : LINE }}>
+                  {mine && <Icon name="alert" size={13 * k} color="#FFFFFF" />}
+                  <Text style={{ fontFamily: body400, fontSize: 12 * k, color: mine ? '#FFFFFF' : MUTED }}>{ALLERGENS[a].label.toLowerCase()}</Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
 
         {/* The whole cooking at a glance: every step as its photo, in order. Any of them starts cooking. */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, marginTop: 18 * k, marginBottom: 8 * k }}>
@@ -394,34 +429,25 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
               </View>
             ))}
           </> : null,
-          warn: r.warn.length > 0 ? <>
-            {r.warn.map(([q, a], i) => (
-              <Tap key={q} to={0.99} onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }}
-                style={{ paddingVertical: 9 * k, borderTopWidth: i ? 1 : 0, borderTopColor: LINE }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 * k }}>
-                  <Text style={[body, { color: FG, flex: 1 }]}>{q}</Text>
-                  <Text style={[body, { color: MUTED }]}>{open === i ? '−' : '+'}</Text>
-                </View>
-                <Collapse open={open === i}>
-                  <Text style={[body, { color: '#c9c9c7', paddingTop: 6 * k }]}>{a}</Text>
-                </Collapse>
-              </Tap>
-            ))}
-          </> : null,
-          allergens: allergens.length > 0 ? <>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 * k, marginTop: 2 * k }}>
-              {allergens.map((a) => {
-                // An allergen the person marked in their profile stands out in red.
-                const mine = !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!);
-                return (
-                  <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: mine ? '#E5484D' : 'rgba(245,181,68,0.16)', borderWidth: 1, borderColor: mine ? '#E5484D' : 'rgba(245,181,68,0.6)' }}>
-                    <Text style={{ fontSize: 12 * k }}>{ALLERGENS[a].emoji}</Text>
-                    <Text style={{ fontFamily: body700, fontSize: 12 * k, color: mine ? '#FFFFFF' : WARN }}>{ALLERGENS[a].label}</Text>
+          warn: r.warn.length > 0 ? (
+            // The first thing that can go wrong is in sight, as a warm card; the rest are a swipe away.
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={W * 0.78 + 8 * k} decelerationRate="fast"
+              style={{ marginTop: 10 * k, marginHorizontal: -16 * k }} contentContainerStyle={{ paddingHorizontal: 16 * k, gap: 8 * k }}>
+              {r.warn.map(([q, a], i) => (
+                <Tap key={q} to={0.99} onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }}
+                  style={{ width: r.warn.length > 1 ? W * 0.78 : W - 32 * k, borderRadius: 22 * k, backgroundColor: 'rgba(245,181,68,0.10)', padding: 14 * k }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, marginBottom: 8 * k }}>
+                    <View style={{ width: 28 * k, height: 28 * k, borderRadius: 100, backgroundColor: 'rgba(245,181,68,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="bulb" size={17 * k} color={WARN} />
+                    </View>
+                    <Text style={{ fontFamily: body400, fontSize: 12 * k, color: WARN }}>{r.warn.length > 1 ? `Що може піти не так · ${i + 1} з ${r.warn.length}` : 'Що може піти не так'}</Text>
                   </View>
-                );
-              })}
-            </View>
-          </> : null,
+                  <Text style={{ fontFamily: body700, fontSize: 13.5 * k, lineHeight: 18.5 * k, color: FG }}>{q}</Text>
+                  <Text numberOfLines={open === i ? undefined : 3} style={[body, { color: '#d2d2d0', marginTop: 5 * k }]}>{a}</Text>
+                </Tap>
+              ))}
+            </ScrollView>
+          ) : null,
         })}
 
         </Enter>

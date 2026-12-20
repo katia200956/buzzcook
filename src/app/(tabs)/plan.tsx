@@ -340,7 +340,6 @@ export default function Plan() {
               </View>
 
               {DAYS.map((day, d) => {
-                const kcal = MEALS.reduce((sum, m) => sum + (at(day, m)?.kcal ?? 0), 0);
                 const isToday = offset === 0 && d === today;
                 const past = offset < 0 || (offset === 0 && d < today);
                 return (
@@ -350,7 +349,7 @@ export default function Plan() {
                       onPress={() => (buzz(), setDayOpen(d))}
                       accessibilityRole="button"
                       accessibilityLabel={`Відкрити весь день: ${day}`}
-                      style={({ pressed }) => ({ width: 36 * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, opacity: pressed ? 0.5 : 1 })}
+                      style={({ pressed }) => ({ width: 36 * k, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', gap: 3 * k, paddingTop: 2 * k, paddingBottom: 6 * k, borderRadius: 18 * k, backgroundColor: isToday ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.07)', opacity: pressed ? 0.5 : 1 })}
                     >
                       {/* The ring around the day fills as its dishes get cooked. */}
                       <View style={{ width: 32 * k, height: 32 * k, alignItems: 'center', justifyContent: 'center' }}>
@@ -362,7 +361,6 @@ export default function Plan() {
                         </View>
                       </View>
                       <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }]}>{shortDate(dates[d])}</Text>
-                      {premium && <Text style={[txt, { fontSize: 9.4 * k, lineHeight: 10.1 * k, opacity: 0.7, textAlign: 'center' }]}>{kcal} ккал</Text>}
                     </Tap>
                     {MEALS.map((meal, m) => {
                       const slot = { week, day, meal };
@@ -597,136 +595,138 @@ function DayView({ week, dayIdx, date, onClose }: { week: string; dayIdx: number
   const portion = (r: Recipe, add: [string, number][] = []) => dishCost(r.id) / Math.max(1, r.serv || 1) + addCost(add);
   const addText = (add: [string, number][]) => add.map(([key, n]) => `+ ${INGREDIENTS[key]?.name ?? key} ${fmtQty(n, INGREDIENTS[key]?.unit ?? 'г')}`.trim()).join(', ');
   const isDone = (meal: string) => (cooked[week] ?? []).includes(`${day}|${meal}`);
+  // One green button a day: the next dish that is not cooked yet.
+  const next = rows.find((x) => x.r && !isDone(x.meal))?.meal;
   const dateText = date ? date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) : '';
   const txt = { fontFamily: font, color: t.text };
 
   return (
     <FullPage open={dayIdx !== null} title={day} sub={`${dateText}${got.length ? ` · ${got.length} ${got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'}` : ''}`} onClose={onClose}>
+      {/* The day's numbers in one quiet strip. */}
       {got.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginBottom: 4 * k }}>
+        <View style={{ flexDirection: 'row', borderRadius: 18 * k, backgroundColor: '#2C2C2E', paddingVertical: 10 * k, paddingHorizontal: 6 * k }}>
           {[
             ...(premium
               ? [
                   [`${total((r, a) => r.kcal + plus(a).kcal) + Math.round(eatenSum('kcal'))}`, 'ккал'],
                   [`${total((r, a) => r.p + plus(a).p) + Math.round(eatenSum('p'))} г`, 'білки'],
                   [`${total((r, a) => r.f + plus(a).f) + Math.round(eatenSum('f'))} г`, 'жири'],
-                  [`${total((r, a) => r.c + plus(a).c) + Math.round(eatenSum('c'))} г`, 'вуглеводи'],
+                  [`${total((r, a) => r.c + plus(a).c) + Math.round(eatenSum('c'))} г`, 'вуглев.'],
                 ]
-              : []),
+              : [[`${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'], [dur(got.reduce((a, r) => a + r.total, 0)), 'готувати']]),
             [uah(total(portion)), 'продукти'],
           ].map(([v, l]) => (
-            <View key={l} style={{ paddingHorizontal: 14 * k, paddingVertical: 9 * k, borderRadius: 16 * k, backgroundColor: '#2C2C2E', minWidth: 74 * k }}>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k }]}>{v}</Text>
-              <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>{l}</Text>
+            <View key={l} style={{ flex: 1, alignItems: 'center' }}>
+              <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 18 * k }]}>{v}</Text>
+              <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
             </View>
           ))}
         </View>
       )}
       {!premium && items.some((x) => x.add.length) && (
         <Tap onPress={() => showPaywall(true)} accessibilityRole="button">
-          <Text style={[txt, { fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }]}>калорії того, що ти додаєш до страв, рахує Buzzcook+</Text>
+          <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>калорії того, що ти додаєш до страв, рахує Buzzcook+</Text>
         </Tap>
       )}
-      {rows.map(({ meal, r, add }) => {
-        const when = timeOf(meal);
-        const label = `${meal.toLowerCase()}${when !== undefined ? ` · ${hhmm(when)}` : ''}`;
-        return r ? (
-          <View key={meal} style={{ borderRadius: 22 * k, backgroundColor: '#2C2C2E', padding: 12 * k, gap: 10 * k }}>
-            <Tap to={0.98} onPress={() => setCell({ week, day, meal })} accessibilityRole="button" accessibilityLabel={`${label}: ${r.name}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
-              {/* Same signs as in the week: a cooked dish wears a green ring. */}
-              <View style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
-                <Dish recipe={r} size={72 * k} />
-              </View>
-              <View style={{ flex: 1, gap: 2 * k }}>
-                <Text style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{label}</Text>
-                <Text numberOfLines={2} style={[txt, { fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 19 * k }]}>{r.name}</Text>
-                <Text style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : t.textSoft }]}>
-                  {isDone(meal) ? 'приготовано' : `${dur(r.total)} · ~${uah(portion(r, add))}`}
-                </Text>
-              </View>
-            </Tap>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
-              <Tap onPress={() => setAdding({ week, day, meal })} accessibilityRole="button" hitSlop={4}
-                style={({ pressed }) => ({ flex: 1, minHeight: 36 * k, paddingHorizontal: 12 * k, paddingVertical: 6 * k, borderRadius: 18 * k, backgroundColor: '#3A3A3C', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                <Text numberOfLines={2} style={[txt, { fontSize: 13 * k, lineHeight: 16 * k }]}>
-                  {add.length > 0 ? `${addText(add)}${premium ? ` · +${Math.round(addsNutrition(add).kcal)} ккал` : ''}` : 'Змінити під себе'}
-                </Text>
+      {/* Meals as one block of light rows: the plate, what and when, and one action on the right. */}
+      <View style={{ borderRadius: 22 * k, backgroundColor: '#2C2C2E', overflow: 'hidden' }}>
+        {rows.map(({ meal, r, add }, i) => {
+          const when = timeOf(meal);
+          const label = `${meal.toLowerCase()}${when !== undefined ? ` · ${hhmm(when)}` : ''}`;
+          const line = { borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: 'rgba(255,255,255,0.14)' };
+          return r ? (
+            <View key={meal} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, paddingVertical: 10 * k, paddingHorizontal: 12 * k }, line]}>
+              <Tap to={0.98} onPress={() => setCell({ week, day, meal })} accessibilityRole="button" accessibilityLabel={`${label}: ${r.name}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+                {/* Same signs as in the week: a cooked dish wears a green ring. */}
+                <View style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
+                  <Dish recipe={r} size={52 * k} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{label}</Text>
+                  <Text numberOfLines={2} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{shortName(r)}</Text>
+                  <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : t.textSoft }]}>
+                    {isDone(meal) ? 'приготовано' : add.length ? addText(add) : premium ? `${dur(r.total)} · ${r.kcal} ккал` : `${dur(r.total)} · ~${uah(portion(r, add))}`}
+                  </Text>
+                </View>
               </Tap>
-              {!isDone(meal) && (
+              {/* Something on the side: bread, sauce, a drink. */}
+              <Tap onPress={() => setAdding({ week, day, meal })} accessibilityRole="button" accessibilityLabel={`Додати щось до страви: ${r.name}`} hitSlop={4}
+                style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                <Text style={[txt, { fontSize: 18 * k, lineHeight: 20 * k, marginTop: -1 * k }]}>+</Text>
+              </Tap>
+              {meal === next && (
                 <Tap onPress={() => (onClose(), router.push(`/recipe/${r.id}`))} accessibilityRole="button" accessibilityLabel={`Готувати: ${r.name}`}
-                  style={({ pressed }) => ({ height: 36 * k, paddingHorizontal: 16 * k, borderRadius: 100, backgroundColor: cookGreen, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+                  style={({ pressed }) => ({ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, backgroundColor: cookGreen, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
                   <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }]}>Готувати</Text>
                 </Tap>
               )}
             </View>
-          </View>
-        ) : (
-          <Tap
-            key={meal}
-            onPress={() => setCell({ week, day, meal })}
-            accessibilityRole="button"
-            style={({ pressed }) => ({ height: 72 * k, borderRadius: 22 * k, backgroundColor: '#2C2C2E', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 * k, gap: 12 * k, opacity: pressed ? 0.6 : 1 })}
-          >
-            <View style={{ width: 40 * k, height: 40 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={[txt, { fontSize: 20 * k, lineHeight: 22 * k }]}>+</Text>
-            </View>
-            <View>
-              <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>{label}</Text>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k }]}>Додати страву</Text>
-            </View>
-          </Tap>
-        );
-      })}
+          ) : (
+            <Tap
+              key={meal}
+              onPress={() => setCell({ week, day, meal })}
+              accessibilityRole="button"
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10 * k, paddingHorizontal: 12 * k, gap: 10 * k, opacity: pressed ? 0.6 : 1 }, line]}
+            >
+              <View style={{ width: 56 * k, height: 56 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={[txt, { fontSize: 20 * k, lineHeight: 22 * k }]}>+</Text>
+              </View>
+              <View>
+                <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>{label}</Text>
+                <Text style={[txt, { fontFamily: fontMedium, fontSize: 14 * k }]}>Додати страву</Text>
+              </View>
+            </Tap>
+          );
+        })}
+      </View>
+      {/* More meals in a day: one row of chips that scrolls sideways. */}
       {extras.length > 0 && (
-        <View style={{ marginTop: 6 * k }}>
-          <Text style={[txt, { fontSize: 12 * k, color: t.textSoft, marginBottom: 8 * k }]}>їси частіше? додай ще прийом їжі</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k }}>
-            {extras.map((m) => (
-              <Tap
-                key={m}
-                onPress={() => setCell({ week, day, meal: m })}
-                accessibilityRole="button"
-                style={({ pressed }) => ({ paddingHorizontal: 14 * k, height: 36 * k, borderRadius: 100, backgroundColor: '#3A3A3C', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}
-              >
-                <Text style={[txt, { fontSize: 13 * k }]}>+ {m.toLowerCase()}</Text>
-              </Tap>
-            ))}
-          </View>
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, flexGrow: 0 }} contentContainerStyle={{ gap: 8 * k, paddingHorizontal: 20 * k }}>
+          {extras.map((m) => (
+            <Tap
+              key={m}
+              onPress={() => setCell({ week, day, meal: m })}
+              accessibilityRole="button"
+              style={({ pressed }) => ({ paddingHorizontal: 14 * k, height: 36 * k, borderRadius: 100, backgroundColor: '#3A3A3C', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}
+            >
+              <Text style={[txt, { fontSize: 13 * k }]}>+ {m.toLowerCase()}</Text>
+            </Tap>
+          ))}
+        </ScrollView>
       )}
       {/* Anything else eaten or drunk this day, by its barcode (Buzzcook+). */}
-      <View style={{ marginTop: 6 * k, gap: 8 * k }}>
-        <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>ще щось було за день? додай за штрихкодом</Text>
-        {eaten.map((e) => (
-          <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingHorizontal: 14 * k, paddingVertical: 10 * k, borderRadius: 16 * k, backgroundColor: '#2C2C2E' }}>
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k }]}>{e.name}</Text>
-              <Text style={[txt, { fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }]}>
-                {e.amount} г · {e.kcal} ккал
-              </Text>
-            </View>
-            <Tap onPress={() => removeEntry(key, e.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Прибрати: ${e.name}`}>
-              <Text style={[txt, { fontSize: 15 * k, color: t.textSoft }]}>✕</Text>
-            </Tap>
+      {eaten.map((e) => (
+        <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingHorizontal: 14 * k, paddingVertical: 10 * k, borderRadius: 16 * k, backgroundColor: '#2C2C2E' }}>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k }]}>{e.name}</Text>
+            <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>
+              {e.amount} г · {e.kcal} ккал
+            </Text>
           </View>
-        ))}
+          <Tap onPress={() => removeEntry(key, e.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Прибрати: ${e.name}`}>
+            <Text style={[txt, { fontSize: 15 * k, color: t.textSoft }]}>✕</Text>
+          </Tap>
+        </View>
+      ))}
+      <View style={{ flexDirection: 'row', gap: 8 * k }}>
         <Tap
           onPress={() => (premium ? setScan(true) : showPaywall(true))}
           accessibilityRole="button"
           accessibilityLabel="Додати продукт за штрихкодом"
-          style={({ pressed }) => ({ height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.5 : 1 })}
+          style={({ pressed }) => ({ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 * k, opacity: pressed ? 0.5 : 1 })}
         >
           {!premium && <Lock still size={14} color={t.text} />}
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 14 * k }]}>Додати за штрихкодом</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Штрихкод</Text>
+        </Tap>
+        <Tap
+          onPress={() => setOwn(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Своя страва з твоїх продуктів"
+          style={({ pressed }) => ({ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}
+        >
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Своя страва</Text>
         </Tap>
       </View>
-      <Tap
-        onPress={() => setOwn(true)}
-        accessibilityRole="button"
-        style={({ pressed }) => ({ marginTop: 8 * k, height: 50 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center' })}
-      >
-        <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.bg[0] }}>Своя страва з твоїх продуктів</Text>
-      </Tap>
       <CellSheet slot={cell} pick={false} onClose={() => setCell(null)} onSwap={() => setCell(null)} onLeave={onClose} />
       <AddSheet slot={adding} onClose={() => setAdding(null)} />
       <Scanner

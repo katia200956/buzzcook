@@ -115,7 +115,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const [picked, setMode] = useState<Equip>(r.modes[0].key);
   const [open, setOpen] = useState<number | null>(null); // all closed on entry (Петя, 2026-12-05)
   const allergens = (base ? allergensOf(base) : []).filter((a) => !vegan || (a !== 'milk' && a !== 'egg'));
-  const diet = kind === 'vegan' || vegan ? '🌱 Веганське' : base && isVeg(base) ? '🥦 Вегетаріанське' : '';
+  const diet = kind === 'vegan' || vegan ? 'веганське' : base && isVeg(base) ? 'вегетаріанське' : '';
   // The screen can be reused for another recipe; fall back to its first way of cooking.
   const m = r.modes.find((x) => x.key === picked) ?? r.modes[0];
   const mode = m.key;
@@ -147,6 +147,28 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const total = r.ing.length;
   const mineA = allergens.filter((a) => !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!));
   type Bodies = { tools: ReactNode; warn: ReactNode };
+  // MAIN RULE (Петя, 2026-12-20): an opened recipe is seen whole on one screen, nothing is scrolled.
+  // Everything below the photo has a known height; the photo takes what is left. On a short screen the
+  // steps strip, the rows and the gaps tighten first (t goes 0..1), the photo gives way last.
+  // Small marks of the dish live at the top between the buttons, drawn with our own icons.
+  const marks: { key: string; text: string; icon?: IconName; red?: boolean }[] = [
+    ...mineA.map((a) => ({ key: a, text: ALLERGENS[a].label.toLowerCase(), icon: 'alert' as IconName, red: true })),
+    ...(diet ? [{ key: 'diet', text: diet, icon: 'vegan' as IconName }] : []),
+    ...(base?.cat ? [{ key: 'cat', text: base.cat.toLowerCase() }] : []),
+  ].slice(0, 2);
+  const [nameH, setNameH] = useState(31 * k);
+  const rowsN = 1 + (TOOLS[r.id]?.length || r.modes.length > 1 ? 1 : 0) + (r.warn.length > 0 ? 1 : 0);
+  const mix = (a: number, b: number, t: number) => (a + (b - a) * t) * k;
+  const need = (t: number) => 52 * k + nameH + mix(74, 62, t) + mix(182, 138, t) + mix(18, 12, t) + rowsN * mix(58, 48, t) + mix(70, 64, t);
+  const room = winH - insets.top - barBottom - 2;
+  const left = room - need(0);
+  const tight = left >= 150 * k ? 0 : Math.min(1, (150 * k - left) / (need(0) - need(1)));
+  const wide = W - 32 * k;
+  // The plate starts right under the marks (or near the top edge when there are none); the name sits close under it.
+  const over = (marks.length ? 20 : 38) * k; // how far the plate climbs into the row of buttons
+  const seen = Math.max(96 * k, room - need(tight)); // the height the photo takes in the page
+  const ph = Math.min((seen + over) / 0.868, wide * 0.86 * (700 / 720));
+  const S = mix(104, 68, tight), R = mix(58, 48, tight);
   const qtyOf = (x: SwipeRecipe['ing'][number]) => (typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0] ?? '');
   const home = (x: SwipeRecipe['ing'][number]) => enoughAtHome(r.id, x.name, fridge);
   const onList = (x: SwipeRecipe['ing'][number]) => { const key = guessKey(x.name); return shop.some((y) => !y.done && (key ? y.key === key : y.name === x.name)); };
@@ -164,17 +186,16 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
     setSel([]);
     toast(xs.length === 1 ? 'Додано в список покупок' : `Додано в список покупок: ${xs.length}`);
   };
-  const toList = () => (added ? router.navigate('/process') : put(rest));
   // One block holds the rows, thin lines between them. A closed row already shows what is inside; its sign has its own colour.
   const row = (id: string, title: string, icon: IconName, count: string, inside: ReactNode, tint: string, peek?: ReactNode, first?: boolean) => (
     <View key={id} ref={(el) => { rowRefs.current[id] = el; }} style={{ borderTopWidth: first ? 0 : 1, borderTopColor: LINE }}>
       <Tap to={0.99} onPress={() => (tick(), setSec(sec === id ? null : id))} accessibilityRole="button" accessibilityState={{ expanded: sec === id }}
-        style={{ height: 58 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+        style={{ height: R, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
         <View style={{ width: 34 * k, height: 34 * k, borderRadius: 100, backgroundColor: `${tint}26`, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon} size={19 * k} color={tint} />
         </View>
         <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>{title}</Text>
-        {!!count && <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: tint === STEEL ? MUTED : tint }}>{count}</Text>}
+        {!!count && <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: tint === STEEL ? HOME : tint }}>{count}</Text>}
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end', minWidth: 0 }}>{sec === id ? null : peek}</View>
         <Text style={{ fontFamily: body400, fontSize: 18 * k, lineHeight: 20 * k, color: MUTED, width: 16 * k, textAlign: 'center' }}>{sec === id ? '−' : '+'}</Text>
       </Tap>
@@ -185,9 +206,24 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   );
   const panels = (b: Bodies) => (
     <>
-    <View style={{ marginTop: 18 * k, borderRadius: 22 * k, backgroundColor: CARD, paddingHorizontal: 12 * k, overflow: 'hidden' }}>
+    <View style={{ marginTop: mix(18, 12, tight), borderRadius: 22 * k, backgroundColor: CARD, paddingHorizontal: 12 * k, overflow: 'hidden' }}>
       {row('need', 'Що треба', 'cart', atHome > 0 ? `${atHome} з ${total} вдома` : `${total}`, <>
           <>
+            {kind === 'swap' && (
+              <View style={{ gap: 8 * k, marginBottom: 6 * k }}>
+                <Tap onPress={() => (tick(), setVegan(!wantVegan))} role="switch" aria-checked={vegan} accessibilityLabel="Веганська версія рецепта"
+                  style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 36 * k, paddingHorizontal: 12 * k, borderRadius: 100, backgroundColor: vegan ? FG : '#3A3A3C' }}>
+                  <Icon name="vegan" size={16 * k} color={vegan ? INK : FG} />
+                  <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: vegan ? INK : FG }}>Веганська версія</Text>
+                </Tap>
+                {vegan && base && veganNotes(base).map(([a, b]) => (
+                  <View key={a}>
+                    <Text style={[body, { color: FG, fontFamily: body700 }]}>{a}</Text>
+                    <Text style={[body, { fontSize: 12 * k, lineHeight: 16.5 * k }]}>{b}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
             {/* One grid. What is at home is lit; what is missing is grey until it is touched or added. */}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 * k, paddingTop: 8 * k }}>
               {[...r.ing.filter(home), ...toBuy].map((x, i) => {
@@ -223,8 +259,8 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           {r.ing.slice(0, atHome > 0 ? 2 : 3).map((x) => <ProductTile key={x.name} size={30 * k} name={x.name} />)}
         </View>
       ), true)}
-      {b.tools && row('tools', 'Обладнання', 'pot', '', b.tools, STEEL, (
-        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{TOOLS[r.id].slice(0, 2).join(', ').toLowerCase()}</Text>
+      {b.tools && row('tools', 'Обладнання', 'pot', r.modes.length > 1 ? 'на вибір' : '', b.tools, STEEL, (
+        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{r.modes.length > 1 ? m.label.toLowerCase() : (TOOLS[r.id] ?? []).slice(0, 2).join(', ').toLowerCase()}</Text>
       ))}
       {b.warn && row('warn', 'Що може піти не так', 'bulb', '', b.warn, WARN, (
         <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{`${r.warn.length}`}</Text>
@@ -232,23 +268,25 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
     </View>
     </>
   );
-  const label = { fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED, marginTop: 18 * k, marginBottom: 6 * k };
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <ScrollView ref={pageRef} onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, paddingBottom: barBottom + 96 * k }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={pageRef} onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: insets.top + 8 * k, paddingHorizontal: 16 * k, paddingBottom: barBottom + mix(70, 64, tight) }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
           <Tap onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
             style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
-          {/* Top right, the two things to keep a dish for later: onto the shopping list, into the saved ones. */}
+          <View style={{ flex: 1, minWidth: 0, alignSelf: 'flex-start', flexDirection: 'row', justifyContent: 'center', gap: 4 * k, paddingHorizontal: 6 * k }}>
+            {marks.map((x) => (
+              <View key={x.key} style={{ flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4 * k, height: 20 * k, paddingHorizontal: 8 * k, borderRadius: 100, backgroundColor: x.red ? '#E5484D' : CARD }}>
+                {x.icon && <Icon name={x.icon} size={12 * k} color={x.red ? '#FFFFFF' : MUTED} />}
+                <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, color: x.red ? '#FFFFFF' : MUTED, flexShrink: 1 }}>{x.text}</Text>
+              </View>
+            ))}
+          </View>
+          {/* Top right, only the heart: products go to the shopping list from «Що треба» (Петя, 2026-12-20). */}
           <View style={{ flexDirection: 'row', gap: 8 * k }}>
-          <Tap onPress={toList}
-            accessibilityRole="button" accessibilityLabel={added ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
-            style={({ pressed }) => ({ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: added ? FG : CARD, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-            <Icon name={added ? 'check' : 'cart'} size={21 * k} color={added ? INK : FG} />
-          </Tap>
             {/* The heart carries the number of people who keep this dish, once the server has answered. */}
             <View style={{ minWidth: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingRight: likes ? 12 * k : 0 }}>
               <Like id={r.id} size={21.6} color={FG} />
@@ -261,97 +299,60 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         <Enter on={r.id} y={14}>
           {/* The whole plate must be seen: plates take up to 0.9 of the photo's width in height, so the frame is almost square
               and centred on the plate. The empty top of the photo slides under the buttons. */}
-          <View style={{ marginTop: -52 * k, marginBottom: -22 * k, width: '74%', alignSelf: 'center' }} pointerEvents="none">
+          <View style={{ marginTop: -0.047 * ph - over, marginBottom: -0.085 * ph, width: ph * (720 / 700), alignSelf: 'center' }} pointerEvents="none">
             {/* No light behind the photo: the photo is not see-through, and a glow around it shows its rectangle (Петя, 2026-12-20). */}
             <Image source={r.hero} contentFit="cover" contentPosition="center" style={{ width: '100%', aspectRatio: 720 / 700 }} transition={200} />
           </View>
         </Enter>
         <Enter on={r.id} delay={110}>
 
-        {/* The name sits under the dish, centred, in one line or two even ones. */}
-        <Text balance numberOfLines={2} style={{ fontFamily: display, fontSize: 22 * k, lineHeight: 27 * k, color: FG, textAlign: 'center', marginTop: 4 * k, paddingHorizontal: 8 * k }}>{r.name}</Text>
+        {/* The name sits under the dish, centred, in one line or two even ones. Its height is measured: the photo makes room for a second line. */}
+        <View onLayout={(e) => { const h = e.nativeEvent.layout.height; if (Math.abs(h - nameH) > 1) setNameH(h); }}>
+          <Text balance numberOfLines={2} style={{ fontFamily: display, fontSize: 22 * k, lineHeight: 27 * k, color: FG, textAlign: 'center', paddingTop: 4 * k, paddingHorizontal: 8 * k }}>{r.name}</Text>
+        </View>
 
         {/* Three facts to decide by, as three tiles with their signs (Петя likes these): how long, for how many, how much. */}
-        <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 14 * k }}>
+        <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: mix(14, 10, tight) }}>
           {([
             [String(m.time), 'час', 'clock'],
             [r.portion.replace(/\s*порц.*$/i, ''), /^1\s*порц/i.test(r.portion) ? 'порція' : 'порції', 'people'],
             [dishCost(r.id) > 0 ? `≈${Math.round(dishCost(r.id) / 5) * 5} ₴` : r.price, 'за все', 'cart'],
           ] as const).map(([v, l, icon]) => (
-            <View key={l} style={{ flex: 1, height: 60 * k, borderRadius: 18 * k, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}>
+            <View key={l} style={{ flex: 1, height: mix(60, 52, tight), borderRadius: 18 * k, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center', gap: 2 * k }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
                 <Icon name={icon} size={17 * k} color={MUTED} />
-                <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 15 * k, color: FG }}>{v}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: (v.length > 8 ? 12.5 : 15) * k, color: FG }}>{v}</Text>
               </View>
               <Text style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED }}>{l}</Text>
             </View>
           ))}
         </View>
 
-        {/* Nothing sits under the facts (Петя, 2026-12-20), except a red warning when the dish has an allergen from the person's own profile. */}
-        {mineA.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 6 * k, rowGap: 6 * k, marginTop: 12 * k }}>
-            {mineA.map((a) => {
-              const mine = true;
-              return (
-                <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: mine ? '#E5484D' : 'transparent', borderWidth: 1, borderColor: mine ? '#E5484D' : LINE }}>
-                  {mine && <Icon name="alert" size={13 * k} color="#FFFFFF" />}
-                  <Text style={{ fontFamily: body400, fontSize: 12 * k, color: mine ? '#FFFFFF' : MUTED }}>{ALLERGENS[a].label.toLowerCase()}</Text>
-                </View>
-              );
-            })}
-          </View>
-        )}
-
         {/* The whole cooking at a glance: every step as its photo, in order. Any of them starts cooking. */}
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, marginTop: 18 * k, marginBottom: 8 * k }}>
-          <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>Як готувати</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, marginTop: mix(18, 12, tight), marginBottom: mix(8, 6, tight), height: 17 * k }}>
+          <Text style={{ fontFamily: body700, fontSize: 14 * k, lineHeight: 17 * k, color: FG }}>Як готувати</Text>
           <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED }}>{steps.length} {steps.length < 5 ? 'кроки' : 'кроків'}</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 * k }} contentContainerStyle={{ paddingHorizontal: 16 * k, gap: 8 * k }}>
           {steps.map((x, i) => (
-            <Tap key={i} to={0.97} onPress={cook} accessibilityRole="button" accessibilityLabel={`Крок ${i + 1}: ${x.t}`} style={{ width: 104 * k }}>
-              <View style={{ width: 104 * k, height: 104 * k, borderRadius: 16 * k, overflow: 'hidden', backgroundColor: CARD }}>
+            <Tap key={i} to={0.97} onPress={cook} accessibilityRole="button" accessibilityLabel={`Крок ${i + 1}: ${x.t}`} style={{ width: S }}>
+              <View style={{ width: S, height: S, borderRadius: 16 * k, overflow: 'hidden', backgroundColor: CARD }}>
                 {r.frames[x.f] && <Image source={r.frames[x.f].src} contentFit="cover" style={{ width: '100%', height: '100%' }} />}
                 <View style={{ position: 'absolute', left: 6 * k, top: 6 * k, minWidth: 22 * k, height: 22 * k, borderRadius: 100, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontFamily: body700, fontSize: 12 * k, color: FG }}>{i + 1}</Text>
                 </View>
               </View>
-              <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, color: '#d6d6d4', marginTop: 5 * k }}>{x.t}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, height: 30 * k, color: '#d6d6d4', marginTop: 5 * k }}>{x.t}</Text>
             </Tap>
           ))}
         </ScrollView>
-        {!!diet && (
-          <View style={{ marginTop: 12 * k, gap: 8 * k }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, flexWrap: 'wrap' }}>
-              <View style={{ paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE }}>
-                <Text style={{ fontFamily: body700, fontSize: 12 * k, color: FG }}>{diet}</Text>
-              </View>
-              {kind === 'swap' && (
-                <Tap onPress={() => setVegan(!wantVegan)} role="switch" aria-checked={vegan} accessibilityLabel="Веганська версія рецепта"
-                  style={{ paddingVertical: 5 * k, paddingHorizontal: 10 * k, borderRadius: 100, borderWidth: 1, borderColor: vegan ? FG : LINE, backgroundColor: vegan ? FG : 'transparent' }}>
-                  <Text style={{ fontFamily: body700, fontSize: 12 * k, color: vegan ? INK : FG }}>{vegan ? 'Веганська версія ✓' : '🌱 Веганська версія'}</Text>
-                </Tap>
-              )}
-            </View>
-            {vegan && base && (
-              <View style={{ borderRadius: 14 * k, borderWidth: 1, borderColor: LINE, padding: 10 * k, gap: 8 * k }}>
-                <Text style={{ fontFamily: body700, fontSize: 9.7 * k, letterSpacing: 1.2 * k, color: MUTED }}>ЩО ЗАМІНЕНО</Text>
-                {veganNotes(base).map(([a, b]) => (
-                  <View key={a}>
-                    <Text style={[body, { color: FG, fontFamily: body700 }]}>{a}</Text>
-                    <Text style={[body, { fontSize: 12 * k, lineHeight: 16.5 * k }]}>{b}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        )}
-
-        {r.modes.length > 1 && <>
-        <Text style={label}>ЧИМ ГОТУЄШ</Text>
-        {/* All ways of cooking in one strip, split by a slash: tap one to see its steps. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16 * k, backgroundColor: CARD, padding: 4 * k }}>
+        {/* Everything else is folded: the whole page fits on one screen, a plus opens a list and closes it again. */}
+        {/* What you need, the equipment, what can go wrong, allergens. */}
+        {panels({
+          tools: TOOLS[r.id]?.length || r.modes.length > 1 ? <>
+            {/* What you cook with is chosen here, beside the equipment it changes. */}
+            {r.modes.length > 1 && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16 * k, backgroundColor: '#3A3A3C', padding: 4 * k, marginBottom: 6 * k }}>
           {r.modes.map((x, i) => {
             const on = x.key === mode;
             return (
@@ -363,7 +364,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
                   {(x.uses ?? [x.key]).map((u, j) => (
                     <Fragment key={u}>
                       {j > 0 && <Text style={{ fontFamily: body400, fontSize: 19.4 * k, color: on ? INK : MUTED }}>/</Text>}
-                      <EquipIcon kind={u} fill={on ? INK : MUTED} face={on ? FG : '#2a2a2b'} size={30 * k} />
+                      <EquipIcon kind={u} fill={on ? INK : MUTED} face={on ? FG : '#3A3A3C'} size={30 * k} />
                     </Fragment>
                   ))}
                   <Text style={{ fontFamily: body700, fontSize: 12.3 * k, color: on ? INK : MUTED }}>{x.label}</Text>
@@ -372,13 +373,8 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             );
           })}
         </View>
-        </>}
-
-        {/* Everything else is folded: the whole page fits on one screen, a plus opens a list and closes it again. */}
-        {/* What you need, the equipment, what can go wrong, allergens. */}
-        {panels({
-          tools: TOOLS[r.id]?.length ? <>
-            {TOOLS[r.id].map((x) => (
+            )}
+            {(TOOLS[r.id] ?? []).map((x) => (
               <View key={x} style={{ paddingVertical: 9 * k, borderBottomWidth: 1, borderBottomColor: LINE }}>
                 <Text style={[body, { color: FG }]}>{x}</Text>
               </View>

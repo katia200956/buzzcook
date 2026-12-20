@@ -3,7 +3,7 @@ import { dur } from '../../data/dur';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeInDown, ZoomIn, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -83,6 +83,8 @@ export default function Plan() {
   const [fit, setFit] = useState<KbjuWeek | null>(null);
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<{ slot: Slot; pick: boolean } | null>(null);
+  // The menu of one dish: the rest of the screen goes dark and the choices come out beside the plate.
+  const [dishMenu, setDishMenu] = useState<{ slot: Slot; x: number; y: number; w: number; h: number; dish: number } | null>(null);
   const [swapFrom, setSwapFrom] = useState<Slot | null>(null);
   const [selected, setSelected] = useState<Slot | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
@@ -165,7 +167,11 @@ export default function Plan() {
       if (!sameSlot(swapFrom, slot)) swapMeals(swapFrom, slot);
       return setSwapFrom(null);
     }
-    setOpen({ slot, pick: false });
+    const idx = DAYS.indexOf(slot.day) * 3 + MEALS.indexOf(slot.meal);
+    const cell = MEALS.includes(slot.meal) && at(slot.day, slot.meal) ? cells.current[idx] : null;
+    if (!cell) return setOpen({ slot, pick: false });
+    const big = offset === 0 && DAYS.indexOf(slot.day) === today;
+    cell.measureInWindow((x, y, w, h) => setDishMenu({ slot, x, y, w, h, dish: big ? bigDish : dish }));
   };
   const hold = (slot: Slot) => {
     measure();
@@ -510,6 +516,19 @@ export default function Plan() {
       </Popover>
 
       <DayView week={week} dayIdx={dayOpen} date={dayOpen !== null ? dates[dayOpen] : null} onClose={() => setDayOpen(null)} />
+
+      <CellMenu
+        at={dishMenu}
+        onClose={() => setDishMenu(null)}
+        onPick={(slot) => {
+          setDishMenu(null);
+          setOpen({ slot, pick: true });
+        }}
+        onSwap={(slot) => {
+          setDishMenu(null);
+          setSwapFrom(slot);
+        }}
+      />
 
       <CellSheet
         slot={open?.slot ?? null}
@@ -1011,6 +1030,76 @@ function PlanCell(props: {
         )}
       </Animated.View>
     </GestureDetector>
+  );
+}
+
+// Tap on a dish in the week: everything else goes dark, the plate stays bright and grows a little,
+// and its choices come out right beside it (Петя, 2026-12-21).
+function CellMenu({ at, onClose, onPick, onSwap }: { at: { slot: Slot; x: number; y: number; w: number; h: number; dish: number } | null; onClose: () => void; onPick: (s: Slot) => void; onSwap: (s: Slot) => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const { width: winW, height: winH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { planOf, setMeal, rank, filters } = useStore();
+  if (!at) return null;
+  const { slot } = at;
+  const r = byId(planOf(slot.week).find((p) => p.day === slot.day && p.meal === slot.meal)?.recipe ?? '');
+  if (!r) return null;
+
+  const rows: [string, () => void, IconName][] = [
+    ['відкрити рецепт', () => {
+      onClose();
+      router.push(`/recipe/${r.id}`);
+    }, 'book'],
+    ['інша схожа страва', () => {
+      const next = another(rank(recipes.filter((x) => passes(x, filters))), slot.meal, r, planOf(slot.week).map((x) => x.recipe));
+      if (next) setMeal(slot, next.id);
+    }, 'wand'],
+    ['вибрати з усіх страв', () => onPick(slot), 'replace'],
+    ['поміняти місцями', () => onSwap(slot), 'swap'],
+    ['пропустити прийом', () => {
+      setMeal(slot, null);
+      onClose();
+    }, 'skip'],
+  ];
+
+  // The bright copy of the plate lies exactly over the one in the table.
+  const size = at.dish;
+  const plateTop = at.y + (at.h - (size + 29 * k)) / 2;
+  const cx = at.x + at.w / 2;
+  const ROW = 46 * k;
+  const mw = 268 * k;
+  const mh = rows.length * ROW;
+  const under = plateTop + size + 37 * k;
+  // Under the dish when there is room, above it otherwise; never off the sides.
+  const below = under + mh + 12 * k <= winH - insets.bottom;
+  const top = below ? under : Math.max(insets.top + 8 * k, plateTop - 10 * k - mh);
+  const left = Math.min(Math.max(12 * k, cx - mw / 2), winW - mw - 12 * k);
+
+  return (
+    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <Animated.View entering={FadeIn.duration(160)} style={{ flex: 1 }}>
+        <Pressable onPress={onClose} accessibilityLabel="Закрити меню страви" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' }}>
+          <Animated.View key={r.id} entering={ZoomIn.duration(200)} pointerEvents="none" style={{ position: 'absolute', left: cx - at.w / 2, top: plateTop, width: at.w, alignItems: 'center' }}>
+            <View style={{ transform: [{ scale: 1.08 }], borderRadius: 100, boxShadow: '0px 10px 26px rgba(0,0,0,0.6)' }}>
+              <Dish recipe={r} size={size} />
+            </View>
+            <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: 2 * k }]}>{shortName(r)}</Text>
+          </Animated.View>
+          <Animated.View
+            entering={(below ? FadeInDown : FadeIn).duration(200)}
+            style={{ position: 'absolute', top, left, width: mw, borderRadius: 20 * k, backgroundColor: '#2C2C2E', overflow: 'hidden', boxShadow: '0px 14px 34px rgba(0,0,0,0.5)' }}
+          >
+            {rows.map(([label, run, ic], i) => (
+              <Tap key={label} onPress={run} accessibilityRole="button" style={({ pressed }) => [{ height: ROW, paddingHorizontal: 16 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: 'rgba(255,255,255,0.14)' }, pressed && { backgroundColor: 'rgba(255,255,255,0.08)' }]}>
+                <Icon name={ic} size={20 * k} color={t.text} />
+                <Text style={{ fontFamily: font, fontSize: 15 * k, color: t.text, flex: 1 }}>{label}</Text>
+              </Tap>
+            ))}
+          </Animated.View>
+        </Pressable>
+      </Animated.View>
+    </Modal>
   );
 }
 

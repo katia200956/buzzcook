@@ -56,6 +56,7 @@ type State = {
   products: Record<string, Food>; // scanned or typed-in products, by id ("bc:<barcode>" or "my:<time>")
   fridge: FridgeItem[]; // what is at home
   shop: ShopItem[]; // the shopping list; a ticked item has gone into the fridge
+  shopNew: number; // products put on the list since the list was last looked at: the red dot on its tab
   cooked: Record<string, string[]>; // per week, the plan slots ("day|meal") already cooked
   profile: Profile;
   onboarded: boolean; // went through (or skipped) the first-launch questions
@@ -102,6 +103,7 @@ type Store = State & {
   makeList: (weekOffset: 0 | 1) => void;
   toggleShop: (id: string) => void;
   addShop: (name: string) => void;
+  seenShop: () => void; // the list is on screen: its red dot goes away
   addRecipeToShop: (recipe: string, only?: string[]) => void; // what the dish needs minus what is at home and already on the list; `only` keeps just these product keys
   removeShop: (id: string) => void;
   restoreShop: (item: ShopItem, index: number) => void;
@@ -126,7 +128,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -331,14 +333,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ...s, shop, fridge, bought: x.done ? s.bought : countBought(s.bought, [{ key: x.key ?? guessKey(x.name) }]) };
       }),
     addShop: (name) =>
-      setState((s) => ({ ...s, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] })),
+      setState((s) => ({ ...s, shopNew: (s.shopNew || 0) + 1, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] })),
+    seenShop: () => setState((s) => (s.shopNew ? { ...s, shopNew: 0 } : s)),
     addRecipeToShop: (recipe, only) =>
       setState((s) => {
         const vegan = s.profile.diets.includes('vegan');
         const onList = (key: string) => s.shop.filter((x) => x.key === key && !x.done).reduce((a, x) => a + (x.qty || 0), 0);
         const lines = buildList(needOf([{ day: '', meal: '', recipe } as PlanItem]), (key) => haveOf(s.fridge, key) + onList(key));
         const fresh = lines.filter((x) => (!only || (!!x.key && only.includes(x.key))) && (x.unit !== 'є' || !s.shop.some((y) => y.key === x.key && !y.done)));
-        return { ...s, shop: [...s.shop, ...fresh.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: newId(), done: false, from: recipe }))] };
+        return { ...s, shopNew: (s.shopNew || 0) + fresh.length, shop: [...s.shop, ...fresh.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: newId(), done: false, from: recipe }))] };
       }),
     removeShop: (id) => setState((s) => ({ ...s, shop: s.shop.filter((x) => x.id !== id) })),
     // "Скасувати" after a swipe: the item goes back where it was.

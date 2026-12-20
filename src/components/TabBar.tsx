@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import { Animated, PanResponder, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { Text } from './Text';
+import { useStore } from './store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font, fontBold, useTheme } from '../theme';
 import { EdgeFade } from './EdgeFade';
@@ -127,8 +128,24 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
 }
 
 // One tab: the icon dips under the finger, and lifts with a small spring when its tab becomes active.
+// The red dot with a number, like an unread message: it pops in when products land on the list.
+function Badge({ n, k, at }: { n: number; k: number; at: number }) {
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    v.setValue(0.4);
+    Animated.spring(v, { toValue: 1, useNativeDriver: ND, stiffness: 320, damping: 10, mass: 0.6 }).start();
+  }, [n, v]);
+  return (
+    <Animated.View style={{ position: 'absolute', top: 4 * k, right: at, minWidth: 16 * k, height: 16 * k, paddingHorizontal: 4 * k, borderRadius: 100, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center', transform: [{ scale: v }] }}>
+      <Text style={{ fontFamily: fontBold, fontSize: 9.5 * k, lineHeight: 12 * k, color: '#FFFFFF' }}>{n > 9 ? '9+' : n}</Text>
+    </Animated.View>
+  );
+}
+
 function TabItem({ name, on, slot, onPress }: { name: string; on: boolean; slot: number; onPress: () => void }) {
   const k = useScale();
+  const { shopNew } = useStore();
+  const badge = name === 'process' && !on ? shopNew || 0 : 0;
   const t = useTheme();
   const [down] = useState(() => new Animated.Value(0));
   const [lit] = useState(() => new Animated.Value(on ? 1 : 0));
@@ -157,6 +174,7 @@ function TabItem({ name, on, slot, onPress }: { name: string; on: boolean; slot:
           {labels[name]}
         </Text>
       </Animated.View>
+      {badge > 0 && <Badge n={badge} k={k} at={slot / 2 - 22 * k} />}
     </Pressable>
   );
 }

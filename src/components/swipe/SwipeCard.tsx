@@ -8,7 +8,7 @@ import { Text } from '../Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe, swipeSteps } from '../../data/swipe';
 import { Icon, IconName } from '../Icon';
-import { currentPlace, dishCost, savedPerPortion } from '../../data/prices';
+import { dishCost } from '../../data/prices';
 import { cookGreen, display } from '../../theme';
 
 import { useScale } from '../scale';
@@ -40,7 +40,6 @@ const INK = '#1f1f20';
 const WARN = '#F5B544';
 const HOME = '#4ADE80'; // already at home in the right amount
 const STEEL = '#A9BCD0'; // the sign of the equipment row
-const times = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'раз' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'рази' : 'разів'}`;
 
 // One product in the recipe's grid. No ticks: light tells the state.
 // home: full colour, warm light under it and a green ring that glows.
@@ -80,7 +79,7 @@ function Product({ name, qty, state, i, size, onPress }: { name: string; qty: st
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { extras, setExtras, profile, fridge, shop, cookLog, addShop, addRecipeToShop } = useStore();
+  const { extras, setExtras, profile, fridge, shop, addShop, addRecipeToShop } = useStore();
   const base = byId(raw.id);
   // A vegan sees the vegan version right away; anyone else can switch it on.
   const kind = base ? veganKind(base) : null;
@@ -110,8 +109,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   // The recipe page has no tab bar: the button sits at the bottom of the screen.
   const barBottom = Math.max(insets.bottom, 16 * k);
   const total = r.ing.length + mine.length;
-  const saves = savedPerPortion(r.id);
-  const cookedN = cookLog.filter((x) => x.id === r.id).length;
+  const mineA = allergens.filter((a) => !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!));
   type Bodies = { need: ReactNode; tools: ReactNode; warn: ReactNode };
   const qtyOf = (x: SwipeRecipe['ing'][number]) => (typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0] ?? '');
   const home = (x: SwipeRecipe['ing'][number]) => enoughAtHome(r.id, x.name, fridge);
@@ -256,24 +254,11 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           ))}
         </View>
 
-        {/* A quiet note under the facts: what this dish saves and how often it was cooked here. Then the allergens as small labels. */}
-        {(saves >= 10 || cookedN > 0 || allergens.length > 0) && (
+        {/* Nothing sits under the facts (Петя, 2026-12-20), except a red warning when the dish has an allergen from the person's own profile. */}
+        {mineA.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 6 * k, rowGap: 6 * k, marginTop: 12 * k }}>
-            {saves >= 10 && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: 'rgba(74,222,128,0.12)' }}>
-                <Icon name="save" size={15 * k} color={HOME} />
-                <Text style={{ fontFamily: body400, fontSize: 12 * k, color: HOME }}>{`≈${Math.round(saves / 5) * 5} ₴ з порції ${currentPlace().instead}`}</Text>
-              </View>
-            )}
-            {cookedN > 0 && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: CARD }}>
-                <Icon name="check" size={13 * k} color={FG} soft={0} />
-                <Text style={{ fontFamily: body400, fontSize: 12 * k, color: FG }}>{`приготовано тобою ${times(cookedN)}`}</Text>
-              </View>
-            )}
-            {allergens.map((a) => {
-              // An allergen the person marked in their profile stands out in red.
-              const mine = !!ALLERGENS[a].profile && profile.allergies.includes(ALLERGENS[a].profile!);
+            {mineA.map((a) => {
+              const mine = true;
               return (
                 <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, height: 28 * k, paddingHorizontal: 10 * k, borderRadius: 100, backgroundColor: mine ? '#E5484D' : 'transparent', borderWidth: 1, borderColor: mine ? '#E5484D' : LINE }}>
                   {mine && <Icon name="alert" size={13 * k} color="#FFFFFF" />}

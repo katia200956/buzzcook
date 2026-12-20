@@ -32,7 +32,7 @@ export async function addShared(code: string, x: Food): Promise<void> {
   if (!res.ok) throw new Error(`Supabase ${res.status}`);
 }
 
-// How many people keep a recipe in "Збережене" (table and function from supabase/likes.sql).
+// How many people keep a recipe in "Уподобане" (table and function from supabase/likes.sql).
 // null = no answer (no keys, no table yet, no network): the heart then shows no number at all.
 export async function likesOf(recipe: string): Promise<number | null> {
   if (!hasShared) return null;

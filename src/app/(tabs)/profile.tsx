@@ -172,7 +172,7 @@ export default function Profile() {
       </Glass>
       </>)}
 
-      <Shelf title="Збережені рецепти" ids={saved} empty="Натисни «Зберегти» на страві, щоб готувати її пізніше." />
+      <Shelf title="Уподобані рецепти" ids={saved} empty="Натисни сердечко на страві, і вона з’явиться тут." />
 
       {SOCIAL && (<>
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Автори, на яких ти підписаний(-а)</Text>

@@ -224,7 +224,7 @@ export default function Home() {
               ) : null;
             })}
             {!!liked.length && (
-              <Shelf title="Збережене" onMore={open('Збережене', liked)}>
+              <Shelf title="Уподобане" onMore={open('Уподобане', liked)}>
                 {liked.map((r) => (
                   <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
                 ))}

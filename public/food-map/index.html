@@ -271,7 +271,7 @@ function renderResults() {
   const r = ref();
   const res = places.filter((p) => matches(p, s, ls)).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) }))
     .sort((a, b) => Number(a.p.status === 'none') - Number(b.p.status === 'none') || a.m - b.m).slice(0, 6);
-  el.style.display = res.length ? '' : 'none';
+  el.style.display = res.length ? 'block' : 'none';
   el.innerHTML = res.map(({ p, m }) => `<button data-id="${esc(p.id)}"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i><span class="rname">${esc(p.name)}</span><span class="rdist">${distText(m)}</span></button>`).join('');
 }
 $('q').oninput = renderResults;

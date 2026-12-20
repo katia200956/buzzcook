@@ -253,11 +253,23 @@ function renderNear() {
 $('cards').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) open(places.find((p) => p.id === b.dataset.id)); };
 
 // ---- search ----
+// Пошук не залежить від алфавіту: «кфс» знаходить KFC, «пузата» знаходить Puzata. Порівнюємо латинські ключі;
+// у назві «c» може читатися і як «с», і як «к», тому для неї тримаємо обидва варіанти.
+const TR = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o',
+  п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia', ы: 'y', э: 'e', ё: 'e', ъ: '' };
+const latin = (t) => t.toLowerCase().replace(/[а-яіїєґёыэъ]/g, (c) => TR[c] ?? c).replace(/[^a-z0-9]+/g, '').replace(/g/g, 'h').replace(/w/g, 'v').replace(/x/g, 'ks').replace(/y/g, 'i');
+// Як мережі називають по-українськи, коли їхня вивіска латиницею.
+const ALIAS = [[/kfc/i, 'кфс|кфц|кефсі'], [/mc ?donald/i, 'макдональдз|макдональдс|макдак'], [/lviv croissant/i, 'львівські круасани'], [/domino/i, 'доміно'],
+  [/burger king/i, 'бургер кінг'], [/starbucks/i, 'старбакс'], [/aroma ?kava/i, 'арома кава'], [/one price coffee/i, 'ван прайс кава']];
+const keysOf = (t) => ((l) => [l.replace(/ck/g, 'k').replace(/c/g, 's'), l.replace(/ck/g, 'k').replace(/c/g, 'k'), l.replace(/c/g, 'ts')])(latin(t));
+const nameKeys = (p) => p._k || (p._k = [p.name, ...ALIAS.filter(([re]) => re.test(p.name)).flatMap(([, a]) => a.split('|'))].flatMap(keysOf));
+function matches(p, s, ls) { return p.name.toLowerCase().includes(s) || (ls.length >= 2 && nameKeys(p).some((k) => k.includes(ls))); }
 function renderResults() {
   const s = $('q').value.trim().toLowerCase(), el = $('results');
+  const ls = latin(s).replace(/c/g, 's');  // запит набирають кирилицею або латиницею
   if (!s) { el.style.display = 'none'; el.innerHTML = ''; return; }
   const r = ref();
-  const res = places.filter((p) => p.name.toLowerCase().includes(s)).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) }))
+  const res = places.filter((p) => matches(p, s, ls)).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) }))
     .sort((a, b) => Number(a.p.status === 'none') - Number(b.p.status === 'none') || a.m - b.m).slice(0, 6);
   el.style.display = res.length ? '' : 'none';
   el.innerHTML = res.map(({ p, m }) => `<button data-id="${esc(p.id)}"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i><span class="rname">${esc(p.name)}</span><span class="rdist">${distText(m)}</span></button>`).join('');

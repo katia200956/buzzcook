@@ -74,8 +74,13 @@ export function makeKbjuWeek(
   let prev: string[] = [];
   for (const day of DAYS) {
     const options: { meals: Recipe[]; score: number }[] = [];
-    const dayMains = pool(mains, 40);
-    for (const b of pool(breakfasts, 16))
+    // No dish twice in one week (Петя, 2026-12-21), as long as there are enough others to choose from.
+    const fresh = (list: Recipe[], min: number) => {
+      const f = list.filter((r) => !uses[r.id]);
+      return f.length >= min ? f : list;
+    };
+    const dayMains = pool(fresh(mains, 2), 40);
+    for (const b of pool(fresh(breakfasts, 1), 16))
       for (const l of dayMains)
         for (const d of dayMains) {
           if (l.id === d.id) continue;

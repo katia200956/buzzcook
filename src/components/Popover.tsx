@@ -19,11 +19,13 @@ export function Popover({ open, onClose, anchor, width = 290, children }: { open
   useEffect(() => {
     if (!open) return;
     anchor.current?.measureInWindow((x, y, w, h) => {
-      setAt({ top: y + h + 8 * k, right: Math.max(12 * k, winW - (x + w)) });
+      // Opens under its button, right edges together; a button on the left must not push the menu off the screen.
+      const pw = Math.min(width * k, winW - 24 * k);
+      setAt({ top: y + h + 8 * k, right: Math.min(Math.max(12 * k, winW - (x + w)), winW - pw - 12 * k) });
       v.setValue(0);
       Animated.timing(v, { toValue: 1, duration: 220, easing: EASE, useNativeDriver: ND }).start();
     });
-  }, [open, anchor, k, winW, v]);
+  }, [open, anchor, k, winW, v, width]);
 
   return (
     <Modal visible={open} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>

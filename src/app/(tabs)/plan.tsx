@@ -84,7 +84,7 @@ export default function Plan() {
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<{ slot: Slot; pick: boolean } | null>(null);
   // The menu of one dish: the rest of the screen goes dark and the choices come out beside the plate.
-  const [dishMenu, setDishMenu] = useState<{ slot: Slot; x: number; y: number; w: number; h: number; dish: number } | null>(null);
+  const [dishMenu, setDishMenu] = useState<{ slot: Slot; x: number; y: number; w: number; h: number; dish: number; small?: boolean } | null>(null);
   const [swapFrom, setSwapFrom] = useState<Slot | null>(null);
   const [selected, setSelected] = useState<Slot | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
@@ -401,7 +401,17 @@ export default function Plan() {
                       return (
                         <View style={{ width: 28 * k, alignItems: 'center', justifyContent: 'center', gap: 4 * k }}>
                           {more.map((p) => (
-                            <Tap key={p.meal} onPress={() => (buzz(), setOpen({ slot: { week, day, meal: p.meal }, pick: false }))} hitSlop={4} accessibilityRole="button" accessibilityLabel={`${day}, ${p.meal.toLowerCase()}: ${byId(p.recipe)?.name}`}>
+                            <Tap key={p.meal} onPress={(e: any) => {
+                              buzz();
+                              const slot = { week, day, meal: p.meal };
+                              const el = e?.currentTarget;
+                              // The small plate says where it is, so its menu opens right beside it.
+                              if (el?.measureInWindow) el.measureInWindow((x: number, y: number, w: number, h: number) => setDishMenu({ slot, x, y, w, h, dish: 56 * k, small: true }));
+                              else if (el?.getBoundingClientRect) {
+                                const b = el.getBoundingClientRect();
+                                setDishMenu({ slot, x: b.left, y: b.top, w: b.width, h: b.height, dish: 56 * k, small: true });
+                              } else setOpen({ slot, pick: false });
+                            }} hitSlop={4} accessibilityRole="button" accessibilityLabel={`${day}, ${p.meal.toLowerCase()}: ${byId(p.recipe)?.name}`}>
                               <Dish recipe={byId(p.recipe)!} size={24 * k} />
                             </Tap>
                           ))}
@@ -1035,7 +1045,7 @@ function PlanCell(props: {
 
 // Tap on a dish in the week: everything else goes dark, the plate stays bright and grows a little,
 // and its choices come out right beside it (Петя, 2026-12-21).
-function CellMenu({ at, onClose, onPick, onSwap }: { at: { slot: Slot; x: number; y: number; w: number; h: number; dish: number } | null; onClose: () => void; onPick: (s: Slot) => void; onSwap: (s: Slot) => void }) {
+function CellMenu({ at, onClose, onPick, onSwap }: { at: { slot: Slot; x: number; y: number; w: number; h: number; dish: number; small?: boolean } | null; onClose: () => void; onPick: (s: Slot) => void; onSwap: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
   const { width: winW, height: winH } = useWindowDimensions();
@@ -1046,7 +1056,7 @@ function CellMenu({ at, onClose, onPick, onSwap }: { at: { slot: Slot; x: number
   const r = byId(planOf(slot.week).find((p) => p.day === slot.day && p.meal === slot.meal)?.recipe ?? '');
   if (!r) return null;
 
-  const rows: [string, () => void, IconName][] = [
+  const rows = [
     ['відкрити рецепт', () => {
       onClose();
       router.push(`/recipe/${r.id}`);
@@ -1057,20 +1067,22 @@ function CellMenu({ at, onClose, onPick, onSwap }: { at: { slot: Slot; x: number
     }, 'wand'],
     ['вибрати з усіх страв', () => onPick(slot), 'replace'],
     ['поміняти місцями', () => onSwap(slot), 'swap'],
-    ['пропустити прийом', () => {
+    [at.small ? 'прибрати прийом' : 'пропустити прийом', () => {
       setMeal(slot, null);
       onClose();
     }, 'skip'],
-  ];
+  ].filter((x) => !(at.small && x[2] === 'swap')) as [string, () => void, IconName][];
 
   // The bright copy of the plate lies exactly over the one in the table.
   const size = at.dish;
-  const plateTop = at.y + (at.h - (size + 29 * k)) / 2;
-  const cx = at.x + at.w / 2;
+  // An extra meal is a small plate at the edge: its bright copy is bigger and moves in from the side.
+  const boxW = at.small ? 120 * k : at.w;
+  const cx = at.small ? Math.min(at.x + at.w / 2, winW - boxW / 2 - 8 * k) : at.x + at.w / 2;
+  const plateTop = at.small ? at.y + at.h / 2 - size / 2 : at.y + (at.h - (size + 29 * k)) / 2;
   const ROW = 46 * k;
   const mw = 268 * k;
   const mh = rows.length * ROW;
-  const under = plateTop + size + 37 * k;
+  const under = plateTop + size + (at.small ? 50 : 37) * k;
   // Under the dish when there is room, above it otherwise; never off the sides.
   const below = under + mh + 12 * k <= winH - insets.bottom;
   const top = below ? under : Math.max(insets.top + 8 * k, plateTop - 10 * k - mh);
@@ -1080,11 +1092,12 @@ function CellMenu({ at, onClose, onPick, onSwap }: { at: { slot: Slot; x: number
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View entering={FadeIn.duration(160)} style={{ flex: 1 }}>
         <Pressable onPress={onClose} accessibilityLabel="Закрити меню страви" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' }}>
-          <Animated.View key={r.id} entering={ZoomIn.duration(200)} pointerEvents="none" style={{ position: 'absolute', left: cx - at.w / 2, top: plateTop, width: at.w, alignItems: 'center' }}>
+          <Animated.View key={r.id} entering={ZoomIn.duration(200)} pointerEvents="none" style={{ position: 'absolute', left: cx - boxW / 2, top: plateTop, width: boxW, alignItems: 'center' }}>
             <View style={{ transform: [{ scale: 1.08 }], borderRadius: 100, boxShadow: '0px 10px 26px rgba(0,0,0,0.6)' }}>
               <Dish recipe={r} size={size} />
             </View>
-            <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: 2 * k }]}>{shortName(r)}</Text>
+            <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: (at.small ? 6 : 2) * k }]}>{shortName(r)}</Text>
+            {at.small && <Text style={[s.name, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }]}>{slot.meal.toLowerCase()}</Text>}
           </Animated.View>
           <Animated.View
             entering={(below ? FadeInDown : FadeIn).duration(200)}

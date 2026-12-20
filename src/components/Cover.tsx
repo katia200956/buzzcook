@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { dur } from '../data/dur';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
 import { portionCost, uah } from '../data/prices';
 import { swipeRecipe } from '../data/swipe';
 import { NEW_ASPECT, NEW_CUT } from '../data/swipeNew';
-import { display, fontMedium, shelf, useTheme, fontLight } from '../theme';
+import { display, font, fontMedium, shelf, useTheme } from '../theme';
 import { Plate } from './Plate';
 import { useScale } from './scale';
 import { useStore } from './store';
@@ -129,35 +130,34 @@ export function Level({ diff, color = '#FFFFFF' }: { diff: string; color?: strin
 // under it, and calories and the portion's cost at the bottom.
 export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) {
   const k = useScale();
+  const t = useTheme();
   const { premium } = useStore();
-  const soft = 'rgba(255,255,255,0.6)';
-  const meta = { fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
+  const meta = { fontFamily: fontMedium, fontSize: 12.5 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
     <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
       accessibilityRole="button"
       accessibilityLabel={`${recipe.name}, ${recipe.total} хвилин, ${recipe.diff.toLowerCase()}`}
-      style={({ pressed }) => ({ width, alignItems: 'center' })}
+      style={({ pressed }) => ({ width })}
     >
-      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={meta}>{dur(recipe.total)}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
-          <Text style={meta}>{recipe.diff.toLowerCase()}</Text>
+      {/* The same dark rounded tile as the smaller shelves, only bigger: no black strip across the screen. */}
+      <View style={{ width, borderRadius: 24 * k, backgroundColor: shelf, paddingHorizontal: 14 * k, paddingTop: 14 * k, paddingBottom: 10 * k, alignItems: 'center' }}>
+        <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={meta}>{dur(recipe.total)}</Text>
+          <Like id={recipe.id} name={recipe.name} size={19} />
+        </View>
+        <Dish recipe={recipe} size={width * 0.74} />
+        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginTop: 2 * k }}>
           <Level diff={recipe.diff} />
+          <Text style={[meta, { color: 'rgba(255,255,255,0.7)' }]}>{recipe.diff.toLowerCase()}</Text>
         </View>
       </View>
-      <View style={{ marginTop: 10 * k, alignSelf: 'stretch', alignItems: 'center' }}>
-        <Dish recipe={recipe} size={width * 0.82} />
-        <Like id={recipe.id} name={recipe.name} size={19} style={{ position: 'absolute', right: -8 * k, top: -4 * k }} />
-      </View>
-      <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 17 * k, lineHeight: 22 * k, minHeight: 44 * k, color: '#FFFFFF', textAlign: 'center', marginTop: 14 * k }}>
+      <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 16 * k, lineHeight: 20 * k, minHeight: 40 * k, color: t.text, marginTop: 10 * k }}>
         {recipe.name}
       </Text>
-      {/* Calories show only with Buzzcook+; without it the price stands alone in the middle. */}
-      <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: premium ? 'space-between' : 'center', marginTop: 8 * k }}>
-        {premium && <Text style={[meta, { color: soft }]}>{recipe.kcal} ккал</Text>}
-        <Text style={[meta, { color: soft }]}>≈ {uah(portionCost(recipe.id))} / порція</Text>
-      </View>
+      <Text numberOfLines={1} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, marginTop: 2 * k }}>
+        {premium ? `${recipe.kcal} ккал · ` : ''}≈ {uah(portionCost(recipe.id))} / порція
+      </Text>
     </Tap>
   );
 }
@@ -182,7 +182,7 @@ export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number;
         {recipe.name}
       </Text>
       {!!sub && (
-        <Text numberOfLines={1} style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft, marginTop: 2 * k }}>
+        <Text numberOfLines={1} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft, marginTop: 2 * k }}>
           {sub}
         </Text>
       )}

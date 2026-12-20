@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/Text';
 import { Glass } from '../components/Glass';
 import { Dish } from '../components/Cover';
 import { useScale } from '../components/scale';

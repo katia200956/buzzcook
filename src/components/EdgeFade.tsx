@@ -11,9 +11,9 @@ const withAlpha = (hex: string, a: number) => {
 
 // A soft see-through edge over scrolling content: the page colour fades in towards the screen
 // edge, and on the web the content under it is blurred a little more the closer it gets to the edge.
-export function EdgeFade({ edge, height }: { edge: 'top' | 'bottom'; height: number }) {
+export function EdgeFade({ edge, height, color }: { edge: 'top' | 'bottom'; height: number; color?: string }) {
   const t = useTheme();
-  const bg = t.bg[0];
+  const bg = color ?? t.bg[0];
   const toEdge = edge === 'top' ? 'to top' : 'to bottom';
   const colors = [withAlpha(bg, 0), withAlpha(bg, 0.55), withAlpha(bg, 0.85)] as const;
   return (

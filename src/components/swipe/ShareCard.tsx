@@ -3,7 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { ComponentRef, forwardRef } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Text } from '../Text';
 import { captureRef } from 'react-native-view-shot';
 
 // The story card: the person's own photo of the dish with a sticker of numbers at the bottom, like a

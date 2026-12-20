@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';
 import { useScale } from './scale';
 import { Sheet } from './Sheet';

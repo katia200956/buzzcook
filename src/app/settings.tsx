@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/Text';
 import { Glass } from '../components/Glass';
 import { SubPage } from '../components/SubPage';
 import { Slider } from '../components/Slider';

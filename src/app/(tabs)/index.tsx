@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { dur } from '../../data/dur';
 import { ComponentRef, Fragment, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { PullScroll } from '../../components/PullScroll';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,16 +18,16 @@ import { dislikedIn } from '../../data/recommend';
 import { FilterChips } from '../../components/FilterChips';
 import { inSeason, offSeason } from '../../data/season';
 import { ShelfPage } from '../../components/DishList';
-import { fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
+import { font, fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
 import { Enter, Tap } from '../../components/motion';
 
 const CATS: [string, string][] = [
-  ['Сніданок', '🍳 Сніданки'],
-  ['Обід', '🍲 На обід'],
-  ['Вечеря', '🌙 На вечерю'],
-  ['Перекус', '🥪 Перекуси'],
-  ['Гарнір', '🥔 Гарніри'],
-  ['Десерт', '🍰 Десерти'],
+  ['Сніданок', 'Сніданки'],
+  ['Обід', 'На обід'],
+  ['Вечеря', 'На вечерю'],
+  ['Перекус', 'Перекуси'],
+  ['Гарнір', 'Гарніри'],
+  ['Десерт', 'Десерти'],
 ];
 
 // A fresh order for every visit: the same seed keeps tiles still while the person is on the page,
@@ -97,8 +98,8 @@ export default function Home() {
   const easter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.includes('великдень')), seed + 5, (r) => r.id);
   // A holiday shelf appears only when its holiday is near.
   const holidays: [string, string, Recipe[]][] = [];
-  if (inSeason('easter')) holidays.push(['🐣 Великдень', 'святковий стіл різних країн', easter]);
-  if (inSeason('winter')) holidays.push(['🎄 Зимові свята', 'Різдво, Новий рік і те, що гріє взимку', winter]);
+  if (inSeason('easter')) holidays.push(['Великдень', 'святковий стіл різних країн', easter]);
+  if (inSeason('winter')) holidays.push(['Зимові свята', 'Різдво, Новий рік і те, що гріє взимку', winter]);
   const quick = deal(ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r), seed + 2, (r) => r.id);
   const fromHome = ranked
     .map(({ r }) => {
@@ -138,7 +139,7 @@ export default function Home() {
     setQ('');
   };
   const side = 20 * k;
-  const big = 250 * k;
+  const big = 230 * k;
   const tile = 150 * k;
 
   return (
@@ -170,12 +171,12 @@ export default function Home() {
               <Row key={r.id} r={r} sub={of > 1 ? `є ${hit} з ${of} продуктів · ${meta(r)}` : `${r.cat.toLowerCase()} · ${meta(r)}`} />
             ))}
             {!found.length && !byProducts.length && <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>Нічого не знайшлося</Text>}
-            <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft, marginTop: 16 * k, textAlign: 'center' }}>Шукай за назвою або за продуктами через кому: «яйця, сир»</Text>
+            <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft, marginTop: 16 * k, textAlign: 'center' }}>Шукай за назвою або за продуктами через кому: «яйця, сир»</Text>
           </Pressable>
         ) : (
           // Keyed by the deal, so after a pull the shelves come in again with the new dishes from their start.
           <Fragment key={seed}>
-            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" band first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
+            <Shelf title="Найкраще для тебе" sub="за твоїм профілем і холодильником" first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
               {top.map(({ r }) => (
                 <StripDish key={r.id} recipe={r} width={big} />
               ))}
@@ -196,9 +197,9 @@ export default function Home() {
                 ))}
               </Shelf>
             )}
-            <Tap onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: shelf, opacity: pressed ? 0.7 : 1 })}>
+            <Tap onPress={() => router.push('/map')} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 26 * k, marginHorizontal: 20 * k, padding: 16 * k, borderRadius: 14 * k, backgroundColor: '#2C2C2E', opacity: pressed ? 0.7 : 1 })}>
               <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 18.7 * k, color: '#FFFFFF' }}>Карта поруч ›</Text>
-              <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
+              <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>заклади 29 міст з меню і цінами, плюс АТБ, Varus, METRO</Text>
             </Tap>
             {!!fromHome.length && (
               <Shelf title="З того, що вдома" sub="більшість продуктів уже є" onMore={open('З того, що вдома', fromHome.map((x) => x.r))}>
@@ -207,7 +208,7 @@ export default function Home() {
                 ))}
               </Shelf>
             )}
-            <Shelf title="⚡ Швидко, до 20 хв" onMore={open('Швидко, до 20 хв', quick)}>
+            <Shelf title="Швидко, до 20 хв" onMore={open('Швидко, до 20 хв', quick)}>
               {quick.map((r) => (
                 <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
               ))}
@@ -246,10 +247,10 @@ function Shelf({ title, sub, band, first, onMore, children }: { title: string; s
   return (
     <Enter delay={first ? 0 : 120} y={first ? 8 : 14} style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
       <Tap onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 10 * k, opacity: pressed ? 0.6 : 1 })}>
-        <Text style={{ fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 21.6 * k, color: t.text }}>
+        <Text style={{ fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k, color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
-        {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, lineHeight: 13.7 * k, color: t.textSoft }}>{sub}</Text>}
+        {!!sub && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>{sub}</Text>}
       </Tap>
       <ScrollView
         horizontal
@@ -274,7 +275,7 @@ function Row({ r, sub }: { r: Recipe; sub: string }) {
       <Dish recipe={r} size={56 * k} />
       <View style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: t.textSoft, paddingBottom: 8 * k }}>
         <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>{r.name}</Text>
-        <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft }}>{sub}</Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft }}>{sub}</Text>
       </View>
     </Tap>
   );

@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 import { Amount, Pick } from '../components/Amount';
@@ -195,7 +196,7 @@ export default function Diary() {
                   <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: sel ? onInk : t.text }}>{hit && !sel ? '✓' : d.getDate()}</Text>
                 </View>
                 <View style={{ minWidth: 20 * k, height: 18 * k, paddingHorizontal: 5 * k, borderRadius: 6 * k, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? ink : 'transparent' }}>
-                  <Text style={{ fontFamily: isToday ? fontMedium : fontLight, fontSize: 10.8 * k, color: isToday ? onInk : soft }}>{letter}</Text>
+                  <Text style={{ fontFamily: isToday ? fontMedium : fontLight, fontSize: 12 * k, color: isToday ? onInk : soft }}>{letter}</Text>
                 </View>
               </Tap>
             );
@@ -244,7 +245,7 @@ export default function Diary() {
                 <View style={{ height: 4 * k, borderRadius: 100, backgroundColor: track, overflow: 'hidden' }}>
                   <View style={{ width: `${Math.min(100, (m.eaten / Math.max(m.norm, 1)) * 100)}%`, height: '100%', borderRadius: 100, backgroundColor: ink }} />
                 </View>
-                <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, lineHeight: 13.5 * k, color: soft }]}>
+                <Text style={[txt, { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 13.5 * k, color: soft }]}>
                   {m.word}
                   {'\n'}
                   {rest >= 0 ? 'залишилось' : 'понад норму'}
@@ -294,7 +295,7 @@ export default function Diary() {
                         <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
                           {e.name.toLowerCase()}
                         </Text>
-                        <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, color: soft }]}>
+                        <Text style={[txt, { fontFamily: fontLight, fontSize: 12 * k, color: soft }]}>
                           {e.kind === 'recipe' ? `${e.amount} порц.` : `${e.amount} г`} · б {r0(e.p)} · ж {r0(e.f)} · в {r0(e.c)}
                         </Text>
                       </View>
@@ -323,7 +324,7 @@ export default function Diary() {
                 >
                   <Dish recipe={r} size={44 * k} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[txt, { fontFamily: fontLight, fontSize: 10.8 * k, color: soft }]}>{meal.toLowerCase()}</Text>
+                    <Text style={[txt, { fontFamily: fontLight, fontSize: 12 * k, color: soft }]}>{meal.toLowerCase()}</Text>
                     <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
                       {r.name.toLowerCase()}{premium ? ` · ${r.kcal} ккал` : ''}
                     </Text>
@@ -337,7 +338,7 @@ export default function Diary() {
           )}
         </View>
 
-        <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: soft, textAlign: 'center', marginTop: 22 * k }}>калорії продуктів орієнтовні: USDA і Open Food Facts</Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: soft, textAlign: 'center', marginTop: 22 * k }}>калорії продуктів орієнтовні: USDA і Open Food Facts</Text>
       </ScrollView>
 
       {/* Content fades under the back button and the + instead of running into them (2026-12-05 review). */}
@@ -426,7 +427,7 @@ function StepsCard() {
         <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: t.text }}>Кроки</Text>
       </View>
       <Text style={{ fontFamily: fontBold, fontSize: 24 * k, color: t.textSoft }}>—</Text>
-      <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, lineHeight: 13.5 * k, color: t.textSoft }}>скоро: кроки з програми «Здоров’я»</Text>
+      <Text style={{ fontFamily: fontLight, fontSize: 12 * k, lineHeight: 13.5 * k, color: t.textSoft }}>скоро: кроки з програми «Здоров’я»</Text>
     </Card>
   );
 }
@@ -447,7 +448,7 @@ function WaterCard({ glasses, goal, onChange }: { glasses: number; goal: number;
           <Path d="M3.9 7.5h8.2l-0.75 6.5H4.65Z" fill={t.text} />
         </Svg>
         <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: t.text, flex: 1 }}>Вода</Text>
-        <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: t.textSoft }}>{litres.toLocaleString('uk-UA')} л</Text>
+        <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft }}>{litres.toLocaleString('uk-UA')} л</Text>
       </View>
       <View style={[s.row, { alignItems: 'center', justifyContent: 'space-between' }]}>
         <Tap onPress={() => glasses > 0 && onChange(glasses - 1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Мінус склянка води" style={[btn, { borderWidth: 1, borderColor: t.border, opacity: glasses > 0 ? 1 : 0.35 }]}>
@@ -466,7 +467,7 @@ function WaterCard({ glasses, goal, onChange }: { glasses: number; goal: number;
           <View key={i} style={{ flex: 1, height: 4 * k, borderRadius: 100, backgroundColor: i < glasses ? t.text : t.glassStrong }} />
         ))}
       </View>
-      <Text style={{ fontFamily: fontLight, fontSize: 10.8 * k, color: t.textSoft }}>склянки по 250 мл</Text>
+      <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft }}>склянки по 250 мл</Text>
     </Card>
   );
 }
@@ -602,7 +603,7 @@ function AddSheet({
                         <Tap onPress={() => choose({ kind: 'food', x })} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`вибрати: ${x.name}`}>
                           <View style={{ flex: 1 }}>
                             <Text style={txt} numberOfLines={2}>{x.name}</Text>
-                            <Text style={[txt, { fontSize: 11.5 * k, lineHeight: 13 * k, color: t.textSoft }]}>{x.cat}</Text>
+                            <Text style={[txt, { fontSize: 12 * k, lineHeight: 13 * k, color: t.textSoft }]}>{x.cat}</Text>
                           </View>
                           <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>{x.kcal} ккал / 100 г</Text>
                         </Tap>
@@ -674,7 +675,7 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           />
           <Text style={txt}>ккал</Text>
         </View>
-        {!valid && <Text style={[txt, { fontSize: 11.5 * k, color: t.textSoft, marginTop: 6 * k }]}>від 500 до 10000</Text>}
+        {!valid && <Text style={[txt, { fontSize: 12 * k, color: t.textSoft, marginTop: 6 * k }]}>від 500 до 10000</Text>}
         <Tap
           onPress={() => {
             setGoal(n);

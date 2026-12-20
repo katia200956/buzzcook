@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { weekStart } from '../data';
 import { currentPlace, uah } from '../data/prices';
 import { font, useTheme, fontBold } from '../theme';

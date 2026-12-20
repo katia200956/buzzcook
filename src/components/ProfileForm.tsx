@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Text } from './Text';
 import { MEALS } from '../data';
 import { ACTIVITY, AIMS, ALLERGIES, dailyNorm, DEFAULT_MEAL_TIMES, DIETS, hhmm, LEADS, macroNorm, Profile } from '../data/profile';
 import { font, fontMedium, sage, useTheme, fontBold } from '../theme';

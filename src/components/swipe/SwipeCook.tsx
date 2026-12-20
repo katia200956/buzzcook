@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Text } from '../Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeFrame, SwipeRecipe, SwipeStep, swipeSteps } from '../../data/swipe';
 import { display } from '../../theme';
@@ -16,7 +17,7 @@ import { BG } from './SwipeCard';
 import { CheckPop, EASE, Enter, ND, Tap, thud, tick } from '../motion';
 
 // The recipe pages keep the look of the original recipe prototypes: everything in Unbounded, different weights.
-const body400 = 'Unbounded_300Light';
+const body400 = 'Unbounded_400Regular';
 const body700 = 'Unbounded_600SemiBold';
 
 const LINE = '#3a3a3c';

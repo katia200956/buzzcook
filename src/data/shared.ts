@@ -31,3 +31,30 @@ export async function addShared(code: string, x: Food): Promise<void> {
   });
   if (!res.ok) throw new Error(`Supabase ${res.status}`);
 }
+
+// How many people keep a recipe in "Збережене" (table and function from supabase/likes.sql).
+// null = no answer (no keys, no table yet, no network): the heart then shows no number at all.
+export async function likesOf(recipe: string): Promise<number | null> {
+  if (!hasShared) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/recipe_likes?recipe=eq.${encodeURIComponent(recipe)}&select=n`, { headers });
+    if (!res.ok) return null;
+    const [r] = (await res.json()) as { n: number }[];
+    return r ? Number(r.n) : 0;
+  } catch {
+    return null;
+  }
+}
+
+// The heart went on (+1) or off (-1). Returns the new count, or null when the server did not answer.
+export async function bumpLike(recipe: string, d: 1 | -1): Promise<number | null> {
+  if (!hasShared) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/bump_like`, { method: 'POST', headers, body: JSON.stringify({ r: recipe, d }) });
+    if (!res.ok) return null;
+    const n = await res.json();
+    return typeof n === 'number' ? n : null;
+  } catch {
+    return null;
+  }
+}

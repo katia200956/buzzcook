@@ -71,7 +71,7 @@ function Product({ name, qty, state, i, size, onPress }: { name: string; qty: st
         </Animated.View>
       </View>
       <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * (size / 52), lineHeight: 15 * (size / 52), height: 30 * (size / 52), color: state === 'none' ? '#9a9a98' : '#e8e8e6', marginTop: 9, width: '94%', textAlign: 'center' }}>{name.toLowerCase()}</Text>
-      <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * (size / 52), lineHeight: 15 * (size / 52), color: state === 'home' ? HOME : state === 'listed' ? FG : '#8e8e8c', width: '94%', textAlign: 'center' }}>{state === 'home' ? 'є вдома' : state === 'listed' ? 'у списку' : qty}</Text>
+      <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * (size / 52), lineHeight: 15 * (size / 52), color: state === 'home' ? HOME : state === 'listed' ? FG : '#8e8e8c', width: '94%', textAlign: 'center' }}>{state === 'home' ? '' : state === 'listed' ? 'у списку' : qty}</Text>
     </Tap>
   );
 }

@@ -27,7 +27,9 @@ import { ADDONS, addonOf, addsNutrition } from '../../data/addons';
 import { buildDish } from '../../data/custom';
 import { fmtQty, INGREDIENTS } from '../../data/pantry';
 import { hhmm } from '../../data/profile';
-import { Tap } from '../../components/motion';
+import { Tap, toast } from '../../components/motion';
+import { Icon, IconName } from '../../components/Icon';
+import { Popover } from '../../components/Popover';
 import { Scanner } from '../../components/Scanner';
 import type { Food } from '../../data/foods';
 
@@ -35,7 +37,33 @@ const SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 const HEADS = ['сніданок', 'обід', 'вечеря'];
 const WEEK_NAMES: Record<number, string> = { [-1]: 'минулий тиждень', 0: 'цей тиждень', 1: 'наступний тиждень' };
 const today = (new Date().getDay() + 6) % 7;
-const line = 'rgba(255,255,255,0.14)';
+// A dish name that fits two short lines under its plate: whole words only, never cut by three dots.
+// The full name is one tap away, in the dish menu.
+const TAIL = new Set(['з', 'із', 'зі', 'і', 'й', 'та', 'у', 'в', 'на', 'по', 'до', 'під', 'для']);
+function shortName(name: string, perLine = 12) {
+  const w = name.split(' ');
+  // Short words stay glued to the next one (as Text does), so they count together.
+  const fits = (ws: string[]) => {
+    const tok: string[] = [];
+    for (let i = 0; i < ws.length; i++) {
+      if (TAIL.has(ws[i].toLowerCase()) && i < ws.length - 1) tok.push(`${ws[i]} ${ws[++i]}`);
+      else tok.push(ws[i]);
+    }
+    let lines = 1, len = 0;
+    for (const x of tok) {
+      if (len && len + 1 + x.length > perLine) {
+        lines++;
+        len = x.length;
+      } else len += (len ? 1 : 0) + x.length;
+    }
+    return lines <= 2 && tok.every((x) => x.length <= perLine);
+  };
+  while (w.length > 1 && !fits(w)) w.pop();
+  while (w.length > 1 && TAIL.has(w[w.length - 1].toLowerCase())) w.pop();
+  return w.join(' ');
+}
+// Meals beyond the three columns, in the order the plus offers them.
+const MORE_MEALS = ['Перекус', 'Другий сніданок', 'Пізня вечеря'];
 const HOLD = 380; // ms to hold a dish before it is picked up
 const icon = {
   heart: require('../../../assets/icons/heart.svg'),
@@ -62,7 +90,9 @@ export default function Plan() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
-  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, saved, toggleSaved, kbjuWeek } = useStore();
+  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, saved, toggleSaved, kbjuWeek, cooked, addRecipeToShop } = useStore();
+  const [menu, setMenu] = useState(false);
+  const wandBtn = useRef<ComponentRef<typeof View>>(null);
   const [fit, setFit] = useState<KbjuWeek | null>(null);
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<{ slot: Slot; pick: boolean } | null>(null);
@@ -74,14 +104,24 @@ export default function Plan() {
   const tabBarTop = Math.max(insets.bottom - 4 * k, 18 * k) + 62 * k;
   // The whole week fits on one screen: the seven rows share what is left between the header and the tab bar.
   const topPad = Math.max(insets.top, 12 * k) + 16 * k;
-  const rowH = Math.max(58 * k, Math.min(98 * k, (winH - topPad - 54 * k - 30 * k - tabBarTop - 14 * k) / 7));
-  const dish = Math.min(52 * k, rowH - 36 * k);
+  const rowH = Math.max(84 * k, Math.min(100 * k, (winH - topPad - 54 * k - 46 * k - 24 * k - tabBarTop - 8 * k) / 7));
+  const dish = Math.min(60 * k, rowH - 38 * k);
   const week = weekKey(offset);
   const dates = weekDates(offset);
   const plan = planOf(week);
   const at = (day: string, meal: string) => {
     const id = plan.find((p) => p.day === day && p.meal === meal)?.recipe;
     return id && isShown(id) ? byId(id) : undefined;
+  };
+  // What the week costs, and the dishes still ahead: those go to the shopping list in one tap.
+  const doneSlots = cooked[week] ?? [];
+  const ahead = DAYS.flatMap((day, d) => (offset < 0 || (offset === 0 && d < today) ? [] : MEALS.filter((m) => !doneSlots.includes(`${day}|${m}`)).map((m) => at(day, m)?.id))).filter((x): x is string => !!x);
+  const weekCost = DAYS.reduce((sum, day) => sum + MEALS.reduce((a, m) => a + (at(day, m) ? dishCost(at(day, m)!.id) : 0), 0), 0);
+  const allToShop = () => {
+    if (!ahead.length) return;
+    buzz();
+    [...new Set(ahead)].forEach((id) => addRecipeToShop(id));
+    toast('Продукти на тиждень у списку покупок');
   };
   const fromRecipe = swapFrom && at(swapFrom.day, swapFrom.meal);
   const selRecipe = selected && at(selected.day, selected.meal);
@@ -225,7 +265,7 @@ export default function Plan() {
         }}
         scrollEventThrottle={32}
         scrollEnabled={!drag}
-        contentContainerStyle={{ paddingTop: topPad, paddingBottom: (selected ? 260 : 150) * k, paddingHorizontal: 14 * k }}
+        contentContainerStyle={{ paddingTop: topPad, paddingBottom: selected ? 260 * k : tabBarTop + 8 * k, paddingHorizontal: 8 * k }}
         showsVerticalScrollIndicator={false}
       >
         {/* Week switcher: only last, this and next week. */}
@@ -236,6 +276,20 @@ export default function Plan() {
             <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft }}>{weekLabel(offset)} · {WEEK_NAMES[offset]}</Text>
           </View>
           <WeekArrow dir={1} disabled={offset >= 1} onPress={() => goWeek(offset + 1)} />
+        </View>
+
+        {/* Two things to do with the whole week: have it made for me, and buy for it. */}
+        <View style={[s.row, { gap: 8 * k, marginBottom: 10 * k }]}>
+          <Tap ref={wandBtn} onPress={() => (buzz(), setMenu(true))} accessibilityRole="button" accessibilityLabel="Скласти план під мене"
+            style={({ pressed }) => ({ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', gap: 6 * k, opacity: pressed ? 0.7 : 1 })}>
+            <Icon name="wand" size={17 * k} color="#FFFFFF" />
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Під мене</Text>
+          </Tap>
+          <Tap onPress={allToShop} disabled={!ahead.length} accessibilityRole="button" accessibilityLabel="Додати продукти на тиждень у список покупок"
+            style={({ pressed }) => ({ flex: 1, height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, backgroundColor: '#2C2C2E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 * k, opacity: !ahead.length ? 0.5 : pressed ? 0.7 : 1 })}>
+            <Icon name="cart" size={17 * k} color="#FFFFFF" />
+            <Text numberOfLines={1} style={[txt, { fontSize: 13 * k }]}>У покупки{weekCost > 0 ? ` · ≈${uah(Math.round(weekCost / 10) * 10)}` : ''}</Text>
+          </Tap>
         </View>
 
         {swapFrom && (
@@ -254,33 +308,34 @@ export default function Plan() {
         {/* touchAction pan-y: on the web the swipe and the cells must still let the page scroll up and down. */}
         <GestureDetector gesture={weekSwipe} touchAction="pan-y">
           <Animated.View key={week} entering={FadeIn.duration(180)}>
-            <Plaque radius={20 * k}>
-              <View style={[s.row, { borderBottomWidth: 1, borderColor: line }]}>
-                <View style={{ width: 50 * k }} />
+            <View>
+              <View style={[s.row, { height: 24 * k }]}>
+                <View style={{ width: 36 * k }} />
                 {HEADS.map((h) => (
-                  <Text key={h} style={[txt, s.head, { fontSize: 10.8 * k, paddingVertical: 8 * k, letterSpacing: 0.6 * k }]}>
+                  <Text key={h} style={[txt, s.head, { fontSize: 12 * k, lineHeight: 16 * k }]}>
                     {h}
                   </Text>
                 ))}
+                <View style={{ width: 28 * k }} />
               </View>
 
               {DAYS.map((day, d) => {
                 const kcal = MEALS.reduce((sum, m) => sum + (at(day, m)?.kcal ?? 0), 0);
                 const isToday = offset === 0 && d === today;
+                const past = offset < 0 || (offset === 0 && d < today);
                 return (
-                  <View key={day} style={[s.row, { height: rowH }, d < DAYS.length - 1 && { borderBottomWidth: 1, borderColor: line }, isToday && { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+                  <View key={day} style={[s.row, { height: rowH, borderRadius: 20 * k }, isToday && { backgroundColor: '#2C2C2E' }, past && { opacity: 0.7 }]}>
                     <Tap
                       onPress={() => (buzz(), setDayOpen(d))}
                       accessibilityRole="button"
                       accessibilityLabel={`Відкрити весь день: ${day}`}
-                      style={({ pressed }) => ({ width: 50 * k, alignItems: 'center', justifyContent: 'center', gap: 2 * k, opacity: pressed ? 0.5 : 1 })}
+                      style={({ pressed }) => ({ width: 36 * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, opacity: pressed ? 0.5 : 1 })}
                     >
                       <View style={{ paddingHorizontal: 7 * k, borderRadius: 100, backgroundColor: isToday ? '#FFFFFF' : 'transparent' }}>
                         <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k, lineHeight: 17.3 * k }, isToday && { color: '#1C1C1E' }]}>{SHORT[d]}</Text>
                       </View>
-                      <Text style={[txt, { fontSize: 10.1 * k, lineHeight: 10.8 * k, opacity: 0.8 }]}>{shortDate(dates[d])}</Text>
+                      <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }]}>{shortDate(dates[d])}</Text>
                       {premium && <Text style={[txt, { fontSize: 9.4 * k, lineHeight: 10.1 * k, opacity: 0.7, textAlign: 'center' }]}>{kcal} ккал</Text>}
-                      <Image source={icon.chevron} style={{ width: 11 * k, height: 11 * k, opacity: 0.6 }} />
                     </Tap>
                     {MEALS.map((meal, m) => {
                       const slot = { week, day, meal };
@@ -292,6 +347,7 @@ export default function Plan() {
                           idx={idx}
                           recipe={at(day, meal)}
                           dish={dish}
+                          done={doneSlots.includes(`${day}|${meal}`)}
                           liked={!!at(day, meal) && liked.includes(at(day, meal)!.id)}
                           selected={sameSlot(selected, slot) || sameSlot(swapFrom, slot)}
                           dimmed={sameSlot(drag?.slot ?? null, slot)}
@@ -310,29 +366,33 @@ export default function Plan() {
                         />
                       );
                     })}
+                    {/* More than three meals a day: extra ones sit here as small plates, the plus adds another (Петя, 2026-12-21). */}
+                    {(() => {
+                      const more = plan.filter((p) => p.day === day && !MEALS.includes(p.meal) && isShown(p.recipe));
+                      const free = MORE_MEALS.find((m) => !more.some((p) => p.meal === m));
+                      return (
+                        <View style={{ width: 28 * k, alignItems: 'center', justifyContent: 'center', gap: 4 * k }}>
+                          {more.map((p) => (
+                            <Tap key={p.meal} onPress={() => (buzz(), setOpen({ slot: { week, day, meal: p.meal }, pick: false }))} hitSlop={4} accessibilityRole="button" accessibilityLabel={`${day}, ${p.meal.toLowerCase()}: ${byId(p.recipe)?.name}`}>
+                              <Dish recipe={byId(p.recipe)!} size={24 * k} />
+                            </Tap>
+                          ))}
+                          {free && !past && (
+                            <Tap onPress={() => (buzz(), setOpen({ slot: { week, day, meal: free }, pick: true }))} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Додати ще один прийом: ${day}`}
+                              style={({ pressed }) => ({ width: 24 * k, height: 24 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                              <Text style={[txt, { fontSize: 15 * k, lineHeight: 17 * k, marginTop: -1 * k }]}>+</Text>
+                            </Tap>
+                          )}
+                        </View>
+                      );
+                    })()}
                   </View>
                 );
               })}
-            </Plaque>
+            </View>
           </Animated.View>
         </GestureDetector>
 
-        <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft, textAlign: 'center', marginTop: 10 * k }}>натисни або затисни страву, щоб змінити її</Text>
-
-        {/* A random week that fits the day's calories and macros. Press again for another one. */}
-        <Tap
-          onPress={() => {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-            setFit(kbjuWeek(week));
-          }}
-          accessibilityRole="button"
-          style={({ pressed }) => ({ alignSelf: 'stretch', marginTop: 18 * k, backgroundColor: t.text, borderRadius: 100, height: 50 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k })}
-        >
-          <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.bg[0] }}>✨  Скласти план під мене</Text>
-        </Tap>
-        <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft, textAlign: 'center', marginTop: 6 * k, paddingHorizontal: 10 * k }}>
-          за твоєю нормою КБЖУ, алергіями, бюджетом і часом, з тим, що тобі сподобалось, що ти готуєш і що є вдома. Натисни ще раз для іншого варіанту
-        </Text>
         {fit && fit.days.length > 0 && (
           <Animated.View entering={FadeIn.duration(200)} style={{ alignItems: 'center', marginTop: 10 * k, paddingHorizontal: 10 * k }}>
             <Text style={{ fontFamily: fontLight, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, textAlign: 'center' }}>
@@ -342,9 +402,6 @@ export default function Plan() {
             </Text>
           </Animated.View>
         )}
-        <Tap onPress={() => resetPlan(week)} hitSlop={8} style={{ alignSelf: 'center', marginTop: 14 * k }} accessibilityRole="button">
-          <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: t.textSoft }}>Повернути план за замовчуванням</Text>
-        </Tap>
       </ScrollView>
 
       {/* The held dish follows the finger. */}
@@ -387,6 +444,25 @@ export default function Plan() {
           </Plaque>
         </Animated.View>
       )}
+
+      {/* The week's menu opens from its button at the top. */}
+      <Popover open={menu} onClose={() => setMenu(false)} anchor={wandBtn}>
+        {(
+          [
+            ['Скласти план під мене', 'під твою норму, алергії, бюджет і час; ще раз для іншого варіанту', 'wand', () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); setFit(kbjuWeek(week)); toast('План складено під тебе'); }],
+            ['Повернути звичайний план', 'той, що був спочатку', 'replace', () => { setFit(null); resetPlan(week); }],
+          ] as [string, string, IconName, () => void][]
+        ).map(([label, sub, ic, go], i) => (
+          <Tap key={label} onPress={() => { setMenu(false); setTimeout(go, 120); }} accessibilityRole="button"
+            style={({ pressed }) => ({ minHeight: 56 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: t.textSoft, opacity: pressed ? 0.5 : 1 })}>
+            <Icon name={ic} size={20 * k} color={t.text} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.text }}>{label}</Text>
+              <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }}>{sub}</Text>
+            </View>
+          </Tap>
+        ))}
+      </Popover>
 
       <DayView week={week} dayIdx={dayOpen} date={dayOpen !== null ? dates[dayOpen] : null} onClose={() => setDayOpen(null)} />
 
@@ -753,6 +829,7 @@ function PlanCell(props: {
   idx: number;
   recipe?: Recipe;
   dish: number;
+  done: boolean;
   liked: boolean;
   selected: boolean;
   dimmed: boolean;
@@ -767,7 +844,7 @@ function PlanCell(props: {
   hover: SharedValue<number>;
   rects: SharedValue<number[][]>;
 }) {
-  const { slot, idx, recipe: r, dish, liked, selected, dimmed, cellRef, onTap, onHold, onRelease, onDragStart, onDrop, dragX, dragY, hover, rects } = props;
+  const { slot, idx, recipe: r, dish, done, liked, selected, dimmed, cellRef, onTap, onHold, onRelease, onDragStart, onDrop, dragX, dragY, hover, rects } = props;
   const k = useScale();
   const has = !!r;
   const { week, day, meal } = slot;
@@ -832,7 +909,7 @@ function PlanCell(props: {
         aria-label={`${slot.day}, ${slot.meal.toLowerCase()}: ${r ? r.name : 'пропуск'}`}
         style={[
           s.cell,
-          { paddingHorizontal: 4 * k, borderLeftWidth: 1, borderColor: line },
+          { paddingHorizontal: 1 * k, borderRadius: 18 * k },
           selected && { borderWidth: 2, borderColor: '#FFFFFF', transform: [{ scale: 1.04 }], zIndex: 2 },
           dimmed && { opacity: 0.3 },
           target,
@@ -840,18 +917,22 @@ function PlanCell(props: {
       >
         {r ? (
           <>
-            <Dish recipe={r} size={dish} />
-            <Text numberOfLines={2} style={[s.name, { fontSize: 10.1 * k, lineHeight: 10.8 * k, minHeight: 21.6 * k, marginTop: 3 * k }]}>
-              {r.name}
+            {/* A cooked dish wears a green ring. */}
+            <View style={{ borderRadius: 100, borderWidth: 2, borderColor: done ? '#4ADE80' : 'transparent', padding: 2 }}>
+              <Dish recipe={r} size={dish - 8} />
+            </View>
+            {/* A single very long word gets a slightly smaller size so it is not broken in the middle. */}
+            <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r.name).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: 2 * k }]}>
+              {shortName(r.name)}
             </Text>
             {liked && <Image source={icon.heartFill} style={{ position: 'absolute', top: 6 * k, right: 6 * k, width: 13 * k, height: 13 * k }} />}
           </>
         ) : (
           <>
-            <View style={[s.empty, { width: dish, height: dish, borderRadius: dish / 2 }]}>
+            <View style={[s.empty, { width: dish - 4, height: dish - 4, borderRadius: dish / 2 }]}>
               <Text style={[s.name, { fontSize: 17.3 * k, opacity: 0.45 }]}>+</Text>
             </View>
-            <Text style={[s.name, { fontSize: 10.1 * k, lineHeight: 10.8 * k, minHeight: 21.6 * k, opacity: 0.65, marginTop: 3 * k }]}>Пропуск</Text>
+            <Text style={[s.name, { fontSize: 12 * k, lineHeight: 14 * k, height: 28 * k, opacity: 0.55, marginTop: 6 * k }]}>пропуск</Text>
           </>
         )}
       </Animated.View>
@@ -898,19 +979,19 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
   const whyOf = new Map(ranked.map((x) => [x.r.id, x.why]));
   const options = [...named, ...byProducts].map((o) => ({ r: o, why: whyOf.get(o.id) }));
 
-  const actions: [string, () => void, boolean?][] = r
+  const actions: [string, () => void, IconName][] = r
     ? [
         ['відкрити рецепт', () => {
           onClose();
           onLeave?.();
           router.push(`/recipe/${r.id}`);
-        }],
-        ['замінити страву', () => setPicking(true)],
-        ['поміняти місцями з іншою', () => onSwap(cur)],
+        }, 'book'],
+        ['замінити страву', () => setPicking(true), 'replace'],
+        ['поміняти місцями з іншою', () => onSwap(cur), 'swap'],
         ['пропустити цей прийом', () => {
           setMeal(cur, null);
           onClose();
-        }, true],
+        }, 'skip'],
       ]
     : [];
 
@@ -933,11 +1014,12 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
 
       {!showPicker && (
         <View style={group}>
-          {actions.map(([label, run, danger], i) => (
+          {actions.map(([label, run, ic], i) => (
             <View key={label}>
               {i > 0 && <View style={sep} />}
               <Tap onPress={run} style={({ pressed }) => [rowS, pressed && { opacity: 0.5 }]} accessibilityRole="button">
-                <Text style={[txt, { flex: 1 }, danger && { color: t.mode === 'dark' ? '#FB923C' : '#B42318' }]}>{label}</Text>
+                <Icon name={ic} size={20 * k} color={t.text} />
+                <Text style={[txt, { flex: 1 }]}>{label}</Text>
                 <Text style={[txt, { color: t.textSoft }]}>›</Text>
               </Tap>
             </View>
@@ -1015,7 +1097,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
 const s = StyleSheet.create({
   step: { borderRadius: 100, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'stretch' },
-  head: { flex: 1, textAlign: 'center', opacity: 0.7, textTransform: 'uppercase' },
+  head: { flex: 1, textAlign: 'center', opacity: 0.55 },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: font, color: '#FFFFFF', textAlign: 'center' },
   action: { flex: 1, alignItems: 'center' },

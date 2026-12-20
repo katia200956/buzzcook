@@ -102,7 +102,7 @@ type Store = State & {
   makeList: (weekOffset: 0 | 1) => void;
   toggleShop: (id: string) => void;
   addShop: (name: string) => void;
-  addRecipeToShop: (recipe: string) => void; // what the dish needs minus what is at home and already on the list
+  addRecipeToShop: (recipe: string, only?: string[]) => void; // what the dish needs minus what is at home and already on the list; `only` keeps just these product keys
   removeShop: (id: string) => void;
   restoreShop: (item: ShopItem, index: number) => void;
   cookedDish: (recipe: string, photo?: boolean) => void;
@@ -332,12 +332,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }),
     addShop: (name) =>
       setState((s) => ({ ...s, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] })),
-    addRecipeToShop: (recipe) =>
+    addRecipeToShop: (recipe, only) =>
       setState((s) => {
         const vegan = s.profile.diets.includes('vegan');
         const onList = (key: string) => s.shop.filter((x) => x.key === key && !x.done).reduce((a, x) => a + (x.qty || 0), 0);
         const lines = buildList(needOf([{ day: '', meal: '', recipe } as PlanItem]), (key) => haveOf(s.fridge, key) + onList(key));
-        const fresh = lines.filter((x) => x.unit !== 'є' || !s.shop.some((y) => y.key === x.key && !y.done));
+        const fresh = lines.filter((x) => (!only || (!!x.key && only.includes(x.key))) && (x.unit !== 'є' || !s.shop.some((y) => y.key === x.key && !y.done)));
         return { ...s, shop: [...s.shop, ...fresh.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: newId(), done: false, from: recipe }))] };
       }),
     removeShop: (id) => setState((s) => ({ ...s, shop: s.shop.filter((x) => x.id !== id) })),

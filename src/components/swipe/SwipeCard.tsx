@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState, Fragment, ReactNode } from 'react';
-import { Animated, ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, Fragment, ReactNode } from 'react';
+import { Animated, Platform, ScrollView, View } from 'react-native';
 import { Text } from '../Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Equip, SwipeRecipe, swipeSteps } from '../../data/swipe';
@@ -15,7 +15,7 @@ import { useScale } from '../scale';
 import { EquipIcon } from './EquipIcon';
 import { ProductTile } from '../ProductTile';
 import { useStore } from '../store';
-import { enoughAtHome, fmtQty } from '../../data/pantry';
+import { enoughAtHome, fmtQty, guessKey } from '../../data/pantry';
 import { AddIngredient } from './AddIngredient';
 import { Collapse, Enter, Fill, ND, Tap, tick, toast } from '../motion';
 import { Like } from '../Like';
@@ -40,28 +40,45 @@ const INK = '#1f1f20';
 const WARN = '#F5B544';
 const HOME = '#4ADE80'; // already at home in the right amount
 
-// The small badge on a product to buy: a plus that, one product after another, drops into the basket as a tick.
-function Drop({ on, i, size }: { on: boolean; i: number; size: number }) {
-  const [v] = useState(() => new Animated.Value(on ? 1 : 0));
+// One product in the recipe's grid. No ticks: light tells the state.
+// home: full colour, warm light under it and a green ring that glows.
+// none: greyed and dimmed inside a dashed ring. picked: the ring closes in white and the colour comes back.
+// listed: the white ring stays and glows a little.
+type PState = 'home' | 'none' | 'picked' | 'listed';
+function Product({ name, qty, state, i, size, onPress }: { name: string; qty: string; state: PState; i: number; size: number; onPress?: () => void }) {
+  const lit = state === 'none' ? 0 : 1;
+  const [v] = useState(() => new Animated.Value(lit));
+  const was = useRef(state);
   useEffect(() => {
-    Animated.sequence([Animated.delay(on ? i * 70 : 0), Animated.spring(v, { toValue: on ? 1 : 0, useNativeDriver: ND, stiffness: 260, damping: 12, mass: 0.7 })]).start();
-  }, [on, i, v]);
-  const base = { position: 'absolute' as const, right: -5, bottom: -4, width: size, height: size, borderRadius: 100, alignItems: 'center' as const, justifyContent: 'center' as const };
+    const wave = state === 'listed' && was.current !== 'listed'; // added together: one after another
+    was.current = state;
+    Animated.sequence([Animated.delay(wave ? i * 60 : 0), Animated.spring(v, { toValue: lit, useNativeDriver: ND, stiffness: 240, damping: 13, mass: 0.7 })]).start();
+  }, [state, lit, i, v]);
+  const ring = size + 10, rad = size * 0.2 + 5;
+  const edge = { position: 'absolute' as const, left: -5, top: -5, width: ring, height: ring, borderRadius: rad, borderWidth: 1.5 };
+  const tone = state === 'home' ? HOME : FG;
+  const grey = Platform.OS === 'web' ? ({ filter: state === 'none' ? 'grayscale(0.85)' : 'none', transitionProperty: 'filter', transitionDuration: '260ms' } as object) : null;
   return (
-    <>
-      <Animated.View style={[base, { backgroundColor: '#5a5a5c', opacity: v.interpolate({ inputRange: [0, 0.4], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
-        <Text style={{ fontFamily: body700, fontSize: size * 0.68, lineHeight: size * 0.9, color: FG }}>+</Text>
-      </Animated.View>
-      <Animated.View style={[base, { backgroundColor: FG, opacity: v.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }]}>
-        <Icon name="check" size={size * 0.6} color={INK} soft={0} />
-      </Animated.View>
-    </>
+    <Tap to={onPress ? 0.94 : 1} disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'checkbox' : undefined} accessibilityState={onPress ? { checked: state === 'picked' } : undefined}
+      accessibilityLabel={`${name}, ${state === 'home' ? 'є вдома' : state === 'listed' ? 'у списку покупок' : state === 'picked' ? 'вибрано' : 'немає вдома'}`}
+      style={{ width: '33.33%', alignItems: 'center' }}>
+      <View style={{ width: size, height: size }}>
+        {state === 'home' && <View style={{ position: 'absolute', left: size * 0.12, right: size * 0.12, bottom: -2, height: size * 0.3, borderRadius: size, boxShadow: `0 ${size * 0.16}px ${size * 0.34}px rgba(255,176,92,0.55)` } as object} />}
+        <View style={[edge, { borderStyle: 'dashed', borderColor: '#6a6a6c' }]} />
+        <Animated.View style={[edge, { borderColor: tone, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.18, 1] }) }], boxShadow: state === 'picked' ? undefined : `0 0 ${size * 0.22}px ${state === 'home' ? 'rgba(74,222,128,0.5)' : 'rgba(255,255,255,0.32)'}` } as object]} />
+        <Animated.View style={[{ opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.66, 1], extrapolate: 'clamp' }) }, grey]}>
+          <ProductTile size={size} name={name} />
+        </Animated.View>
+      </View>
+      <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * (size / 52), lineHeight: 15 * (size / 52), height: 30 * (size / 52), color: state === 'none' ? '#9a9a98' : '#e8e8e6', marginTop: 9, width: '94%', textAlign: 'center' }}>{name.toLowerCase()}</Text>
+      <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * (size / 52), lineHeight: 15 * (size / 52), color: state === 'home' ? HOME : state === 'listed' ? FG : '#8e8e8c', width: '94%', textAlign: 'center' }}>{state === 'home' ? 'є вдома' : state === 'listed' ? 'у списку' : qty}</Text>
+    </Tap>
   );
 }
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { extras, setExtras, profile, fridge, addRecipeToShop } = useStore();
+  const { extras, setExtras, profile, fridge, shop, addShop, addRecipeToShop } = useStore();
   const base = byId(raw.id);
   // A vegan sees the vegan version right away; anyone else can switch it on.
   const kind = base ? veganKind(base) : null;
@@ -73,7 +90,6 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const [open, setOpen] = useState<number | null>(null); // all closed on entry (Петя, 2026-12-05)
   const [adding, setAdding] = useState(false);
   const [asked, setAsked] = useState<string | null>(null);
-  const [listed, setListed] = useState<string | null>(null); // recipe whose products were just put on the list
   const allergens = (base ? allergensOf(base) : []).filter((a) => !vegan || (a !== 'milk' && a !== 'egg'));
   const diet = kind === 'vegan' || vegan ? '🌱 Веганське' : base && isVeg(base) ? '🥦 Вегетаріанське' : '';
   const mine = extras[r.id] ?? [];
@@ -86,6 +102,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const [sec, setSec] = useState<string | null>(null);
+  const [sel, setSel] = useState<string[]>([]); // products to buy the person has touched
   const [full, setFull] = useState(false); // the products as a detailed list instead of pictures
   // The recipe page has no tab bar: the button sits at the bottom of the screen.
   const barBottom = Math.max(insets.bottom, 16 * k);
@@ -93,9 +110,23 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const total = r.ing.length + mine.length;
   type Bodies = { need: ReactNode; tools: ReactNode; warn: ReactNode; allergens: ReactNode };
   const qtyOf = (x: SwipeRecipe['ing'][number]) => (typeof x.qty === 'string' ? x.qty : x.qty[mode] ?? x.qty.pan ?? Object.values(x.qty)[0] ?? '');
-  const missing = r.ing.filter((x) => !enoughAtHome(r.id, x.name, fridge)).length;
-  const added = listed === r.id;
-  const toList = () => (added ? router.navigate('/process') : (tick(), addRecipeToShop(r.id), setListed(r.id), toast('Продукти додано в список покупок')));
+  const home = (x: SwipeRecipe['ing'][number]) => enoughAtHome(r.id, x.name, fridge);
+  const onList = (x: SwipeRecipe['ing'][number]) => { const key = guessKey(x.name); return shop.some((y) => !y.done && (key ? y.key === key : y.name === x.name)); };
+  const toBuy = r.ing.filter((x) => !home(x));
+  const rest = toBuy.filter((x) => !onList(x)); // not at home and not on the list yet
+  const missing = toBuy.length;
+  const added = missing > 0 && rest.length === 0;
+  const chosen = rest.filter((x) => sel.includes(x.name));
+  const put = (xs: typeof rest) => {
+    if (!xs.length) return;
+    tick();
+    const keys = xs.map((x) => guessKey(x.name)).filter((x): x is string => !!x);
+    if (keys.length) addRecipeToShop(r.id, keys);
+    xs.filter((x) => !guessKey(x.name)).forEach((x) => addShop(x.name));
+    setSel([]);
+    toast(xs.length === 1 ? 'Додано в список покупок' : `Додано в список покупок: ${xs.length}`);
+  };
+  const toList = () => (added ? router.navigate('/process') : put(rest));
   // One calm row per thing; it opens on a tap. A small sign on the left tells the rows apart.
   const row = (id: string, title: string, icon: IconName, count: string, inside: ReactNode, tint?: string, peek?: ReactNode) => (
     <View key={id} style={{ borderRadius: 18 * k, backgroundColor: CARD, paddingHorizontal: 12 * k }}>
@@ -119,50 +150,32 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
       {row('need', 'Що треба', 'cart', atHome > 0 ? `${atHome} з ${total} вдома` : `${total}`, <>
         {full ? b.need : (
           <>
-            {/* Two shelves: what already stands at home, and what goes into the basket. */}
-            {atHome > 0 && (
-              <View style={{ borderRadius: 16 * k, backgroundColor: 'rgba(74,222,128,0.10)', padding: 12 * k, marginTop: 2 * k }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginBottom: 10 * k }}>
-                  <Icon name="home" size={16 * k} color={HOME} />
-                  <Text style={{ fontFamily: body700, fontSize: 12.5 * k, color: HOME }}>{missing ? `Вже є вдома · ${atHome}` : 'Усе є вдома, можна готувати'}</Text>
-                </View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 * k }}>
-                  {r.ing.filter((x) => enoughAtHome(r.id, x.name, fridge)).map((x) => (
-                    <View key={x.name} style={{ width: '33.33%', alignItems: 'center' }}>
-                      <View>
-                        <ProductTile size={52 * k} name={x.name} />
-                        <View style={{ position: 'absolute', right: -5 * k, bottom: -4 * k, width: 19 * k, height: 19 * k, borderRadius: 100, backgroundColor: HOME, borderWidth: 2, borderColor: '#283a2f', alignItems: 'center', justifyContent: 'center' }}>
-                          <Icon name="check" size={11 * k} color={INK} soft={0} />
-                        </View>
-                      </View>
-                      <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, color: '#d9f5e3', marginTop: 5 * k, width: '94%', textAlign: 'center' }}>{x.name.toLowerCase()}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
-            {missing > 0 && (
-              <View style={{ borderRadius: 16 * k, backgroundColor: '#343436', padding: 12 * k, marginTop: 8 * k }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginBottom: 10 * k }}>
-                  <Icon name="cart" size={16 * k} color={FG} />
-                  <Text style={{ fontFamily: body700, fontSize: 12.5 * k, color: FG }}>{added ? `У кошику · ${missing}` : `Докупити · ${missing}`}</Text>
-                </View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 * k }}>
-                  {r.ing.filter((x) => !enoughAtHome(r.id, x.name, fridge)).map((x, i) => (
-                    <View key={x.name} style={{ width: '33.33%', alignItems: 'center' }}>
-                      <View>
-                        <ProductTile size={52 * k} name={x.name} />
-                        <Drop on={added} i={i} size={19 * k} />
-                      </View>
-                      <Text numberOfLines={2} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, height: 30 * k, color: '#e4e4e2', marginTop: 5 * k, width: '94%', textAlign: 'center' }}>{x.name.toLowerCase()}</Text>
-                      <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 15 * k, color: MUTED, width: '94%', textAlign: 'center' }}>{qtyOf(x)}</Text>
-                    </View>
-                  ))}
-                </View>
-                <Tap onPress={toList} accessibilityRole="button" accessibilityLabel={added ? 'Додано. Відкрити список покупок' : 'Додати в список покупок те, чого бракує'}
-                  style={({ pressed }) => ({ marginTop: 14 * k, height: 44 * k, borderRadius: 100, backgroundColor: added ? 'transparent' : FG, borderWidth: added ? 1 : 0, borderColor: '#5a5a5c', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.8 : 1 })}>
-                  <Icon name={added ? 'check' : 'cart'} size={18 * k} color={added ? FG : INK} />
-                  <Text style={{ fontFamily: body700, fontSize: 13.5 * k, color: added ? FG : INK }}>{added ? 'Відкрити список покупок' : 'Усе в кошик'}</Text>
+            {/* One grid. What is at home is lit; what is missing is grey until it is touched or added. */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 * k, paddingTop: 8 * k }}>
+              {[...r.ing.filter(home), ...toBuy].map((x, i) => {
+                const st: PState = home(x) ? 'home' : onList(x) ? 'listed' : sel.includes(x.name) ? 'picked' : 'none';
+                return <Product key={x.name} name={x.name} qty={qtyOf(x)} state={st} i={i} size={52 * k}
+                  onPress={st === 'picked' || st === 'none' ? () => (tick(), setSel(st === 'picked' ? sel.filter((n) => n !== x.name) : [...sel, x.name])) : undefined} />;
+              })}
+            </View>
+            {missing === 0 ? (
+              <Text style={{ fontFamily: body700, fontSize: 12.5 * k, color: HOME, textAlign: 'center', marginTop: 14 * k }}>Усе є вдома, можна готувати</Text>
+            ) : added ? (
+              <Tap onPress={() => router.navigate('/process')} accessibilityRole="button"
+                style={({ pressed }) => ({ marginTop: 16 * k, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.8 : 1 })}>
+                <Icon name="cart" size={18 * k} color={FG} />
+                <Text style={{ fontFamily: body700, fontSize: 13.5 * k, color: FG }}>Відкрити список покупок</Text>
+              </Tap>
+            ) : (
+              <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 16 * k }}>
+                <Tap onPress={() => (tick(), setSel(chosen.length === rest.length ? [] : rest.map((x) => x.name)))} accessibilityRole="button"
+                  style={({ pressed }) => ({ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+                  <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 13 * k, color: FG }}>{chosen.length === rest.length ? 'Зняти вибір' : 'Вибрати все'}</Text>
+                </Tap>
+                <Tap onPress={() => put(chosen)} disabled={!chosen.length} accessibilityRole="button" accessibilityState={{ disabled: !chosen.length }}
+                  style={({ pressed }) => ({ flex: 1.25, height: 44 * k, borderRadius: 100, backgroundColor: chosen.length ? FG : '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.8 : 1 })}>
+                  <Icon name="cart" size={18 * k} color={chosen.length ? INK : '#8e8e8c'} />
+                  <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 13.5 * k, color: chosen.length ? INK : '#8e8e8c' }}>{chosen.length ? `Додати · ${chosen.length}` : 'Додати'}</Text>
                 </Tap>
               </View>
             )}
@@ -194,9 +207,9 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           {/* Top right, the two things to keep a dish for later: onto the shopping list, into the saved ones. */}
           <View style={{ flexDirection: 'row', gap: 8 * k }}>
           <Tap onPress={toList}
-            accessibilityRole="button" accessibilityLabel={listed === r.id ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
-            style={({ pressed }) => ({ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: listed === r.id ? FG : CARD, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-            <Icon name={listed === r.id ? 'check' : 'cart'} size={21 * k} color={listed === r.id ? INK : FG} />
+            accessibilityRole="button" accessibilityLabel={added ? 'Додано. Відкрити список покупок' : 'Додати продукти в список покупок'}
+            style={({ pressed }) => ({ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: added ? FG : CARD, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+            <Icon name={added ? 'check' : 'cart'} size={21 * k} color={added ? INK : FG} />
           </Tap>
             <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
               <Like id={r.id} size={21.6} color={FG} />

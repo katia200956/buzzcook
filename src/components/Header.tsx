@@ -119,7 +119,7 @@ export function Header({
           {/* The streak, seen every day: days in a row with a photographed dish; tap for the profile. */}
           <Tap onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={`Стрік: ${run} ${daysWord(run)} поспіль`} hitSlop={6}>
             <Plaque radius={100} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 36 * k, paddingHorizontal: 14 * k }}>
-              <Icon name="flame" size={15 * k} />
+              <Icon name="flame" size={17 * k} />
               <Text style={{ fontFamily: font, fontSize: 13 * k, color: '#FFFFFF', opacity: run ? 1 : 0.7 }}>{run} {daysWord(run)}</Text>
             </Plaque>
           </Tap>

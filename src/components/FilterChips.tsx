@@ -68,7 +68,7 @@ export function FilterChips({ pad = 20 }: { pad?: number }) {
               })}
             >
               <Fill on={on} color={t.text} />
-              {f in ICONS && <Icon name={ICONS[f]!} size={15 * k} color={on ? t.bg[0] : t.text} />}
+              {f in ICONS && <Icon name={ICONS[f]!} size={17 * k} color={on ? t.bg[0] : t.text} />}
               <Text
                 style={{
                   fontFamily: fontMedium,

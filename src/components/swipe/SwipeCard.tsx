@@ -20,6 +20,7 @@ import { AddIngredient } from './AddIngredient';
 import { Collapse, Enter, Fill, ND, Tap, tick, toast } from '../motion';
 import { Like } from '../Like';
 import { byId } from '../../data';
+import { likesOf } from '../../data/shared';
 import { ALLERGENS, allergensOf } from '../../data/labels';
 import { adviceFor } from '../../data/advice';
 import { isVeg, veganize, veganKind, veganNotes } from '../../data/diet';
@@ -79,7 +80,22 @@ function Product({ name, qty, state, i, size, onPress }: { name: string; qty: st
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { extras, setExtras, profile, fridge, shop, addShop, addRecipeToShop } = useStore();
+  const { extras, setExtras, profile, fridge, shop, saved, addShop, addRecipeToShop } = useStore();
+  // Likes of everyone, from the server. null until it answers: then no number is shown.
+  const [likes, setLikes] = useState<number | null>(null);
+  const liked = saved.includes(raw.id);
+  const wasLiked = useRef({ id: raw.id, liked });
+  useEffect(() => {
+    let live = true;
+    likesOf(raw.id).then((n) => live && setLikes(n));
+    return () => { live = false; };
+  }, [raw.id]);
+  // The heart itself tells the server (Like.tsx); here the number just follows the tap at once.
+  useEffect(() => {
+    const was = wasLiked.current;
+    wasLiked.current = { id: raw.id, liked };
+    if (was.id === raw.id && was.liked !== liked) setLikes((n) => (n === null ? n : Math.max(0, n + (liked ? 1 : -1))));
+  }, [liked, raw.id]);
   const base = byId(raw.id);
   // A vegan sees the vegan version right away; anyone else can switch it on.
   const kind = base ? veganKind(base) : null;
@@ -216,8 +232,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             style={({ pressed }) => ({ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: added ? FG : CARD, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
             <Icon name={added ? 'check' : 'cart'} size={21 * k} color={added ? INK : FG} />
           </Tap>
-            <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
+            {/* The heart carries the number of people who keep this dish, once the server has answered. */}
+            <View style={{ minWidth: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingRight: likes ? 12 * k : 0 }}>
               <Like id={r.id} size={21.6} color={FG} />
+              {!!likes && <Text style={{ fontFamily: body700, fontSize: 13 * k, color: FG, marginLeft: -3 * k }}>{likes > 999 ? `${(likes / 1000).toFixed(1)} тис.` : likes}</Text>}
             </View>
           </View>
         </View>

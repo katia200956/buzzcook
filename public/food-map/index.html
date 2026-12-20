@@ -90,8 +90,8 @@
   <div id="seg" class="panel"><button data-m="food" class="on">Заклади</button><button data-m="stores">Магазини</button></div>
   <div id="results" class="panel"></div>
   <div id="chips">
-    <button class="chip panel on" id="c-only">З меню</button>
-    <button class="chip panel" id="c-all">Усі заклади</button>
+    <button class="chip panel" id="c-only">З меню</button>
+    <button class="chip panel on" id="c-all">Усі заклади</button>
     <button class="chip panel on" id="c-heat">Де людно з їжею</button>
   </div>
 </div>
@@ -132,7 +132,7 @@ const PEEK = 300;
 const params = new URLSearchParams(location.search);
 
 let theme = params.has('day') ? 'day' : params.has('night') ? 'night' : ((h) => (h >= 18 || h < 7 ? 'night' : 'day'))(new Date().getHours());
-let mode = 'food', showAll = false, showHeat = true, is3d = true, me = null, sel = null, sheet = 'hidden';
+let mode = 'food', showAll = true, showHeat = true, is3d = true, me = null, sel = null, sheet = 'hidden';
 let food = [], stores = null, prices = {}, places = [];
 const C = () => PALETTES[theme];
 
@@ -141,7 +141,7 @@ $('back').onclick = () => { if (window.parent !== window) window.parent.postMess
 
 const map = new maplibregl.Map({
   container: 'map', style: buildStyle(theme), center: [30.5236, 50.4503], zoom: 15.3, pitch: 58, bearing: -24,
-  minZoom: 5, maxZoom: 18.5, attributionControl: { compact: true }, maxPitch: 70,
+  minZoom: 5, maxZoom: 18.5, attributionControl: { compact: true, customAttribution: 'Заклади: © OpenStreetMap, Overture Maps Foundation' }, maxPitch: 70,
 });
 const win = new Image();
 win.src = './win.png';
@@ -160,13 +160,19 @@ function addOverlays() {
       'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, glow(0), 0.15, glow(0.05), 0.4, glow(0.12), 0.7, glow(0.22), 1, glow(0.38)],
       'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 11, 1, 14, 0.55, 15.5, 0] } });
   map.addLayer({ id: 'v-none', type: 'circle', source: 'venues', minzoom: 13.5, filter: ['==', ['get', 'k'], 'n'], layout: { visibility: showAll ? 'visible' : 'none' },
-    paint: { 'circle-color': P.dot, 'circle-opacity': 0.35, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 1.8, 17, 4], 'circle-pitch-alignment': 'viewport' } });
+    paint: { 'circle-color': P.dot, 'circle-opacity': 0.55, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 0, 17, 1.2], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 2, 17, 5], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'v-glow', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'c'],
     paint: { 'circle-color': P.dot, 'circle-opacity': 0.16, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 22], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'v-review', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'r'],
     paint: { 'circle-color': P.ring, 'circle-stroke-color': P.dot, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 17, 2.4], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2, 17, 7], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'v-menu', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'c'],
     paint: { 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 2.5], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.6, 17, 9], 'circle-pitch-alignment': 'viewport' } });
+  // Назви закладів: з меню видно з 15-го масштабу, решту (якщо ввімкнено «Усі заклади») з 16-го; підписи не налазять один на одного.
+  map.addLayer({ id: 'v-names', type: 'symbol', source: 'venues', minzoom: 15,
+    filter: ['any', ['!=', ['get', 'k'], 'n'], ['all', ['>=', ['zoom'], 16], ['literal', showAll]]],
+    layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 15, 10.5, 18, 13],
+      'text-anchor': 'left', 'text-offset': [0.8, 0], 'text-max-width': 9, 'symbol-sort-key': ['match', ['get', 'k'], 'c', 0, 'r', 1, 2] },
+    paint: { 'text-color': P.dot, 'text-halo-color': P.ring, 'text-halo-width': 1.4, 'text-opacity': ['match', ['get', 'k'], 'n', 0.75, 1] } });
   map.addSource('sel', { type: 'geojson', data: EMPTY });
   map.addLayer({ id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': P.dot, 'circle-pitch-alignment': 'viewport' } });
   map.addSource('me', { type: 'geojson', data: EMPTY });
@@ -261,8 +267,9 @@ $('results').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) 
 
 // ---- chips ----
 function setVis(id, on) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }
-$('c-only').onclick = () => { showAll = false; $('c-only').classList.add('on'); $('c-all').classList.remove('on'); setVis('v-none', false); };
-$('c-all').onclick = () => { showAll = !showAll; $('c-all').classList.toggle('on', showAll); $('c-only').classList.toggle('on', !showAll); setVis('v-none', showAll); };
+$('c-only').onclick = () => { showAll = false; $('c-only').classList.add('on'); $('c-all').classList.remove('on'); setVis('v-none', false); namesFilter(); };
+$('c-all').onclick = () => { showAll = !showAll; $('c-all').classList.toggle('on', showAll); $('c-only').classList.toggle('on', !showAll); setVis('v-none', showAll); namesFilter(); };
+function namesFilter() { if (map.getLayer('v-names')) map.setFilter('v-names', ['any', ['!=', ['get', 'k'], 'n'], ['all', ['>=', ['zoom'], 16], ['literal', showAll]]]); }
 $('c-heat').onclick = () => { showHeat = !showHeat; $('c-heat').classList.toggle('on', showHeat); setVis('heat', showHeat); };
 
 // ---- buttons ----
@@ -342,7 +349,7 @@ window.addEventListener('pointerup', (e) => {
 });
 
 // Tap a place on the map to open it; tap empty map to close the sheet.
-const HIT = ['v-menu', 'v-review', 'v-none'];
+const HIT = ['v-menu', 'v-review', 'v-none', 'v-names'];
 map.on('click', (e) => {
   const box = [[e.point.x - 18, e.point.y - 18], [e.point.x + 18, e.point.y + 18]];
   const f = map.queryRenderedFeatures(box, { layers: HIT.filter((l) => map.getLayer(l)) })[0];

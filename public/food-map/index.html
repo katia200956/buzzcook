@@ -137,7 +137,7 @@ let food = [], stores = null, prices = {}, places = [];
 const C = () => PALETTES[theme];
 
 // Back to the app (the page runs inside the app's map screen, or on its own).
-$('back').onclick = () => { if (window.parent !== window) window.parent.postMessage('buzzcook:back', '*'); else history.back(); };
+$('back').onclick = () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('buzzcook:back'); else if (window.parent !== window) window.parent.postMessage('buzzcook:back', '*'); else history.back(); };
 
 const map = new maplibregl.Map({
   container: 'map', style: buildStyle(theme), center: [30.5236, 50.4503], zoom: 15.3, pitch: 58, bearing: -24,

@@ -6,7 +6,7 @@ import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler';
-import Animated, { FadeIn, FadeInDown, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, ZoomIn, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Plaque } from '../../components/Plaque';
@@ -17,7 +17,8 @@ import { Sheet } from '../../components/Sheet';
 import { useScale } from '../../components/scale';
 import { Slot, useStore } from '../../components/store';
 import { byId, DAYS, dayKey, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
-import { font, fontMedium, useTheme, fontBold, fontLight } from '../../theme';
+import { font, fontMedium, useTheme, fontBold, fontLight, cookGreen } from '../../theme';
+import { Ring } from '../../components/Ring';
 import { dishCost, lineCost, uah } from '../../data/prices';
 import { KbjuWeek } from '../../data/kbju';
 import { passes, searchByName, searchByProducts } from '../../data/find';
@@ -90,7 +91,8 @@ export default function Plan() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
-  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, saved, toggleSaved, kbjuWeek, cooked, addRecipeToShop } = useStore();
+  const { planOf, premium, swapMeals, resetPlan, setMeal, liked, saved, toggleSaved, kbjuWeek, cooked, addRecipeToShop, profile } = useStore();
+  const [gen, setGen] = useState(0); // a new made-for-me week: the plates come in again
   const [menu, setMenu] = useState(false);
   const wandBtn = useRef<ComponentRef<typeof View>>(null);
   const [fit, setFit] = useState<KbjuWeek | null>(null);
@@ -104,8 +106,12 @@ export default function Plan() {
   const tabBarTop = Math.max(insets.bottom - 4 * k, 18 * k) + 62 * k;
   // The whole week fits on one screen: the seven rows share what is left between the header and the tab bar.
   const topPad = Math.max(insets.top, 12 * k) + 16 * k;
-  const rowH = Math.max(84 * k, Math.min(100 * k, (winH - topPad - 54 * k - 46 * k - 24 * k - tabBarTop - 8 * k) / 7));
+  // Today is the main row: taller, with big plates and a line under them (time, or «Готувати» on the next dish).
+  const room = winH - topPad - 54 * k - 46 * k - 24 * k - tabBarTop - 8 * k;
+  const BIG = 44 * k, FOOT = 28 * k;
+  const rowH = Math.max(72 * k, Math.min(100 * k, (room - (offset === 0 ? BIG + FOOT : 0)) / 7));
   const dish = Math.min(60 * k, rowH - 38 * k);
+  const bigDish = Math.min(92 * k, rowH + BIG - 38 * k);
   const week = weekKey(offset);
   const dates = weekDates(offset);
   const plan = planOf(week);
@@ -123,6 +129,12 @@ export default function Plan() {
     [...new Set(ahead)].forEach((id) => addRecipeToShop(id));
     toast('Продукти на тиждень у списку покупок');
   };
+  const planned = DAYS.reduce((n, day) => n + MEALS.filter((m) => at(day, m)).length, 0);
+  const cookedN = DAYS.reduce((n, day) => n + MEALS.filter((m) => at(day, m) && doneSlots.includes(`${day}|${m}`)).length, 0);
+  // The dish to cook next today: the first one not cooked yet whose time has not passed long ago.
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const todo = offset === 0 ? MEALS.filter((m) => at(DAYS[today], m) && !doneSlots.includes(`${DAYS[today]}|${m}`)) : [];
+  const nextMeal = todo.find((m) => (profile.mealTimes[m] ?? 0) >= nowMin - 120) ?? todo[todo.length - 1];
   const fromRecipe = swapFrom && at(swapFrom.day, swapFrom.meal);
   const selRecipe = selected && at(selected.day, selected.meal);
 
@@ -273,7 +285,7 @@ export default function Plan() {
           <WeekArrow dir={-1} disabled={offset <= -1} onPress={() => goWeek(offset - 1)} />
           <View style={{ flex: 1, alignItems: 'center' }}>
             <Text style={{ fontFamily: fontBold, fontSize: 20 * k, lineHeight: 24 * k, color: t.text }}>План тижня</Text>
-            <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft }}>{weekLabel(offset)} · {WEEK_NAMES[offset]}</Text>
+            <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft }}>{weekLabel(offset)} · {offset === 0 && planned ? `приготовано ${cookedN} з ${planned}` : WEEK_NAMES[offset]}</Text>
           </View>
           <WeekArrow dir={1} disabled={offset >= 1} onPress={() => goWeek(offset + 1)} />
         </View>
@@ -307,7 +319,7 @@ export default function Plan() {
 
         {/* touchAction pan-y: on the web the swipe and the cells must still let the page scroll up and down. */}
         <GestureDetector gesture={weekSwipe} touchAction="pan-y">
-          <Animated.View key={week} entering={FadeIn.duration(180)}>
+          <Animated.View key={`${week}:${gen}`} entering={FadeIn.duration(180)}>
             <View>
               <View style={[s.row, { height: 24 * k }]}>
                 <View style={{ width: 36 * k }} />
@@ -324,15 +336,22 @@ export default function Plan() {
                 const isToday = offset === 0 && d === today;
                 const past = offset < 0 || (offset === 0 && d < today);
                 return (
-                  <View key={day} style={[s.row, { height: rowH, borderRadius: 20 * k }, isToday && { backgroundColor: '#2C2C2E' }, past && { opacity: 0.7 }]}>
+                  <View key={day} style={[{ borderRadius: 22 * k }, isToday && { backgroundColor: '#2C2C2E' }, past && { opacity: 0.7 }]}>
+                  <View style={[s.row, { height: isToday ? rowH + BIG : rowH }]}>
                     <Tap
                       onPress={() => (buzz(), setDayOpen(d))}
                       accessibilityRole="button"
                       accessibilityLabel={`Відкрити весь день: ${day}`}
                       style={({ pressed }) => ({ width: 36 * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, opacity: pressed ? 0.5 : 1 })}
                     >
-                      <View style={{ paddingHorizontal: 7 * k, borderRadius: 100, backgroundColor: isToday ? '#FFFFFF' : 'transparent' }}>
-                        <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k, lineHeight: 17.3 * k }, isToday && { color: '#1C1C1E' }]}>{SHORT[d]}</Text>
+                      {/* The ring around the day fills as its dishes get cooked. */}
+                      <View style={{ width: 32 * k, height: 32 * k, alignItems: 'center', justifyContent: 'center' }}>
+                        <View style={{ position: 'absolute' }}>
+                          <Ring size={32 * k} width={2.5 * k} value={MEALS.filter((m) => doneSlots.includes(`${day}|${m}`)).length / 3} track="rgba(255,255,255,0.14)" color="#4ADE80" />
+                        </View>
+                        <View style={{ width: 24 * k, height: 24 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? '#FFFFFF' : 'transparent' }}>
+                          <Text style={[txt, { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k }, isToday && { color: '#1C1C1E' }]}>{SHORT[d]}</Text>
+                        </View>
                       </View>
                       <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }]}>{shortDate(dates[d])}</Text>
                       {premium && <Text style={[txt, { fontSize: 9.4 * k, lineHeight: 10.1 * k, opacity: 0.7, textAlign: 'center' }]}>{kcal} ккал</Text>}
@@ -346,7 +365,7 @@ export default function Plan() {
                           slot={slot}
                           idx={idx}
                           recipe={at(day, meal)}
-                          dish={dish}
+                          dish={isToday ? bigDish : dish}
                           done={doneSlots.includes(`${day}|${meal}`)}
                           liked={!!at(day, meal) && liked.includes(at(day, meal)!.id)}
                           selected={sameSlot(selected, slot) || sameSlot(swapFrom, slot)}
@@ -387,6 +406,29 @@ export default function Plan() {
                       );
                     })()}
                   </View>
+                  {isToday && (
+                    <View style={[s.row, { height: FOOT, alignItems: 'flex-start' }]}>
+                      <View style={{ width: 36 * k }} />
+                      {MEALS.map((meal) => {
+                        const r = at(day, meal);
+                        const isDone = doneSlots.includes(`${day}|${meal}`);
+                        return (
+                          <View key={meal} style={{ flex: 1, alignItems: 'center' }}>
+                            {r && meal === nextMeal ? (
+                              <Tap onPress={() => (buzz(), router.push(`/recipe/${r.id}`))} accessibilityRole="button" accessibilityLabel={`Готувати: ${r.name}`} hitSlop={6}
+                                style={({ pressed }) => ({ height: 22 * k, paddingHorizontal: 12 * k, borderRadius: 100, backgroundColor: cookGreen, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+                                <Text style={[txt, { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k }]}>Готувати</Text>
+                              </Tap>
+                            ) : r ? (
+                              <Text style={[txt, { fontSize: 12 * k, lineHeight: 20 * k, color: isDone ? '#4ADE80' : '#FFFFFF', opacity: isDone ? 1 : 0.55 }]}>{isDone ? 'приготовано' : dur(r.total)}</Text>
+                            ) : null}
+                          </View>
+                        );
+                      })}
+                      <View style={{ width: 28 * k }} />
+                    </View>
+                  )}
+                </View>
                 );
               })}
             </View>
@@ -449,7 +491,7 @@ export default function Plan() {
       <Popover open={menu} onClose={() => setMenu(false)} anchor={wandBtn}>
         {(
           [
-            ['Скласти план під мене', 'під твою норму, алергії, бюджет і час; ще раз для іншого варіанту', 'wand', () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); setFit(kbjuWeek(week)); toast('План складено під тебе'); }],
+            ['Скласти план під мене', 'під твою норму, алергії, бюджет і час; ще раз для іншого варіанту', 'wand', () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); setFit(kbjuWeek(week)); setGen((n) => n + 1); toast('План складено під тебе'); }],
             ['Повернути звичайний план', 'той, що був спочатку', 'replace', () => { setFit(null); resetPlan(week); }],
           ] as [string, string, IconName, () => void][]
         ).map(([label, sub, ic, go], i) => (
@@ -918,9 +960,12 @@ function PlanCell(props: {
         {r ? (
           <>
             {/* A cooked dish wears a green ring. */}
-            <View style={{ borderRadius: 100, borderWidth: 2, borderColor: done ? '#4ADE80' : 'transparent', padding: 2 }}>
-              <Dish recipe={r} size={dish - 8} />
-            </View>
+            {/* The plates come in one after another and lie on the page with a soft shadow. */}
+            <Animated.View entering={ZoomIn.delay(idx * 22).duration(260)} style={{ borderRadius: 100, borderWidth: 2, borderColor: done ? '#4ADE80' : 'transparent', padding: 2 }}>
+              <View style={{ borderRadius: 100, boxShadow: `0px ${dish * 0.1}px ${dish * 0.22}px rgba(0,0,0,0.5)` }}>
+                <Dish recipe={r} size={dish - 8} />
+              </View>
+            </Animated.View>
             {/* A single very long word gets a slightly smaller size so it is not broken in the middle. */}
             <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r.name).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: 2 * k }]}>
               {shortName(r.name)}

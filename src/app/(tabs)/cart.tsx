@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import { useFocusEffect } from 'expo-router';
-import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
@@ -17,7 +17,7 @@ import { byId, dayKey, DAYS, sortPlan, weekKey } from '../../data';
 import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
 import { buyOf } from '../../data/packs';
-import { itemKcal, itemPrice, shareText, storeLine, storeSum, storeTotals } from '../../data/shoplist';
+import { itemKcal, itemPrice, shareMessage, storeLine, storeSum, storeTotals, unpackList } from '../../data/shoplist';
 import { Store, STORE_DATE, STORES } from '../../data/storePrices';
 import { Icon } from '../../components/Icon';
 import { cap, font, fontLight, fontMedium, sage, useTheme, fontBold } from '../../theme';
@@ -25,6 +25,7 @@ import { ProductTile } from '../../components/ProductTile';
 import { CheckPop, EASE, ND, Tap, toast } from '../../components/motion';
 
 const white = '#FFFFFF';
+const NOTE = '#FFB86B'; // a person's own note on a product
 const warn = '#E0803C';
 const buzz = () => Haptics.selectionAsync().catch(() => {});
 const ease = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -318,7 +319,7 @@ export function ShopScreen() {
   const k = useScale();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, planOf, cooked } = useStore();
+  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, planOf, cooked, addShared, noteShop, often } = useStore();
   const [week, setWeek] = useState<0 | 1>(0);
   const [where, setWhere] = useState<Where>('all');
   const [pick, setPick] = useState(false); // the store menu
@@ -327,6 +328,14 @@ export function ShopScreen() {
   const [staples, setStaples] = useState(false);
   const [info, setInfo] = useState('');
   const whereRef = useRef<any>(null);
+  const shareRef = useRef<any>(null);
+  const [shareMenu, setShareMenu] = useState(false);
+  // Choosing what to send: the ids picked so far, or null when nobody is choosing.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [typing, setTyping] = useState(false);
+  // A list that came by a link from another person waits here until it is accepted.
+  const { add: code } = useLocalSearchParams<{ add?: string }>();
+  const incoming = useMemo(() => (typeof code === 'string' && code ? unpackList(code) : []), [code]);
   // `wave` is on for a moment when the tab opens: rows drop in one after another.
   // `fresh` is the name just typed in by hand: that row flies in from below.
   const [wave, setWave] = useState(1);
@@ -348,11 +357,19 @@ export function ShopScreen() {
   });
   useFocusEffect(useCallback(() => make.current(week), [week]));
 
-  const share = () => {
+  // The system share sheet lists Telegram, Viber, WhatsApp, Messages and the rest. The message is the
+  // list as text plus a link that puts the same products into the other person's Buzzcook.
+  const send = (list: ShopItem[]) => {
     buzz();
-    // The system share sheet lists Telegram, Viber, WhatsApp, Messages and the rest.
-    Share.share({ message: shareText(shop) }).catch(() => {});
+    Share.share({ message: shareMessage(list) }).catch(() => {});
   };
+  const pickOne = (id: string) =>
+    setPicked((cur) => {
+      const next = new Set(cur ?? []);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18 * k, color: t.text };
   // Salt, oil, spices: most kitchens have them, so they wait folded in one row.
   const isStaple = (x: ShopItem) => !!x.key && x.unit === 'є';
@@ -391,18 +408,26 @@ export function ShopScreen() {
     removeShop(id);
     toast(`Видалено: ${item.name.toLowerCase()}`, 'ok', { label: 'Скасувати', run: () => (ease(), restoreShop(item, index)) });
   };
-  const add = () => {
-    if (!typed.trim()) return;
+  const add = (name = typed) => {
+    if (!name.trim()) return;
     ease();
-    addShop(typed.trim());
-    setFresh(typed.trim());
+    addShop(name.trim());
+    setFresh(name.trim());
     toast('Додано до списку');
     setTyped('');
   };
 
   const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, main.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
   const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 12 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
-  const row = { premium, onToggle: toggleShop, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf };
+  const row = { premium, onToggle: toggleShop, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf, picked, onPick: pickOne, onNote: noteShop };
+  // «Купую часто»: what was typed in by hand at least twice and isn't on the list now.
+  const onList = new Set(shop.filter((x) => !x.done).map((x) => x.name.toLowerCase()));
+  const usual = Object.entries(often ?? {})
+    .filter(([name, n]) => n >= 2 && !onList.has(name) && name.includes(typed.trim().toLowerCase()))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([name]) => name);
+  const toSend = shop.filter((x) => !x.done && picked?.has(x.id));
   const tabBar = Math.max(insets.bottom - 4 * k, 16 * k) + 64 * k;
 
   return (
@@ -411,13 +436,15 @@ export function ShopScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           <Text style={[txt, { flex: 1, fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Список покупок</Text>
           {shop.length > 0 && (
-            <Tap onPress={share} accessibilityRole="button" accessibilityLabel="Поділитися списком" style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="share" size={18 * k} color={t.text} />
-            </Tap>
+            <View ref={shareRef} collapsable={false}>
+              <Tap onPress={() => (picked ? setPicked(null) : setShareMenu(true))} accessibilityRole="button" accessibilityLabel="Поділитися списком" style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, backgroundColor: picked ? t.text : t.glass, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="share" size={18 * k} color={picked ? t.bg[0] : t.text} />
+              </Tap>
+            </View>
           )}
         </View>
         <Text style={[txt, { opacity: 0.6 }]}>
-          {main.length ? `купити ${left.length}${bought ? ` · куплено ${bought}` : ''}` : week === 0 ? 'для страв, які ще попереду цього тижня' : 'для страв наступного тижня'}
+          {picked ? 'познач продукти, які надіслати' : main.length ? `купити ${left.length}${bought ? ` · куплено ${bought}` : ''}` : week === 0 ? 'для страв, які ще попереду цього тижня' : 'для страв наступного тижня'}
         </Text>
         {main.length > 0 && <Progress done={bought} all={main.length} />}
 
@@ -445,7 +472,7 @@ export function ShopScreen() {
 
         {/* Something of your own goes in first, like a new line in Notes. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k, marginTop: 14 * k }}>
-          <Tap onPress={add} accessibilityRole="button" accessibilityLabel="Додати" hitSlop={8} style={{ width: 19 * k, height: 19 * k, borderRadius: 10 * k, borderWidth: 1.5, borderColor: t.textSoft, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' }}>
+          <Tap onPress={() => add()} accessibilityRole="button" accessibilityLabel="Додати" hitSlop={8} style={{ width: 19 * k, height: 19 * k, borderRadius: 10 * k, borderWidth: 1.5, borderColor: t.textSoft, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="plus" size={10 * k} color={t.textSoft} soft={0} />
           </Tap>
           <TextInput
@@ -455,10 +482,48 @@ export function ShopScreen() {
             placeholderTextColor={t.textSoft}
             returnKeyType="done"
             accessibilityLabel="Додати в список"
-            onSubmitEditing={add}
+            onSubmitEditing={() => add()}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTimeout(() => setTyping(false), 200)}
             style={[txt, { flex: 1, height: 36 * k, outlineStyle: 'none' } as any]}
           />
         </View>
+        {(typing || !!typed) && usual.length > 0 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 * k, marginTop: 2 * k, marginBottom: 6 * k }}>
+            {usual.map((name) => (
+              <Tap key={name} onPress={() => add(name)} accessibilityRole="button" accessibilityLabel={`Додати: ${name}`} style={[chip(false), { flexDirection: 'row', gap: 5 * k }]}>
+                <Icon name="plus" size={10 * k} color={t.textSoft} soft={0} />
+                <Text style={[txt, { fontSize: 12 * k }]}>{name}</Text>
+              </Tap>
+            ))}
+          </View>
+        )}
+
+        {incoming.length > 0 && (
+          // Somebody sent their list: one tap puts the products into this one.
+          <View style={{ marginTop: 8 * k, marginBottom: 6 * k, paddingLeft: 12 * k, borderLeftWidth: 2, borderLeftColor: '#4ADE80', gap: 6 * k }}>
+            <Text style={[txt, { fontFamily: fontMedium }]}>Тобі надіслали {incoming.length} {plural(incoming.length)}</Text>
+            <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }]}>{incoming.map((x) => x.name.toLowerCase()).join(', ')}</Text>
+            <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 2 * k }}>
+              <Tap
+                onPress={() => {
+                  ease();
+                  addShared(incoming);
+                  setWave((n) => n + 1);
+                  router.setParams({ add: '' });
+                  toast('Додано до списку');
+                }}
+                accessibilityRole="button"
+                style={[s.pill, { height: 44 * k, paddingHorizontal: 20 * k, backgroundColor: '#4ADE80' }]}
+              >
+                <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: '#12301F' }}>Додати в мій список</Text>
+              </Tap>
+              <Tap onPress={() => router.setParams({ add: '' })} accessibilityRole="button" style={[s.pill, { height: 44 * k, paddingHorizontal: 16 * k, backgroundColor: t.glass }]}>
+                <Text style={[txt, { fontSize: 13 * k }]}>Не треба</Text>
+              </Tap>
+            </View>
+          </View>
+        )}
 
         {shop.length === 0 && (
           <View style={{ marginTop: 28 * k, alignItems: 'center', gap: 8 * k }}>
@@ -495,7 +560,17 @@ export function ShopScreen() {
         )}
       </Page>
 
-      {main.length > 0 && (
+      {picked && (
+        <View style={{ position: 'absolute', left: 20 * k, right: 20 * k, bottom: tabBar + 8 * k, flexDirection: 'row', gap: 8 * k }}>
+          <Tap onPress={() => setPicked(null)} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 18 * k, backgroundColor: 'rgba(58,58,60,0.96)' }]}>
+            <Text style={{ fontFamily: font, fontSize: 13 * k, color: white }}>Скасувати</Text>
+          </Tap>
+          <Tap onPress={() => toSend.length && (send(toSend), setPicked(null))} accessibilityRole="button" accessibilityState={{ disabled: !toSend.length }} style={[s.pill, { flex: 1, height: 48 * k, backgroundColor: toSend.length ? '#4ADE80' : 'rgba(58,58,60,0.96)' }]}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: toSend.length ? '#12301F' : 'rgba(255,255,255,0.6)' }}>{toSend.length ? `Надіслати · ${toSend.length}` : 'Нічого не вибрано'}</Text>
+          </Tap>
+        </View>
+      )}
+      {!picked && main.length > 0 && (
         // The sum is always in sight; a tap opens the comparison of the supermarkets.
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 20 * k, right: 20 * k, bottom: tabBar + 8 * k }}>
           <Tap
@@ -532,6 +607,20 @@ export function ShopScreen() {
           </Tap>
         </View>
       )}
+
+      <Popover open={shareMenu} onClose={() => setShareMenu(false)} anchor={shareRef} width={270}>
+        {(
+          [
+            [`Усе, що лишилось купити · ${shop.filter((x) => !x.done && !isStaple(x)).length}`, () => send(shop.filter((x) => !isStaple(x)))],
+            ['Вибрати продукти', () => (setInfo(''), setPicked(new Set()))],
+          ] as const
+        ).map(([label, run]) => (
+          <Tap key={label} onPress={() => (setShareMenu(false), run())} accessibilityRole="button" style={{ height: 44 * k, justifyContent: 'center' }}>
+            <Text style={txt}>{label}</Text>
+          </Tap>
+        ))}
+        <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, marginTop: 2 * k, marginBottom: 8 * k }}>Людина отримає список текстом і посилання, яке додає ці продукти в її Buzzcook.</Text>
+      </Popover>
 
       <Popover open={pick} onClose={() => setPick(false)} anchor={whereRef} width={250}>
         <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 6 * k, marginBottom: 2 * k }}>чиї ціни показати</Text>
@@ -614,7 +703,7 @@ function Roll({ value, style }: { value: number; style: any }) {
 }
 
 // Round checkbox as in Apple Notes: an empty ring, filled with a tick once bought.
-function NoteCheck({ on, size }: { on: boolean; size: number }) {
+function NoteCheck({ on, size, color }: { on: boolean; size: number; color?: string }) {
   const t = useTheme();
   return (
     <View
@@ -624,7 +713,7 @@ function NoteCheck({ on, size }: { on: boolean; size: number }) {
         borderRadius: size / 2,
         borderWidth: on ? 0 : 1.5,
         borderColor: t.textSoft,
-        backgroundColor: on ? t.text : 'transparent',
+        backgroundColor: on ? (color ?? t.text) : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -647,6 +736,9 @@ type RowProps = {
   info: string;
   onInfo: (id: string) => void;
   usesOf: (x: ShopItem) => string[];
+  picked: Set<string> | null;
+  onPick: (id: string) => void;
+  onNote: (id: string, note: string) => void;
 };
 function ShopSection({ title, list, from, ...p }: { title: string; list: ShopItem[]; from: number } & RowProps) {
   const k = useScale();
@@ -665,7 +757,7 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
           <View key={`${p.wave}:${row.map((x) => x.id).join('|')}`}>
             <View style={{ flexDirection: 'row', gap: 10 * k }}>
               {row.map((x) => (
-                <ShopRow key={x.id} x={x} onToggle={p.onToggle} onRemove={p.onRemove} wait={p.wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === p.fresh} price={p.priceOf(x)} open={x.id === p.info} onInfo={p.onInfo} />
+                <ShopRow key={x.id} x={x} onToggle={p.onToggle} onRemove={p.onRemove} wait={p.wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === p.fresh} price={p.priceOf(x)} open={x.id === p.info} onInfo={p.onInfo} pick={p.picked ? p.picked.has(x.id) : null} onPick={p.onPick} />
               ))}
               {row.length === 1 && <View style={{ flex: 1 }} />}
             </View>
@@ -680,8 +772,20 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
                     <Text key={u} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>{u}</Text>
                   ))
                 ) : (
-                  <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>додано вручну</Text>
+                  <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>{open.from === 'shared' ? 'надіслано тобі' : 'додано вручну'}</Text>
                 )}
+                {/* A few words for yourself or for whoever goes shopping. */}
+                <TextInput
+                  key={open.id}
+                  defaultValue={open.note ?? ''}
+                  onChangeText={(v) => p.onNote(open.id, v)}
+                  placeholder="Примітка: який саме брати"
+                  placeholderTextColor={t.textSoft}
+                  maxLength={60}
+                  returnKeyType="done"
+                  accessibilityLabel={`Примітка: ${open.name}`}
+                  style={{ fontFamily: font, fontSize: 12 * k, color: NOTE, height: 36 * k, outlineStyle: 'none' } as any}
+                />
               </View>
             )}
           </View>
@@ -695,7 +799,7 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
 // item moves to the bottom of its category and fades back in there. A swipe to the left removes it.
 // `wait` >= 0 means the list was just counted: the row drops in after that many ms. `fresh` is an
 // item just typed in by hand: it flies in from below.
-function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo }: { x: ShopItem; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean; price: number | null; open: boolean; onInfo: (id: string) => void }) {
+function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo, pick, onPick }: { x: ShopItem; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean; price: number | null; open: boolean; onInfo: (id: string) => void; pick: boolean | null; onPick: (id: string) => void }) {
   const k = useScale();
   const t = useTheme();
   const { width } = useWindowDimensions();
@@ -746,6 +850,8 @@ function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo }: { 
   }, [x.done, fade]);
 
   const press = () => {
+    // While choosing what to send, a tap picks the product instead of ticking it.
+    if (pick !== null) return x.done ? undefined : (buzz(), onPick(x.id));
     if (busy.current) return;
     busy.current = true;
     setFlip(true);
@@ -786,18 +892,19 @@ function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo }: { 
         style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k, paddingVertical: 6 * k }}
       >
         <Animated.View style={{ transform: [{ scale: pop }] }}>
-          <NoteCheck on={x.done !== flip} size={19 * k} />
+          <NoteCheck on={pick !== null && !x.done ? pick : x.done !== flip} size={19 * k} color={pick ? '#4ADE80' : undefined} />
         </Animated.View>
         <View style={{ opacity: x.done ? 0.4 : 1 }}>
           <ProductTile size={26 * k} name={x.name} k={x.key} />
         </View>
       </Tap>
-      <Tap to={0.985} onPress={() => (x.key && !x.done ? onInfo(x.id) : press())} accessibilityRole="button" accessibilityLabel={x.key && !x.done ? `Для чого: ${x.name}` : x.name} accessibilityState={{ expanded: open }} style={{ flex: 1, minWidth: 0, paddingVertical: 6 * k, paddingLeft: 3 * k }}>
+      <Tap to={0.985} onPress={() => (!x.done && pick === null ? onInfo(x.id) : press())} accessibilityRole="button" accessibilityLabel={!x.done ? `Для чого: ${x.name}` : x.name} accessibilityState={{ expanded: open }} style={{ flex: 1, minWidth: 0, paddingVertical: 6 * k, paddingLeft: 3 * k }}>
         <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
           <Text style={[txt, open && { fontFamily: fontMedium }, x.done && { color: t.textSoft, textDecorationLine: 'line-through' }]}>{cap(x.name.toLowerCase())}</Text>
           {!x.done && <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 7 * k, height: 1.2, backgroundColor: t.text, transformOrigin: 'left', opacity: strike.interpolate({ inputRange: [0, 0.05], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scaleX: strike }] }} />}
         </View>
         {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
+        {!!x.note && !open && <Text style={[small, { color: NOTE }, x.done && { opacity: 0.6 }]}>{x.note}</Text>}
       </Tap>
       {!x.key && !x.done && (
         <Tap onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>

@@ -57,7 +57,7 @@ export function shareText(list: ShopItem[]) {
     for (const x of items) {
       const qty = buyOf(x)?.label ?? fmtQty(x.qty, x.unit);
       const price = itemPrice(x);
-      lines.push(`☐ ${x.name.toLowerCase()}${qty ? ` · ${qty}` : ''}${price ? ` · ~${uah(price)}` : ''}`);
+      lines.push(`☐ ${x.name.toLowerCase()}${qty ? ` · ${qty}` : ''}${price ? ` · ~${uah(price)}` : ''}${x.note ? ` (${x.note})` : ''}`);
     }
     lines.push('');
   }
@@ -111,4 +111,44 @@ export function storeSum(list: ShopItem[], store: Store) {
   const priced = list.filter((x) => itemPrice(x) !== null);
   const have = priced.filter((x) => storeLine(x, store) !== null);
   return { sum: sum(have, (x) => storeLine(x, store)), missing: priced.length - have.length };
+}
+
+// A list sent to another person travels inside the link itself, so no server is needed: the products
+// (catalog key and amount, or a typed name) and their notes, packed into the `add` parameter.
+export const SHARE_URL = 'https://buzzcook.vercel.app/process';
+export type Shared = Pick<ShopItem, 'key' | 'name' | 'qty' | 'unit' | 'sec' | 'note'>;
+
+export function packList(list: ShopItem[]): string {
+  const rows = list.map((x) => (x.key ? [x.key, x.qty, x.note ?? ''] : ['', x.name, x.note ?? '']));
+  const bytes = encodeURIComponent(JSON.stringify(rows)).replace(/%([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// What arrives by a link is somebody else's text: only known products, sane amounts, short strings.
+export function unpackList(code: string): Shared[] {
+  try {
+    const bytes = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+    const rows = JSON.parse(decodeURIComponent(bytes.split('').map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('')));
+    if (!Array.isArray(rows)) return [];
+    const out: Shared[] = [];
+    for (const r of rows.slice(0, 120)) {
+      if (!Array.isArray(r)) continue;
+      const note = typeof r[2] === 'string' && r[2].trim() ? r[2].trim().slice(0, 60) : undefined;
+      if (typeof r[0] === 'string' && r[0] && Object.prototype.hasOwnProperty.call(INGREDIENTS, r[0])) {
+        const ing = INGREDIENTS[r[0]];
+        const qty = ing.unit === 'є' ? 0 : Math.min(100000, Math.max(0, Number(r[1]) || 0));
+        if (ing.unit !== 'є' && !qty) continue;
+        out.push({ key: r[0], name: ing.name, qty, unit: ing.unit, sec: ing.sec, note });
+      } else if (r[0] === '' && typeof r[1] === 'string' && r[1].trim()) {
+        out.push({ name: r[1].trim().slice(0, 60), qty: 0, unit: 'є', sec: 'інше', note });
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function shareMessage(list: ShopItem[]) {
+  return `${shareText(list)}\n\nДодати в свій Buzzcook одним дотиком:\n${SHARE_URL}?add=${packList(list.filter((x) => !x.done))}`;
 }

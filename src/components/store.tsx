@@ -58,6 +58,7 @@ type State = {
   products: Record<string, Food>; // scanned or typed-in products, by id ("bc:<barcode>" or "my:<time>")
   fridge: FridgeItem[]; // what is at home
   shop: ShopItem[]; // the shopping list; a ticked item has gone into the fridge
+  often: Record<string, number>; // names typed into the list by hand and how many times: «купую часто»
   shopNew: number; // products put on the list since the list was last looked at: the red dot on its tab
   cooked: Record<string, string[]>; // per week, the plan slots ("day|meal") already cooked
   profile: Profile;
@@ -105,6 +106,8 @@ type Store = State & {
   makeList: (weekOffset: 0 | 1) => void;
   toggleShop: (id: string) => void;
   addShop: (name: string) => void;
+  addShared: (items: Omit<ShopItem, 'id' | 'done' | 'from' | 'doneAt'>[]) => void;
+  noteShop: (id: string, note: string) => void;
   seenShop: () => void; // the list is on screen: its red dot goes away
   addRecipeToShop: (recipe: string, only?: string[]) => void; // what the dish needs minus what is at home and already on the list; `only` keeps just these product keys
   removeShop: (id: string) => void;
@@ -130,7 +133,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], often: {}, shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -194,8 +197,8 @@ function withList(s: State, offset: 0 | 1): State {
   // A vegan cooks the vegan versions, so the list names the plant products they will actually buy.
   const vegan = s.profile.diets.includes('vegan');
   // A line that was already on the list keeps its id, so a recount doesn't redraw the whole list.
-  const old = new Map(s.shop.filter((x) => x.key && !x.from && !x.done).map((x) => [x.key!, x.id]));
-  return { ...s, shop: [...list.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: old.get(x.key!) ?? newId(), done: false })), ...mine, ...bought] };
+  const old = new Map(s.shop.filter((x) => x.key && !x.from && !x.done).map((x) => [x.key!, x]));
+  return { ...s, shop: [...list.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: old.get(x.key!)?.id ?? newId(), note: old.get(x.key!)?.note, done: false })), ...mine, ...bought] };
 }
 
 const rankFor = (s: State, list: Recipe[]) =>
@@ -342,7 +345,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ...s, shop, fridge, bought: x.done ? s.bought : countBought(s.bought, [{ key: x.key ?? guessKey(x.name) }]) };
       }),
     addShop: (name) =>
-      setState((s) => ({ ...s, shopNew: (s.shopNew || 0) + 1, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] })),
+      setState((s) => {
+        const low = name.toLowerCase();
+        return { ...s, often: { ...s.often, [low]: (s.often?.[low] ?? 0) + 1 }, shopNew: (s.shopNew || 0) + 1, shop: [...s.shop, { id: newId(), name, qty: 0, unit: 'є', sec: (INGREDIENTS[guessKey(name) ?? '']?.sec ?? 'інше'), done: false }] };
+      }),
+    // Products that came by a link from another person. They stay through recounts, like the ones added for a recipe.
+    addShared: (items) =>
+      setState((s) => {
+        // What is on the list already without an amount (a staple, a typed name) isn't added twice.
+        const have = new Set(s.shop.filter((x) => !x.done && x.unit === 'є').map((x) => x.key ?? x.name.toLowerCase()));
+        const fresh = items.filter((x) => x.unit !== 'є' || !have.has(x.key ?? x.name.toLowerCase()));
+        return { ...s, shop: [...s.shop, ...fresh.map((x) => ({ ...x, id: newId(), done: false, from: 'shared' }))] };
+      }),
+    noteShop: (id, note) => setState((s) => ({ ...s, shop: s.shop.map((x) => (x.id === id ? { ...x, note: note.trim().slice(0, 60) || undefined } : x)) })),
     seenShop: () => setState((s) => (s.shopNew ? { ...s, shopNew: 0 } : s)),
     addRecipeToShop: (recipe, only) =>
       setState((s) => {

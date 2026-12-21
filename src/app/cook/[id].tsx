@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
@@ -35,9 +35,6 @@ export default function CookScreen() {
   // Photo-swipe recipes: carousel cook mode for the equipment picked on the card.
   const raw = swipeRecipe(id);
   const sw = useMemo(() => (raw && vegan ? veganize(raw) : raw), [raw, vegan]);
-  const { ready, user, guest } = useStore();
-  // Opened from a link before signing in: go through the sign-in screen like the tabs do.
-  if (ready && !user && !guest) return <Redirect href="/login" />;
   if (sw) return <SwipeCook r={sw} mode={sw.modes.some((m) => m.key === mode) ? (mode as Equip) : sw.modes[0].key} />;
   return (
     <ForceDark.Provider value>

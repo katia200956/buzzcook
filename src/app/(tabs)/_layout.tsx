@@ -1,12 +1,10 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { TabBar } from '../../components/TabBar';
-import { useStore } from '../../components/store';
 
 export default function TabsLayout() {
-  const { ready, user, guest, onboarded } = useStore();
-  // First launch: four question slides (welcome.tsx), then sign in (or "пізніше") before the app opens.
-  if (ready && !user && !guest) return <Redirect href={onboarded ? '/login' : '/welcome'} />;
-
+  // The app opens straight on the home tab: the first-launch slides (welcome.tsx) and the sign-in screen
+  // (login.tsx) are switched off for now and come back together with the animations (Петя, 2026-12-21).
+  // Sign-in is still reachable from the settings.
   // Tabs switch at once, with no fade (Петя, 2026-12-01).
   return (
     <Tabs

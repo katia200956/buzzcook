@@ -75,7 +75,11 @@
   .note { color:var(--dim); font-size:12px; line-height:18px; margin:14px 0; font-weight:300; }
   .note a { color:var(--text); }
   .empty { color:var(--dim); font-size:12px; text-align:center; padding:28px; font-weight:300; }
+  /* The data credit is required by the map data licence, so it stays, but folded into a quiet dark "i". */
   .maplibregl-ctrl-attrib { font-family:system-ui,sans-serif; font-size:10px; }
+  .maplibregl-ctrl-attrib.maplibregl-compact { background:rgba(22,24,27,.6); color:rgba(255,255,255,.7); margin:0 8px 6px 0; }
+  .maplibregl-ctrl-attrib a { color:inherit; }
+  .maplibregl-ctrl-attrib-button { background-color:transparent !important; filter:invert(1); opacity:.45; }
   #toast { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); padding:12px 16px; border-radius:16px; font-size:12px; display:none; z-index:5; text-align:center; max-width:80%; }
 </style>
 </head>
@@ -143,6 +147,8 @@ const map = new maplibregl.Map({
   container: 'map', style: buildStyle(theme), center: [30.5236, 50.4503], zoom: 15.3, pitch: 58, bearing: -24,
   minZoom: 5, maxZoom: 18.5, attributionControl: { compact: true, customAttribution: 'Заклади: © OpenStreetMap, Overture Maps Foundation' }, maxPitch: 70,
 });
+// Start with the credit folded: the library opens it on wide screens.
+map.once('load', () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });
 const win = new Image();
 win.src = './win.png';
 

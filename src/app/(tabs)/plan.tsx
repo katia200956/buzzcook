@@ -23,7 +23,7 @@ import { dishCost, lineCost, uah } from '../../data/prices';
 import { KbjuWeek } from '../../data/kbju';
 import { passes, searchByName, searchByProducts } from '../../data/find';
 import { FilterChips } from '../../components/FilterChips';
-import { ADDONS, addonOf, addsNutrition } from '../../data/addons';
+import { ADDONS, addonOf } from '../../data/addons';
 import { buildDish } from '../../data/custom';
 import { fmtQty, INGREDIENTS } from '../../data/pantry';
 import { hhmm } from '../../data/profile';
@@ -734,7 +734,7 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
 function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week: string; day: string; taken: string[]; onClose: () => void }) {
   const k = useScale();
   const t = useTheme();
-  const { fridge, addCustom, premium } = useStore();
+  const { fridge, addCustom } = useStore();
   const [items, setItems] = useState<[string, number][]>([]);
   const [q, setQ] = useState('');
   const [meal, setMealName] = useState<string | null>(null);
@@ -776,7 +776,7 @@ function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week
         <View style={{ padding: 12 * k, borderRadius: 16 * k, borderWidth: 1, borderColor: t.text, gap: 2 * k, marginBottom: 8 * k }}>
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.5 * k }]}>{dish.name}</Text>
           <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>
-            {dish.total} хв · {dish.steps?.length} кроки{premium ? ` · ${dish.kcal} ккал · Б ${dish.p} · Ж ${dish.f} · В ${dish.c}` : ''}
+            {dish.total} хв · {dish.steps?.length} кроки
           </Text>
           <Text numberOfLines={2} style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>{dish.steps?.map((x) => x.title).join(' → ')}</Text>
         </View>
@@ -829,7 +829,7 @@ function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week
 function AddSheet({ slot, onClose }: { slot: Slot | null; onClose: () => void }) {
   const k = useScale();
   const t = useTheme();
-  const { planOf, setAdd, premium } = useStore();
+  const { planOf, setAdd } = useStore();
   const [last, setLast] = useState<Slot | null>(null);
   if (slot && slot !== last) setLast(slot);
   const cur = slot ?? last;
@@ -846,14 +846,12 @@ function AddSheet({ slot, onClose }: { slot: Slot | null; onClose: () => void })
     setAdd(cur, [...add.filter(([x]) => x !== key), ...(n > 0 ? ([[key, n]] as [string, number][]) : [])]);
   };
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
-  const n = addsNutrition(add);
   const sorted = [...ADDONS].sort((a, b) => Number(amount(b.key) > 0) - Number(amount(a.key) > 0));
   return (
     <Sheet open={!!slot} onClose={onClose}>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k }]}>Змінити під себе</Text>
       <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft, marginBottom: 10 * k }]} numberOfLines={2}>
         {r.name} · додане піде в список покупок і спишеться з холодильника
-        {premium && add.length ? ` · +${Math.round(n.kcal)} ккал` : ''}
       </Text>
       <ScrollView style={{ maxHeight: 420 * k }} showsVerticalScrollIndicator={false}>
         {sorted.map((a) => {
@@ -1116,7 +1114,7 @@ const PAGE = 40;
 function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null; pick: boolean; onClose: () => void; onSwap: (s: Slot) => void; onLeave?: () => void }) {
   const k = useScale();
   const t = useTheme();
-  const { planOf, premium, setMeal, rank, filters } = useStore();
+  const { planOf, setMeal, rank, filters } = useStore();
   const [q, setQ] = useState('');
   const [picking, setPicking] = useState(false);
   const [quick, setQuick] = useState(false); // only dishes of up to 20 minutes
@@ -1180,7 +1178,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{r.name}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
-              <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{dur(r.total)}{premium ? ` · ${r.kcal} ккал` : ''}</Text>
+              <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{dur(r.total)}</Text>
             </View>
           </View>
         </View>

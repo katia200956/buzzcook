@@ -1,3 +1,4 @@
+import { addsNutrition } from '../data/addons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
@@ -122,14 +123,17 @@ export default function Diary() {
   const left = goal - total.kcal;
   const plan = planOf(weekKey(0, date));
   const weekday = DAYS[(date.getDay() + 6) % 7];
-  const planned = DIARY_MEALS.map((meal) => ({ meal, r: byId(plan.find((p) => p.day === weekday && p.meal === meal)?.recipe ?? '') }))
-    .filter((x): x is { meal: string; r: Recipe } => !!x.r && !entries.some((e) => e.kind === 'recipe' && e.ref === x.r!.id));
+  // Every dish planned for this day that is not eaten yet, with what was added to it in the plan.
+  const planned = plan.filter((p) => p.day === weekday)
+    .map((p) => ({ meal: DIARY_MEALS.includes(p.meal) ? p.meal : 'Перекус', label: p.meal, r: byId(p.recipe), add: p.add ?? [] }))
+    .filter((x): x is { meal: string; label: string; r: Recipe; add: [string, number][] } => !!x.r && !entries.some((e) => e.kind === 'recipe' && e.ref === x.r!.id));
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/plan'));
   const monday = mondayOf(date);
   const now = today();
 
-  const addRecipe = (meal: string, r: Recipe, portions: number) => {
-    addEntry(key, { meal, kind: 'recipe', ref: r.id, name: r.name, amount: portions, kcal: r0(r.kcal * portions), p: r1(r.p * portions), c: r1(r.c * portions), f: r1(r.f * portions) });
+  const addRecipe = (meal: string, r: Recipe, portions: number, add: [string, number][] = []) => {
+    const plus = addsNutrition(add);
+    addEntry(key, { meal, kind: 'recipe', ref: r.id, name: r.name, amount: portions, kcal: r0(r.kcal * portions + plus.kcal), p: r1(r.p * portions + plus.p), c: r1(r.c * portions + plus.c), f: r1(r.f * portions + plus.f) });
     buzz();
   };
   const addFood = (meal: string, x: Food, grams: number) => {
@@ -313,20 +317,22 @@ export default function Diary() {
           {/* Dishes from the week plan for this day that are not in the diary yet: one tap adds a portion. */}
           {planned.length > 0 && (
             <View style={{ gap: 8 * k, marginTop: 4 * k }}>
-              <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft, paddingHorizontal: 6 * k }]}>за планом на цей день</Text>
-              {planned.map(({ meal, r }) => (
+              <Text style={[txt, { fontFamily: fontLight, fontSize: 12.2 * k, color: soft, paddingHorizontal: 6 * k }]}>заплановано на цей день</Text>
+              {planned.map(({ meal, label, r, add }) => (
                 <Tap
-                  key={meal}
-                  onPress={() => (premium ? addRecipe(meal, r, 1) : showPaywall(true))}
+                  key={label}
+                  onPress={() => (premium ? addRecipe(meal, r, 1, add) : showPaywall(true))}
                   accessibilityRole="button"
                   accessibilityLabel={`Додати з плану: ${r.name}`}
-                  style={[s.row, { alignItems: 'center', gap: 10 * k, padding: 8 * k, borderRadius: 18 * k, borderWidth: 1, borderStyle: 'dashed', borderColor: soft }]}
+                  style={[s.row, { alignItems: 'center', gap: 10 * k, padding: 8 * k, borderRadius: 18 * k, backgroundColor: t.glass }]}
                 >
-                  <Dish recipe={r} size={44 * k} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[txt, { fontFamily: fontLight, fontSize: 12 * k, color: soft }]}>{meal.toLowerCase()}</Text>
+                  <View style={{ opacity: 0.5 }}>
+                    <Dish recipe={r} size={44 * k} />
+                  </View>
+                  <View style={{ flex: 1, opacity: 0.6 }}>
+                    <Text style={[txt, { fontFamily: fontLight, fontSize: 12 * k, color: soft }]}>{label.toLowerCase()}</Text>
                     <Text style={[txt, { fontSize: 13 * k, lineHeight: 15.8 * k }]} numberOfLines={2}>
-                      {r.name.toLowerCase()}{premium ? ` · ${r.kcal} ккал` : ''}
+                      {r.name.toLowerCase()}{premium ? ` · ${r0(r.kcal + addsNutrition(add).kcal)} ккал` : ''}
                     </Text>
                   </View>
                   <View style={{ width: 32 * k, height: 32 * k, borderRadius: 16 * k, backgroundColor: ink, alignItems: 'center', justifyContent: 'center' }}>

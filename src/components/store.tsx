@@ -2,7 +2,8 @@ import { offSeason } from '../data/season';
 import { veganText } from '../data/diet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { byId, DAYS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, weekKey } from '../data';
+import { byId, dayKey, DAYS, DIARY_MEALS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, weekKey } from '../data';
+import { addsNutrition } from '../data/addons';
 import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
 import { Filter, passes } from '../data/find';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
@@ -358,8 +359,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const slots = open.slice(0, serv >= 2 ? 2 : 1);
         const portions = Math.max(1, slots.length);
         const saving: Saving = { at: Date.now(), recipe, portions, home: portionCost(recipe) * portions, delivery: outPrice(recipe) * portions, place: s.profile.eatOut };
+        // Plan and calorie diary are one thing: a cooked dish goes into today's diary by itself, with
+        // whatever was added to it in the plan. Nothing is entered twice.
+        const r = byId(recipe);
+        const day = dayKey(new Date());
+        const had = s.diary[day] ?? [];
+        const hour = new Date().getHours();
+        const planned = slots[0]?.meal ?? (hour < 11 ? 'Сніданок' : hour < 16 ? 'Обід' : 'Вечеря');
+        const meal = DIARY_MEALS.includes(planned) ? planned : 'Перекус';
+        const plus = addsNutrition(slots[0]?.add ?? []);
+        const r1 = (n: number) => Math.round(n * 10) / 10;
+        const eaten: Entry[] = r && !had.some((e) => e.kind === 'recipe' && e.ref === recipe && e.meal === meal)
+          ? [{ id: newId(), meal, kind: 'recipe', ref: recipe, name: r.name, amount: 1, kcal: Math.round(r.kcal + plus.kcal), p: r1(r.p + plus.p), c: r1(r.c + plus.c), f: r1(r.f + plus.f) }]
+          : [];
         return {
           ...s,
+          diary: eaten.length ? { ...s.diary, [day]: [...had, ...eaten] } : s.diary,
           fridge: takeOut(s.fridge, recipe, slots[0]?.add),
           cooked: slots.length ? { ...s.cooked, [w]: [...done, ...slots.map(slotId)] } : s.cooked,
           cookLog: [...s.cookLog, { id: recipe, at: Date.now(), photo }].slice(-100),

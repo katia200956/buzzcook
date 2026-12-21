@@ -11,12 +11,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Plaque } from '../../components/Plaque';
 import { Dish } from '../../components/Cover';
-import { Lock } from '../../components/Premium';
 import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { useScale } from '../../components/scale';
 import { Slot, useStore } from '../../components/store';
-import { byId, DAYS, dayKey, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
+import { byId, DAYS, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
 import { font, fontMedium, useTheme, fontBold, fontLight, cookGreen } from '../../theme';
 import { Ring } from '../../components/Ring';
 import { shortName } from '../../data/shortName';
@@ -31,8 +30,6 @@ import { hhmm } from '../../data/profile';
 import { Tap, toast } from '../../components/motion';
 import { Icon, IconName } from '../../components/Icon';
 import { Popover } from '../../components/Popover';
-import { Scanner } from '../../components/Scanner';
-import type { Food } from '../../data/foods';
 
 const SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 const HEADS = ['сніданок', 'обід', 'вечеря'];
@@ -81,7 +78,8 @@ export default function Plan() {
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<{ slot: Slot; pick: boolean } | null>(null);
   // The menu of one dish: the rest of the screen goes dark and the choices come out beside the plate.
-  const [dishMenu, setDishMenu] = useState<{ slot: Slot; x: number; y: number; w: number; h: number; dish: number; small?: boolean } | null>(null);
+  const [dishMenu, setDishMenu] = useState<MenuAt | null>(null);
+  const [ownFor, setOwnFor] = useState<Slot | null>(null);
   const [swapFrom, setSwapFrom] = useState<Slot | null>(null);
   const [selected, setSelected] = useState<Slot | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
@@ -529,7 +527,7 @@ export default function Plan() {
       </Popover>
 
       <AddSheet slot={adding} onClose={() => setAdding(null)} />
-      <DayPanel week={week} at={dayPanel} date={dayPanel ? dates[dayPanel.d] : null} isToday={!!dayPanel && offset === 0 && dayPanel.d === today} onClose={() => setDayPanel(null)} />
+      <DayPanel week={week} at={dayPanel} date={dayPanel ? dates[dayPanel.d] : null} isToday={!!dayPanel && offset === 0 && dayPanel.d === today} onClose={() => setDayPanel(null)} onSwap={(slot) => (setDayPanel(null), setSwapFrom(slot))} />
 
       <CellMenu
         at={dishMenu}
@@ -542,11 +540,17 @@ export default function Plan() {
           setDishMenu(null);
           setAdding(slot);
         }}
+        onOwn={(slot) => {
+          setDishMenu(null);
+          setOwnFor(slot);
+        }}
         onSwap={(slot) => {
           setDishMenu(null);
           setSwapFrom(slot);
         }}
       />
+
+      <OwnDishSheet open={ownFor !== null} week={week} day={ownFor?.day ?? DAYS[0]} taken={DAY_MEALS.filter((m) => m !== ownFor?.meal)} onClose={() => setOwnFor(null)} />
 
       <CellSheet
         slot={open?.slot ?? null}
@@ -562,19 +566,22 @@ export default function Plan() {
 }
 
 // The order meals come in during a day; the first three are the plan table's columns.
-const EXTRA_TIMES: Record<string, number> = { 'Другий сніданок': 10 * 60 + 30, Перекус: 16 * 60, 'Пізня вечеря': 21 * 60 + 30 };
-const DAY_MEALS = ['Сніданок', 'Другий сніданок', 'Обід', 'Перекус', 'Вечеря', 'Пізня вечеря'];
+const EXTRA_TIMES: Record<string, number> = { 'Другий сніданок': 10 * 60 + 30, Перекус: 16 * 60 };
+const DAY_MEALS = ['Сніданок', 'Другий сніданок', 'Обід', 'Перекус', 'Вечеря'];
 
 // One whole day, dropped out of the arrow beside it: totals, every meal with its photo and time,
-// one more meal, barcode, own dish. The rest of the screen goes dark behind it.
-function DayPanel({ week, at, date, isToday, onClose }: { week: string; at: { d: number; y: number; h: number } | null; date: Date | null; isToday: boolean; onClose: () => void }) {
+// the pencil with its choices, and a plus for one more meal. The rest of the screen goes dark behind it.
+function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; at: { d: number; y: number; h: number } | null; date: Date | null; isToday: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
-  const { planOf, profile, premium, showPaywall, diary, addEntry, removeEntry, cooked } = useStore();
+  const { planOf, profile, cooked } = useStore();
   const [cell, setCell] = useState<Slot | null>(null);
-  const [scan, setScan] = useState(false);
   const [adding, setAdding] = useState<Slot | null>(null);
-  const [own, setOwn] = useState(false);
+  const [own, setOwn] = useState<string | null>(null); // the meal an own dish is made for
+  const [pick, setPick] = useState(false);
+  // The pencil beside a dish opens the same menu as a tap on the dish in the week.
+  const [menu, setMenu] = useState<MenuAt | null>(null);
+  const plates = useRef<Record<string, ComponentRef<typeof View> | null>>({});
   const { width: winW, height: winH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [ph, setPh] = useState(0);
@@ -589,18 +596,6 @@ function DayPanel({ week, at, date, isToday, onClose }: { week: string; at: { d:
   const rows = DAY_MEALS.filter((m) => MEALS.includes(m) || items.some((x) => x.meal === m)).map((m) => ({ meal: m, r: items.find((x) => x.meal === m)?.r, add: items.find((x) => x.meal === m)?.add ?? [] }));
   const extras = DAY_MEALS.filter((m) => !rows.some((x) => x.meal === m));
   const got = items.map((x) => x.r);
-  // Drinks and snacks added by barcode on this day (Coca-Cola and the like). They live in the
-  // calorie diary under the day's date, so the diary and the plan show the same thing.
-  const key = date ? dayKey(date) : '';
-  const eaten = (diary[key] ?? []).filter((e) => e.kind === 'food' && e.ref.startsWith('bc:'));
-  const eatenSum = (f: 'kcal' | 'p' | 'c' | 'f') => (premium ? eaten.reduce((a, e) => a + e[f], 0) : 0);
-  const addScanned = (x: Food, grams: number) => {
-    const q = grams / 100;
-    const r1 = (v: number) => Math.round(v * 10) / 10;
-    addEntry(key, { meal: 'Перекус', kind: 'food', ref: x.id, name: x.name, amount: grams, kcal: Math.round(x.kcal * q), p: r1(x.p * q), c: r1(x.c * q), f: r1(x.f * q) });
-  };
-  // Add-ons count in the calories only with Buzzcook+, as the calories themselves are a Buzzcook+ thing.
-  const plus = (add: [string, number][]) => (premium ? addsNutrition(add) : { kcal: 0, p: 0, c: 0, f: 0 });
   const total = (f: (r: Recipe, add: [string, number][]) => number) => Math.round(items.reduce((a, x) => a + f(x.r, x.add), 0));
   const addCost = (add: [string, number][]) => add.reduce((a, [key, n]) => a + lineCost(key, n), 0);
   const portion = (r: Recipe, add: [string, number][] = []) => dishCost(r.id) / Math.max(1, r.serv || 1) + addCost(add);
@@ -633,28 +628,22 @@ function DayPanel({ week, at, date, isToday, onClose }: { week: string; at: { d:
       {/* The day's numbers in one quiet strip. */}
       {got.length > 0 && (
         <View style={{ flexDirection: 'row', borderRadius: 18 * k, backgroundColor: '#2C2C2E', paddingVertical: 10 * k, paddingHorizontal: 6 * k }}>
-          {[
-            ...(premium
-              ? [
-                  [`${total((r, a) => r.kcal + plus(a).kcal) + Math.round(eatenSum('kcal'))}`, 'ккал'],
-                  [`${total((r, a) => r.p + plus(a).p) + Math.round(eatenSum('p'))} г`, 'білки'],
-                  [`${total((r, a) => r.f + plus(a).f) + Math.round(eatenSum('f'))} г`, 'жири'],
-                  [`${total((r, a) => r.c + plus(a).c) + Math.round(eatenSum('c'))} г`, 'вуглев.'],
-                ]
-              : [[`${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'], [dur(got.reduce((a, r) => a + r.total, 0)), 'готувати']]),
-            [uah(total(portion)), 'за день'],
-          ].map(([v, l]) => (
-            <View key={l} style={{ flex: 1, alignItems: 'center' }}>
-              <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 18 * k }]}>{v}</Text>
-              <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
+          {([
+            ['fork', '#FFB86B', `${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'],
+            ['clock', '#8AB4FF', dur(got.reduce((a, r) => a + r.total, 0)), 'готувати'],
+            ['coins', '#4ADE80', uah(total(portion)), 'продукти'],
+          ] as [IconName, string, string, string][]).map(([ic, col, v, l]) => (
+            <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 * k }}>
+              <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: col + '26', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={ic} size={18 * k} color={col} soft={0.35} />
+              </View>
+              <View>
+                <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{v}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
+              </View>
             </View>
           ))}
         </View>
-      )}
-      {!premium && items.some((x) => x.add.length) && (
-        <Tap onPress={() => showPaywall(true)} accessibilityRole="button">
-          <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>калорії того, що ти додаєш до страв, рахує Buzzcook+</Text>
-        </Tap>
       )}
       {/* Meals as one block of light rows: the plate, what and when, and one action on the right. */}
       <View style={{ borderRadius: 22 * k, backgroundColor: '#2C2C2E', overflow: 'hidden' }}>
@@ -663,24 +652,25 @@ function DayPanel({ week, at, date, isToday, onClose }: { week: string; at: { d:
           const label = `${meal.toLowerCase()}${when !== undefined ? ` · ${hhmm(when)}` : ''}`;
           const line = { borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: 'rgba(255,255,255,0.14)' };
           return r ? (
-            <View key={meal} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, paddingVertical: 10 * k, paddingHorizontal: 12 * k }, line]}>
-              <Tap to={0.98} onPress={() => setCell({ week, day, meal })} accessibilityRole="button" accessibilityLabel={`${label}: ${r.name}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+            <View key={meal} style={line}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, paddingVertical: 10 * k, paddingHorizontal: 12 * k }}>
+              <Tap to={0.98} onPress={() => (onClose(), router.push(`/recipe/${r.id}`))} accessibilityRole="button" accessibilityLabel={`${label}: ${r.name}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
                 {/* Same signs as in the week: a cooked dish wears a green ring. */}
-                <View style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
+                <View ref={(el) => { plates.current[meal] = el; }} collapsable={false} style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
                   <Dish recipe={r} size={52 * k} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{label}</Text>
                   <Text numberOfLines={2} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{shortName(r)}</Text>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : t.textSoft }]}>
-                    {isDone(meal) ? 'приготовано' : add.length ? addText(add) : meal === next ? (premium ? `${r.kcal} ккал` : dur(r.total)) : premium ? `${dur(r.total)} · ${r.kcal} ккал` : `${dur(r.total)} · ~${uah(portion(r, add))}`}
+                    {isDone(meal) ? 'приготовано' : add.length ? addText(add) : meal === next ? dur(r.total) : `${dur(r.total)} · ~${uah(portion(r, add))}`}
                   </Text>
                 </View>
               </Tap>
-              {/* Something on the side: bread, sauce, a drink. */}
-              <Tap onPress={() => setAdding({ week, day, meal })} accessibilityRole="button" accessibilityLabel={`Додати щось до страви: ${r.name}`} hitSlop={4}
+              {/* The pencil: replace the dish, make an own one, or change this one. */}
+              <Tap onPress={() => plates.current[meal]?.measureInWindow((x, y, w, h) => setMenu({ slot: { week, day, meal }, x, y, w, h, dish: 52 * k, bare: true }))} accessibilityRole="button" accessibilityLabel={`Редагувати: ${r.name}`} hitSlop={4}
                 style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                <Text style={[txt, { fontSize: 18 * k, lineHeight: 20 * k, marginTop: -1 * k }]}>+</Text>
+                <Icon name="pencil" size={17 * k} color={t.text} />
               </Tap>
               {meal === next && (
                 <Tap onPress={() => (onClose(), router.push(`/recipe/${r.id}`))} accessibilityRole="button" accessibilityLabel={`Готувати: ${r.name}`}
@@ -688,6 +678,7 @@ function DayPanel({ week, at, date, isToday, onClose }: { week: string; at: { d:
                   <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }]}>Готувати</Text>
                 </Tap>
               )}
+            </View>
             </View>
           ) : (
             <Tap
@@ -707,69 +698,33 @@ function DayPanel({ week, at, date, isToday, onClose }: { week: string; at: { d:
           );
         })}
       </View>
-      {/* More meals in a day: one row of chips that scrolls sideways. */}
+      {/* One more meal in the day: a single plus. */}
       {extras.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -12 * k, flexGrow: 0 }} contentContainerStyle={{ gap: 8 * k, paddingHorizontal: 12 * k }}>
-          {extras.map((m) => (
-            <Tap
-              key={m}
-              onPress={() => setCell({ week, day, meal: m })}
-              accessibilityRole="button"
-              style={({ pressed }) => ({ paddingHorizontal: 14 * k, height: 36 * k, borderRadius: 100, backgroundColor: '#3A3A3C', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}
-            >
-              <Text style={[txt, { fontSize: 13 * k }]}>+ {m.toLowerCase()}</Text>
-            </Tap>
-          ))}
-        </ScrollView>
+        <Tap
+          onPress={() => (setPick(true), setCell({ week, day, meal: extras.includes('Перекус') ? 'Перекус' : extras[0] }))}
+          accessibilityRole="button"
+          accessibilityLabel="Додати ще один прийом їжі"
+          style={({ pressed }) => ({ height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 * k, opacity: pressed ? 0.5 : 1 })}
+        >
+          <Text style={[txt, { fontSize: 18 * k, lineHeight: 20 * k, marginTop: -1 * k }]}>+</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>ще один прийом</Text>
+        </Tap>
       )}
-      {/* Anything else eaten or drunk this day, by its barcode (Buzzcook+). */}
-      {eaten.map((e) => (
-        <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingHorizontal: 14 * k, paddingVertical: 10 * k, borderRadius: 16 * k, backgroundColor: '#2C2C2E' }}>
-          <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k }]}>{e.name}</Text>
-            <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>
-              {e.amount} г · {e.kcal} ккал
-            </Text>
-          </View>
-          <Tap onPress={() => removeEntry(key, e.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Прибрати: ${e.name}`}>
-            <Text style={[txt, { fontSize: 15 * k, color: t.textSoft }]}>✕</Text>
-          </Tap>
-        </View>
-      ))}
-      <View style={{ flexDirection: 'row', gap: 8 * k }}>
-        <Tap
-          onPress={() => (premium ? setScan(true) : showPaywall(true))}
-          accessibilityRole="button"
-          accessibilityLabel="Додати продукт за штрихкодом"
-          style={({ pressed }) => ({ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 * k, opacity: pressed ? 0.5 : 1 })}
-        >
-          {!premium && <Lock still size={14} color={t.text} />}
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Штрихкод</Text>
-        </Tap>
-        <Tap
-          onPress={() => setOwn(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Своя страва з твоїх продуктів"
-          style={({ pressed }) => ({ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}
-        >
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Своя страва</Text>
-        </Tap>
-      </View>
             </Pressable>
           </Animated.View>
         </Pressable>
       </Animated.View>
-      <CellSheet slot={cell} pick={false} onClose={() => setCell(null)} onSwap={() => setCell(null)} onLeave={onClose} />
-      <AddSheet slot={adding} onClose={() => setAdding(null)} />
-      <Scanner
-        open={scan}
-        onClose={() => setScan(false)}
-        onAdd={(x, grams) => {
-          addScanned(x, grams);
-          setScan(false);
-        }}
+      <CellMenu
+        at={menu}
+        onClose={() => setMenu(null)}
+        onPick={(slot) => (setMenu(null), setPick(true), setCell(slot))}
+        onAdd={(slot) => (setMenu(null), setAdding(slot))}
+        onOwn={(slot) => (setMenu(null), setOwn(slot.meal))}
+        onSwap={(slot) => (setMenu(null), onSwap(slot))}
       />
-      <OwnDishSheet open={own} week={week} day={day} taken={items.map((x) => x.meal)} onClose={() => setOwn(false)} />
+      <CellSheet slot={cell} pick={pick} onClose={() => setCell(null)} onSwap={() => setCell(null)} onLeave={onClose} />
+      <AddSheet slot={adding} onClose={() => setAdding(null)} />
+      <OwnDishSheet open={own !== null} week={week} day={day} taken={DAY_MEALS.filter((m) => m !== own)} onClose={() => setOwn(null)} />
     </Modal>
   );
 }
@@ -1077,7 +1032,11 @@ function PlanCell(props: {
 
 // Tap on a dish in the week: everything else goes dark, the plate stays bright and grows a little,
 // and its choices come out right beside it (Петя, 2026-12-21).
-function CellMenu({ at, onClose, onPick, onSwap, onAdd }: { at: { slot: Slot; x: number; y: number; w: number; h: number; dish: number; small?: boolean } | null; onClose: () => void; onPick: (s: Slot) => void; onSwap: (s: Slot) => void; onAdd: (s: Slot) => void }) {
+// Where the dish menu opens: the cell (or just the plate, `bare`) it belongs to.
+type MenuAt = { slot: Slot; x: number; y: number; w: number; h: number; dish: number; small?: boolean; bare?: boolean };
+
+// One menu for a dish, the same from the week table and from the day: nothing is edited in two ways.
+function CellMenu({ at, onClose, onPick, onSwap, onAdd, onOwn }: { at: MenuAt | null; onClose: () => void; onPick: (s: Slot) => void; onSwap: (s: Slot) => void; onAdd: (s: Slot) => void; onOwn: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
   const { width: winW, height: winH } = useWindowDimensions();
@@ -1097,8 +1056,9 @@ function CellMenu({ at, onClose, onPick, onSwap, onAdd }: { at: { slot: Slot; x:
       const next = another(rank(recipes.filter((x) => passes(x, filters))), slot.meal, r, planOf(slot.week).map((x) => x.recipe));
       if (next) setMeal(slot, next.id);
     }, 'wand'],
-    ['вибрати з усіх страв', () => onPick(slot), 'replace'],
-    ['додати щось до страви', () => onAdd(slot), 'pot'],
+    ['замінити страву', () => onPick(slot), 'replace'],
+    ['своя страва', () => onOwn(slot), 'pot'],
+    ['редагувати страву', () => onAdd(slot), 'pencil'],
     ['поміняти місцями', () => onSwap(slot), 'swap'],
     [at.small ? 'прибрати прийом' : 'пропустити прийом', () => {
       setMeal(slot, null);
@@ -1111,11 +1071,11 @@ function CellMenu({ at, onClose, onPick, onSwap, onAdd }: { at: { slot: Slot; x:
   // An extra meal is a small plate at the edge: its bright copy is bigger and moves in from the side.
   const boxW = at.small ? 120 * k : at.w;
   const cx = at.small ? Math.min(at.x + at.w / 2, winW - boxW / 2 - 8 * k) : at.x + at.w / 2;
-  const plateTop = at.small ? at.y + at.h / 2 - size / 2 : at.y + (at.h - (size + 29 * k)) / 2;
-  const ROW = 46 * k;
+  const plateTop = at.bare ? at.y : at.small ? at.y + at.h / 2 - size / 2 : at.y + (at.h - (size + 29 * k)) / 2;
+  const ROW = 44 * k;
   const mw = 268 * k;
   const mh = rows.length * ROW;
-  const under = plateTop + size + (at.small ? 50 : 37) * k;
+  const under = plateTop + size + (at.bare ? 10 : at.small ? 50 : 37) * k;
   // Under the dish when there is room, above it otherwise; never off the sides.
   const below = under + mh + 12 * k <= winH - insets.bottom;
   const top = below ? under : Math.max(insets.top + 8 * k, plateTop - 10 * k - mh);
@@ -1129,7 +1089,7 @@ function CellMenu({ at, onClose, onPick, onSwap, onAdd }: { at: { slot: Slot; x:
             <View style={{ transform: [{ scale: 1.08 }], borderRadius: 100, boxShadow: '0px 10px 26px rgba(0,0,0,0.6)' }}>
               <Dish recipe={r} size={size} />
             </View>
-            <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: (at.small ? 6 : 2) * k }]}>{shortName(r)}</Text>
+            {!at.bare && <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: (at.small ? 6 : 2) * k }]}>{shortName(r)}</Text>}
             {at.small && <Text style={[s.name, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }]}>{slot.meal.toLowerCase()}</Text>}
           </Animated.View>
           <Animated.View

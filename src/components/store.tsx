@@ -8,6 +8,7 @@ import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
 import { Filter, passes } from '../data/find';
 import { dailyNorm, emptyProfile, Profile } from '../data/profile';
 import { dislikedIn, Pick, rank } from '../data/recommend';
+import { buyOf } from '../data/packs';
 import { buildList, FridgeItem, guessKey, haveOf, INGREDIENTS, mealsAhead, needOf, ShopItem, slotId, takeOut } from '../data/pantry';
 import type { Food } from '../data/foods';
 import { applyPrices, outPrice, Place, portionCost } from '../data/prices';
@@ -185,9 +186,16 @@ function withList(s: State, offset: 0 | 1): State {
     list = buildList(needOf(mealsAhead(weekPlan(s, w1), s.cooked[w1] ?? [], false)), left);
   }
   const mine = s.shop.filter((x) => (!x.key || x.from) && !x.done);
+  // What was ticked this week stays on the list as bought (it is in the fridge, so it isn't counted again).
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const bought = s.shop.filter((x) => x.done && (x.doneAt ?? 0) >= monday.getTime());
   // A vegan cooks the vegan versions, so the list names the plant products they will actually buy.
   const vegan = s.profile.diets.includes('vegan');
-  return { ...s, shop: [...list.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: newId(), done: false })), ...mine] };
+  // A line that was already on the list keeps its id, so a recount doesn't redraw the whole list.
+  const old = new Map(s.shop.filter((x) => x.key && !x.from && !x.done).map((x) => [x.key!, x.id]));
+  return { ...s, shop: [...list.map((x) => ({ ...x, name: vegan ? veganText(x.name) : x.name, id: old.get(x.key!) ?? newId(), done: false })), ...mine, ...bought] };
 }
 
 const rankFor = (s: State, list: Recipe[]) =>
@@ -326,11 +334,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setState((s) => {
         const x = s.shop.find((i) => i.id === id);
         if (!x) return s;
-        const shop = s.shop.map((i) => (i.id === id ? { ...i, done: !i.done } : i));
+        const shop = s.shop.map((i) => (i.id === id ? { ...i, done: !i.done, doneAt: i.done ? undefined : Date.now() } : i));
         const fid = `shop:${id}`;
         const fridge = x.done
           ? s.fridge.filter((f) => f.id !== fid)
-          : [...s.fridge, { id: fid, key: x.key ?? guessKey(x.name), name: x.name, qty: x.unit === 'є' ? 1 : x.qty || 1, unit: x.unit }];
+          : [...s.fridge, { id: fid, key: x.key ?? guessKey(x.name), name: x.name, qty: x.unit === 'є' ? 1 : (buyOf(x)?.total ?? x.qty) || 1, unit: x.unit }];
         return { ...s, shop, fridge, bought: x.done ? s.bought : countBought(s.bought, [{ key: x.key ?? guessKey(x.name) }]) };
       }),
     addShop: (name) =>

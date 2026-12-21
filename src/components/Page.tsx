@@ -7,13 +7,13 @@ import { Enter } from './motion';
 
 // Plain scrolling page for the tabs other than home. The header row (calories, search, map,
 // settings, savings) lives only on the home screen, so here the content starts near the top.
-export function Page({ children }: { children: ReactNode }) {
+export function Page({ children, bottom = 150 }: { children: ReactNode; bottom?: number }) {
   const k = useScale();
   const insets = useSafeAreaInsets();
   return (
     <Screen>
       <ScrollView
-        contentContainerStyle={{ paddingTop: Math.max(insets.top, 12 * k) + 24 * k, paddingBottom: 150 * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
+        contentContainerStyle={{ paddingTop: Math.max(insets.top, 12 * k) + 24 * k, paddingBottom: bottom * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
         showsVerticalScrollIndicator={false}
       >
         <Enter y={8} duration={320}>{children}</Enter>

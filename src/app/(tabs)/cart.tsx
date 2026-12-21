@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
-import { Glass } from '../../components/Glass';
 import { Page } from '../../components/Page';
 import { ReceiptSheet } from '../../components/Receipt';
 import { Scanner } from '../../components/Scanner';
@@ -13,11 +14,12 @@ import { Measurable, Popover } from '../../components/Popover';
 import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
 import { byId, dayKey, DAYS, sortPlan, weekKey } from '../../data';
-import { Dish } from '../../components/Cover';
-import { expiryLabel, FridgeItem, fmtQty, guessKey, haveOf, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
+import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
-import { cheapest, itemKcal, itemPrice, shareText, storeTotals, totals } from '../../data/shoplist';
-import { STORE_DATE } from '../../data/storePrices';
+import { buyOf } from '../../data/packs';
+import { itemKcal, itemPrice, shareText, storeLine, storeSum, storeTotals } from '../../data/shoplist';
+import { Store, STORE_DATE, STORES } from '../../data/storePrices';
+import { Icon } from '../../components/Icon';
 import { cap, font, fontLight, fontMedium, sage, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
 import { CheckPop, EASE, ND, Tap, toast } from '../../components/motion';
@@ -326,22 +328,26 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   );
 }
 
-export function ShopList() {
+type Where = 'all' | Store;
+
+// The shopping list tab. The list counts itself from the plan and the fridge every time the tab opens,
+// so there is nothing to press: products by category, the sum pinned above the tab bar.
+export function ShopScreen() {
   const k = useScale();
   const t = useTheme();
-  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, showPaywall, plan, cooked, fridge } = useStore();
-  // For the empty list: the dishes still ahead this week and how many products they need beyond the fridge.
-  const [now] = useState(() => new Date());
-  const todayIdx = (now.getDay() + 6) % 7;
-  const ahead = sortPlan(plan).filter((p) => DAYS.indexOf(p.day) >= todayIdx && !(cooked[weekKey(0)] ?? []).includes(slotId(p)) && byId(p.recipe));
-  const need = new Map<string, number>();
-  for (const p of ahead) for (const [key, qty] of needsOf(p.recipe)) need.set(key, (need.get(key) ?? 0) + qty);
-  const toBuy = [...need].filter(([key, qty]) => INGREDIENTS[key] && haveOf(fridge, key) < qty).length;
+  const insets = useSafeAreaInsets();
+  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, showPaywall, planOf, cooked } = useStore();
   const [week, setWeek] = useState<0 | 1>(0);
+  const [where, setWhere] = useState<Where>('all');
+  const [pick, setPick] = useState(false); // the store menu
+  const [compare, setCompare] = useState(false);
   const [typed, setTyped] = useState('');
   const [receipt, setReceipt] = useState(false);
-  // `wave` is on for a moment after the list is counted (and when the tab opens): rows drop in one
-  // after another. `fresh` is the name just typed in by hand: that row flies in from below.
+  const [staples, setStaples] = useState(false);
+  const [info, setInfo] = useState('');
+  const whereRef = useRef<any>(null);
+  // `wave` is on for a moment when the tab opens: rows drop in one after another.
+  // `fresh` is the name just typed in by hand: that row flies in from below.
   const [wave, setWave] = useState(1);
   const [fresh, setFresh] = useState('');
   useEffect(() => {
@@ -354,21 +360,47 @@ export function ShopList() {
     const id = setTimeout(() => setFresh(''), 900);
     return () => clearTimeout(id);
   }, [fresh]);
-  const sum = totals(shop);
-  const recount = (w: 0 | 1 = week) => {
-    ease();
-    makeList(w);
-    setWave((n) => n + 1);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  };
+  // The list is always up to date with the plan and the fridge: recounted whenever the tab is opened.
+  const make = useRef(makeList);
+  useEffect(() => {
+    make.current = makeList;
+  });
+  useFocusEffect(useCallback(() => make.current(week), [week]));
+
   const share = () => {
     buzz();
     // The system share sheet lists Telegram, Viber, WhatsApp, Messages and the rest.
     Share.share({ message: shareText(shop) }).catch(() => {});
   };
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18.7 * k, color: t.text };
-  const left = shop.filter((x) => !x.done).length;
-  const bought = shop.length - left;
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18 * k, color: t.text };
+  // Salt, oil, spices: most kitchens have them, so they wait folded in one row.
+  const isStaple = (x: ShopItem) => !!x.key && x.unit === 'є';
+  const main = shop.filter((x) => !isStaple(x));
+  const spice = shop.filter(isStaple);
+  const left = main.filter((x) => !x.done);
+  const bought = main.length - left.length;
+  const priceOf = (x: ShopItem) => (where === 'all' ? itemPrice(x) : storeLine(x, where));
+  const toPay = left.reduce((a, x) => a + (priceOf(x) ?? 0), 0);
+  const missing = where === 'all' ? 0 : storeSum(left, where).missing;
+
+  // Which dishes of the week a product is for, and how much each takes.
+  const wk = weekKey(week);
+  const [now] = useState(() => new Date());
+  const todayIdx = (now.getDay() + 6) % 7;
+  const ahead = sortPlan(planOf(wk)).filter((p) => (week === 1 || DAYS.indexOf(p.day) >= todayIdx) && !(cooked[wk] ?? []).includes(slotId(p)) && byId(p.recipe));
+  const usesOf = (x: ShopItem) => {
+    const out: string[] = [];
+    for (const p of ahead) {
+      const n = [...needsOf(p.recipe), ...(p.add ?? [])].filter(([key]) => key === x.key).reduce((a, [, q]) => a + q, 0);
+      if (!n && !needsOf(p.recipe).some(([key]) => key === x.key)) continue;
+      const name = byId(p.recipe)!.name.toLowerCase();
+      const line = `${name}${x.unit === 'є' ? '' : ` ${fmtQty(n, x.unit)}`}`;
+      if (!out.includes(line)) out.push(line);
+    }
+    if (x.from && byId(x.from)) out.push(byId(x.from)!.name.toLowerCase());
+    return out;
+  };
+
   // Swiped away: the item leaves, and the toast offers to put it back.
   const remove = (id: string) => {
     const index = shop.findIndex((x) => x.id === id);
@@ -378,111 +410,192 @@ export function ShopList() {
     removeShop(id);
     toast(`Видалено: ${item.name.toLowerCase()}`, 'ok', { label: 'Скасувати', run: () => (ease(), restoreShop(item, index)) });
   };
+  const add = () => {
+    if (!typed.trim()) return;
+    ease();
+    addShop(typed.trim());
+    setFresh(typed.trim());
+    toast('Додано до списку');
+    setTyped('');
+  };
 
-  const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, shop.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
-  const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
+  const groups = SECTIONS.map((sec): [Section, ShopItem[]] => [sec, main.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
+  const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 12 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
+  const row = { premium, onToggle: toggleShop, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf };
+  const tabBar = Math.max(insets.bottom - 4 * k, 16 * k) + 64 * k;
 
   return (
-    <>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Список покупок</Text>
-      <Text style={[txt, { opacity: 0.6 }]}>{shop.length ? `купити ${left}${bought ? ` · куплено ${bought}` : ''}` : 'порахую все для плану тижня'}</Text>
-      {shop.length > 0 && <Progress done={bought} all={shop.length} />}
-
-      <View style={{ flexDirection: 'row', gap: 6 * k, marginTop: 12 * k }}>
-        {(
-          [
-            [0, 'Цей тиждень'],
-            [1, 'Наступний'],
-          ] as const
-        ).map(([w, label]) => (
-          <Tap key={w} onPress={() => (setWeek(w), shop.length > 0 && w !== week && recount(w))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
-            <Text style={[txt, { fontSize: 13 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
-          </Tap>
-        ))}
-      </View>
-      {shop.length === 0 && (
-        <>
-          {/* Not an empty page: what is planned next and how much there is to buy for it. */}
-          {week === 0 && ahead.length > 0 && (
-            <View style={{ marginTop: 16 * k, borderRadius: 20 * k, backgroundColor: '#2C2C2E', padding: 14 * k, gap: 10 * k }}>
-              <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>
-                попереду {ahead.length} {ahead.length % 10 === 1 && ahead.length % 100 !== 11 ? 'страва' : [2, 3, 4].includes(ahead.length % 10) && ![12, 13, 14].includes(ahead.length % 100) ? 'страви' : 'страв'} · докупити {toBuy} {plural(toBuy)}
-              </Text>
-              {ahead.slice(0, 3).map((p) => (
-                <View key={slotId(p)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
-                  <Dish recipe={byId(p.recipe)!} size={44 * k} />
-                  <View style={{ flex: 1 }}>
-                    <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14 * k, color: white }}>{byId(p.recipe)!.name}</Text>
-                    <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>{DAYS.indexOf(p.day) === todayIdx ? 'сьогодні' : p.day.toLowerCase()} · {p.meal.toLowerCase()}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
+    <View style={{ flex: 1 }}>
+      <Page bottom={210}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+          <Text style={[txt, { flex: 1, fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Список покупок</Text>
+          {shop.length > 0 && (
+            <Tap onPress={share} accessibilityRole="button" accessibilityLabel="Поділитися списком" style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="share" size={18 * k} color={t.text} />
+            </Tap>
           )}
-          <View style={{ flexDirection: 'row', marginTop: 12 * k }}>
-            <Button label="Скласти список" onPress={() => recount()} />
-          </View>
-          <Text style={[txt, { fontSize: 12 * k, lineHeight: 13.7 * k, opacity: 0.6, marginTop: 6 * k }]}>
-            усі страви, які ще попереду, мінус те, що вже є в холодильнику
-          </Text>
-        </>
-      )}
+        </View>
+        <Text style={[txt, { opacity: 0.6 }]}>
+          {main.length ? `купити ${left.length}${bought ? ` · куплено ${bought}` : ''}` : week === 0 ? 'для страв, які ще попереду цього тижня' : 'для страв наступного тижня'}
+        </Text>
+        {main.length > 0 && <Progress done={bought} all={main.length} />}
 
-      {groups.length > 0 && (
-        // Categories one under another; the products of each category in two columns, like a Notes checklist.
-        <View style={{ gap: 18 * k, marginTop: 16 * k }}>
-          {groups.map(([sec, list], i) => (
-            <ShopSection key={sec} title={cap(sec)} list={list} premium={premium} onToggle={toggleShop} onRemove={remove} wave={wave} from={groups.slice(0, i).reduce((n, g) => n + g[1].length, 0)} fresh={fresh} />
+        <View style={{ flexDirection: 'row', gap: 6 * k, marginTop: 12 * k }}>
+          {(
+            [
+              [0, 'Цей тиждень'],
+              [1, 'Наступний'],
+            ] as const
+          ).map(([w, label]) => (
+            <Tap key={w} onPress={() => w !== week && (ease(), setWeek(w), setWave((n) => n + 1), setInfo(''))} accessibilityRole="radio" accessibilityState={{ selected: week === w }} style={chip(week === w)}>
+              <Text style={[txt, { fontSize: 12 * k }, week === w && { color: white, fontFamily: fontMedium }]}>{label}</Text>
+            </Tap>
           ))}
+          <View style={{ flex: 1 }} />
+          {/* Whose prices the list shows: our estimate, or one supermarket's shelf prices. */}
+          <View ref={whereRef} collapsable={false}>
+            <Tap onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel={`Ціни: ${where === 'all' ? 'усі магазини' : where}`} style={[chip(false), { flexDirection: 'row', gap: 5 * k, paddingHorizontal: 10 * k }]}>
+              <Icon name="shop" size={15 * k} color={t.text} />
+              <Text style={[txt, { fontSize: 12 * k }]}>{where === 'all' ? 'Усі' : where}</Text>
+              <Icon name="caretDown" size={11 * k} color={t.textSoft} soft={0} />
+            </Tap>
+          </View>
+        </View>
+
+        {/* Something of your own goes in first, like a new line in Notes. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k, marginTop: 14 * k }}>
+          <Tap onPress={add} accessibilityRole="button" accessibilityLabel="Додати" hitSlop={8} style={{ width: 19 * k, height: 19 * k, borderRadius: 10 * k, borderWidth: 1.5, borderColor: t.textSoft, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="plus" size={10 * k} color={t.textSoft} soft={0} />
+          </Tap>
+          <TextInput
+            value={typed}
+            onChangeText={setTyped}
+            placeholder="Додати своє"
+            placeholderTextColor={t.textSoft}
+            returnKeyType="done"
+            accessibilityLabel="Додати в список"
+            onSubmitEditing={add}
+            style={[txt, { flex: 1, height: 36 * k, outlineStyle: 'none' } as any]}
+          />
+        </View>
+
+        {shop.length === 0 && (
+          <View style={{ marginTop: 28 * k, alignItems: 'center', gap: 8 * k }}>
+            <CheckPop size={34 * k} color={t.bg[0]} bg={ahead.length ? '#4ADE80' : t.glassStrong} />
+            <Text balance style={[txt, { fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 21 * k, textAlign: 'center' }]}>{ahead.length ? 'Усе для плану вже є вдома' : 'У плані немає страв попереду'}</Text>
+            <Text balance style={[txt, { fontSize: 13 * k, opacity: 0.6, textAlign: 'center' }]}>
+              {ahead.length ? 'Щойно в плані щось зміниться, продукти з’являться тут самі.' : 'Додай страви в план, і список складеться сам.'}
+            </Text>
+          </View>
+        )}
+
+        {groups.length > 0 && (
+          // Categories one under another; the products of each category in two columns, like a Notes checklist.
+          <View style={{ gap: 18 * k, marginTop: 10 * k }}>
+            {groups.map(([sec, list], i) => (
+              <ShopSection key={sec} title={cap(sec)} list={list} from={groups.slice(0, i).reduce((n, g) => n + g[1].length, 0)} {...row} />
+            ))}
+          </View>
+        )}
+
+        {spice.length > 0 && (
+          <View style={{ marginTop: 18 * k }}>
+            <Tap onPress={() => (ease(), setStaples((v) => !v))} accessibilityRole="button" accessibilityState={{ expanded: staples }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, minHeight: 44 * k }}>
+              <View style={{ flex: 1 }}>
+                <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>Мабуть, є вдома · {spice.filter((x) => !x.done).length}</Text>
+                {!staples && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, opacity: 0.8 }}>{preview(spice)}</Text>}
+              </View>
+              <View style={{ transform: [{ rotate: staples ? '180deg' : '0deg' }] }}>
+                <Icon name="caretDown" size={14 * k} color={t.textSoft} soft={0} />
+              </View>
+            </Tap>
+            {staples && <ShopSection title="" list={spice} from={0} {...row} />}
+          </View>
+        )}
+      </Page>
+
+      {main.length > 0 && (
+        // The sum is always in sight; a tap opens the comparison of the supermarkets.
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 20 * k, right: 20 * k, bottom: tabBar + 8 * k }}>
+          <Tap
+            to={0.98}
+            onPress={() => setCompare(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Сума і де купити дешевше"
+            style={{
+              height: 48 * k,
+              borderRadius: 24 * k,
+              paddingHorizontal: 18 * k,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8 * k,
+              backgroundColor: 'rgba(58,58,60,0.96)',
+              boxShadow: '0px 6px 20px rgba(0,0,0,0.35)',
+              ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px)', WebkitBackdropFilter: 'blur(22px)' } as object) : null),
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              {left.length ? (
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 * k }}>
+                  <Text style={{ fontFamily: font, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>{bought ? 'лишилось' : where === 'all' ? 'разом' : `у ${where}`}</Text>
+                  <Roll value={toPay} style={{ fontFamily: fontBold, fontSize: 16 * k, color: white, fontVariant: ['tabular-nums'] }} />
+                </View>
+              ) : (
+                <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: white }}>Усе куплено</Text>
+              )}
+            </View>
+            <Text style={{ fontFamily: font, fontSize: 12 * k, color: 'rgba(255,255,255,0.6)' }}>{missing ? `немає цін: ${missing}` : `куплено ${bought} з ${main.length}`}</Text>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="caretDown" size={12 * k} color="rgba(255,255,255,0.6)" soft={0} />
+            </View>
+          </Tap>
         </View>
       )}
 
-      <TextInput
-        value={typed}
-        onChangeText={setTyped}
-        placeholder="+ додати своє"
-        placeholderTextColor={t.textSoft}
-        returnKeyType="done"
-        accessibilityLabel="Додати в список"
-        onSubmitEditing={() => {
-          if (!typed.trim()) return;
-          ease();
-          addShop(typed.trim());
-          setFresh(typed.trim());
-          toast('Додано до списку');
-          setTyped('');
-        }}
-        style={[txt, { marginTop: 18 * k, height: 40 * k, outlineStyle: 'none' } as any]}
-      />
-      {bought > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, marginTop: 6 * k }]}>куплене вже в холодильнику</Text>}
+      <Popover open={pick} onClose={() => setPick(false)} anchor={whereRef} width={250}>
+        <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 6 * k, marginBottom: 2 * k }}>чиї ціни показати</Text>
+        {(['all', ...STORES] as Where[]).map((w) => (
+          <Tap key={w} onPress={() => (setWhere(w), setPick(false))} accessibilityRole="radio" accessibilityState={{ selected: where === w }} style={{ height: 44 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+            <Text style={[txt, { flex: 1, fontFamily: where === w ? fontMedium : font }]}>{w === 'all' ? 'Усі магазини' : w}</Text>
+            {w !== 'all' && <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>~{uah(storeSum(left, w).sum)}</Text>}
+            {where === w && <Icon name="check" size={16 * k} color="#4ADE80" />}
+          </Tap>
+        ))}
+      </Popover>
 
-      {shop.length > 0 && (
-        <Glass radius={22} style={{ marginTop: 16 * k, padding: 16 * k, gap: 4 * k }}>
-          <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{sum.left < sum.all ? 'залишилось купити' : 'тиждень обійдеться'}</Text>
-          <Roll value={sum.left} style={[txt, { fontFamily: fontBold, fontSize: 24.5 * k, lineHeight: 27.4 * k, fontVariant: ['tabular-nums'] }]} />
-          {sum.left < sum.all && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>увесь список ~{uah(sum.all)}</Text>}
-          {premium ? (
-            sum.kcal > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>у списку ~{Math.round(sum.kcal).toLocaleString('uk-UA')} ккал</Text>
-          ) : (
-            <Tap onPress={() => showPaywall(true)} accessibilityRole="button" hitSlop={6}>
-              <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>калорійність продуктів · Buzzcook+</Text>
-            </Tap>
-          )}
-          {sum.unpriced > 0 && (
-            <Text style={[txt, { fontSize: 12 * k, lineHeight: 12.2 * k, opacity: 0.5 }]}>без спецій, олії й того, що дописано вручну</Text>
-          )}
+      <Sheet open={compare} onClose={() => setCompare(false)}>
+        <View style={{ gap: 6 * k, paddingBottom: 8 * k }}>
+          <Text style={[txt, { opacity: 0.6, fontSize: 13 * k }]}>{bought ? 'залишилось купити' : 'продукти на тиждень'}{where === 'all' ? '' : ` · ціни ${where}`}</Text>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 24 * k, lineHeight: 28 * k }]}>~{uah(toPay)}</Text>
+          {sumKcal(main) > 0 &&
+            (premium ? (
+              <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>у списку ~{Math.round(sumKcal(main)).toLocaleString('uk-UA')} ккал</Text>
+            ) : null)}
+          <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6 }]}>Пачки й банки пораховано цілими. Спеції, олія і те, що дописано вручну, в суму не входять.</Text>
+          <WhereToBuy list={left} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
-            <Button label="Перерахувати" onPress={() => recount()} />
             <Button label="Поділитися" ghost onPress={share} />
-            <Button label={premium ? 'Сфоткати чек' : 'Чек · Buzzcook+'} ghost onPress={() => (premium ? setReceipt(true) : showPaywall(true))} />
+            <Button label={premium ? 'Сфоткати чек' : 'Чек · Buzzcook+'} ghost onPress={() => (setCompare(false), premium ? setReceipt(true) : showPaywall(true))} />
           </View>
-        </Glass>
-      )}
-
-      {shop.length > 0 && <WhereToBuy />}
+          {bought > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, marginTop: 4 * k }]}>куплене вже в холодильнику</Text>}
+        </View>
+      </Sheet>
       <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} />
-    </>
+    </View>
   );
+}
+
+const sumKcal = (list: ShopItem[]) => list.reduce((a, x) => a + (itemKcal(x) ?? 0), 0);
+// "сіль, олія, паприка і ще 5": as many names as fit a line.
+function preview(list: ShopItem[]) {
+  const names = list.filter((x) => !x.done).map((x) => x.name.toLowerCase());
+  const shown: string[] = [];
+  for (const n of names) {
+    if ([...shown, n].join(', ').length > 30) break;
+    shown.push(n);
+  }
+  const rest = names.length - shown.length;
+  return shown.join(', ') + (rest > 0 ? ` і ще ${rest}` : '');
 }
 
 // How much of the list is bought: a thin bar that grows with every tick. When nothing is left to buy,
@@ -546,26 +659,20 @@ function NoteCheck({ on, size }: { on: boolean; size: number }) {
 }
 
 // One category: its name in grey, then its products in two columns. What is still to buy comes first;
-// bought items sink to the bottom of the same category, greyed.
-function ShopSection({
-  title,
-  list,
-  premium,
-  onToggle,
-  onRemove,
-  wave,
-  from,
-  fresh,
-}: {
-  title: string;
-  list: ShopItem[];
+// bought items sink to the bottom of the same category, greyed. A tap on a product's name opens a
+// line under its row: which dishes it is for.
+type RowProps = {
   premium: boolean;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
   wave: number;
-  from: number;
   fresh: string;
-}) {
+  priceOf: (x: ShopItem) => number | null;
+  info: string;
+  onInfo: (id: string) => void;
+  usesOf: (x: ShopItem) => string[];
+};
+function ShopSection({ title, list, from, ...p }: { title: string; list: ShopItem[]; from: number } & RowProps) {
   const k = useScale();
   const t = useTheme();
   const sorted = [...list.filter((x) => !x.done), ...list.filter((x) => x.done)];
@@ -573,15 +680,37 @@ function ShopSection({
   for (let i = 0; i < sorted.length; i += 2) rows.push(sorted.slice(i, i + 2));
   return (
     <View>
-      <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 17 * k, color: t.textSoft, marginBottom: 4 * k }}>{title}</Text>
-      {rows.map((row, i) => (
-        <View key={`${wave}:${row.map((x) => x.id).join('|')}`} style={{ flexDirection: 'row', gap: 10 * k }}>
-          {row.map((x) => (
-            <ShopRow key={x.id} x={x} premium={premium} onToggle={onToggle} onRemove={onRemove} wait={wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === fresh} />
-          ))}
-          {row.length === 1 && <View style={{ flex: 1 }} />}
-        </View>
-      ))}
+      {!!title && <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 17 * k, color: t.textSoft, marginBottom: 4 * k }}>{title}</Text>}
+      {rows.map((row, i) => {
+        const open = row.find((x) => x.id === p.info);
+        const uses = open ? p.usesOf(open) : [];
+        const buy = open ? buyOf(open) : null;
+        return (
+          <View key={`${p.wave}:${row.map((x) => x.id).join('|')}`}>
+            <View style={{ flexDirection: 'row', gap: 10 * k }}>
+              {row.map((x) => (
+                <ShopRow key={x.id} x={x} onToggle={p.onToggle} onRemove={p.onRemove} wait={p.wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === p.fresh} price={p.priceOf(x)} open={x.id === p.info} onInfo={p.onInfo} />
+              ))}
+              {row.length === 1 && <View style={{ flex: 1 }} />}
+            </View>
+            {open && (
+              <View style={{ marginTop: 2 * k, marginBottom: 8 * k, paddingLeft: 12 * k, borderLeftWidth: 2, borderLeftColor: t.glassStrong, gap: 2 * k }}>
+                <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 16 * k, color: t.text }}>
+                  {cap(open.name.toLowerCase())}
+                  {open.unit !== 'є' ? `: треба ${fmtQty(open.qty, open.unit)}${buy && buy.total !== open.qty ? `, купуємо ${buy.label}${open.unit === 'шт' && buy.label.endsWith('шт') ? '' : ` (${fmtQty(buy.total, open.unit)})`}` : ''}` : ''}
+                </Text>
+                {uses.length > 0 ? (
+                  uses.map((u) => (
+                    <Text key={u} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>{u}</Text>
+                  ))
+                ) : (
+                  <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>додано вручну</Text>
+                )}
+              </View>
+            )}
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -590,7 +719,7 @@ function ShopSection({
 // item moves to the bottom of its category and fades back in there. A swipe to the left removes it.
 // `wait` >= 0 means the list was just counted: the row drops in after that many ms. `fresh` is an
 // item just typed in by hand: it flies in from below.
-function ShopRow({ x, premium, onToggle, onRemove, wait, fresh }: { x: ShopItem; premium: boolean; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean }) {
+function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo }: { x: ShopItem; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean; price: number | null; open: boolean; onInfo: (id: string) => void }) {
   const k = useScale();
   const t = useTheme();
   const { width } = useWindowDimensions();
@@ -656,30 +785,29 @@ function ShopRow({ x, premium, onToggle, onRemove, wait, fresh }: { x: ShopItem;
     });
   };
 
-  const txt = { fontFamily: font, fontSize: 12 * k, lineHeight: 14.4 * k, color: t.text };
-  const small = { fontFamily: font, fontSize: 9.4 * k, lineHeight: 11.5 * k, color: t.textSoft };
-  const best = cheapest(x);
-  const price = itemPrice(x);
-  // Short lines that don't wrap in a half-width column: amount (and calories), then store and price.
-  const meta = [fmtQty(x.qty, x.unit), premium && itemKcal(x) !== null ? `${itemKcal(x)} ккал` : ''].filter(Boolean).join(' · ');
-  const cost = best ? `${best.store} ~${uah(best.cost)}` : price !== null ? `~${uah(price)}` : '';
+  const txt = { fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: t.text };
+  const small = { fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
+  // One caption line: how much to buy (whole packs where the product is sold packed) and what it costs.
+  const meta = [buyOf(x)?.label ?? fmtQty(x.qty, x.unit), price !== null ? `${Math.round(price)} грн` : ''].filter(Boolean).join(' · ');
   const slide = fade.interpolate({ inputRange: [0, 1], outputRange: [6 * k, 0] });
   return (
     <Animated.View
       {...pan.panHandlers}
       style={[
-        { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 * k, opacity: Animated.multiply(fade, dx.interpolate({ inputRange: [-160, 0], outputRange: [0.2, 1], extrapolate: 'clamp' })) },
+        { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', opacity: Animated.multiply(fade, dx.interpolate({ inputRange: [-160, 0], outputRange: [0.2, 1], extrapolate: 'clamp' })) },
         { transform: [{ translateX: dx }, { translateY: Animated.add(slide, fly.interpolate({ inputRange: [0, 1], outputRange: [36 * k, 0] })) }, { scale: fly.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) }] },
         Platform.OS === 'web' && ({ touchAction: 'pan-y' } as any),
       ]}
     >
+      {/* The ring and the picture tick the product off; its name opens what it is for. */}
       <Tap
-        to={0.985}
+        to={0.94}
         onPress={press}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: x.done }}
         accessibilityLabel={x.name}
-        style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 * k, paddingVertical: 5 * k }}
+        hitSlop={{ top: 4, bottom: 4, left: 8 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k, paddingVertical: 6 * k }}
       >
         <Animated.View style={{ transform: [{ scale: pop }] }}>
           <NoteCheck on={x.done !== flip} size={19 * k} />
@@ -687,14 +815,13 @@ function ShopRow({ x, premium, onToggle, onRemove, wait, fresh }: { x: ShopItem;
         <View style={{ opacity: x.done ? 0.4 : 1 }}>
           <ProductTile size={26 * k} name={x.name} k={x.key} />
         </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
-            <Text style={[txt, x.done && { color: t.textSoft, textDecorationLine: 'line-through' }]}>{cap(x.name.toLowerCase())}</Text>
-            {!x.done && <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 7 * k, height: 1.2, backgroundColor: t.text, transformOrigin: 'left', opacity: strike.interpolate({ inputRange: [0, 0.05], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scaleX: strike }] }} />}
-          </View>
-          {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
-          {!!cost && <Text style={[small, x.done && { opacity: 0.6 }]}>{cost}</Text>}
+      </Tap>
+      <Tap to={0.985} onPress={() => (x.key && !x.done ? onInfo(x.id) : press())} accessibilityRole="button" accessibilityLabel={x.key && !x.done ? `Для чого: ${x.name}` : x.name} accessibilityState={{ expanded: open }} style={{ flex: 1, minWidth: 0, paddingVertical: 6 * k, paddingLeft: 3 * k }}>
+        <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
+          <Text style={[txt, open && { fontFamily: fontMedium }, x.done && { color: t.textSoft, textDecorationLine: 'line-through' }]}>{cap(x.name.toLowerCase())}</Text>
+          {!x.done && <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 7 * k, height: 1.2, backgroundColor: t.text, transformOrigin: 'left', opacity: strike.interpolate({ inputRange: [0, 0.05], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scaleX: strike }] }} />}
         </View>
+        {!!meta && <Text style={[small, x.done && { opacity: 0.6 }]}>{meta}</Text>}
       </Tap>
       {!x.key && !x.done && (
         <Tap onPress={() => onRemove(x.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Видалити: ${x.name}`}>
@@ -706,26 +833,17 @@ function ShopRow({ x, premium, onToggle, onRemove, wait, fresh }: { x: ShopItem;
 }
 
 // Where the list is cheapest: each supermarket's sum on the lines both have, and the cheapest split.
-function WhereToBuy() {
+function WhereToBuy({ list }: { list: ShopItem[] }) {
   const k = useScale();
   const t = useTheme();
-  const { shop } = useStore();
-  const st = storeTotals(shop);
+  const st = storeTotals(list);
   if (!st.count) return null;
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18.7 * k, color: t.text };
-  const small = [txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: 0.6 }];
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18.7 * k, color: t.text };
+  const small = { fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft };
   const [best, other] = st.bothSums;
-  const splitText = Object.entries(st.split)
-    .map(([store, n]) => `${store}: ${n} ${plural(n!)}`)
-    .join(' · ');
   return (
-    <Glass radius={22} style={{ marginTop: 12 * k, padding: 16 * k, gap: 6 * k }}>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 16.6 * k }]}>Де купити найдешевше</Text>
-      {st.both > 0 && best && other && (
-        <Text style={txt}>
-          {best.store} дешевше на ~{uah(other.sum - best.sum)}: {uah(best.sum)} проти {uah(other.sum)} за {st.both} {plural(st.both)}, які є в обох
-        </Text>
-      )}
+    <View style={{ marginTop: 10 * k, paddingTop: 12 * k, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border, gap: 6 * k }}>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 16 * k }]}>Де купити дешевше</Text>
       {st.per.map((p) => (
         <View key={p.store} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 * k }}>
           <Text style={[txt, { fontFamily: fontMedium }]}>{p.store}</Text>
@@ -734,10 +852,14 @@ function WhereToBuy() {
           </Text>
         </View>
       ))}
-      <Text style={[txt, { marginTop: 4 * k }]}>Найвигідніше розділити: ~{uah(st.splitSum)}</Text>
-      {!!splitText && <Text style={small}>{splitText}. Біля кожного продукту написано, де він дешевший.</Text>}
-      <Text style={[...small, { fontSize: 12 * k }]}>ціни з каталогів АТБ і Varus у Києві на {STORE_DATE.split('-').reverse().join('.')}</Text>
-    </Glass>
+      {st.both > 0 && best && other && (
+        <Text style={small}>
+          За {st.both} {plural(st.both)}, які є в обох: {best.store} дешевше на ~{uah(other.sum - best.sum)}.
+        </Text>
+      )}
+      <Text style={small}>Якщо брати кожен продукт там, де він дешевший: ~{uah(st.splitSum)}.</Text>
+      <Text style={small}>Ціни з каталогів АТБ і Varus у Києві на {STORE_DATE.split('-').reverse().join('.')}.</Text>
+    </View>
   );
 }
 

@@ -1,4 +1,5 @@
 import { INGREDIENTS, SECTIONS, ShopItem, fmtQty } from './pantry';
+import { buyOf } from './packs';
 import { lineCost, uah } from './prices';
 import { Store, STORE_PRICES, STORES } from './storePrices';
 
@@ -19,7 +20,8 @@ const PIECE_DEFAULT = 60; // a piece with no known weight (тонкий лава
 // The store price of one line, null when we don't know it (a typed item, or a staple bought by the pack).
 export function itemPrice(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>): number | null {
   if (!x.key || x.unit === 'є' || !INGREDIENTS[x.key]) return null;
-  const c = lineCost(x.key, x.qty);
+  // Whole packs are paid for, not the grams the recipes take.
+  const c = lineCost(x.key, buyOf(x)?.total ?? x.qty);
   return c > 0 ? c : null;
 }
 
@@ -53,7 +55,7 @@ export function shareText(list: ShopItem[]) {
     if (!items.length) continue;
     lines.push(sec.toUpperCase());
     for (const x of items) {
-      const qty = fmtQty(x.qty, x.unit);
+      const qty = buyOf(x)?.label ?? fmtQty(x.qty, x.unit);
       const price = itemPrice(x);
       lines.push(`☐ ${x.name.toLowerCase()}${qty ? ` · ${qty}` : ''}${price ? ` · ~${uah(price)}` : ''}`);
     }
@@ -69,7 +71,8 @@ export function storeLine(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>, store: Stor
   if (!x.key || x.unit === 'є' || !INGREDIENTS[x.key]) return null;
   const p = STORE_PRICES[x.key]?.[store];
   if (p === undefined) return null;
-  return x.unit === 'шт' ? x.qty * p : (x.qty / 1000) * p;
+  const qty = buyOf(x)?.total ?? x.qty;
+  return x.unit === 'шт' ? qty * p : (qty / 1000) * p;
 }
 
 // The cheapest store for one line, when at least one store has a price for it.
@@ -101,4 +104,11 @@ export function storeTotals(list: ShopItem[]) {
   const both = priced.filter((x) => STORES.every((s) => storeLine(x, s) !== null));
   const bothSums = STORES.map((store) => ({ store, sum: sum(both, (x) => storeLine(x, store)) })).sort((a, b) => a.sum - b.sum);
   return { per, split, splitSum, both: both.length, bothSums, count: priced.length };
+}
+
+// The list at one supermarket: the sum of the lines it has a price for, and how many it lacks.
+export function storeSum(list: ShopItem[], store: Store) {
+  const priced = list.filter((x) => itemPrice(x) !== null);
+  const have = priced.filter((x) => storeLine(x, store) !== null);
+  return { sum: sum(have, (x) => storeLine(x, store)), missing: priced.length - have.length };
 }

@@ -1,13 +1,22 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FoodMapWebView } from '../components/FoodMapWebView';
 import { useStore } from '../components/store';
 import { hasShared, SHARED_KEY, SHARED_URL } from '../data/shared';
-import { DAYS, weekKey } from '../data';
+import { allRecipes, DAYS, isShown, weekKey } from '../data';
+import { portionCost } from '../data/prices';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+// Our recipes with what one portion costs at home: the map shows it next to the same dish on a menu.
+const useHome = () => useMemo(() => allRecipes.filter((r) => isShown(r.id)).map((r) => [r.id, r.name, portionCost(r.id)] as [string, string, number]), []);
+const openRecipe = (msg: unknown) => {
+  if (typeof msg !== 'string' || !msg.startsWith('buzzcook:recipe:')) return false;
+  router.push(`/recipe/${msg.slice('buzzcook:recipe:'.length)}`);
+  return true;
+};
 
 // Map of places nearby. On the website it is the approved map design (cream 3D buildings, parks
 // with 3D trees, night mode with lit windows) running on MapLibre GL in public/food-map/;
@@ -35,15 +44,21 @@ export default function MapScreen() {
 
 function WebFoodMap() {
   const query = usePlanQuery();
-  // The page's own round "‹" button asks the app to go back.
+  const home = useHome();
+  const frame = useRef<HTMLIFrameElement>(null);
+  // The page's own round "‹" button asks the app to go back; when it is ready it gets the recipe prices.
   useEffect(() => {
-    const on = (e: MessageEvent) => e.data === 'buzzcook:back' && back();
+    const on = (e: MessageEvent) => {
+      if (e.data === 'buzzcook:back') back();
+      else if (e.data === 'buzzcook:ready') frame.current?.contentWindow?.postMessage({ buzzcookHome: home }, '*');
+      else openRecipe(e.data);
+    };
     window.addEventListener('message', on);
     return () => window.removeEventListener('message', on);
-  }, []);
+  }, [home]);
   return (
     <View style={{ flex: 1, backgroundColor: '#0d0e10' }}>
-      <iframe src={`/food-map/${query}`} title="Карта поруч" allow="geolocation" style={{ flex: 1, border: 0, width: '100%', height: '100%' }} />
+      <iframe ref={frame} src={`/food-map/${query}`} title="Карта поруч" allow="geolocation" style={{ flex: 1, border: 0, width: '100%', height: '100%' }} />
     </View>
   );
 }
@@ -51,10 +66,11 @@ function WebFoodMap() {
 function NativeMap() {
   const insets = useSafeAreaInsets();
   const query = usePlanQuery();
+  const home = useHome();
   // The map page draws its own back button and search, so the screen is just the map.
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: '#0d0e10' }}>
-      <FoodMapWebView onBack={back} query={query} />
+      <FoodMapWebView onBack={back} query={query} home={home} onRecipe={openRecipe} />
     </View>
   );
 }

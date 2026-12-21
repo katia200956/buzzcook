@@ -6,7 +6,7 @@ import { MARKETS_HTML } from '../data/marketsMap';
 // so it always has the latest data. Without internet it falls back to the old built-in map.
 const FOOD_MAP_URL = 'https://buzzcook.vercel.app/food-map/';
 
-export function FoodMapWebView({ onBack, query = '' }: { onBack: () => void; query?: string }) {
+export function FoodMapWebView({ onBack, query = '', home = [], onRecipe }: { onBack: () => void; query?: string; home?: [string, string, number][]; onRecipe?: (msg: string) => boolean }) {
   const [offline, setOffline] = useState(false);
   if (offline) {
     return <WebView source={{ html: MARKETS_HTML }} originWhitelist={['*']} style={{ flex: 1, backgroundColor: '#111111' }} />;
@@ -16,7 +16,8 @@ export function FoodMapWebView({ onBack, query = '' }: { onBack: () => void; que
       source={{ uri: FOOD_MAP_URL + query }}
       style={{ flex: 1, backgroundColor: '#0d0e10' }}
       geolocationEnabled
-      onMessage={(e) => e.nativeEvent.data === 'buzzcook:back' && onBack()}
+      injectedJavaScriptBeforeContentLoaded={`window.__buzzcookHome=${JSON.stringify(home)};true;`}
+      onMessage={(e) => (e.nativeEvent.data === 'buzzcook:back' ? onBack() : onRecipe?.(e.nativeEvent.data))}
       onError={() => setOffline(true)}
     />
   );

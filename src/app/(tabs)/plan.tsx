@@ -6,7 +6,7 @@ import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'r
 import { Modal, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler';
-import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, ZoomIn, SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeInRight, ZoomIn, SharedValue, Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Plaque } from '../../components/Plaque';
@@ -602,13 +602,18 @@ export default function Plan() {
 const EXTRA_TIMES: Record<string, number> = { 'Другий сніданок': 10 * 60 + 30, Перекус: 16 * 60 };
 const DAY_MEALS = ['Сніданок', 'Другий сніданок', 'Обід', 'Перекус', 'Вечеря'];
 
+const TITLE = '#title';
 type DayAt = { d: number; y: number; h: number; from: Record<string, { cx: number; cy: number; size: number }> };
 
 // A plate of the day's list that starts where it lay in the week's row and flies to its place.
-function FlyPlate({ p, d, children }: { p: SharedValue<number>; d?: { dx: number; dy: number; s: number }; children: ReactNode }) {
+function FlyPlate({ p, d, span = [0, 1], children }: { p: SharedValue<number>; d?: { dx: number; dy: number; s: number }; span?: [number, number]; children: ReactNode }) {
+  const [start, len] = span;
   const st = useAnimatedStyle(() => {
-    const q = 1 - p.value;
-    return d ? { opacity: 1, transform: [{ translateX: d.dx * q }, { translateY: d.dy * q }, { scale: 1 + (d.s - 1) * q }] } : { opacity: p.value, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
+    const x = Math.min(1, Math.max(0, (p.value - start) / len));
+    const q = (1 - x) * (1 - x) * (1 - x); // eases out: quick start, soft landing
+    return d
+      ? { opacity: 1, transform: [{ translateX: d.dx * q }, { translateY: d.dy * q }, { scale: 1 + (d.s - 1) * q }] }
+      : { opacity: p.value > 0.99 ? 1 : 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
   });
   return <Animated.View style={[{ zIndex: 2 }, st]}>{children}</Animated.View>;
 }
@@ -636,21 +641,23 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
   const [moves, setMoves] = useState<Record<string, { dx: number; dy: number; s: number }> | null>(null);
   useEffect(() => {
     if (!at || !ph) return;
-    tall.set(withTiming(ph, { duration: 360 }));
+    tall.set(withTiming(ph, { duration: 520 }));
     onGrow(ph);
     const out: Record<string, { dx: number; dy: number; s: number }> = {};
-    const meals = Object.keys(at.from).filter((m) => plates.current[m]);
+    // The day's name flies from its round sign at the left edge of the row to the middle of the title line.
+    const src: DayAt['from'] = { ...at.from, [TITLE]: { cx: 30 * k, cy: at.y + at.h / 2, size: 0 } };
+    const meals = Object.keys(src).filter((m) => plates.current[m]);
     let left = meals.length;
     const go = () => {
       setMoves(out);
       fly.value = 0;
-      fly.value = withTiming(1, { duration: 360 });
+      fly.value = withTiming(1, { duration: 900, easing: Easing.linear });
     };
     if (!left) return go();
     meals.forEach((m) =>
       plates.current[m]!.measureInWindow((x, y, w, h) => {
-        const f = at.from[m];
-        out[m] = { dx: f.cx - (x + w / 2), dy: f.cy - (y + h / 2), s: f.size / plate(m) };
+        const f = src[m];
+        out[m] = { dx: f.cx - (x + w / 2), dy: f.cy - (y + h / 2), s: m === TITLE ? 0.5 : f.size / plate(m) };
         if (!--left) go();
       }),
     );
@@ -682,34 +689,17 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
       <Animated.View style={[{ borderRadius: 22 * k, backgroundColor: '#2C2C2E', overflow: 'hidden' }, grow]}>
           <View onLayout={(e) => setPh(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: ph && moves ? 1 : 0 }}>
             <View style={{ padding: 12 * k, gap: 10 * k }}>
-              <Animated.View entering={FadeInLeft.delay(200).duration(280)} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, paddingHorizontal: 4 * k }}>
-                <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 24 * k }]}>{day}</Text>
-                <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, flex: 1 }]}>{dateText}</Text>
+              <View style={{ height: 34 * k, alignItems: 'center', justifyContent: 'center' }}>
+                <FlyPlate p={fly} d={moves?.[TITLE]} span={[0, 0.4]}>
+                  <View ref={(el) => { plates.current[TITLE] = el; }} collapsable={false}>
+                    <Text numberOfLines={1} style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 24 * k }]}>{day}, {dateText}</Text>
+                  </View>
+                </FlyPlate>
                 <Tap onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Згорнути день"
-                  style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', alignSelf: 'center' }}>
+                  style={{ position: 'absolute', right: 0, width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
                   <Image source={icon.chevron} style={{ width: 14 * k, height: 14 * k, transform: [{ rotate: '-90deg' }] }} />
                 </Tap>
-              </Animated.View>
-      {/* The day's numbers in one quiet strip. */}
-      {got.length > 0 && (
-        <Animated.View entering={FadeInDown.delay(420).duration(280)} style={{ flexDirection: 'row', borderRadius: 18 * k, backgroundColor: 'rgba(255,255,255,0.06)', paddingVertical: 10 * k, paddingHorizontal: 6 * k }}>
-          {([
-            ['fork', '#FFB86B', `${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'],
-            ['clock', '#8AB4FF', dur(got.reduce((a, r) => a + r.total, 0)), 'готувати'],
-            ['coins', '#4ADE80', uah(total(portion)), 'продукти'],
-          ] as [IconName, string, string, string][]).map(([ic, col, v, l]) => (
-            <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 * k }}>
-              <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: col + '26', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={ic} size={18 * k} color={col} soft={0.35} />
               </View>
-              <View>
-                <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{v}</Text>
-                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
-              </View>
-            </View>
-          ))}
-        </Animated.View>
-      )}
       {/* Meals as one block of light rows: the plate, what and when, and one action on the right. */}
       <View style={{ borderRadius: 22 * k, backgroundColor: 'rgba(255,255,255,0.06)' }}>
         {rows.map(({ meal, r, add }, i) => {
@@ -721,12 +711,12 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, paddingVertical: 10 * k, paddingHorizontal: 12 * k }}>
               <Tap to={0.98} onPress={() => (onClose(), router.push(`/recipe/${r.id}`))} accessibilityRole="button" accessibilityLabel={`${label}: ${r.name}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
                 {/* Same signs as in the week: a cooked dish wears a green ring. */}
-                <FlyPlate p={fly} d={moves?.[meal]}>
+                <FlyPlate p={fly} d={moves?.[meal]} span={[0.28 + i * 0.12, 0.45]}>
                   <View ref={(el) => { plates.current[meal] = el; }} collapsable={false} style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
                     <Dish recipe={r} size={plate(meal)} />
                   </View>
                 </FlyPlate>
-                <Animated.View entering={FadeInRight.delay(260 + i * 60).duration(260)} style={{ flex: 1 }}>
+                <Animated.View entering={FadeInRight.delay(520 + i * 110).duration(280)} style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{label}</Text>
                   <Text numberOfLines={2} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{shortName(r)}</Text>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : t.textSoft }]}>
@@ -735,6 +725,7 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
                 </Animated.View>
               </Tap>
               {/* The pencil: replace the dish, make an own one, or change this one. */}
+              <Animated.View entering={FadeIn.delay(620 + i * 110).duration(260)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
               <Tap onPress={() => plates.current[meal]?.measureInWindow((x, y, w, h) => setMenu({ slot: { week, day, meal }, x: x + 4, y: y + 4, w, h, dish: plate(meal), bare: true }))} accessibilityRole="button" accessibilityLabel={`Редагувати: ${r.name}`} hitSlop={4}
                 style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                 <Icon name="pencil" size={17 * k} color={t.text} />
@@ -745,6 +736,7 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
                   <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }]}>Готувати</Text>
                 </Tap>
               )}
+              </Animated.View>
             </View>
             </View>
           ) : (
@@ -776,6 +768,26 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
           <Text style={[txt, { fontSize: 18 * k, lineHeight: 20 * k, marginTop: -1 * k }]}>+</Text>
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>ще один прийом</Text>
         </Tap>
+      )}
+      {/* The day's numbers in one quiet strip, at the bottom. */}
+      {got.length > 0 && (
+        <Animated.View entering={FadeInDown.delay(900).duration(300)} style={{ flexDirection: 'row', borderRadius: 18 * k, backgroundColor: 'rgba(255,255,255,0.06)', paddingVertical: 10 * k, paddingHorizontal: 6 * k }}>
+          {([
+            ['fork', '#FFB86B', `${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'],
+            ['clock', '#8AB4FF', dur(got.reduce((a, r) => a + r.total, 0)), 'готувати'],
+            ['coins', '#4ADE80', uah(total(portion)), 'продукти'],
+          ] as [IconName, string, string, string][]).map(([ic, col, v, l]) => (
+            <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 * k }}>
+              <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: col + '26', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={ic} size={18 * k} color={col} soft={0.35} />
+              </View>
+              <View>
+                <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{v}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
+              </View>
+            </View>
+          ))}
+        </Animated.View>
       )}
             </View>
           </View>

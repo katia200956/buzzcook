@@ -16,7 +16,9 @@ import { BrownTile } from './ProductTile';
 import { DRINK_CATS, products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
-import { Tap } from './motion';
+import { Tap, toast } from './motion';
+import { dayKey } from '../data';
+import { FridgeItem, guessKey, INGREDIENTS } from '../data/pantry';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -466,6 +468,22 @@ const gramsOf = (it: Item) => {
   if (c.u === 'кг') return it.q * 1000;
   return c.g ? it.q * c.g : null;
 };
+// A shelf product as the shopping list and the recipes count it: the catalog ingredient it is and
+// how much of it, in that ingredient's unit. Null when the catalog has no such ingredient.
+const PANTRY: Record<string, string | undefined> = {};
+const pantryKey = (key: string) => (key in PANTRY ? PANTRY[key] : (PANTRY[key] = guessKey(CAT[key].n)));
+function asPantry(it: Item): FridgeItem | null {
+  const key = pantryKey(it.key);
+  const ing = key ? INGREDIENTS[key] : undefined;
+  if (!key || !ing || it.st === 'none') return null;
+  const base = { id: `stage:${it.id}`, key, name: ing.name, expires: dayKey(new Date(it.exp)) };
+  if (ing.unit === 'є') return { ...base, qty: 1, unit: 'є' };
+  const c = CAT[it.key];
+  const grams = gramsOf(it);
+  const qty = ing.unit === 'шт' ? (c.u === 'шт' ? it.q : grams != null && ing.g ? grams / ing.g : null) : grams;
+  return qty != null && qty > 0 ? { ...base, qty, unit: ing.unit } : null;
+}
+
 const buzz = () => Haptics.selectionAsync().catch(() => {});
 
 // Which picture a slot belongs to: a rack ("L:..", "R:..") or the fridge.
@@ -655,10 +673,10 @@ function Product({ it, w, h, photo }: { it: Item; w: number; h: number; photo?: 
 }
 
 // `ask`: a counter from the screen's plus button; each new value opens the product picker.
-export function FridgeStage({ ask = 0 }: { ask?: number }) {
+export function FridgeStage({ ask = 0, children }: { ask?: number; children?: React.ReactNode }) {
   const k = useScale();
   const t = useTheme();
-  const { fridgeModel } = useStore();
+  const { fridgeModel, setShelf, fridge, removeFridge, shop, addShop } = useStore();
   const spec = MODELS[fridgeModel] ?? MODELS.classic;
   const [items, setItems] = useState<Item[]>([]);
   const [ready, setReady] = useState(false);
@@ -681,6 +699,41 @@ export function FridgeStage({ ask = 0 }: { ask?: number }) {
   useEffect(() => {
     if (ready) AsyncStorage.setItem(KEY, JSON.stringify(items)).catch(() => {});
   }, [items, ready]);
+  // The shelves are part of "what is at home": the shopping list and the recipes see them.
+  const mirror = useRef(setShelf);
+  useEffect(() => {
+    mirror.current = setShelf;
+  });
+  useEffect(() => {
+    if (ready) mirror.current(items.map(asPantry).filter((x): x is FridgeItem => !!x));
+  }, [items, ready]);
+  // What was ticked in the shopping list takes its own place on the shelves, when that place is free.
+  const bought = fridge.filter((f) => f.id.startsWith('shop:') && f.key);
+  useEffect(() => {
+    if (!ready || !bought.length) return;
+    const moved: string[] = [];
+    const add: Item[] = [];
+    const all = [...Object.keys(spec.slots), ...Object.keys(RACKS.L.slots), ...Object.keys(RACKS.R.slots)];
+    for (const f of bought) {
+      const slot = all.find((s) => CAT[keyOf(s)] && pantryKey(keyOf(s)) === f.key && ![...items, ...add].some((it) => it.slot === s && it.st !== 'none'));
+      if (!slot) continue;
+      const c = CAT[keyOf(slot)];
+      add.push({ id: Date.now() + add.length, slot, key: keyOf(slot), st: 'ok', q: c.q, exp: today() + c.d * DAY });
+      moved.push(f.id);
+    }
+    if (!add.length) return;
+    // After the screen has settled, so the products are seen arriving.
+    const id = setTimeout(() => {
+      setItems((xs) => [...xs.filter((x) => !add.some((a) => a.slot === x.slot)), ...add]);
+      moved.forEach(removeFridge);
+      toast(add.length === 1 ? `З покупок на полицю: ${CAT[add[0].key].n}` : `З покупок на полиці: ${add.length}`);
+    }, 400);
+    return () => clearTimeout(id);
+    // Runs when something new was bought, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, bought.length]);
+  const low = items.filter((it) => it.st !== 'ok' && CAT[it.key]);
+  const lowNew = low.filter((it) => !shop.some((x) => !x.done && x.name.toLowerCase() === CAT[it.key].n.toLowerCase()));
 
   const slotsOf = (u: Unit) => (u === 'F' ? spec.slots : RACKS[u].slots);
   const exists = (slot: string) => !!slotsOf(unitOf(slot))[slot];
@@ -795,17 +848,40 @@ export function FridgeStage({ ask = 0 }: { ask?: number }) {
           <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
             {late.map((it) => (
-              <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 72 * k, alignItems: 'center', gap: 4 * k })}>
+              <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 92 * k, alignItems: 'center', gap: 4 * k })}>
                 <BrownTile size={72 * k}>
                   <Image source={ICON[it.key]} style={{ width: 58 * k, height: 52 * k }} contentFit="contain" />
                 </BrownTile>
-                <Text numberOfLines={1} style={[txt, { fontSize: 12.2 * k, lineHeight: 14 * k }]}>{CAT[it.key].n}</Text>
-                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 13 * k, color: LOW }]}>{expText(it)}</Text>
+                <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, textAlign: 'center' }]}>{CAT[it.key].n}</Text>
+                <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, color: LOW, textAlign: 'center' }]}>{expText(it)}</Text>
               </Tap>
             ))}
           </ScrollView>
         </View>
       )}
+
+      {low.length > 0 && (
+        // What is running low or gone, with one tap to put it all on the shopping list.
+        <View style={{ marginTop: 18 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+          <View style={{ flex: 1 }}>
+            <Text style={[txt, { fontFamily: fontMedium }]}>Закінчується · {low.length}</Text>
+            <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6 }]}>{low.map((it) => CAT[it.key].n).join(', ')}</Text>
+          </View>
+          <Tap
+            onPress={() => {
+              buzz();
+              lowNew.forEach((it) => addShop(CAT[it.key].n));
+              toast(lowNew.length ? 'Додано в список покупок' : 'Уже в списку покупок');
+            }}
+            accessibilityRole="button"
+            style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center', opacity: lowNew.length ? 1 : 0.5 }}
+          >
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>{lowNew.length ? 'У список' : 'У списку'}</Text>
+          </Tap>
+        </View>
+      )}
+
+      {children}
 
       <View style={{ marginTop: 18 * k }}>
         {all.length > 0 && <Text style={[txt, { opacity: 0.6, marginBottom: 4 * k }]}>Усі продукти · {all.length}</Text>}
@@ -877,7 +953,7 @@ function Cutout({ k: key, size }: { k: string; size: number }) {
 function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: Spec; item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {
   const k = useScale();
   const t = useTheme();
-  const { premium, showPaywall } = useStore();
+  const { premium, showPaywall, shop, addShop } = useStore();
   const [last, setLast] = useState<Item | null>(item);
   // Keep the last item while the sheet slides away, so it does not go blank mid-animation.
   if (item && item !== last) setLast(item);
@@ -962,6 +1038,18 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
         <Text style={[txt, { fontSize: 12 * k, opacity: 0.55 }]}>
           {it.manual ? 'термін змінено вручну' : `типовий термін для «${c.n}»: ${c.d >= 60 ? `~${Math.round(c.d / 30)} міс.` : `${c.d} дн.`} від покупки`}
         </Text>
+        {/* Finished: one tap marks it «немає» and puts it on the shopping list. */}
+        <View style={{ flexDirection: 'row' }}>
+          <Btn
+            label="закінчилось, у список покупок"
+            onPress={() => {
+              onPatch({ st: 'none' });
+              if (!shop.some((x) => !x.done && x.name.toLowerCase() === c.n.toLowerCase())) addShop(c.n);
+              toast('Додано в список покупок');
+              onClose();
+            }}
+          />
+        </View>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
           <Btn label="замінити на свій" onPress={onSwap} />
           <Btn label="прибрати" danger onPress={onRemove} />

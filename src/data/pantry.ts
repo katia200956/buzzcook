@@ -254,7 +254,9 @@ export type FridgeItem = {
 };
 
 // `from`: the recipe it was added for with «В список покупок»; such items survive a recount of the list.
-export type ShopItem = { id: string; key?: string; name: string; qty: number; unit: Unit; sec: Section; done: boolean; from?: string };
+// `note`: a few words typed by the person («без лактози»). `from` is 'shared' for products that came by a link.
+// `doneAt`: when it was ticked, so this week's bought items stay on the list as bought.
+export type ShopItem = { id: string; key?: string; name: string; qty: number; unit: Unit; sec: Section; done: boolean; from?: string; doneAt?: number; note?: string };
 
 // The longest alias that appears in the name wins, so "червона цибуля" beats "цибуля".
 export function guessKey(name: string) {

@@ -1,4 +1,5 @@
 import { INGREDIENTS, SECTIONS, ShopItem, fmtQty } from './pantry';
+import { buyOf } from './packs';
 import { lineCost, uah } from './prices';
 import { Store, STORE_PRICES, STORES } from './storePrices';
 
@@ -19,7 +20,8 @@ const PIECE_DEFAULT = 60; // a piece with no known weight (тонкий лава
 // The store price of one line, null when we don't know it (a typed item, or a staple bought by the pack).
 export function itemPrice(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>): number | null {
   if (!x.key || x.unit === 'є' || !INGREDIENTS[x.key]) return null;
-  const c = lineCost(x.key, x.qty);
+  // Whole packs are paid for, not the grams the recipes take.
+  const c = lineCost(x.key, buyOf(x)?.total ?? x.qty);
   return c > 0 ? c : null;
 }
 
@@ -53,9 +55,9 @@ export function shareText(list: ShopItem[]) {
     if (!items.length) continue;
     lines.push(sec.toUpperCase());
     for (const x of items) {
-      const qty = fmtQty(x.qty, x.unit);
+      const qty = buyOf(x)?.label ?? fmtQty(x.qty, x.unit);
       const price = itemPrice(x);
-      lines.push(`☐ ${x.name.toLowerCase()}${qty ? ` · ${qty}` : ''}${price ? ` · ~${uah(price)}` : ''}`);
+      lines.push(`☐ ${x.name.toLowerCase()}${qty ? ` · ${qty}` : ''}${price ? ` · ~${uah(price)}` : ''}${x.note ? ` (${x.note})` : ''}`);
     }
     lines.push('');
   }
@@ -69,7 +71,8 @@ export function storeLine(x: Pick<ShopItem, 'key' | 'qty' | 'unit'>, store: Stor
   if (!x.key || x.unit === 'є' || !INGREDIENTS[x.key]) return null;
   const p = STORE_PRICES[x.key]?.[store];
   if (p === undefined) return null;
-  return x.unit === 'шт' ? x.qty * p : (x.qty / 1000) * p;
+  const qty = buyOf(x)?.total ?? x.qty;
+  return x.unit === 'шт' ? qty * p : (qty / 1000) * p;
 }
 
 // The cheapest store for one line, when at least one store has a price for it.
@@ -101,4 +104,51 @@ export function storeTotals(list: ShopItem[]) {
   const both = priced.filter((x) => STORES.every((s) => storeLine(x, s) !== null));
   const bothSums = STORES.map((store) => ({ store, sum: sum(both, (x) => storeLine(x, store)) })).sort((a, b) => a.sum - b.sum);
   return { per, split, splitSum, both: both.length, bothSums, count: priced.length };
+}
+
+// The list at one supermarket: the sum of the lines it has a price for, and how many it lacks.
+export function storeSum(list: ShopItem[], store: Store) {
+  const priced = list.filter((x) => itemPrice(x) !== null);
+  const have = priced.filter((x) => storeLine(x, store) !== null);
+  return { sum: sum(have, (x) => storeLine(x, store)), missing: priced.length - have.length };
+}
+
+// A list sent to another person travels inside the link itself, so no server is needed: the products
+// (catalog key and amount, or a typed name) and their notes, packed into the `add` parameter.
+export const SHARE_URL = 'https://buzzcook.vercel.app/process';
+export type Shared = Pick<ShopItem, 'key' | 'name' | 'qty' | 'unit' | 'sec' | 'note'>;
+
+export function packList(list: ShopItem[]): string {
+  const rows = list.map((x) => (x.key ? [x.key, x.qty, x.note ?? ''] : ['', x.name, x.note ?? '']));
+  const bytes = encodeURIComponent(JSON.stringify(rows)).replace(/%([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// What arrives by a link is somebody else's text: only known products, sane amounts, short strings.
+export function unpackList(code: string): Shared[] {
+  try {
+    const bytes = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+    const rows = JSON.parse(decodeURIComponent(bytes.split('').map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('')));
+    if (!Array.isArray(rows)) return [];
+    const out: Shared[] = [];
+    for (const r of rows.slice(0, 120)) {
+      if (!Array.isArray(r)) continue;
+      const note = typeof r[2] === 'string' && r[2].trim() ? r[2].trim().slice(0, 60) : undefined;
+      if (typeof r[0] === 'string' && r[0] && Object.prototype.hasOwnProperty.call(INGREDIENTS, r[0])) {
+        const ing = INGREDIENTS[r[0]];
+        const qty = ing.unit === 'є' ? 0 : Math.min(100000, Math.max(0, Number(r[1]) || 0));
+        if (ing.unit !== 'є' && !qty) continue;
+        out.push({ key: r[0], name: ing.name, qty, unit: ing.unit, sec: ing.sec, note });
+      } else if (r[0] === '' && typeof r[1] === 'string' && r[1].trim()) {
+        out.push({ name: r[1].trim().slice(0, 60), qty: 0, unit: 'є', sec: 'інше', note });
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function shareMessage(list: ShopItem[]) {
+  return `${shareText(list)}\n\nДодати в свій Buzzcook одним дотиком:\n${SHARE_URL}?add=${packList(list.filter((x) => !x.done))}`;
 }

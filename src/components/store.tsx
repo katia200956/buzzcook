@@ -105,6 +105,7 @@ type Store = State & {
   addFridge: (x: Omit<FridgeItem, 'id'>) => string;
   updateFridge: (id: string, patch: Partial<FridgeItem>) => void;
   removeFridge: (id: string) => void;
+  setShelf: (items: FridgeItem[]) => void; // what stands on the shelves of the fridge picture (ids start with 'stage:')
   makeList: (weekOffset: 0 | 1) => void;
   toggleShop: (id: string) => void;
   addShop: (name: string) => void;
@@ -334,6 +335,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return id;
     },
     updateFridge: (id, patch) => setState((s) => ({ ...s, fridge: s.fridge.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
+    // The fridge picture keeps its own shelves; this mirrors them here so the shopping list and the
+    // recipes count them as "at home". Nothing changes when the shelves are the same as before.
+    setShelf: (items) =>
+      setState((s) => {
+        const old = s.fridge.filter((f) => f.id.startsWith('stage:'));
+        const same = old.length === items.length && old.every((f, i) => f.id === items[i].id && f.qty === items[i].qty && f.expires === items[i].expires);
+        return same ? s : { ...s, fridge: [...s.fridge.filter((f) => !f.id.startsWith('stage:')), ...items] };
+      }),
     removeFridge: (id) => setState((s) => ({ ...s, fridge: s.fridge.filter((f) => f.id !== id) })),
     // Recounts the list from the plan and the fridge. Items typed in by hand stay; ticked ones are already at home.
     makeList: (offset) => setState((s) => withList(s, offset)),

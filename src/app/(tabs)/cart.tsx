@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, ScrollView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Page } from '../../components/Page';
@@ -15,12 +15,13 @@ import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { byId, dayKey, DAYS, recipes, sortPlan, weekKey } from '../../data';
-import { expiryLabel, FridgeItem, fmtQty, guessKey, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
+import { expiryLabel, FridgeItem, fmtQty, guessKey, haveOf, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
 import { buyOf } from '../../data/packs';
 import { itemKcal, itemPrice, shareMessage, storeLine, storeSum, storeTotals, unpackList } from '../../data/shoplist';
 import { Store, STORE_DATE, STORES } from '../../data/storePrices';
 import { Icon } from '../../components/Icon';
+import { Dish } from '../../components/Cover';
 import { cap, font, fontLight, fontMedium, sage, useTheme, fontBold } from '../../theme';
 import { ProductTile } from '../../components/ProductTile';
 import { CheckPop, Confetti, EASE, ND, Tap, toast } from '../../components/motion';
@@ -58,8 +59,25 @@ function FridgeList() {
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
 
   const byExpiry = (a: FridgeItem, b: FridgeItem) => (a.expires ?? '9999').localeCompare(b.expires ?? '9999') || a.name.localeCompare(b.name, 'uk');
-  const soon = fridge.filter((x) => expiryLabel(x.expires)?.soon).sort(byExpiry);
-  const rest = fridge.filter((x) => !soon.includes(x));
+  // The shelves of the picture are mirrored into the store (ids 'stage:'); they are drawn above, not listed here.
+  const mine = fridge.filter((x) => !x.id.startsWith('stage:'));
+  const soon = mine.filter((x) => expiryLabel(x.expires)?.soon).sort(byExpiry);
+  const rest = mine.filter((x) => !soon.includes(x));
+  // «Можна приготувати»: dishes that need at most two more products, those that use up what spoils soon first.
+  const ideas = useMemo(() => {
+    if (fridge.length < 3) return [];
+    const spoils = new Set(fridge.filter((x) => expiryLabel(x.expires)?.soon).map((x) => x.key));
+    return recipes
+      .map((r) => {
+        const needs = needsOf(r.id).filter(([key]) => INGREDIENTS[key] && INGREDIENTS[key].unit !== 'є');
+        const missing = needs.filter(([key, n]) => haveOf(fridge, key) < n - 0.01).map(([key]) => INGREDIENTS[key].name);
+        const saves = needs.find(([key]) => spoils.has(key));
+        return { r, needs: needs.length, missing, saves: saves ? INGREDIENTS[saves[0]].name : '' };
+      })
+      .filter((x) => x.needs >= 2 && x.missing.length <= 2 && x.needs - x.missing.length >= 2)
+      .sort((a, b) => Number(!!b.saves) - Number(!!a.saves) || a.missing.length - b.missing.length || b.needs - a.needs)
+      .slice(0, 8);
+  }, [fridge]);
   // The fridge picture above already shows what spoils soon and the list of everything in it; here
   // only what came from the shopping list, receipts or the scanner, in one list by expiry.
   const groups: [string, FridgeItem[]][] = [['з покупок і чеків', [...soon, ...rest.sort(byExpiry)]]];
@@ -109,13 +127,29 @@ function FridgeList() {
         ))}
       </Popover>
       <ModelSheet open={models} onClose={() => setModels(false)} anchor={modelsBtn} />
-      {fridge.length > 0 && (
+      {mine.length > 0 && (
         <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k, marginTop: 2 * k }]}>
-          {`${fridge.length} ${plural(fridge.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
+          {`${mine.length} ${plural(mine.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
         </Text>
       )}
-      <FridgeStage ask={ask} />
-
+      <FridgeStage ask={ask}>
+      {ideas.length > 0 && (
+        <View style={{ marginTop: 22 * k }}>
+          <Text style={[txt, { fontFamily: fontMedium }]}>Можна приготувати</Text>
+          <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6 }]}>з того, що вже є вдома</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 10 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
+            {ideas.map(({ r, missing, saves }) => (
+              <Tap key={r.id} onPress={() => router.push(`/recipe/${r.id}`)} accessibilityRole="button" accessibilityLabel={r.name} style={{ width: 120 * k, gap: 4 * k }}>
+                <Dish recipe={r} size={96 * k} />
+                <Text style={[txt, { fontSize: 12 * k, lineHeight: 15 * k }]}>{r.name}</Text>
+                <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: missing.length ? t.textSoft : '#4ADE80' }}>{missing.length ? `докупити: ${missing.join(', ')}` : 'усе є вдома'}</Text>
+                {!!saves && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: warn }}>врятує: {saves}</Text>}
+              </Tap>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+      </FridgeStage>
 
       {groups.map(([title, list]) =>
         list.length ? (
@@ -444,15 +478,6 @@ export function ShopScreen() {
   // Sections go in the person's own order (the way their shop is laid out), ours until they change it.
   const sections = [...(secOrder ?? []).filter((x): x is Section => (SECTIONS as readonly string[]).includes(x)), ...SECTIONS.filter((x) => !(secOrder ?? []).includes(x))];
   const groups = sections.map((sec): [Section, ShopItem[]] => [sec, main.filter((x) => x.sec === sec)]).filter(([, l]) => l.length);
-  const moveSec = (sec: Section, by: number) => {
-    const i = sections.indexOf(sec);
-    const j = i + by;
-    if (j < 0 || j >= sections.length) return;
-    const next = [...sections];
-    [next[i], next[j]] = [next[j], next[i]];
-    ease();
-    setSecOrder(next);
-  };
   // What is left of a pack after the planned dishes, and dishes outside the plan it would be enough for.
   const planned = new Set(ahead.map((p) => p.recipe));
   const restOf = (x: ShopItem) => {
@@ -467,7 +492,13 @@ export function ShopScreen() {
   const spent = main.filter((x) => x.done).reduce((a, x) => a + (itemPrice(x) ?? 0), 0);
   const over = budget > 0 ? Math.round(spent + toPay - budget) : 0;
   const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 12 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
-  const row = { premium, onToggle: toggleShop, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf, picked, onPick: pickOne, onNote: noteShop, big: inShop, restOf, onOrder: () => setOrder(true) };
+  // A tick can be taken back from the toast: a thumb in a shop misses often enough.
+  const tick = (id: string) => {
+    const x = shop.find((i) => i.id === id);
+    toggleShop(id);
+    if (x && !x.done) toast(`Куплено: ${x.name.toLowerCase()}`, 'ok', { label: 'Скасувати', run: () => toggleShop(id) });
+  };
+  const row = { premium, onToggle: tick, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf, picked, onPick: pickOne, onNote: noteShop, big: inShop, restOf, onOrder: () => setOrder(true) };
   // «Купую часто»: what was typed in by hand at least twice and isn't on the list now.
   const onList = new Set(shop.filter((x) => !x.done).map((x) => x.name.toLowerCase()));
   const usual = Object.entries(often ?? {})
@@ -477,7 +508,6 @@ export function ShopScreen() {
     .map(([name]) => name);
   const toSend = shop.filter((x) => !x.done && picked?.has(x.id));
   const sendable = left.map((x) => x.id);
-  const allPicked = sendable.length > 0 && sendable.every((id) => picked?.has(id));
   const tabBar = Math.max(insets.bottom - 4 * k, 16 * k) + 64 * k;
 
   return (
@@ -633,8 +663,8 @@ export function ShopScreen() {
           <Tap onPress={() => setPicked(null)} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 14 * k, backgroundColor: 'rgba(58,58,60,0.96)' }]}>
             <Text style={{ fontFamily: font, fontSize: 12 * k, color: white }}>Скасувати</Text>
           </Tap>
-          <Tap onPress={() => (buzz(), setPicked(new Set(allPicked ? [] : sendable)))} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 14 * k, backgroundColor: 'rgba(58,58,60,0.96)' }]}>
-            <Text style={{ fontFamily: font, fontSize: 12 * k, color: white }}>{allPicked ? 'Зняти все' : 'Вибрати все'}</Text>
+          <Tap onPress={() => (buzz(), setPicked(new Set(sendable)))} accessibilityRole="button" style={[s.pill, { height: 48 * k, paddingHorizontal: 14 * k, backgroundColor: 'rgba(58,58,60,0.96)' }]}>
+            <Text style={{ fontFamily: font, fontSize: 12 * k, color: white }}>Вибрати все</Text>
           </Tap>
           <Tap onPress={() => toSend.length && (send(toSend), setPicked(null))} accessibilityRole="button" accessibilityState={{ disabled: !toSend.length }} style={[s.pill, { flex: 1, height: 48 * k, backgroundColor: toSend.length ? '#4ADE80' : 'rgba(58,58,60,0.96)' }]}>
             <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: toSend.length ? '#12301F' : 'rgba(255,255,255,0.6)' }}>{toSend.length ? `Надіслати · ${toSend.length}` : 'Надіслати'}</Text>
@@ -692,20 +722,8 @@ export function ShopScreen() {
 
       <Sheet open={order} onClose={() => setOrder(false)}>
         <Text style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 24 * k }]}>Порядок відділів</Text>
-        <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, marginTop: 2 * k, marginBottom: 6 * k }]}>Постав так, як ідеш своїм магазином, і список буде в цьому порядку.</Text>
-        {sections.map((sec, i) => (
-          <View key={sec} style={{ flexDirection: 'row', alignItems: 'center', height: 48 * k, gap: 6 * k }}>
-            <Text style={[txt, { flex: 1 }]}>{cap(sec)}</Text>
-            {([-1, 1] as const).map((by) => {
-              const off = by < 0 ? i === 0 : i === sections.length - 1;
-              return (
-                <Tap key={by} onPress={() => moveSec(sec, by)} disabled={off} accessibilityRole="button" accessibilityLabel={`${by < 0 ? 'Вище' : 'Нижче'}: ${sec}`} style={{ width: 44 * k, height: 44 * k, borderRadius: 22 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.3 : 1, transform: [{ rotate: by < 0 ? '180deg' : '0deg' }] }}>
-                  <Icon name="caretDown" size={14 * k} color={t.text} soft={0} />
-                </Tap>
-              );
-            })}
-          </View>
-        ))}
+        <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, marginTop: 2 * k, marginBottom: 6 * k }]}>Перетягни відділи так, як ідеш своїм магазином. Список буде в цьому порядку.</Text>
+        <DragOrder list={sections} onChange={setSecOrder} />
       </Sheet>
 
       <Sheet open={compare} onClose={() => setCompare(false)}>
@@ -737,6 +755,92 @@ export function ShopScreen() {
           {bought > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, marginTop: 4 * k }]}>куплене вже в холодильнику</Text>}
         </View>
       </Sheet>
+    </View>
+  );
+}
+
+// The store sections as rows that are dragged up and down with a finger. The row under the finger
+// follows it; the others step aside as it passes their middle.
+function DragOrder({ list, onChange }: { list: string[]; onChange: (next: string[]) => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const H = 50 * k;
+  const [drag, setDrag] = useState<{ sec: string; dy: number } | null>(null);
+  const live = useRef({ list, from: 0, at: 0, onChange });
+  useEffect(() => {
+    live.current.list = list;
+    live.current.onChange = onChange;
+  });
+  // One responder per section, made once; `live` is only read inside the gesture callbacks.
+  // eslint-disable-next-line react-hooks/refs
+  const [pans] = useState(() =>
+    Object.fromEntries(
+      SECTIONS.map((sec) => [
+        sec,
+        PanResponder.create({
+          onStartShouldSetPanResponder: () => true,
+          onPanResponderTerminationRequest: () => false,
+          onPanResponderGrant: () => {
+            const i = live.current.list.indexOf(sec);
+            live.current.from = i;
+            live.current.at = i;
+            buzz();
+            setDrag({ sec, dy: 0 });
+          },
+          onPanResponderMove: (_, g) => {
+            const { from, list: cur } = live.current;
+            let at = live.current.at;
+            // The finger's offset from where the row sits now.
+            let off = g.dy - (at - from) * H;
+            while (off > H / 2 && at < cur.length - 1) {
+              at++;
+              off -= H;
+            }
+            while (off < -H / 2 && at > 0) {
+              at--;
+              off += H;
+            }
+            if (at !== live.current.at) {
+              const next = cur.filter((x) => x !== sec);
+              next.splice(at, 0, sec);
+              live.current.at = at;
+              live.current.list = next;
+              ease();
+              buzz();
+              live.current.onChange(next);
+            }
+            setDrag({ sec, dy: off });
+          },
+          onPanResponderRelease: () => (ease(), setDrag(null)),
+          onPanResponderTerminate: () => setDrag(null),
+        }).panHandlers,
+      ]),
+    ),
+  );
+  return (
+    <View>
+      {list.map((sec) => {
+        const on = drag?.sec === sec;
+        return (
+          <View
+            key={sec}
+            {...pans[sec]}
+            accessibilityLabel={`${sec}: перетягни, щоб змінити порядок`}
+            style={[
+              { height: H - 6 * k, marginBottom: 6 * k, borderRadius: 14 * k, paddingHorizontal: 14 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, backgroundColor: on ? t.glassStrong : t.glass, zIndex: on ? 2 : 0, transform: [{ translateY: on ? drag.dy : 0 }, { scale: on ? 1.02 : 1 }] },
+              Platform.OS === 'web' && ({ touchAction: 'none', cursor: 'grab', userSelect: 'none' } as any),
+            ]}
+          >
+            <Text style={{ flex: 1, fontFamily: on ? fontMedium : font, fontSize: 14 * k, color: t.text }}>{cap(sec)}</Text>
+            {/* Three short lines: the usual sign of a row that can be dragged. */}
+            <View style={{ gap: 3 * k }}>
+              {[0, 1, 2].map((n) => (
+                <View key={n} style={{ width: 16 * k, height: 1.5, borderRadius: 1, backgroundColor: t.textSoft }} />
+              ))}
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -831,7 +935,10 @@ type RowProps = {
 function ShopSection({ title, list, from, ...p }: { title: string; list: ShopItem[]; from: number } & RowProps) {
   const k = useScale();
   const t = useTheme();
-  const sorted = [...list.filter((x) => !x.done), ...list.filter((x) => x.done)];
+  const todo = list.filter((x) => !x.done);
+  // In the shop only what is still to buy stays in sight.
+  const sorted = p.big ? todo : [...todo, ...list.filter((x) => x.done)];
+  if (!sorted.length) return null;
   const rows: ShopItem[][] = [];
   const cols = p.big ? 1 : 2;
   for (let i = 0; i < sorted.length; i += cols) rows.push(sorted.slice(i, i + cols));
@@ -840,7 +947,7 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
       {!!title && (
         // A tap on a section's name opens the order of the sections.
         <Tap onPress={p.onOrder} accessibilityRole="button" accessibilityLabel={`${title}: змінити порядок відділів`} hitSlop={{ top: 8, bottom: 8 }} style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5 * k, marginBottom: 4 * k }}>
-          <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 17 * k, color: t.textSoft }}>{title}</Text>
+          <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 17 * k, color: t.textSoft }}>{title}{todo.length ? ` · ${todo.length}` : ''}</Text>
           <Icon name="swap" size={11 * k} color={t.textSoft} soft={0} />
         </Tap>
       )}

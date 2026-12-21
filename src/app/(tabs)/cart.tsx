@@ -5,7 +5,7 @@ import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, Easing, KeyboardAvoidingView, ScrollView, LayoutAnimation, PanResponder, Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
-import { FridgeStage, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
+import { FridgeStage, Head, MODEL_IMG, MODEL_NAMES } from '../../components/FridgeStage';
 import { Page } from '../../components/Page';
 import { ReceiptSheet } from '../../components/Receipt';
 import { Scanner } from '../../components/Scanner';
@@ -94,7 +94,7 @@ function FridgeList() {
             accessibilityRole="button"
             style={({ pressed }) => ({ backgroundColor: t.glass, borderRadius: 100, paddingHorizontal: 14 * k, height: 36 * k, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
           >
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Змінити</Text>
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Вигляд</Text>
           </Tap>
           {/* One plus for every way to add: by hand, onto a shelf, by barcode, from a receipt. */}
           <Tap ref={plusBtn as any} onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Додати продукт" style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center' }}>
@@ -105,7 +105,7 @@ function FridgeList() {
       <Popover open={menu} onClose={() => setMenu(false)} anchor={plusBtn}>
         {(
           [
-            ['Поставити на полицю', 'обрати зі списку з картинками', false, () => setAsk((n) => n + 1)],
+            ['Позначити, що є вдома', 'кілька продуктів одразу, з картинками', false, () => setAsk((n) => n + 1)],
             ['Вписати вручну', 'назва, кількість і термін', false, () => setEdit('new')],
             ['Сканувати штрихкод', 'Buzzcook+', true, () => (premium ? setScan(true) : showPaywall(true))],
             ['Сфотографувати чек', 'Buzzcook+', true, () => (premium ? setReceipt(true) : showPaywall(true))],
@@ -118,7 +118,7 @@ function FridgeList() {
               setTimeout(go, 120);
             }}
             accessibilityRole="button"
-            style={({ pressed }) => ({ minHeight: 52 * k, justifyContent: 'center', borderTopWidth: label === 'Поставити на полицю' ? 0 : StyleSheet.hairlineWidth, borderTopColor: t.textSoft, opacity: pressed ? 0.5 : 1 })}
+            style={({ pressed }) => ({ minHeight: 52 * k, justifyContent: 'center', borderTopWidth: label === 'Позначити, що є вдома' ? 0 : StyleSheet.hairlineWidth, borderTopColor: t.textSoft, opacity: pressed ? 0.5 : 1 })}
           >
             <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k }]}>{label}</Text>
             <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, opacity: plus && !premium ? 1 : 0.6 }]}>{sub}</Text>
@@ -126,16 +126,10 @@ function FridgeList() {
         ))}
       </Popover>
       <ModelSheet open={models} onClose={() => setModels(false)} anchor={modelsBtn} />
-      {mine.length > 0 && (
-        <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k, marginTop: 2 * k }]}>
-          {`${mine.length} ${plural(mine.length)} з покупок${soon.length ? ` · ${soon.length} скоро зіпсується` : ''}`}
-        </Text>
-      )}
       <FridgeStage ask={ask}>
       {ideas.length > 0 && (
-        <View style={{ marginTop: 22 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium }]}>Можна приготувати</Text>
-          <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6 }]}>з того, що вже є вдома</Text>
+        <View style={{ marginTop: 26 * k }}>
+          <Head icon="pot" color="#4ADE80" title="Можна приготувати" note="з того, що вже є вдома" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 10 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
             {ideas.map(({ r, missing, saves }) => (
               <Tap key={r.id} onPress={() => router.push(`/recipe/${r.id}`)} accessibilityRole="button" accessibilityLabel={r.name} style={{ width: 120 * k, gap: 4 * k }}>

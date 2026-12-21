@@ -931,22 +931,53 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
       )}
 
       {low.length > 0 && (
-        // What is running low or gone, with one tap to put it all on the shopping list.
-        <View style={{ marginTop: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
-          <View style={{ flex: 1 }}>
-            <Head icon="cart" color={LOW} title="Закінчується" count={low.length} note={low.map((it) => CAT[it.key].n).join(', ')} />
-          </View>
-          <Tap
-            onPress={() => {
-              buzz();
-              lowNew.forEach((it) => addShop(CAT[it.key].n));
-              toast(lowNew.length ? 'Додано в список покупок' : 'Уже в списку покупок');
-            }}
-            accessibilityRole="button"
-            style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center', opacity: lowNew.length ? 1 : 0.5 }}
-          >
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>{lowNew.length ? 'У покупки' : 'У покупках'}</Text>
-          </Tap>
+        // What is running low or gone. A tap on a product puts it on the shopping list, the button puts all.
+        <View style={{ marginTop: 26 * k }}>
+          <Head icon="cart" color={LOW} title="Закінчується" count={low.length} note="торкнись продукту, щоб додати його в список покупок" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
+            {low.map((it) => {
+              const listed = !lowNew.includes(it);
+              return (
+                <Tap
+                  key={it.id}
+                  to={0.94}
+                  onPress={() => {
+                    buzz();
+                    if (listed) return toast('Уже в списку покупок');
+                    addShop(CAT[it.key].n);
+                    toast(`У список покупок: ${CAT[it.key].n}`);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${CAT[it.key].n}: ${listed ? 'уже в списку покупок' : 'додати в список покупок'}`}
+                  style={{ width: 92 * k, alignItems: 'center', gap: 4 * k }}
+                >
+                  <View>
+                    <BrownTile size={72 * k}>
+                      <Image source={ICON[it.key]} style={{ width: 58 * k, height: 52 * k }} contentFit="contain" />
+                    </BrownTile>
+                    <View style={{ position: 'absolute', right: -5 * k, bottom: -5 * k, width: 24 * k, height: 24 * k, borderRadius: 12 * k, backgroundColor: listed ? OK : t.text, borderWidth: 2, borderColor: t.bg[0], alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name={listed ? 'check' : 'plus'} size={12 * k} color={t.bg[0]} soft={0} />
+                    </View>
+                  </View>
+                  <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, textAlign: 'center' }]}>{CAT[it.key].n}</Text>
+                  <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, textAlign: 'center', color: listed ? OK : LOW }]}>{listed ? 'у списку' : ST[it.st]}</Text>
+                </Tap>
+              );
+            })}
+          </ScrollView>
+          {lowNew.length > 1 && (
+            <Tap
+              onPress={() => {
+                buzz();
+                lowNew.forEach((it) => addShop(CAT[it.key].n));
+                toast(`У список покупок: ${lowNew.length}`);
+              }}
+              accessibilityRole="button"
+              style={{ alignSelf: 'flex-start', height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center', marginTop: 12 * k }}
+            >
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Усе в список покупок · {lowNew.length}</Text>
+            </Tap>
+          )}
         </View>
       )}
 

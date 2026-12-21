@@ -6,7 +6,7 @@ import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler';
-import Animated, { FadeIn, FadeInDown, ZoomIn, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeInUp, ZoomIn, SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Plaque } from '../../components/Plaque';
@@ -139,6 +139,9 @@ export default function Plan() {
 
   // Drag state lives on the UI thread: finger position, cell rectangles (window coordinates,
   // measured when a hold starts) and the index of the cell under the finger.
+  // An open day unfolds right under its row; when the row sits low, the whole week slides up to make room.
+  const lift = useSharedValue(0);
+  const lifted = useAnimatedStyle(() => ({ flex: 1, transform: [{ translateY: -lift.value }] }));
   const dragX = useSharedValue(0);
   const dragY = useSharedValue(0);
   const hover = useSharedValue(-1);
@@ -282,6 +285,7 @@ export default function Plan() {
 
   return (
     <Screen>
+      <Animated.View style={lifted}>
       <ScrollView
         ref={scroller}
         onScroll={(e) => {
@@ -465,6 +469,7 @@ export default function Plan() {
           </Animated.View>
         )}
       </ScrollView>
+      </Animated.View>
 
       {/* The held dish follows the finger. */}
       {drag && (
@@ -527,7 +532,7 @@ export default function Plan() {
       </Popover>
 
       <AddSheet slot={adding} onClose={() => setAdding(null)} />
-      <DayPanel week={week} at={dayPanel} date={dayPanel ? dates[dayPanel.d] : null} isToday={!!dayPanel && offset === 0 && dayPanel.d === today} onClose={() => setDayPanel(null)} onSwap={(slot) => (setDayPanel(null), setSwapFrom(slot))} />
+      <DayPanel week={week} at={dayPanel} date={dayPanel ? dates[dayPanel.d] : null} isToday={!!dayPanel && offset === 0 && dayPanel.d === today} onLift={(n) => { lift.value = withTiming(n, { duration: 260 }); }} onClose={() => (setDayPanel(null), (lift.value = withTiming(0, { duration: 220 })))} onSwap={(slot) => (setDayPanel(null), (lift.value = withTiming(0, { duration: 220 })), setSwapFrom(slot))} />
 
       <CellMenu
         at={dishMenu}
@@ -571,7 +576,7 @@ const DAY_MEALS = ['Сніданок', 'Другий сніданок', 'Обі�
 
 // One whole day, dropped out of the arrow beside it: totals, every meal with its photo and time,
 // the pencil with its choices, and a plus for one more meal. The rest of the screen goes dark behind it.
-function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; at: { d: number; y: number; h: number } | null; date: Date | null; isToday: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
+function DayPanel({ week, at, date, isToday, onClose, onSwap, onLift }: { onLift: (n: number) => void; week: string; at: { d: number; y: number; h: number } | null; date: Date | null; isToday: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
   const { planOf, profile, cooked } = useStore();
@@ -585,6 +590,13 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
   const { width: winW, height: winH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [ph, setPh] = useState(0);
+  // How far the week has to move up for the day to fit under its own row.
+  const under = at ? at.y + at.h + 6 * k : 0;
+  const shift = at && ph ? Math.max(0, Math.min(under + ph - (winH - insets.bottom - 12 * k), at.y - insets.top - 8 * k)) : 0;
+  useEffect(() => {
+    if (at && ph) onLift(shift);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shift, ph, at?.d]);
   if (!at) return null;
   const d = at.d;
   const day = DAYS[d];
@@ -610,11 +622,11 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View entering={FadeIn.duration(160)} style={{ flex: 1 }}>
         <Pressable onPress={onClose} accessibilityLabel="Закрити день" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' }}>
-          {/* Drops out right under its day; near the bottom of the week it opens upwards instead. */}
+          {/* Unfolds downwards right under its day; the week behind moves up when the day sits low. */}
           <Animated.View
-            entering={FadeInDown.duration(240)}
+            entering={FadeInUp.duration(260)}
             onLayout={(e) => setPh(e.nativeEvent.layout.height)}
-            style={{ position: 'absolute', left: 8 * k, width: winW - 16 * k, top: Math.max(insets.top + 8 * k, Math.min(at.y + at.h + 6 * k, winH - insets.bottom - 12 * k - (ph || 430 * k))), opacity: ph ? 1 : 0, borderRadius: 26 * k, backgroundColor: '#1F1F21', boxShadow: '0px 18px 44px rgba(0,0,0,0.6)' }}
+            style={{ position: 'absolute', left: 8 * k, width: winW - 16 * k, top: Math.max(insets.top + 8 * k, under - shift), opacity: ph ? 1 : 0, transitionProperty: 'top', transitionDuration: '260ms', borderRadius: 26 * k, backgroundColor: '#1F1F21', boxShadow: '0px 18px 44px rgba(0,0,0,0.6)' }}
           >
             <Pressable onPress={() => {}} style={{ cursor: 'auto', padding: 12 * k, gap: 10 * k } as object}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, paddingHorizontal: 4 * k }}>

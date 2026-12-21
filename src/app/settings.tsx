@@ -13,6 +13,7 @@ import { ThemeMode, useStore } from '../components/store';
 import { ALLERGIES, DIETS } from '../data/profile';
 import { font, sage, useTheme } from '../theme';
 import { Tap } from '../components/motion';
+import { Head } from '../components/FridgeStage';
 
 // The time slider's last notch means "no limit" (stored as 0).
 const NO_LIMIT = 125;
@@ -23,7 +24,7 @@ const themes: [ThemeMode, string][] = [
   ['dark', 'Темна'],
 ];
 
-// Settings, opened from the gear on the home screen: everything that used to sit on the profile tab.
+// Settings, opened from the gear on the home screen and on the profile.
 export default function Settings() {
   const k = useScale();
   const t = useTheme();
@@ -32,7 +33,9 @@ export default function Settings() {
 
   return (
     <SubPage title="Налаштування">
-      <Text style={[txt, { opacity: 0.6, marginBottom: 8 * k }]}>Прийоми їжі</Text>
+      <View style={{ marginTop: 0 * k, marginBottom: 10 * k }}>
+        <Head icon="fork" color="#FF9F45" title="Прийоми їжі" />
+      </View>
       <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>Бюджет на всю їжу за тиждень</Text>
       {premium ? (
         <Slider min={200} max={3000} step={50} value={profile.budget} onChange={(budget) => setProfile({ budget })} format={uah} ends={[uah(200), uah(3000)]} label="Бюджет на тиждень" />
@@ -44,7 +47,7 @@ export default function Settings() {
           accessibilityLabel="Бюджет на тиждень: доступно в Buzzcook+"
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, marginTop: 8 * k, opacity: pressed ? 0.6 : 1 })}
         >
-          <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 40 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+          <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 36 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
             <Lock still size={15} color={t.text} />
             <Text style={txt}>Обрати бюджет у Buzzcook+</Text>
           </Glass>
@@ -70,7 +73,9 @@ export default function Settings() {
         ))}
       </View>
 
-      <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Нагадування</Text>
+      <View style={{ marginTop: 28 * k, marginBottom: 10 * k }}>
+        <Head icon="bell" color="#FFD166" title="Нагадування" />
+      </View>
       <View style={{ flexDirection: 'row' }}>
         <Chip
           on={remind}
@@ -82,7 +87,9 @@ export default function Settings() {
         перед кожною їжею, що готувати; о 17:00, що купити на завтра; у неділю, скільки зекономлено.
       </Text>
 
-      <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Акаунт</Text>
+      <View style={{ marginTop: 28 * k, marginBottom: 10 * k }}>
+        <Head icon="user" color="#9DB4FF" title="Акаунт" />
+      </View>
       <Text style={txt}>{user ? `вхід через ${user.name}` : 'вхід ще не виконано'}</Text>
       <Tap
         onPress={() => {
@@ -92,12 +99,14 @@ export default function Settings() {
         accessibilityRole="button"
         style={{ alignSelf: 'flex-start', marginTop: 8 * k }}
       >
-        <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 34 * k, justifyContent: 'center' }}>
+        <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 36 * k, justifyContent: 'center' }}>
           <Text style={txt}>{user ? 'Вийти' : 'Увійти'}</Text>
         </Glass>
       </Tap>
 
-      <Text style={[txt, { opacity: 0.6, marginTop: 20 * k }]}>Про тебе</Text>
+      <View style={{ marginTop: 28 * k, marginBottom: 10 * k }}>
+        <Head icon="people" color="#FF8FA3" title="Про тебе" />
+      </View>
       <NormCard p={profile} />
       {(profile.diets.length > 0 || profile.allergies.length > 0) && (
         <Text style={[txt, { marginTop: 8 * k }]}>
@@ -105,12 +114,14 @@ export default function Settings() {
         </Text>
       )}
       <Tap onPress={() => router.push('/onboarding?edit=1')} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 8 * k }}>
-        <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 34 * k, justifyContent: 'center' }}>
+        <Glass radius={100} style={{ paddingHorizontal: 16 * k, height: 36 * k, justifyContent: 'center' }}>
           <Text style={txt}>Змінити дані</Text>
         </Glass>
       </Tap>
 
-      <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Buzzcook+</Text>
+      <View style={{ marginTop: 28 * k, marginBottom: 10 * k }}>
+        <Head icon="star" color="#FFD166" title="Buzzcook+" />
+      </View>
       <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
         {premium ? (
           <View style={{ backgroundColor: sage, borderRadius: 100, paddingHorizontal: 12 * k, height: 30 * k, justifyContent: 'center' }}>
@@ -122,11 +133,13 @@ export default function Settings() {
         <Text style={[txt, { flex: 1 }]}>Що входить у Buzzcook+</Text>
       </Tap>
 
-      <Text style={[txt, { opacity: 0.6, marginTop: 20 * k, marginBottom: 8 * k }]}>Тема</Text>
+      <View style={{ marginTop: 28 * k, marginBottom: 10 * k }}>
+        <Head icon="moon" color="#9DB4FF" title="Тема" />
+      </View>
       <View style={{ flexDirection: 'row', gap: 8 * k }}>
         {themes.map(([m, label]) => (
           <Tap key={m} onPress={() => setThemeMode(m)}>
-            <Glass radius={100} strong={themeMode === m} style={{ paddingHorizontal: 16 * k, height: 34 * k, justifyContent: 'center', opacity: themeMode === m ? 1 : 0.55 }}>
+            <Glass radius={100} strong={themeMode === m} style={{ paddingHorizontal: 16 * k, height: 36 * k, justifyContent: 'center', opacity: themeMode === m ? 1 : 0.55 }}>
               <Text style={txt}>{label}</Text>
             </Glass>
           </Tap>

@@ -621,7 +621,10 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onLift }: { onLift
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View entering={FadeIn.duration(160)} style={{ flex: 1 }}>
-        <Pressable onPress={onClose} accessibilityLabel="Закрити день" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' }}>
+        <Pressable onPress={onClose} accessibilityLabel="Закрити день" style={{ flex: 1 }}>
+          {/* Everything goes dark except the day's own row: the day visibly hangs from it. */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.max(0, at.y - shift), backgroundColor: 'rgba(0,0,0,0.72)', transitionProperty: 'height', transitionDuration: '260ms' } as object} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: at.y - shift + at.h, bottom: 0, backgroundColor: 'rgba(0,0,0,0.72)', transitionProperty: 'top', transitionDuration: '260ms' } as object} />
           {/* Unfolds downwards right under its day; the week behind moves up when the day sits low. */}
           <Animated.View
             entering={FadeInUp.duration(260)}

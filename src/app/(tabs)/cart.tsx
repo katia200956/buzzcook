@@ -13,7 +13,6 @@ import { Sheet } from '../../components/Sheet';
 import { Measurable, Popover } from '../../components/Popover';
 import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
-import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { byId, dayKey, DAYS, recipes, sortPlan, weekKey } from '../../data';
 import { expiryLabel, FridgeItem, fmtQty, guessKey, haveOf, INGREDIENTS, needsOf, Section, SECTIONS, ShopItem, slotId, Unit } from '../../data/pantry';
 import { uah } from '../../data/prices';
@@ -380,13 +379,6 @@ export function ShopScreen() {
   const [info, setInfo] = useState('');
   const whereRef = useRef<any>(null);
   const shareRef = useRef<any>(null);
-  // «У магазині»: one column of big rows, only the list, and the screen stays on.
-  const [inShop, setInShop] = useState(false);
-  useEffect(() => {
-    if (!inShop) return;
-    activateKeepAwakeAsync('shop').catch(() => {});
-    return () => void deactivateKeepAwake('shop').catch(() => {});
-  }, [inShop]);
   const [order, setOrder] = useState(false); // the sheet where the sections are put in the shop's order
   // Choosing what to send: the ids picked so far, or null when nobody is choosing.
   const [picked, setPicked] = useState<Set<string> | null>(null);
@@ -498,7 +490,7 @@ export function ShopScreen() {
     toggleShop(id);
     if (x && !x.done) toast(`Куплено: ${x.name.toLowerCase()}`, 'ok', { label: 'Скасувати', run: () => toggleShop(id) });
   };
-  const row = { premium, onToggle: tick, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf, picked, onPick: pickOne, onNote: noteShop, big: inShop, restOf, onOrder: () => setOrder(true) };
+  const row = { premium, onToggle: tick, onRemove: remove, wave, fresh, priceOf, info, onInfo: (id: string) => (ease(), setInfo((v) => (v === id ? '' : id))), usesOf, picked, onPick: pickOne, onNote: noteShop, restOf, onOrder: () => setOrder(true) };
   // «Купую часто»: what was typed in by hand at least twice and isn't on the list now.
   const onList = new Set(shop.filter((x) => !x.done).map((x) => x.name.toLowerCase()));
   const usual = Object.entries(often ?? {})
@@ -516,11 +508,6 @@ export function ShopScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           <Text style={[txt, { flex: 1, fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Список покупок</Text>
           {shop.length > 0 && (
-            <Tap onPress={() => (ease(), setInfo(''), setPicked(null), setInShop((v) => !v))} accessibilityRole="button" accessibilityLabel="Режим у магазині" accessibilityState={{ selected: inShop }} style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, backgroundColor: inShop ? t.text : t.glass, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="cart" size={18 * k} color={inShop ? t.bg[0] : t.text} />
-            </Tap>
-          )}
-          {shop.length > 0 && !inShop && (
             <View ref={shareRef} collapsable={false}>
               <Tap onPress={() => (setInfo(''), setPicked(picked ? null : new Set()))} accessibilityRole="button" accessibilityLabel="Поділитися списком" style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, backgroundColor: picked ? t.text : t.glass, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="share" size={18 * k} color={picked ? t.bg[0] : t.text} />
@@ -529,7 +516,7 @@ export function ShopScreen() {
           )}
         </View>
         <Text style={[txt, { opacity: 0.6 }]}>
-          {picked ? 'познач продукти, які надіслати' : inShop ? `у магазині · лишилось ${left.length} · екран не гасне` : main.length ? `купити ${left.length}${bought ? ` · куплено ${bought}` : ''}` : week === 0 ? 'для страв, які ще попереду цього тижня' : 'для страв наступного тижня'}
+          {picked ? 'познач продукти, які надіслати' : main.length ? `купити ${left.length}${bought ? ` · куплено ${bought}` : ''}` : week === 0 ? 'для страв, які ще попереду цього тижня' : 'для страв наступного тижня'}
         </Text>
         {main.length > 0 && <Progress done={bought} all={main.length} />}
         {main.length > 0 && left.length === 0 && (
@@ -544,7 +531,7 @@ export function ShopScreen() {
           </View>
         )}
 
-        {!inShop && (<>
+        {(<>
         <View style={{ flexDirection: 'row', gap: 6 * k, marginTop: 12 * k }}>
           {(
             [
@@ -642,7 +629,7 @@ export function ShopScreen() {
           </View>
         )}
 
-        {spice.length > 0 && !inShop && (
+        {spice.length > 0 && (
           <View style={{ marginTop: 18 * k }}>
             <Tap onPress={() => (ease(), setStaples((v) => !v))} accessibilityRole="button" accessibilityState={{ expanded: staples }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, minHeight: 44 * k }}>
               <View style={{ flex: 1 }}>
@@ -928,7 +915,6 @@ type RowProps = {
   picked: Set<string> | null;
   onPick: (id: string) => void;
   onNote: (id: string, note: string) => void;
-  big: boolean;
   restOf: (x: ShopItem) => { rest: number; ideas: { id: string; name: string }[] } | null;
   onOrder: () => void;
 };
@@ -937,10 +923,10 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
   const t = useTheme();
   const todo = list.filter((x) => !x.done);
   // In the shop only what is still to buy stays in sight.
-  const sorted = p.big ? todo : [...todo, ...list.filter((x) => x.done)];
+  const sorted = [...todo, ...list.filter((x) => x.done)];
   if (!sorted.length) return null;
   const rows: ShopItem[][] = [];
-  const cols = p.big ? 1 : 2;
+  const cols = 2;
   for (let i = 0; i < sorted.length; i += cols) rows.push(sorted.slice(i, i + cols));
   return (
     <View>
@@ -960,7 +946,7 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
           <View key={`${p.wave}:${row.map((x) => x.id).join('|')}`}>
             <View style={{ flexDirection: 'row', gap: 10 * k }}>
               {row.map((x) => (
-                <ShopRow key={x.id} x={x} onToggle={p.onToggle} onRemove={p.onRemove} wait={p.wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === p.fresh} price={p.priceOf(x)} open={x.id === p.info} onInfo={p.onInfo} pick={p.picked ? p.picked.has(x.id) : null} onPick={p.onPick} big={p.big} />
+                <ShopRow key={x.id} x={x} onToggle={p.onToggle} onRemove={p.onRemove} wait={p.wave ? Math.min(900, (from / 2 + i) * 45) : -1} fresh={!x.done && x.name === p.fresh} price={p.priceOf(x)} open={x.id === p.info} onInfo={p.onInfo} pick={p.picked ? p.picked.has(x.id) : null} onPick={p.onPick} />
               ))}
               {row.length === 1 && cols === 2 && <View style={{ flex: 1 }} />}
             </View>
@@ -1014,10 +1000,9 @@ function ShopSection({ title, list, from, ...p }: { title: string; list: ShopIte
 // item moves to the bottom of its category and fades back in there. A swipe to the left removes it.
 // `wait` >= 0 means the list was just counted: the row drops in after that many ms. `fresh` is an
 // item just typed in by hand: it flies in from below.
-function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo, pick, onPick, big }: { x: ShopItem; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean; price: number | null; open: boolean; onInfo: (id: string) => void; pick: boolean | null; onPick: (id: string) => void; big: boolean }) {
+function ShopRow({ x, onToggle, onRemove, wait, fresh, price, open, onInfo, pick, onPick}: { x: ShopItem; onToggle: (id: string) => void; onRemove: (id: string) => void; wait: number; fresh: boolean; price: number | null; open: boolean; onInfo: (id: string) => void; pick: boolean | null; onPick: (id: string) => void }) {
   const k0 = useScale();
-  // In the shop the same row is drawn a third bigger: easier to hit with a thumb on the go.
-  const k = big ? k0 * 1.35 : k0;
+  const k = k0;
   const t = useTheme();
   const { width } = useWindowDimensions();
   const [fade] = useState(() => new Animated.Value(wait >= 0 || fresh ? 0 : 1));

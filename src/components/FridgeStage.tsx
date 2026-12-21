@@ -17,6 +17,7 @@ import { DRINK_CATS, products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
 import { Tap, toast } from './motion';
+import { Icon } from './Icon';
 import { router } from 'expo-router';
 import { dayKey, recipes } from '../data';
 import { FridgeItem, guessKey, haveOf, INGREDIENTS, needsOf } from '../data/pantry';
@@ -697,7 +698,7 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
   const [seen, setSeen] = useState(ask);
   if (ask !== seen) {
     setSeen(ask);
-    setPicker('');
+    setQuick(true);
   }
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -838,7 +839,6 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
           return (
             <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
               <Product it={it} w={b[2] * sc} h={b[3] * sc} photo={u === 'F'} />
-              {it.st !== 'none' && (soon(it) || it.st === 'low') && <View pointerEvents="none" style={{ position: 'absolute', right: -1 * k, top: -1 * k, width: 9 * k, height: 9 * k, borderRadius: 5 * k, backgroundColor: soon(it) ? SPOIL : LOW, borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.55)' }} />}
             </Tap>
           );
         })}
@@ -849,9 +849,6 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
 
   return (
     <View style={{ marginTop: 10 * k }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text numberOfLines={1} style={[txt, { opacity: 0.7, flex: 1, marginRight: 8 * k, fontSize: 12.2 * k }]}>{have.length ? `${have.length} ${have.length % 10 === 1 && have.length % 100 !== 11 ? 'продукт' : [2, 3, 4].includes(have.length % 10) && ![12, 13, 14].includes(have.length % 100) ? 'продукти' : 'продуктів'} удома` : 'Поки порожньо'}</Text>
-      </View>
 
       {/* Rack, fridge, rack, side by side; the fridge photo's empty margins tuck under the racks. */}
       <View
@@ -895,15 +892,10 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
       ) : have.length < 4 ? (
         <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>торкнись продукту чи вільного місця · збоку полиці</Text>
       ) : null}
-      {have.length > 0 && freeSlots.length > 0 && (
-        <Tap onPress={() => (buzz(), setQuick(true))} accessibilityRole="button" style={{ alignSelf: 'center', height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, justifyContent: 'center', marginTop: 8 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Додати кілька одразу</Text>
-        </Tap>
-      )}
 
       {late.length > 0 && (
-        <View style={{ marginTop: 18 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
+        <View style={{ marginTop: 26 * k }}>
+          <Head icon="clock" color={SPOIL} title="Скоро зіпсується" note="з’їж першим · торкнись, щоб побачити страви" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
             {late.map((it) => (
               <Tap key={it.id} onPress={() => (buzz(), setRescue(rescue === it.id ? null : it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: що приготувати`} accessibilityState={{ expanded: rescue === it.id }} style={{ width: 92 * k, alignItems: 'center', gap: 4 * k, opacity: saving && rescue !== it.id ? 0.45 : 1 }}>
@@ -940,10 +932,9 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
 
       {low.length > 0 && (
         // What is running low or gone, with one tap to put it all on the shopping list.
-        <View style={{ marginTop: 18 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+        <View style={{ marginTop: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           <View style={{ flex: 1 }}>
-            <Text style={[txt, { fontFamily: fontMedium }]}>Закінчується · {low.length}</Text>
-            <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6 }]}>{low.map((it) => CAT[it.key].n).join(', ')}</Text>
+            <Head icon="cart" color={LOW} title="Закінчується" count={low.length} note={low.map((it) => CAT[it.key].n).join(', ')} />
           </View>
           <Tap
             onPress={() => {
@@ -954,7 +945,7 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
             accessibilityRole="button"
             style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, alignItems: 'center', justifyContent: 'center', opacity: lowNew.length ? 1 : 0.5 }}
           >
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>{lowNew.length ? 'У список' : 'У списку'}</Text>
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>{lowNew.length ? 'У покупки' : 'У покупках'}</Text>
           </Tap>
         </View>
       )}
@@ -963,21 +954,18 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
 
       {all.length > 0 && (
         // Everything at home, folded by where it stands; the search looks through all of it.
-        <View style={{ marginTop: 22 * k }}>
+        <View style={{ marginTop: 26 * k }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
-            <Text style={[txt, { fontFamily: fontMedium, flexShrink: 0 }]}>Усі продукти</Text>
-            <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>{all.length}</Text>
-            <TextInput value={find} onChangeText={setFind} placeholder="пошук" placeholderTextColor={t.textSoft} autoCorrect={false} accessibilityLabel="Пошук у холодильнику" style={{ flex: 1, fontFamily: font, fontSize: 13 * k, color: t.text, backgroundColor: t.glass, borderRadius: 18 * k, paddingHorizontal: 14 * k, height: 36 * k, minWidth: 0, outlineStyle: 'none' } as any} />
+            <Head icon="basket" color={t.text} title="Усе, що є вдома" count={all.length} />
+            <TextInput value={find} onChangeText={setFind} placeholder="знайти" placeholderTextColor={t.textSoft} autoCorrect={false} accessibilityLabel="Пошук у холодильнику" style={{ flex: 1, fontFamily: font, fontSize: 13 * k, color: t.text, backgroundColor: t.glass, borderRadius: 18 * k, paddingHorizontal: 14 * k, height: 36 * k, minWidth: 0, outlineStyle: 'none' } as any} />
           </View>
           {(find.trim() ? ([['', all.filter((it) => CAT[it.key].n.toLowerCase().includes(find.trim().toLowerCase()))]] as [string, Item[]][]) : PLACES.map((pl): [string, Item[]] => [pl, all.filter((it) => placeOf(spec, it.slot) === pl)]).filter(([, l]) => l.length)).map(([pl, list]) => {
             const shown = !pl || fold === pl;
-            const bad = list.filter((it) => soon(it) || it.st === 'low').length;
             return (
               <View key={pl || 'find'}>
                 {!!pl && (
                   <Tap onPress={() => (buzz(), setFold(shown ? '' : pl))} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8 * k, height: 48 * k, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(127,127,127,0.3)', opacity: pressed ? 0.5 : 1 })}>
                     <Text style={[txt, { flex: 1 }]}>{PLACE_NAME[pl]}</Text>
-                    {bad > 0 && <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: LOW }} />}
                     <Text style={[txt, { opacity: 0.6 }]}>{list.length}</Text>
                     <Text style={[txt, { opacity: 0.6, width: 14 * k, textAlign: 'center' }]}>{shown ? '−' : '+'}</Text>
                   </Tap>
@@ -1033,6 +1021,23 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
           setPicker(null);
         }}
       />
+    </View>
+  );
+}
+
+// One look for every block under the fridge: a coloured sign, the title, how many, and a line that
+// says what the block is for.
+export function Head({ icon, color, title, count, note }: { icon: Parameters<typeof Icon>[0]['name']; color: string; title: string; count?: number; note?: string }) {
+  const k = useScale();
+  const t = useTheme();
+  return (
+    <View style={{ flexShrink: 0 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
+        <Icon name={icon} size={17 * k} color={color} soft={0.35} />
+        <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 19 * k, color: t.text }}>{title}</Text>
+        {count != null && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 19 * k, color: t.textSoft }}>{count}</Text>}
+      </View>
+      {!!note && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, marginTop: 2 * k }}>{note}</Text>}
     </View>
   );
 }

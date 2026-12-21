@@ -32,37 +32,54 @@
   #results { border-radius:18px; overflow:hidden; display:none; }
   #results button { display:flex; width:100%; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--hair); text-align:left; }
   #results button:first-child { border-top:0; }
-  .rname { flex:1; font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rname { flex:1; min-width:0; font-size:13px; font-weight:500; line-height:17px; }
+  .rname small { display:block; color:var(--dim); font-size:11px; font-weight:400; }
+  .rsec { padding:10px 16px 2px; font-size:10px; font-weight:600; letter-spacing:1.3px; color:rgba(255,255,255,.38); border-top:1px solid var(--hair); }
+  .rsec:first-child { border-top:0; }
   .rdist { color:var(--dim); font-size:11px; font-variant-numeric:tabular-nums; }
   #chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
   #chips::-webkit-scrollbar { display:none; }
-  .chip { height:32px; padding:0 13px; border-radius:16px; font-size:11px; font-weight:500; white-space:nowrap; flex:none; }
+  .chip { height:36px; padding:0 14px; border-radius:18px; font-size:12px; font-weight:500; white-space:nowrap; flex:none; display:flex; align-items:center; gap:7px; transition:transform .12s; }
+  .chip:active, .card:active, .fab:active, .btn:active { transform:scale(.96); }
+  .chip svg { width:16px; height:16px; flex:none; }
+  #kinds { display:flex; gap:8px; flex:none; }
+  #tip { border-radius:18px; padding:12px 12px 12px 16px; display:none; align-items:center; gap:10px; font-size:12px; line-height:17px; }
+  #tip span { flex:1; }
+  #tip button { height:36px; padding:0 14px; border-radius:18px; font-size:12px; font-weight:500; flex:none; }
+  #tip-go { background:var(--accent); color:var(--accentText); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
   .chip.on { background:var(--accent); border-color:var(--accent); color:var(--accentText); }
   .dot { width:9px; height:9px; border-radius:5px; background:var(--text); flex:none; }
   .dot.r { background:none; border:2px solid var(--text); width:10px; height:10px; }
   .dot.n { opacity:.4; width:7px; height:7px; }
-  #fabs { position:absolute; right:16px; display:flex; flex-direction:column; gap:10px; z-index:3; transition:bottom .25s; }
-  .fab { width:44px; height:44px; border-radius:22px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  #fabs { position:absolute; right:16px; display:flex; flex-direction:column; gap:10px; z-index:2; transition:bottom .25s; }
+  .fab { transition:transform .12s; width:44px; height:44px; border-radius:22px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; }
   #near { position:absolute; left:0; right:0; bottom:0; padding-bottom:calc(env(safe-area-inset-bottom) + 14px); z-index:2; }
   #near h4 { margin:0 0 10px; padding-left:16px; font-size:10px; font-weight:600; letter-spacing:1.3px; color:var(--label); }
   #cards { display:flex; gap:10px; overflow-x:auto; padding:0 16px; scroll-snap-type:x mandatory; scrollbar-width:none; }
   #cards::-webkit-scrollbar { display:none; }
-  .card { width:200px; flex:none; border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:8px; text-align:left; scroll-snap-align:start; }
+  .card { animation:rise .34s cubic-bezier(.2,.8,.2,1) both; transition:transform .12s; width:200px; flex:none; border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:8px; text-align:left; scroll-snap-align:start; }
   .card b { font-size:13px; font-weight:500; min-height:34px; line-height:17px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .big { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
   .small { color:var(--dim); font-size:11px; font-weight:400; }
   .meta { color:var(--dim); font-size:11px; }
-  #sheet { position:absolute; left:0; right:0; bottom:0; height:88%; border-radius:26px 26px 0 0; z-index:4; transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; }
+  #sheet { position:absolute; left:0; right:0; bottom:0; height:88%; border-radius:26px 26px 0 0; z-index:4; transform:translateY(100%); transition:transform .46s cubic-bezier(.22,1.18,.36,1); display:flex; flex-direction:column; }
   #grab { display:flex; justify-content:center; padding:10px 0 6px; touch-action:none; }
   #grab i { width:40px; height:5px; border-radius:3px; background:rgba(255,255,255,.28); }
   #head { padding:0 16px 14px; display:flex; flex-direction:column; gap:10px; }
   #title { flex:1; font-size:18px; font-weight:600; line-height:23px; }
-  #x { width:34px; height:34px; border-radius:17px; background:var(--raised); font-size:13px; flex:none; }
+  #x, #fav { width:44px; height:44px; border-radius:22px; background:var(--raised); font-size:13px; flex:none; display:flex; align-items:center; justify-content:center; }
+  #fav svg { width:20px; height:20px; transition:transform .25s cubic-bezier(.3,1.8,.5,1); }
+  #fav.on svg { transform:scale(1.15); }
+  #fav .full { display:none; } #fav.on .full { display:block; } #fav.on .line { display:none; }
+  .fact.pick { background:var(--accent); color:var(--accentText); height:auto; min-height:30px; padding:6px 11px; line-height:16px; }
+  .dish.hit { background:rgba(255,255,255,.08); margin:0 -10px; padding:11px 10px; border-radius:12px; border-bottom-color:transparent; }
+  @media (prefers-reduced-motion: reduce) { .card { animation:none; } #sheet { transition:none; } }
   #sub { color:var(--dim); font-size:12px; line-height:18px; white-space:pre-line; }
   #facts { display:flex; flex-wrap:wrap; gap:6px; }
   .fact { display:flex; align-items:center; gap:7px; height:30px; padding:0 11px; border-radius:15px; background:var(--raised); font-size:11px; font-weight:500; font-variant-numeric:tabular-nums; }
   #acts { display:flex; gap:8px; }
-  .btn { flex:1; height:46px; border-radius:23px; background:var(--raised); border:1px solid var(--hair); font-size:13px; font-weight:500; }
+  .btn { transition:transform .12s; flex:1; height:46px; border-radius:23px; background:var(--raised); border:1px solid var(--hair); font-size:13px; font-weight:500; }
   .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accentText); }
   .btn:disabled { opacity:.4; }
   #body { flex:1; overflow-y:auto; padding:0 16px 40px; border-top:1px solid var(--hair); -webkit-overflow-scrolling:touch; }
@@ -93,7 +110,11 @@
   </div>
   <div id="seg" class="panel"><button data-m="food" class="on">Заклади</button><button data-m="stores">Магазини</button></div>
   <div id="results" class="panel"></div>
+  <div id="tip" class="panel"><span id="tip-t"></span><button id="tip-go">Показати</button><button id="tip-x" aria-label="Закрити">✕</button></div>
   <div id="chips">
+    <button class="chip panel" id="c-pick"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></svg><span id="pick-t">Обери за мене</span></button>
+    <button class="chip panel" id="c-fav"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></svg>Мої</button>
+    <span id="kinds"></span>
     <button class="chip panel" id="c-only">З меню</button>
     <button class="chip panel on" id="c-all">Усі заклади</button>
     <button class="chip panel on" id="c-heat">Де людно з їжею</button>
@@ -111,7 +132,7 @@
 <div id="sheet" class="panel">
   <div id="grab"><i></i></div>
   <div id="head">
-    <div class="row"><div id="title"></div><button id="x" aria-label="Закрити">✕</button></div>
+    <div class="row"><div id="title"></div><button id="fav" aria-label="Улюблений заклад"><svg class="line" viewBox="0 0 256 256" fill="currentColor"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></svg><svg class="full" viewBox="0 0 256 256" fill="currentColor"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></svg></button><button id="x" aria-label="Закрити">✕</button></div>
     <div id="sub"></div>
     <div id="facts"></div>
     <div id="acts"><button class="btn primary" id="b-open">Відкрити меню</button><button class="btn" id="b-route">Маршрут</button></div>
@@ -123,7 +144,7 @@
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module">
 import { buildStyle, PALETTES, PARK_LAYERS } from './style.js';
-import { buildTrees, cuisineText, distance, distText, walkText, placesToGeoJSON, storesToPlaces } from './geo.js';
+import { buildTrees, cuisineText, distance, distText, walkText, storesToPlaces } from './geo.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -139,6 +160,34 @@ let theme = params.has('day') ? 'day' : params.has('night') ? 'night' : ((h) => 
 let mode = 'food', showAll = true, showHeat = true, is3d = true, me = null, sel = null, sheet = 'hidden';
 let food = [], stores = null, prices = {}, places = [];
 const C = () => PALETTES[theme];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Kinds of food to filter by: each has its own sign and a test on what the place says about itself.
+const cu = (p) => String(p.cuisine || '').toLowerCase();
+const KINDS = [
+  { id: 'coffee', t: 'Кава', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z"/></svg>', test: (p) => p.type === "кав'ярня" || /coffee/.test(cu(p)) },
+  { id: 'pizza', t: 'Піца', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M239.54,63a15.91,15.91,0,0,0-7.25-9.9,201.49,201.49,0,0,0-208.58,0,16,16,0,0,0-5.37,22l96,157.27a16,16,0,0,0,27.36,0l96-157.27A15.82,15.82,0,0,0,239.54,63ZM63.59,118.5a24,24,0,1,1,24.47,40.09Zm87.92,66.95A24,24,0,0,1,176,145.37Zm32.93-53.93a40,40,0,0,0-41.38,67.77L128,224,96.5,172.43a40,40,0,1,0-41.35-67.76L48.8,94.26a152,152,0,0,1,158.39,0Zm31.1-50.93a168.12,168.12,0,0,0-175.08,0L32,66.77a185.6,185.6,0,0,1,192,0Z"/></svg>', test: (p) => /pizza|піц/.test(cu(p)) || /піц|pizza/i.test(p.name) },
+  { id: 'sushi', t: 'Суші', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,76a12,12,0,1,1-12-12A12,12,0,0,1,168,76Zm48.72,67.64c-19.37,34.9-55.44,53.76-107.24,56.1l-22,51.41A8,8,0,0,1,80.1,256l-.51,0a8,8,0,0,1-7.19-5.78L57.6,198.39,5.8,183.56a8,8,0,0,1-1-15.05l51.41-22c2.35-51.78,21.21-87.84,56.09-107.22,24.75-13.74,52.74-15.84,71.88-15.18,18.64.64,36,4.27,38.86,6a8,8,0,0,1,2.83,2.83c1.69,2.85,5.33,20.21,6,38.85C232.55,90.89,230.46,118.89,216.72,143.64Zm-55.18,29a52.11,52.11,0,0,1-33.4-44.78A52.09,52.09,0,0,1,83.37,94.47q-10.45,23.79-11.3,57.59a8,8,0,0,1-4.85,7.17L31.83,174.37l34.45,9.86a8,8,0,0,1,5.49,5.5l9.84,34.44,15.16-35.4a8,8,0,0,1,7.17-4.84Q137.71,183.12,161.54,172.64ZM212.42,43.57c-14.15-3-64.1-11-100.3,14.75a81.21,81.21,0,0,0-16,15.07,36,36,0,0,0,39.35,38.44,8,8,0,0,1,8.73,8.73,36,36,0,0,0,38.47,39.34,80.81,80.81,0,0,0,15-16C223.42,107.73,215.42,57.74,212.42,43.57Z"/></svg>', test: (p) => /sushi|japanese|суші/.test(cu(p)) || /суші|sushi/i.test(p.name) },
+  { id: 'burger', t: 'Бургери', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M48.07,104H207.93a16,16,0,0,0,15.72-19.38C216.22,49.5,176,24,128,24S39.78,49.5,32.35,84.62A16,16,0,0,0,48.07,104ZM128,40c39.82,0,74.21,20.61,79.93,48H48.07L48,87.93C53.79,60.61,88.18,40,128,40ZM229.26,152.48l-41.13,15L151,152.57a8,8,0,0,0-5.94,0l-37,14.81L71,152.57a8,8,0,0,0-5.7-.09l-44,16a8,8,0,0,0,5.47,15L40,178.69V184a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40v-9.67l18.73-6.81a8,8,0,1,0-5.47-15ZM200,184a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V172.88l11.87-4.32L105,183.43a8,8,0,0,0,5.94,0l37-14.81,37,14.81a8,8,0,0,0,5.7.09l9.27-3.37ZM16,128a8,8,0,0,1,8-8H232a8,8,0,0,1,0,16H24A8,8,0,0,1,16,128Z"/></svg>', test: (p) => /burger/.test(cu(p)) || /бургер|burger/i.test(p.name) },
+  { id: 'ua', t: 'Українська', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104Zm-24.46,0H148.12a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z"/></svg>', test: (p) => /ukrainian|українська|regional|local/.test(cu(p)) },
+  { id: 'bar', t: 'Бари', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M104,104v80a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm40-8a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V104A8,8,0,0,0,144,96Zm96,16v64a24,24,0,0,1-24,24H200v8a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V72c0-30.88,28.71-56,64-56,16.77,0,32.91,5.8,44.82,16H160a40,40,0,0,1,40,40V88h16A24,24,0,0,1,240,112ZM57,64H182.62A24,24,0,0,0,160,48H145.74a8,8,0,0,1-5.53-2.22C131.06,37,117.87,32,104,32,80.82,32,61.43,45.76,57,64ZM184,208V80H56V208H184Zm40-96a8,8,0,0,0-8-8H200v80h16a8,8,0,0,0,8-8Z"/></svg>', test: (p) => p.type === 'бар' || p.type === 'паб' },
+];
+let kind = null, favOnly = false, lastPick = null;
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem('buzzcook:mapfav') || '[]')); } catch {}
+const saveFavs = () => { try { localStorage.setItem('buzzcook:mapfav', JSON.stringify([...favs])); } catch {} };
+const filtered = () => mode === 'food' && (kind || favOnly);
+const pass = (p) => mode !== 'food' || ((!kind || KINDS.find((k) => k.id === kind).test(p)) && (!favOnly || favs.has(p.id)));
+// Places for the map; `i` stays the index in `places` whatever the filter. Far away they gather into bubbles.
+function geo(forBubbles) {
+  const features = [];
+  places.forEach((p, i) => {
+    if (!pass(p) || (forBubbles && !showAll && p.status === 'none')) return;
+    features.push({ type: 'Feature', id: i, properties: { i, n: p.name, k: p.status === 'confirmed' ? 'c' : p.status === 'review' ? 'r' : 'n' }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
+  });
+  return { type: 'FeatureCollection', features };
+}
+function refreshData() { map.getSource('venues')?.setData(geo(false)); map.getSource('vc')?.setData(geo(true)); renderNear(); }
 
 // Back to the app (the page runs inside the app's map screen, or on its own).
 $('back').onclick = () => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('buzzcook:back'); else if (window.parent !== window) window.parent.postMessage('buzzcook:back', '*'); else history.back(); };
@@ -148,7 +197,8 @@ const map = new maplibregl.Map({
   minZoom: 5, maxZoom: 18.5, attributionControl: { compact: true, customAttribution: 'Заклади: © OpenStreetMap, Overture Maps Foundation' }, maxPitch: 70,
 });
 // Start with the credit folded: the library opens it on wide screens.
-map.once('load', () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });
+const foldCredit = () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
+foldCredit(); map.once('load', foldCredit); map.once('styledata', foldCredit);
 const win = new Image();
 win.src = './win.png';
 
@@ -158,20 +208,21 @@ function addOverlays() {
   map.addSource('trees', { type: 'geojson', data: EMPTY });
   map.addLayer({ id: 'tree-parts', type: 'fill-extrusion', source: 'trees', minzoom: 14.5,
     paint: { 'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-vertical-gradient': true } });
-  map.addSource('venues', { type: 'geojson', data: placesToGeoJSON(places) });
+  map.addSource('venues', { type: 'geojson', data: geo(false) });
+  map.addSource('vc', { type: 'geojson', data: geo(true), cluster: true, clusterMaxZoom: 13, clusterRadius: 48 });
   const glow = (a) => `rgba(${P.glow},${a})`;
   map.addLayer({ id: 'heat', type: 'heatmap', source: 'venues', maxzoom: 16, filter: ['!=', ['get', 'k'], 'n'], layout: { visibility: showHeat ? 'visible' : 'none' },
     paint: { 'heatmap-weight': ['match', ['get', 'k'], 'c', 1, 0.6], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 15, 1.6],
       'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 14, 13, 26, 15, 44],
       'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, glow(0), 0.15, glow(0.05), 0.4, glow(0.12), 0.7, glow(0.22), 1, glow(0.38)],
       'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 11, 1, 14, 0.55, 15.5, 0] } });
-  map.addLayer({ id: 'v-none', type: 'circle', source: 'venues', minzoom: 13.5, filter: ['==', ['get', 'k'], 'n'], layout: { visibility: showAll ? 'visible' : 'none' },
+  map.addLayer({ id: 'v-none', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'n'], layout: { visibility: showAll ? 'visible' : 'none' },
     paint: { 'circle-color': P.dot, 'circle-opacity': 0.55, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 0, 17, 1.2], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 2, 17, 5], 'circle-pitch-alignment': 'viewport' } });
-  map.addLayer({ id: 'v-glow', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'c'],
+  map.addLayer({ id: 'v-glow', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'c'],
     paint: { 'circle-color': P.dot, 'circle-opacity': 0.16, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 22], 'circle-pitch-alignment': 'viewport' } });
-  map.addLayer({ id: 'v-review', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'r'],
+  map.addLayer({ id: 'v-review', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'r'],
     paint: { 'circle-color': P.ring, 'circle-stroke-color': P.dot, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 17, 2.4], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2, 17, 7], 'circle-pitch-alignment': 'viewport' } });
-  map.addLayer({ id: 'v-menu', type: 'circle', source: 'venues', minzoom: 11.5, filter: ['==', ['get', 'k'], 'c'],
+  map.addLayer({ id: 'v-menu', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'c'],
     paint: { 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 2.5], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.6, 17, 9], 'circle-pitch-alignment': 'viewport' } });
   // Назви закладів: з меню видно з 15-го масштабу, решту (якщо ввімкнено «Усі заклади») з 16-го; підписи не налазять один на одного.
   map.addLayer({ id: 'v-names', type: 'symbol', source: 'venues', minzoom: 15,
@@ -179,7 +230,18 @@ function addOverlays() {
     layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 15, 10.5, 18, 13],
       'text-anchor': 'left', 'text-offset': [0.8, 0], 'text-max-width': 9, 'symbol-sort-key': ['match', ['get', 'k'], 'c', 0, 'r', 1, 2] },
     paint: { 'text-color': P.dot, 'text-halo-color': P.ring, 'text-halo-width': 1.4, 'text-opacity': ['match', ['get', 'k'], 'n', 0.75, 1] } });
+  // Zoomed out, places gather into bubbles with a number; a tap on a bubble opens it up.
+  map.addLayer({ id: 'cl-one', type: 'circle', source: 'vc', maxzoom: 14, filter: ['!', ['has', 'point_count']],
+    paint: { 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': 1, 'circle-radius': 3.5, 'circle-opacity': ['match', ['get', 'k'], 'n', 0.6, 1], 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'cl', type: 'circle', source: 'vc', maxzoom: 14, filter: ['has', 'point_count'],
+    paint: { 'circle-color': P.dot, 'circle-opacity': 0.94, 'circle-stroke-color': P.ring, 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 15, 20, 18, 100, 22, 1000, 27], 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'cl-n', type: 'symbol', source: 'vc', maxzoom: 14, filter: ['has', 'point_count'],
+    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': P.ring } });
+  // A straight dotted line from you to the chosen place: the direction, not the street route.
+  map.addSource('way', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'way-line', type: 'line', source: 'way', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2f7cf6', 'line-width': 3, 'line-opacity': 0.85, 'line-dasharray': [0.1, 2] } });
   map.addSource('sel', { type: 'geojson', data: EMPTY });
+  map.addLayer({ id: 'sel-dot', type: 'circle', source: 'sel', paint: { 'circle-radius': 8, 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': 2.5, 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': P.dot, 'circle-pitch-alignment': 'viewport' } });
   map.addSource('me', { type: 'geojson', data: EMPTY });
   map.addLayer({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 16, 'circle-color': '#2f7cf6', 'circle-opacity': 0.18, 'circle-pitch-alignment': 'viewport' } });
@@ -226,8 +288,8 @@ async function setMode(m) {
   $('q').placeholder = T.search; $('c-only').textContent = T.only; $('c-all').textContent = T.all; $('c-heat').textContent = T.heat;
   $('q').value = ''; renderResults();
   close();
-  map.getSource('venues')?.setData(placesToGeoJSON(places));
-  renderNear();
+  $('kinds').style.display = $('c-pick').style.display = $('c-fav').style.display = m === 'food' ? '' : 'none';
+  refreshData();
 }
 document.querySelectorAll('#seg button').forEach((b) => (b.onclick = () => b.dataset.m !== mode && setMode(b.dataset.m)));
 
@@ -237,7 +299,7 @@ function refreshMe() { map.getSource('me')?.setData(me ? { type: 'Feature', prop
 let centered = false;
 if ('geolocation' in navigator) {
   navigator.geolocation.watchPosition((p) => {
-    me = [p.coords.longitude, p.coords.latitude]; refreshMe();
+    me = [p.coords.longitude, p.coords.latitude]; refreshMe(); if (sel) refreshSel();
     if (!centered) { centered = true; map.jumpTo({ center: me, zoom: 15.3, pitch: is3d ? 58 : 0, bearing: is3d ? -24 : 0 }); renderNear(); }
   }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
 }
@@ -249,11 +311,11 @@ function renderNear() {
   $('fabs').style.bottom = sheet === 'peek' ? `calc(${PEEK}px + 12px)` : sheet === 'full' ? '-200px' : 'calc(env(safe-area-inset-bottom) + 190px)';
   if (!show) return;
   const r = ref(), T = TXT[mode];
-  const list = places.map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).filter((x) => x.p.status !== 'none').sort((a, b) => a.m - b.m).slice(0, 14);
-  $('near-t').textContent = me ? 'ПОРУЧ З ТОБОЮ' : 'ПОРУЧ';
-  $('cards').innerHTML = list.map(({ p, m }) => {
+  const list = places.map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).filter((x) => (filtered() ? pass(x.p) : x.p.status !== 'none')).sort((a, b) => a.m - b.m).slice(0, 14);
+  $('near-t').textContent = (favOnly ? 'МОЇ ЗАКЛАДИ' : kind ? KINDS.find((k) => k.id === kind).t.toUpperCase() + ' ПОРУЧ' : me ? 'ПОРУЧ З ТОБОЮ' : 'ПОРУЧ');
+  $('cards').innerHTML = list.map(({ p, m }, at) => {
     const [n, u] = distText(m).split(' ');
-    return `<button class="card panel" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="big">${n}<span class="small"> ${u} · ${Math.max(1, Math.round(m / 80))} хв</span></span><span class="row"><i class="dot ${p.status === 'review' ? 'r' : ''}"></i><span class="meta">${p.status === 'confirmed' ? T.yesShort : T.reviewShort}</span></span></button>`;
+    return `<button class="card panel" style="animation-delay:${Math.min(at, 6) * 40}ms" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="big">${n}<span class="small"> ${u} · ${Math.max(1, Math.round(m / 80))} хв</span></span><span class="row"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i><span class="meta">${p.status === 'confirmed' ? T.yesShort : p.status === 'review' ? T.reviewShort : esc(p.type || 'заклад')}</span></span></button>`;
   }).join('');
 }
 $('cards').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) open(places.find((p) => p.id === b.dataset.id)); };
@@ -277,18 +339,59 @@ function renderResults() {
   const r = ref();
   const res = places.filter((p) => matches(p, s, ls)).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) }))
     .sort((a, b) => Number(a.p.status === 'none') - Number(b.p.status === 'none') || a.m - b.m).slice(0, 6);
-  el.style.display = res.length ? 'block' : 'none';
-  el.innerHTML = res.map(({ p, m }) => `<button data-id="${esc(p.id)}"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i><span class="rname">${esc(p.name)}</span><span class="rdist">${distText(m)}</span></button>`).join('');
+  // In the food mode the same field also looks through the menus: «борщ» shows where it is served and for how much.
+  const dishes = [];
+  if (mode === 'food' && s.length >= 3) {
+    for (const p of places) {
+      if (!p.dishes) continue;
+      const n = p.dishes.findIndex((d) => d.name.toLowerCase().includes(s));
+      if (n >= 0) dishes.push({ p, n, d: p.dishes[n], m: distance(r, [p.lon, p.lat]) });
+    }
+    dishes.sort((a, b) => a.m - b.m); dishes.length = Math.min(dishes.length, 5);
+  }
+  el.style.display = res.length || dishes.length ? 'block' : 'none';
+  const row = ({ p, m }) => `<button data-id="${esc(p.id)}"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i><span class="rname">${esc(p.name)}</span><span class="rdist">${distText(m)}</span></button>`;
+  const dishRow = ({ p, n, d, m }) => `<button data-id="${esc(p.id)}" data-n="${n}"><span class="rname">${esc(d.name)}<small>${esc(p.name)} · ${distText(m)}</small></span>${d.price_uah > 0 ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</button>`;
+  el.innerHTML = (dishes.length ? `<div class="rsec">СТРАВИ В МЕНЮ</div>${dishes.map(dishRow).join('')}` : '')
+    + (res.length ? `${dishes.length ? '<div class="rsec">ЗАКЛАДИ</div>' : ''}${res.map(row).join('')}` : '');
 }
 $('q').oninput = renderResults;
-$('results').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) { $('q').value = ''; renderResults(); $('q').blur(); open(places.find((p) => p.id === b.dataset.id)); } };
+$('results').onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) { $('q').value = ''; renderResults(); $('q').blur(); open(places.find((p) => p.id === b.dataset.id), b.dataset.n != null ? { dish: Number(b.dataset.n), full: true } : undefined); } };
 
 // ---- chips ----
 function setVis(id, on) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }
-$('c-only').onclick = () => { showAll = false; $('c-only').classList.add('on'); $('c-all').classList.remove('on'); setVis('v-none', false); namesFilter(); };
-$('c-all').onclick = () => { showAll = !showAll; $('c-all').classList.toggle('on', showAll); $('c-only').classList.toggle('on', !showAll); setVis('v-none', showAll); namesFilter(); };
+$('c-only').onclick = () => { showAll = false; $('c-only').classList.add('on'); $('c-all').classList.remove('on'); setVis('v-none', false); namesFilter(); map.getSource('vc')?.setData(geo(true)); };
+$('c-all').onclick = () => { showAll = !showAll; $('c-all').classList.toggle('on', showAll); $('c-only').classList.toggle('on', !showAll); setVis('v-none', showAll); namesFilter(); map.getSource('vc')?.setData(geo(true)); };
 function namesFilter() { if (map.getLayer('v-names')) map.setFilter('v-names', ['any', ['!=', ['get', 'k'], 'n'], ['all', ['>=', ['zoom'], 16], ['literal', showAll]]]); }
 $('c-heat').onclick = () => { showHeat = !showHeat; $('c-heat').classList.toggle('on', showHeat); setVis('heat', showHeat); };
+
+// Kinds of food and «Мої»: the map, the bubbles and the strip below show only what fits.
+$('kinds').innerHTML = KINDS.map((k) => `<button class="chip panel" data-k="${k.id}">${k.svg}${k.t}</button>`).join('');
+function syncChips() {
+  document.querySelectorAll('#kinds .chip').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
+  $('c-fav').classList.toggle('on', favOnly);
+}
+$('kinds').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; kind = kind === b.dataset.k ? null : b.dataset.k; syncChips(); close(); refreshData(); };
+$('c-fav').onclick = () => {
+  if (!favOnly && !favs.size) { toast('Натисни сердечко на картці закладу, і він зʼявиться тут'); return; }
+  favOnly = !favOnly; syncChips(); close(); refreshData();
+  if (favOnly) { const mine = places.filter((p) => favs.has(p.id)); if (mine.length) { const b = new maplibregl.LngLatBounds(); mine.forEach((p) => b.extend([p.lon, p.lat])); map.fitBounds(b, { padding: { top: 190, bottom: 220, left: 50, right: 70 }, maxZoom: 16, duration: calm ? 0 : 900 }); } }
+};
+
+// «Обери за мене»: one of the nearest places with a menu and one dish from it; another tap gives another one.
+// Only real food is offered: a dish with its weight in grams (drinks come in millilitres or with no weight at all).
+const eatable = (d) => d.price_uah >= 60 && /^\s*(\d+)\s*г/.test(String(d.weight || '')) && parseInt(d.weight, 10) >= 100;
+function pick() {
+  const r = ref();
+  const near = places.filter((p) => p.status === 'confirmed' && p.dishes?.some(eatable) && pass(p)).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).sort((a, b) => a.m - b.m).slice(0, 8).filter((x, i) => i < 3 || x.m < 3000);
+  if (!near.length) { toast('Поруч поки немає закладів із меню'); return; }
+  const pool = near.length > 1 ? near.filter((x) => x.p !== lastPick) : near;
+  const { p } = pool[Math.floor(Math.random() * pool.length)];
+  const good = p.dishes.map((d, n) => [d, n]).filter(([d]) => eatable(d));
+  lastPick = p; $('pick-t').textContent = 'Ще варіант';
+  open(p, { dish: good[Math.floor(Math.random() * good.length)][1] });
+}
+$('c-pick').onclick = async () => { if (mode !== 'food') await setMode('food'); pick(); };
 
 // ---- buttons ----
 function applyTheme() {
@@ -311,14 +414,39 @@ function go(s) {
   $('sheet').style.transform = s === 'full' ? 'translateY(0)' : s === 'peek' ? `translateY(calc(100% - ${PEEK}px))` : 'translateY(100%)';
   renderNear();
 }
-function refreshSel() { map.getSource('sel')?.setData(sel ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [sel.lon, sel.lat] } } : EMPTY); }
+function refreshSel() {
+  map.getSource('sel')?.setData(sel ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [sel.lon, sel.lat] } } : EMPTY);
+  const near = sel && me && distance(me, [sel.lon, sel.lat]) < 6000;
+  map.getSource('way')?.setData(near ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [me, [sel.lon, sel.lat]] } } : EMPTY);
+}
+// The ring around the chosen place lands with a small bounce.
+let popT = 0;
+function popSel() {
+  if (calm) return;
+  const t0 = performance.now(), id = ++popT;
+  const step = (now) => {
+    if (id !== popT || !map.getLayer('sel-ring')) return;
+    const x = Math.min(1, (now - t0) / 620);
+    map.setPaintProperty('sel-ring', 'circle-radius', 16 + 16 * (1 - x) ** 2 * Math.cos(x * Math.PI * 2.5));
+    map.setPaintProperty('sel-ring', 'circle-stroke-opacity', Math.max(0, Math.min(1, x * 3)));
+    if (x < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+$('fav').onclick = () => {
+  if (!sel) return;
+  if (favs.has(sel.id)) favs.delete(sel.id); else favs.add(sel.id);
+  saveFavs(); $('fav').classList.toggle('on', favs.has(sel.id));
+  if (favOnly) refreshData();
+};
 function median(menu) {
   const p = menu.map((d) => d.price_uah ?? 0).filter((x) => x > 0).sort((a, b) => a - b);
   return p.length ? Math.round(p[Math.floor(p.length / 2)] / 10) * 10 : '—';
 }
-function open(p) {
+function open(p, opt = {}) {
   if (!p) return;
-  sel = p; refreshSel();
+  sel = p; refreshSel(); popSel();
+  $('fav').style.display = mode === 'food' ? '' : 'none'; $('fav').classList.toggle('on', favs.has(p.id));
   const T = TXT[mode];
   $('title').textContent = p.name;
   $('sub').textContent = [p.type, cuisineText(p.cuisine)].filter(Boolean).join(' · ') + (p.address ? `\n${p.address}` : '');
@@ -326,13 +454,22 @@ function open(p) {
   if (me) { const m = distance(me, [p.lon, p.lat]); facts.push(`<span class="fact">${distText(m)} · ${walkText(m)}</span>`); }
   if (p.price_range) facts.push(`<span class="fact">${esc(p.price_range)}</span>`);
   if (mode === 'food' && p.dishes?.length) facts.push(`<span class="fact">Страва ≈ ${median(p.dishes)} ₴</span>`);
+  const tip = opt.dish != null && !opt.full ? p.dishes?.[opt.dish] : null;
+  if (tip) facts.unshift(`<span class="fact pick">Спробуй: ${esc(tip.name)} · ${Math.round(tip.price_uah)} ₴</span>`);
   $('facts').innerHTML = facts.join('');
+  const mWalk = me ? distance(me, [p.lon, p.lat]) : null;
+  $('b-route').textContent = mWalk != null && mWalk < 6000 ? `Маршрут · ${Math.max(1, Math.round(mWalk / 80))} хв` : 'Маршрут';
   $('b-open').textContent = T.open;
   $('b-open').disabled = p.status === 'none' && !(mode === 'food' && p.menu_url);
   $('body').innerHTML = mode === 'food' ? menuHtml(p) : priceHtml(p.chain ? prices[p.chain] : null);
   $('body').scrollTop = 0;
-  go('peek');
-  map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 16), duration: 900, padding: { top: 80, bottom: PEEK, left: 0, right: 0 } });
+  const hit = opt.dish != null ? $('body').querySelector(`.dish[data-n="${opt.dish}"]`) : null;
+  if (hit) hit.classList.add('hit');
+  go(opt.full ? 'full' : 'peek');
+  if (hit) { const b = $('body'); b.scrollTop = Math.max(0, hit.offsetTop - b.offsetTop - b.clientHeight / 3); }
+  // A soft flight to the place instead of a jump.
+  const far = distance((({ lng, lat }) => [lng, lat])(map.getCenter()), [p.lon, p.lat]);
+  map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 16), duration: calm ? 0 : far > 4000 ? 1700 : 1000, curve: 1.25, essential: true, padding: { top: 80, bottom: PEEK, left: 0, right: 0 } });
 }
 function close() { sel = null; refreshSel(); go('hidden'); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
 function menuHtml(p) {
@@ -344,7 +481,7 @@ function menuHtml(p) {
   for (const d of menu) { const c = d.category || 'Меню'; const g = groups.find((x) => x[0] === c); if (g) g[1].push(d); else groups.push([c, [d]]); }
   return (p.status === 'review' ? '<p class="note">Це меню ще перевіряємо: ціни могли змінитися.</p>' : '')
     + groups.map(([cat, list]) => `<div class="cat">${esc(cat.toUpperCase())}</div>` + list.map((d) =>
-      `<div class="dish"><div><div class="dname">${esc(d.name)}</div>${d.weight || d.description ? `<div class="ddesc">${esc([d.weight, d.description].filter(Boolean).join(' · '))}</div>` : ''}</div>${d.price_uah != null ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</div>`).join('')).join('')
+      `<div class="dish" data-n="${menu.indexOf(d)}"><div><div class="dname">${esc(d.name)}</div>${d.weight || d.description ? `<div class="ddesc">${esc([d.weight, d.description].filter(Boolean).join(' · '))}</div>` : ''}</div>${d.price_uah != null ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</div>`).join('')).join('')
     + site;
 }
 function priceHtml(chain) {
@@ -356,7 +493,8 @@ function priceHtml(chain) {
 }
 $('x').onclick = close;
 $('b-open').onclick = () => { if (mode === 'food' && sel?.status === 'none' && sel.menu_url) window.open(sel.menu_url, '_blank', 'noopener'); else go('full'); };
-$('b-route').onclick = () => { if (sel) window.open(`https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lon}&travelmode=walking`, '_blank', 'noopener'); };
+// The walking route opens in the phone's own maps: Apple Maps on iPhone, Google Maps elsewhere.
+$('b-route').onclick = () => { if (sel) window.open(/iPhone|iPad|iPod/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${sel.lat},${sel.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lon}&travelmode=walking`, '_blank', 'noopener'); };
 $('grab').onclick = () => go(sheet === 'full' ? 'peek' : 'full');
 // Drag the handle up or down to open or lower the sheet.
 let y0 = null;
@@ -367,8 +505,10 @@ window.addEventListener('pointerup', (e) => {
 });
 
 // Tap a place on the map to open it; tap empty map to close the sheet.
-const HIT = ['v-menu', 'v-review', 'v-none', 'v-names'];
+const HIT = ['v-menu', 'v-review', 'v-none', 'v-names', 'cl-one'];
 map.on('click', (e) => {
+  const c = map.getLayer('cl') && map.queryRenderedFeatures(e.point, { layers: ['cl'] })[0];
+  if (c) { map.getSource('vc').getClusterExpansionZoom(c.properties.cluster_id).then((z) => map.easeTo({ center: c.geometry.coordinates, zoom: Math.min(z + 0.3, 16), duration: calm ? 0 : 700 })); return; }
   const box = [[e.point.x - 18, e.point.y - 18], [e.point.x + 18, e.point.y + 18]];
   const f = map.queryRenderedFeatures(box, { layers: HIT.filter((l) => map.getLayer(l)) })[0];
   if (f) open(places[f.properties.i]); else if (sheet !== 'hidden') close();
@@ -379,6 +519,13 @@ function toast(t) { const el = $('toast'); clearTimeout(toastT); el.textContent 
 
 document.body.classList.toggle('night', theme === 'night');
 $('f-theme').textContent = theme === 'day' ? '☾' : '☀';
+// Opened from the plan on a day with nothing left to cook: offer a place nearby straight away.
+if (params.get('plan') === 'free') {
+  $('tip-t').textContent = 'На сьогодні в плані немає страв. Показати, де поїсти поруч?';
+  $('tip').style.display = 'flex';
+  $('tip-x').onclick = () => ($('tip').style.display = 'none');
+  $('tip-go').onclick = () => { $('tip').style.display = 'none'; pick(); };
+}
 loadFood();
 </script>
 </body>

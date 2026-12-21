@@ -2,11 +2,11 @@ import { Image } from 'expo-image';
 import { dur } from '../../data/dur';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { Directions, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler';
-import Animated, { FadeIn, FadeInDown, ZoomIn, SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeInRight, ZoomIn, SharedValue, Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Plaque } from '../../components/Plaque';
@@ -84,13 +84,25 @@ export default function Plan() {
   const [selected, setSelected] = useState<Slot | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
   // The whole day with all its options drops out of the arrow beside the day (Петя, 2026-12-21).
-  const [dayPanel, setDayPanel] = useState<{ d: number; y: number; h: number } | null>(null);
+  const [dayPanel, setDayPanel] = useState<DayAt | null>(null);
   const rowRefs = useRef<(ComponentRef<typeof View> | null)[]>([]);
   const openDay = (d: number) => {
     buzz();
     const el = rowRefs.current[d];
-    if (el) el.measureInWindow((_x: number, y: number, _w: number, h: number) => setDayPanel({ d, y, h }));
-    else setDayPanel({ d, y: winH / 3, h: 0 });
+    if (!el) return setDayPanel({ d, y: winH / 3, h: 0, from: {} });
+    // Where the day's plates lie now: they fly from here into the day's list.
+    const size = offset === 0 && d === today ? bigDish : dish;
+    const from: DayAt['from'] = {};
+    let left = MEALS.length;
+    const done = () => el.measureInWindow((_x: number, y: number, _w: number, h: number) => setDayPanel({ d, y, h, from }));
+    MEALS.forEach((meal, i) => {
+      const cell = cells.current[d * 3 + i];
+      if (!cell) return --left || done();
+      cell.measureInWindow((x: number, y: number, w: number, h: number) => {
+        from[meal] = { cx: x + w / 2, cy: y + (h - (size + 29 * k)) / 2 + size / 2, size };
+        if (!--left) done();
+      });
+    });
   };
   const [adding, setAdding] = useState<Slot | null>(null);
 
@@ -139,6 +151,9 @@ export default function Plan() {
 
   // Drag state lives on the UI thread: finger position, cell rectangles (window coordinates,
   // measured when a hold starts) and the index of the cell under the finger.
+  // An open day unfolds right under its row; when the row sits low, the whole week slides up to make room.
+  const lift = useSharedValue(0);
+  const lifted = useAnimatedStyle(() => ({ flex: 1, transform: [{ translateY: -lift.value }] }));
   const dragX = useSharedValue(0);
   const dragY = useSharedValue(0);
   const hover = useSharedValue(-1);
@@ -282,6 +297,7 @@ export default function Plan() {
 
   return (
     <Screen>
+      <Animated.View style={lifted}>
       <ScrollView
         ref={scroller}
         onScroll={(e) => {
@@ -347,6 +363,23 @@ export default function Plan() {
                 const isToday = offset === 0 && d === today;
                 const past = offset < 0 || (offset === 0 && d < today);
                 const unfolded = isToday;
+                // The opened day unfolds right here, in the plan, and pushes the days below it down.
+                if (dayPanel?.d === d)
+                  return (
+                    <DayPanel
+                      key={day}
+                      week={week}
+                      at={dayPanel}
+                      date={dates[d]}
+                      isToday={isToday}
+                      onClose={() => setDayPanel(null)}
+                      onSwap={(slot) => (setDayPanel(null), setSwapFrom(slot))}
+                      onGrow={(h) => {
+                        const over = dayPanel.y + h - (winH - tabBarTop - 8 * k);
+                        if (over > 0) setTimeout(() => scroller.current?.scrollTo({ y: scrollY.current + over, animated: true }), 400);
+                      }}
+                    />
+                  );
                 return (
                   <View key={day} ref={(v) => { rowRefs.current[d] = v; }} style={[{ borderRadius: 22 * k }, unfolded && { backgroundColor: '#2C2C2E' }, past && { opacity: 0.7 }]}>
                   <View style={[s.row, { height: unfolded ? rowH + BIG : rowH }]}>
@@ -465,6 +498,7 @@ export default function Plan() {
           </Animated.View>
         )}
       </ScrollView>
+      </Animated.View>
 
       {/* The held dish follows the finger. */}
       {drag && (
@@ -527,7 +561,6 @@ export default function Plan() {
       </Popover>
 
       <AddSheet slot={adding} onClose={() => setAdding(null)} />
-      <DayPanel week={week} at={dayPanel} date={dayPanel ? dates[dayPanel.d] : null} isToday={!!dayPanel && offset === 0 && dayPanel.d === today} onClose={() => setDayPanel(null)} onSwap={(slot) => (setDayPanel(null), setSwapFrom(slot))} />
 
       <CellMenu
         at={dishMenu}
@@ -569,9 +602,25 @@ export default function Plan() {
 const EXTRA_TIMES: Record<string, number> = { 'Другий сніданок': 10 * 60 + 30, Перекус: 16 * 60 };
 const DAY_MEALS = ['Сніданок', 'Другий сніданок', 'Обід', 'Перекус', 'Вечеря'];
 
+const TITLE = '#title';
+type DayAt = { d: number; y: number; h: number; from: Record<string, { cx: number; cy: number; size: number }> };
+
+// A plate of the day's list that starts where it lay in the week's row and flies to its place.
+function FlyPlate({ p, d, span = [0, 1], children }: { p: SharedValue<number>; d?: { dx: number; dy: number; s: number }; span?: [number, number]; children: ReactNode }) {
+  const [start, len] = span;
+  const st = useAnimatedStyle(() => {
+    const x = Math.min(1, Math.max(0, (p.value - start) / len));
+    const q = (1 - x) * (1 - x) * (1 - x); // eases out: quick start, soft landing
+    return d
+      ? { opacity: 1, transform: [{ translateX: d.dx * q }, { translateY: d.dy * q }, { scale: 1 + (d.s - 1) * q }] }
+      : { opacity: p.value > 0.99 ? 1 : 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
+  });
+  return <Animated.View style={[{ zIndex: 2 }, st]}>{children}</Animated.View>;
+}
+
 // One whole day, dropped out of the arrow beside it: totals, every meal with its photo and time,
 // the pencil with its choices, and a plus for one more meal. The rest of the screen goes dark behind it.
-function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; at: { d: number; y: number; h: number } | null; date: Date | null; isToday: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
+function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow: (h: number) => void; week: string; at: DayAt | null; date: Date | null; isToday: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
   const { planOf, profile, cooked } = useStore();
@@ -582,9 +631,38 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
   // The pencil beside a dish opens the same menu as a tap on the dish in the week.
   const [menu, setMenu] = useState<MenuAt | null>(null);
   const plates = useRef<Record<string, ComponentRef<typeof View> | null>>({});
-  const { width: winW, height: winH } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const [ph, setPh] = useState(0);
+  // The day takes the place of its own row and grows down from it: the row's plates line up in a column.
+  // Plates keep the size they have in the week (the big ones of today a little smaller, to fit three rows).
+  const plate = (meal: string) => Math.min(at?.from[meal]?.size ?? 52 * k, 72 * k);
+  const tall = useSharedValue(at?.h ?? 0);
+  const grow = useAnimatedStyle(() => ({ height: tall.value }));
+  const fly = useSharedValue(0);
+  const [moves, setMoves] = useState<Record<string, { dx: number; dy: number; s: number }> | null>(null);
+  useEffect(() => {
+    if (!at || !ph) return;
+    tall.set(withTiming(ph, { duration: 520 }));
+    onGrow(ph);
+    const out: Record<string, { dx: number; dy: number; s: number }> = {};
+    // The day's name flies from its round sign at the left edge of the row to the middle of the title line.
+    const src: DayAt['from'] = { ...at.from, [TITLE]: { cx: 30 * k, cy: at.y + at.h / 2, size: 0 } };
+    const meals = Object.keys(src).filter((m) => plates.current[m]);
+    let left = meals.length;
+    const go = () => {
+      setMoves(out);
+      fly.value = 0;
+      fly.value = withTiming(1, { duration: 900, easing: Easing.linear });
+    };
+    if (!left) return go();
+    meals.forEach((m) =>
+      plates.current[m]!.measureInWindow((x, y, w, h) => {
+        const f = src[m];
+        out[m] = { dx: f.cx - (x + w / 2), dy: f.cy - (y + h / 2), s: m === TITLE ? 0.5 : f.size / plate(m) };
+        if (!--left) go();
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ph, at?.d]);
   if (!at) return null;
   const d = at.d;
   const day = DAYS[d];
@@ -607,46 +685,23 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
   const txt = { fontFamily: font, color: t.text };
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <Animated.View entering={FadeIn.duration(160)} style={{ flex: 1 }}>
-        <Pressable onPress={onClose} accessibilityLabel="Закрити день" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' }}>
-          {/* Drops out right under its day; near the bottom of the week it opens upwards instead. */}
-          <Animated.View
-            entering={FadeInDown.duration(240)}
-            onLayout={(e) => setPh(e.nativeEvent.layout.height)}
-            style={{ position: 'absolute', left: 8 * k, width: winW - 16 * k, top: Math.max(insets.top + 8 * k, Math.min(at.y + at.h + 6 * k, winH - insets.bottom - 12 * k - (ph || 430 * k))), opacity: ph ? 1 : 0, borderRadius: 26 * k, backgroundColor: '#1F1F21', boxShadow: '0px 18px 44px rgba(0,0,0,0.6)' }}
-          >
-            <Pressable onPress={() => {}} style={{ cursor: 'auto', padding: 12 * k, gap: 10 * k } as object}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, paddingHorizontal: 4 * k }}>
-                <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 24 * k }]}>{day}</Text>
-                <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, flex: 1 }]}>{dateText}</Text>
+    <>
+      <Animated.View style={[{ borderRadius: 22 * k, backgroundColor: '#2C2C2E', overflow: 'hidden' }, grow]}>
+          <View onLayout={(e) => setPh(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: ph && moves ? 1 : 0 }}>
+            <View style={{ padding: 12 * k, gap: 10 * k }}>
+              <View style={{ height: 34 * k, alignItems: 'center', justifyContent: 'center' }}>
+                <FlyPlate p={fly} d={moves?.[TITLE]} span={[0, 0.4]}>
+                  <View ref={(el) => { plates.current[TITLE] = el; }} collapsable={false}>
+                    <Text numberOfLines={1} style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 24 * k }]}>{day}, {dateText}</Text>
+                  </View>
+                </FlyPlate>
                 <Tap onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Згорнути день"
-                  style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', alignSelf: 'center' }}>
+                  style={{ position: 'absolute', right: 0, width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center' }}>
                   <Image source={icon.chevron} style={{ width: 14 * k, height: 14 * k, transform: [{ rotate: '-90deg' }] }} />
                 </Tap>
               </View>
-      {/* The day's numbers in one quiet strip. */}
-      {got.length > 0 && (
-        <View style={{ flexDirection: 'row', borderRadius: 18 * k, backgroundColor: '#2C2C2E', paddingVertical: 10 * k, paddingHorizontal: 6 * k }}>
-          {([
-            ['fork', '#FFB86B', `${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'],
-            ['clock', '#8AB4FF', dur(got.reduce((a, r) => a + r.total, 0)), 'готувати'],
-            ['coins', '#4ADE80', uah(total(portion)), 'продукти'],
-          ] as [IconName, string, string, string][]).map(([ic, col, v, l]) => (
-            <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 * k }}>
-              <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: col + '26', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={ic} size={18 * k} color={col} soft={0.35} />
-              </View>
-              <View>
-                <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{v}</Text>
-                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      )}
       {/* Meals as one block of light rows: the plate, what and when, and one action on the right. */}
-      <View style={{ borderRadius: 22 * k, backgroundColor: '#2C2C2E', overflow: 'hidden' }}>
+      <View style={{ borderRadius: 22 * k, backgroundColor: 'rgba(255,255,255,0.06)' }}>
         {rows.map(({ meal, r, add }, i) => {
           const when = timeOf(meal);
           const label = `${meal.toLowerCase()}${when !== undefined ? ` · ${hhmm(when)}` : ''}`;
@@ -656,20 +711,23 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, paddingVertical: 10 * k, paddingHorizontal: 12 * k }}>
               <Tap to={0.98} onPress={() => (onClose(), router.push(`/recipe/${r.id}`))} accessibilityRole="button" accessibilityLabel={`${label}: ${r.name}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
                 {/* Same signs as in the week: a cooked dish wears a green ring. */}
-                <View ref={(el) => { plates.current[meal] = el; }} collapsable={false} style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
-                  <Dish recipe={r} size={52 * k} />
-                </View>
-                <View style={{ flex: 1 }}>
+                <FlyPlate p={fly} d={moves?.[meal]} span={[0.28 + i * 0.12, 0.45]}>
+                  <View ref={(el) => { plates.current[meal] = el; }} collapsable={false} style={{ borderRadius: 100, borderWidth: 2, borderColor: isDone(meal) ? '#4ADE80' : 'transparent', padding: 2 }}>
+                    <Dish recipe={r} size={plate(meal)} />
+                  </View>
+                </FlyPlate>
+                <Animated.View entering={FadeInRight.delay(520 + i * 110).duration(280)} style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{label}</Text>
                   <Text numberOfLines={2} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{shortName(r)}</Text>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : t.textSoft }]}>
                     {isDone(meal) ? 'приготовано' : add.length ? addText(add) : meal === next ? dur(r.total) : `${dur(r.total)} · ~${uah(portion(r, add))}`}
                   </Text>
-                </View>
+                </Animated.View>
               </Tap>
               {/* The pencil: replace the dish, make an own one, or change this one. */}
-              <Tap onPress={() => plates.current[meal]?.measureInWindow((x, y, w, h) => setMenu({ slot: { week, day, meal }, x, y, w, h, dish: 52 * k, bare: true }))} accessibilityRole="button" accessibilityLabel={`Редагувати: ${r.name}`} hitSlop={4}
-                style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 100, backgroundColor: '#3A3A3C', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+              <Animated.View entering={FadeIn.delay(620 + i * 110).duration(260)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
+              <Tap onPress={() => plates.current[meal]?.measureInWindow((x, y, w, h) => setMenu({ slot: { week, day, meal }, x: x + 4, y: y + 4, w, h, dish: plate(meal), bare: true }))} accessibilityRole="button" accessibilityLabel={`Редагувати: ${r.name}`} hitSlop={4}
+                style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                 <Icon name="pencil" size={17 * k} color={t.text} />
               </Tap>
               {meal === next && (
@@ -678,6 +736,7 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
                   <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }]}>Готувати</Text>
                 </Tap>
               )}
+              </Animated.View>
             </View>
             </View>
           ) : (
@@ -710,9 +769,28 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
           <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>ще один прийом</Text>
         </Tap>
       )}
-            </Pressable>
-          </Animated.View>
-        </Pressable>
+      {/* The day's numbers in one quiet strip, at the bottom. */}
+      {got.length > 0 && (
+        <Animated.View entering={FadeInDown.delay(900).duration(300)} style={{ flexDirection: 'row', borderRadius: 18 * k, backgroundColor: 'rgba(255,255,255,0.06)', paddingVertical: 10 * k, paddingHorizontal: 6 * k }}>
+          {([
+            ['fork', '#FFB86B', `${got.length}`, got.length === 1 ? 'страва' : got.length < 5 ? 'страви' : 'страв'],
+            ['clock', '#8AB4FF', dur(got.reduce((a, r) => a + r.total, 0)), 'готувати'],
+            ['coins', '#4ADE80', uah(total(portion)), 'продукти'],
+          ] as [IconName, string, string, string][]).map(([ic, col, v, l]) => (
+            <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 * k }}>
+              <View style={{ width: 32 * k, height: 32 * k, borderRadius: 100, backgroundColor: col + '26', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={ic} size={18 * k} color={col} soft={0.35} />
+              </View>
+              <View>
+                <Text numberOfLines={1} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{v}</Text>
+                <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{l}</Text>
+              </View>
+            </View>
+          ))}
+        </Animated.View>
+      )}
+            </View>
+          </View>
       </Animated.View>
       <CellMenu
         at={menu}
@@ -725,7 +803,7 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap }: { week: string; 
       <CellSheet slot={cell} pick={pick} onClose={() => setCell(null)} onSwap={() => setCell(null)} onLeave={onClose} />
       <AddSheet slot={adding} onClose={() => setAdding(null)} />
       <OwnDishSheet open={own !== null} week={week} day={day} taken={DAY_MEALS.filter((m) => m !== own)} onClose={() => setOwn(null)} />
-    </Modal>
+    </>
   );
 }
 

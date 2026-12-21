@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Text } from '../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 import { Amount, Pick } from '../components/Amount';
 import { DishPhotoSheet } from '../components/DishPhoto';
 import { EdgeFade } from '../components/EdgeFade';
@@ -90,6 +90,28 @@ function Arc({ size, stroke, value, track, color }: { size: number; stroke: numb
       {p > 0 && (
         <Circle cx={h} cy={h} r={r} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} transform={`rotate(-90 ${h} ${h})`} />
       )}
+    </Svg>
+  );
+}
+
+// Small one-colour icons for the three macros: grain for carbs, a drop for fat, an egg for protein.
+function MacroIcon({ kind, size, color }: { kind: 'c' | 'f' | 'p'; size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 16 16">
+      {kind === 'c' && (
+        <>
+          <Line x1={8} y1={15} x2={8} y2={3} stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+          <Ellipse cx={8} cy={2.6} rx={1.3} ry={2} fill={color} />
+          {[5.5, 8.5, 11.5].map((y) => (
+            <Ellipse key={`l${y}`} cx={5.9} cy={y} rx={1.2} ry={2.1} fill={color} transform={`rotate(-35 5.9 ${y})`} />
+          ))}
+          {[5.5, 8.5, 11.5].map((y) => (
+            <Ellipse key={`r${y}`} cx={10.1} cy={y} rx={1.2} ry={2.1} fill={color} transform={`rotate(35 10.1 ${y})`} />
+          ))}
+        </>
+      )}
+      {kind === 'f' && <Path d="M8 1.2C8 1.2 3 7.3 3 10.4a5 5 0 0 0 10 0C13 7.3 8 1.2 8 1.2Z" fill={color} />}
+      {kind === 'p' && <Ellipse cx={8} cy={8.6} rx={4.9} ry={6.2} fill="none" stroke={color} strokeWidth={1.8} />}
     </Svg>
   );
 }
@@ -188,9 +210,9 @@ export default function Diary() {
   const big = Math.min(176 * k, pageW * 0.48);
 
   const macros = [
-    { kind: 'p' as const, eaten: total.p, norm: target.p, name: 'білки', letter: 'Б', color: '#9DB4FF' },
-    { kind: 'f' as const, eaten: total.f, norm: target.f, name: 'жири', letter: 'Ж', color: '#FF8FA3' },
-    { kind: 'c' as const, eaten: total.c, norm: target.c, name: 'вуглеводи', letter: 'В', color: '#FFD166' },
+    { kind: 'p' as const, eaten: total.p, norm: target.p, name: 'білки', color: '#9DB4FF' },
+    { kind: 'f' as const, eaten: total.f, norm: target.f, name: 'жири', color: '#FF8FA3' },
+    { kind: 'c' as const, eaten: total.c, norm: target.c, name: 'вуглеводи', color: '#FFD166' },
   ];
 
   return (
@@ -276,16 +298,17 @@ export default function Diary() {
           </Tap>
         </View>
 
-        {/* Б, Ж, В: a small ring in its colour with the letter inside, the grams under it. */}
+        {/* Б, Ж, В: a small ring in its colour with its sign inside, the name and the grams under it. */}
         <View style={[s.row, { marginTop: 10 * k, borderRadius: 18 * k, backgroundColor: t.glass, paddingVertical: 10 * k }]}>
           {macros.map((m, i) => (
-            <View key={m.kind} accessibilityLabel={`${m.name}: ${r0(m.eaten)} з ${r0(m.norm)} г`} style={{ flex: 1, alignItems: 'center', gap: 5 * k, borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: t.border }}>
+            <View key={m.kind} accessibilityLabel={`${m.name}: ${r0(m.eaten)} з ${r0(m.norm)} г`} style={{ flex: 1, alignItems: 'center', gap: 3 * k, borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: t.border }}>
               <View style={{ width: 38 * k, height: 38 * k, alignItems: 'center', justifyContent: 'center' }}>
                 <View style={{ position: 'absolute', top: 0, left: 0 }}>
                   <Arc size={38 * k} stroke={4.5 * k} value={(m.eaten / Math.max(m.norm, 1)) * grow} track={track} color={m.color} />
                 </View>
-                <Text style={{ fontFamily: fontBold, fontSize: 13 * k, lineHeight: 16 * k, color: m.color }}>{m.letter}</Text>
+                <MacroIcon kind={m.kind} size={15 * k} color={m.color} />
               </View>
+              <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, color: soft }]}>{m.name}</Text>
               <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 16 * k }]}>
                 {r0(m.eaten)}
                 <Text style={{ fontFamily: font, fontSize: 12 * k, color: soft }}> з {r0(m.norm)} г</Text>

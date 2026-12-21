@@ -188,9 +188,9 @@ export default function Diary() {
   const big = Math.min(176 * k, pageW * 0.48);
 
   const macros = [
-    { kind: 'c' as const, eaten: total.c, norm: target.c, name: 'Вуглеводи', color: '#FFD166' },
-    { kind: 'f' as const, eaten: total.f, norm: target.f, name: 'Жири', color: '#FF8FA3' },
-    { kind: 'p' as const, eaten: total.p, norm: target.p, name: 'Білки', color: '#9DB4FF' },
+    { kind: 'c' as const, eaten: total.c, norm: target.c, name: 'вуглеводи', color: '#FFD166' },
+    { kind: 'f' as const, eaten: total.f, norm: target.f, name: 'жири', color: '#FF8FA3' },
+    { kind: 'p' as const, eaten: total.p, norm: target.p, name: 'білки', color: '#9DB4FF' },
   ];
 
   return (
@@ -276,16 +276,17 @@ export default function Diary() {
           </Tap>
         </View>
 
-        {/* The three macros, small: name, eaten of the norm, a thin bar in its own colour. */}
-        <View style={[s.row, { gap: 8 * k, marginTop: 10 * k }]}>
-          {macros.map((m) => (
-            <View key={m.kind} style={{ flex: 1, gap: 5 * k, paddingHorizontal: 10 * k, paddingVertical: 9 * k, borderRadius: 16 * k, backgroundColor: t.glass }}>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k }]}>{m.name}</Text>
-              <Text style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: soft }]}>
-                <Text style={{ color: t.text }}>{r0(m.eaten)}</Text> / {r0(m.norm)} г
-              </Text>
-              <View style={{ height: 4 * k, borderRadius: 100, backgroundColor: track, overflow: 'hidden' }}>
-                <View style={{ width: `${Math.min(100, (m.eaten / Math.max(m.norm, 1)) * 100 * grow)}%`, height: '100%', borderRadius: 100, backgroundColor: m.color }} />
+        {/* The three macros in one quiet strip of our own: a small ring in its colour, the name, eaten of the norm. */}
+        <View style={[s.row, { marginTop: 10 * k, borderRadius: 18 * k, backgroundColor: t.glass, paddingVertical: 10 * k }]}>
+          {macros.map((m, i) => (
+            <View key={m.kind} style={[s.row, { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 * k, borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: t.border }]}>
+              <Arc size={30 * k} stroke={4.5 * k} value={(m.eaten / Math.max(m.norm, 1)) * grow} track={track} color={m.color} />
+              <View>
+                <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, color: soft }]}>{m.name}</Text>
+                <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 17 * k }]}>
+                  {r0(m.eaten)}
+                  <Text style={{ fontFamily: font, fontSize: 12 * k, color: soft }}> з {r0(m.norm)} г</Text>
+                </Text>
               </View>
             </View>
           ))}
@@ -665,14 +666,18 @@ function AddSheet({
         {!pick ? (
           <>
             <Text style={{ fontFamily: fontBold, fontSize: 20 * k, lineHeight: 26 * k, color: t.text }}>Що ти їси?</Text>
-            {/* Which meal it goes to: the one whose plus was pressed, one tap to change. */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 * k }} contentContainerStyle={{ gap: 6 * k }}>
-              {DIARY_MEALS.map((m) => (
-                <Tap key={m} onPress={() => setLast(m)} accessibilityRole="tab" accessibilityState={{ selected: cur === m }} style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, justifyContent: 'center', backgroundColor: cur === m ? t.text : t.glass }}>
-                  <Text style={{ fontFamily: cur === m ? fontMedium : font, fontSize: 13 * k, color: cur === m ? t.bg[0] : t.text }}>{m.toLowerCase()}</Text>
-                </Tap>
-              ))}
-            </ScrollView>
+            {/* First, which meal: four tiles, the one whose plus was pressed is lit. */}
+            <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 12 * k }}>
+              {DIARY_MEALS.map((m) => {
+                const sel = cur === m;
+                return (
+                  <Tap key={m} onPress={() => setLast(m)} accessibilityRole="tab" accessibilityState={{ selected: sel }} accessibilityLabel={m} style={{ flex: 1, height: 64 * k, borderRadius: 16 * k, alignItems: 'center', justifyContent: 'center', gap: 5 * k, backgroundColor: sel ? t.text : t.glass }}>
+                    <Icon name={MEAL_ICON[m] ?? 'fork'} size={20 * k} color={sel ? t.bg[0] : t.textSoft} />
+                    <Text style={{ fontFamily: sel ? fontMedium : font, fontSize: 12 * k, lineHeight: 14 * k, color: sel ? t.bg[0] : t.text }}>{m.toLowerCase()}</Text>
+                  </Tap>
+                );
+              })}
+            </View>
             <TextInput
               value={query}
               onChangeText={setQuery}

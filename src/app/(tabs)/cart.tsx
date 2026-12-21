@@ -41,24 +41,6 @@ export default function Fridge() {
   );
 }
 
-// One filled pill for the main action of a screen; `ghost` is the outlined pill for the rest.
-function Button({ label, onPress, ghost }: { label: string; onPress: () => void; ghost?: boolean }) {
-  const k = useScale();
-  const t = useTheme();
-  const body = { height: (ghost ? 36 : 44) * k, paddingHorizontal: (ghost ? 16 : 20) * k, alignItems: 'center' as const, justifyContent: 'center' as const };
-  const text = <Text style={{ fontFamily: fontMedium, fontSize: (ghost ? 13 : 15) * k, color: ghost ? t.text : white }}>{label}</Text>;
-  return (
-    <Tap onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ })}>
-      {ghost ? (
-        // The second action is a soft flat fill, the same as every other secondary button in the app.
-        <View style={[s.pill, body, { backgroundColor: t.glass }]}>{text}</View>
-      ) : (
-        <View style={[s.pill, body, { backgroundColor: sage }]}>{text}</View>
-      )}
-    </Tap>
-  );
-}
-
 function FridgeList() {
   const k = useScale();
   const t = useTheme();
@@ -336,13 +318,12 @@ export function ShopScreen() {
   const k = useScale();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, showPaywall, planOf, cooked } = useStore();
+  const { shop, makeList, toggleShop, addShop, removeShop, restoreShop, premium, planOf, cooked } = useStore();
   const [week, setWeek] = useState<0 | 1>(0);
   const [where, setWhere] = useState<Where>('all');
   const [pick, setPick] = useState(false); // the store menu
   const [compare, setCompare] = useState(false);
   const [typed, setTyped] = useState('');
-  const [receipt, setReceipt] = useState(false);
   const [staples, setStaples] = useState(false);
   const [info, setInfo] = useState('');
   const whereRef = useRef<any>(null);
@@ -573,14 +554,9 @@ export function ShopScreen() {
             ) : null)}
           <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6 }]}>Пачки й банки пораховано цілими. Спеції, олія і те, що дописано вручну, в суму не входять.</Text>
           <WhereToBuy list={left} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k, marginTop: 8 * k }}>
-            <Button label="Поділитися" ghost onPress={share} />
-            <Button label={premium ? 'Сфоткати чек' : 'Чек · Buzzcook+'} ghost onPress={() => (setCompare(false), premium ? setReceipt(true) : showPaywall(true))} />
-          </View>
           {bought > 0 && <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, marginTop: 4 * k }]}>куплене вже в холодильнику</Text>}
         </View>
       </Sheet>
-      <ReceiptSheet open={receipt} onClose={() => setReceipt(false)} />
     </View>
   );
 }

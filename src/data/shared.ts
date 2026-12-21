@@ -6,6 +6,8 @@ import type { Food } from './foods';
 const url = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
 export const hasShared = url !== '' && key !== '';
+export const SHARED_URL = url;
+export const SHARED_KEY = key;
 
 const headers = { apikey: key, 'Content-Type': 'application/json' };
 type Row = { barcode: string; name: string; kcal: number; protein: number; fat: number; carbs: number; portion: number };

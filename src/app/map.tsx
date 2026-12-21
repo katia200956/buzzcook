@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FoodMapWebView } from '../components/FoodMapWebView';
 import { useStore } from '../components/store';
+import { hasShared, SHARED_KEY, SHARED_URL } from '../data/shared';
 import { DAYS, weekKey } from '../data';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -19,7 +20,12 @@ function usePlanQuery() {
   const day = DAYS[(new Date().getDay() + 6) % 7];
   const done = cooked[week] ?? [];
   const left = planOf(week).filter((p) => p.day === day && !done.includes(`${p.day}|${p.meal}`));
-  return left.length ? '' : '?plan=free';
+  const q = new URLSearchParams();
+  if (!left.length) q.set('plan', 'free');
+  // Where menu photos from people go: our Supabase storage and its public key (see supabase/menus.sql).
+  if (hasShared) { q.set('sb', SHARED_URL); q.set('sk', SHARED_KEY); }
+  const text = q.toString();
+  return text ? `?${text}` : '';
 }
 
 export default function MapScreen() {

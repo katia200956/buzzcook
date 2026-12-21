@@ -55,6 +55,7 @@ type State = {
   diary: Record<string, Entry[]>; // calorie diary per day, keyed yyyy-mm-dd (premium)
   goal: number; // daily calorie goal the user typed in
   water: Record<string, number>; // glasses of water (250 ml) drunk per day, keyed yyyy-mm-dd
+  weights: Record<string, number>; // body weight in kg by day (yyyy-mm-dd), for the trend on the calorie page
   products: Record<string, Food>; // scanned or typed-in products, by id ("bc:<barcode>" or "my:<time>")
   fridge: FridgeItem[]; // what is at home
   shop: ShopItem[]; // the shopping list; a ticked item has gone into the fridge
@@ -101,6 +102,7 @@ type Store = State & {
   removeEntry: (day: string, id: string) => void;
   setGoal: (kcal: number) => void;
   setWater: (day: string, glasses: number) => void;
+  setWeight: (day: string, kg: number) => void;
   saveProduct: (x: Food) => void;
   addFridge: (x: Omit<FridgeItem, 'id'>) => string;
   updateFridge: (id: string, patch: Partial<FridgeItem>) => void;
@@ -139,7 +141,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, weights: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -328,6 +330,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const { [day]: _, ...water } = s.water ?? {};
         return { ...s, water: glasses > 0 ? { ...water, [day]: Math.min(30, glasses) } : water };
       }),
+    // A weigh-in also becomes the weight in the profile, so the day's norm follows it.
+    setWeight: (day, kg) => setState((s) => ({ ...s, weights: { ...(s.weights ?? {}), [day]: kg }, profile: { ...s.profile, weight: kg } })),
     saveProduct: (x) => setState((s) => ({ ...s, products: { ...s.products, [x.id]: x } })),
     addFridge: (x) => {
       const id = newId();

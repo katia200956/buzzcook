@@ -17,8 +17,10 @@ import { DRINK_CATS, products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
 import { Tap, toast } from './motion';
-import { dayKey } from '../data';
-import { FridgeItem, guessKey, INGREDIENTS } from '../data/pantry';
+import { router } from 'expo-router';
+import { dayKey, recipes } from '../data';
+import { FridgeItem, guessKey, haveOf, INGREDIENTS, needsOf } from '../data/pantry';
+import { Dish } from './Cover';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -34,6 +36,7 @@ const DAY = 864e5;
 const OK = '#4FC27A';
 const LOW = '#F2C14E';
 const NONE = '#EF5B52';
+const SPOIL = '#FF8A3D';
 const ink = '#111111';
 
 const SPRITE: Record<string, number> = {
@@ -489,6 +492,8 @@ const buzz = () => Haptics.selectionAsync().catch(() => {});
 // Which picture a slot belongs to: a rack ("L:..", "R:..") or the fridge.
 type Unit = 'L' | 'F' | 'R';
 const unitOf = (slot: string): Unit => (slot.startsWith('L:') ? 'L' : slot.startsWith('R:') ? 'R' : 'F');
+const PLACES = ['холодильник', 'морозилка', 'полиця'];
+const PLACE_NAME: Record<string, string> = { холодильник: 'Холодильник', морозилка: 'Морозилка', полиця: 'Полиці' };
 const placeOf = (spec: Spec, slot: string) => (unitOf(slot) !== 'F' ? 'полиця' : inFreezer(spec, slot) ? 'морозилка' : 'холодильник');
 
 // Where a product stands on its picture: its own slot fits exactly, anything else is scaled in, standing on the shelf.
@@ -683,6 +688,10 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   const [picker, setPicker] = useState<string | null>(null); // slot to fill, or '' for "first free one"
+  const [quick, setQuick] = useState(false); // «Що є вдома?»: many products at once
+  const [rescue, setRescue] = useState<number | null>(null); // the spoiling product whose dishes are shown
+  const [fold, setFold] = useState(''); // the place whose products are listed
+  const [find, setFind] = useState('');
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
 
   const [seen, setSeen] = useState(ask);
@@ -704,9 +713,37 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
   useEffect(() => {
     mirror.current = setShelf;
   });
+  // Not before the first look at what cooking has taken (below), or the mirror would put it all back.
+  const [synced, setSynced] = useState(false);
   useEffect(() => {
-    if (ready) mirror.current(items.map(asPantry).filter((x): x is FridgeItem => !!x));
-  }, [items, ready]);
+    if (ready && synced) mirror.current(items.map(asPantry).filter((x): x is FridgeItem => !!x));
+  }, [items, ready, synced]);
+  // Cooking takes products out of the store's copy of the shelves; the picture follows: less on the
+  // shelf, «мало» when under a third is left, «немає» when it is used up. It only ever takes away.
+  useEffect(() => {
+    if (!ready) return;
+    const used: string[] = [];
+    const next = !fridge.some((f) => f.id.startsWith('stage:')) ? items : items.map((it) => {
+      const mine = asPantry(it);
+      if (!mine || mine.unit === 'є' || it.q == null) return it;
+      const now = fridge.find((f) => f.id === mine.id);
+      if (now && now.qty >= mine.qty * 0.98) return it;
+      used.push(CAT[it.key].n);
+      if (!now) return { ...it, st: 'none' as St, q: 0 };
+      const q = Math.round(it.q * (now.qty / mine.qty) * 100) / 100;
+      return { ...it, q, st: (CAT[it.key].q && q <= CAT[it.key].q! * 0.3 ? 'low' : it.st) as St };
+    });
+    if (!used.length && synced) return;
+    const id = setTimeout(() => {
+      setSynced(true);
+      if (!used.length) return;
+      setItems(next);
+      toast(used.length === 1 ? `Пішло на страву: ${used[0]}` : `Пішло на страву: ${used.length} продуктів з полиць`);
+    }, 0);
+    return () => clearTimeout(id);
+    // Only when the store's copy changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, fridge]);
   // What was ticked in the shopping list takes its own place on the shelves, when that place is free.
   const bought = fridge.filter((f) => f.id.startsWith('shop:') && f.key);
   useEffect(() => {
@@ -743,6 +780,15 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
   const late = have.filter(soon).sort((a, b) => a.exp - b.exp);
   const all = [...have].sort((a, b) => CAT[a.key].n.localeCompare(CAT[b.key].n, 'uk'));
   const current = items.find((it) => it.id === open) ?? null;
+  const saving = late.find((it) => it.id === rescue) ?? null;
+  const saveKey = saving ? pantryKey(saving.key) : undefined;
+  const saves = !saveKey
+    ? []
+    : recipes
+      .filter((r) => needsOf(r.id).some(([key]) => key === saveKey))
+      .map((r) => ({ r, missing: needsOf(r.id).filter(([key, n]) => INGREDIENTS[key] && INGREDIENTS[key].unit !== 'є' && key !== saveKey && haveOf(fridge, key) < n - 0.01).map(([key]) => INGREDIENTS[key].name) }))
+      .sort((a, b) => a.missing.length - b.missing.length)
+      .slice(0, 3);
   const patch = (id: number, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const remove = (id: number) => setItems((xs) => xs.filter((x) => x.id !== id));
   const put = (slot: string, key: string) => {
@@ -792,6 +838,7 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
           return (
             <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: ${ST[it.st]}, ${fmt(it)}`} style={at(b)}>
               <Product it={it} w={b[2] * sc} h={b[3] * sc} photo={u === 'F'} />
+              {it.st !== 'none' && (soon(it) || it.st === 'low') && <View pointerEvents="none" style={{ position: 'absolute', right: -1 * k, top: -1 * k, width: 9 * k, height: 9 * k, borderRadius: 5 * k, backgroundColor: soon(it) ? SPOIL : LOW, borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.55)' }} />}
             </Tap>
           );
         })}
@@ -834,12 +881,23 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
           {unit('R', RACKS.R.img, RACKS.R.W)}
         </ScrollView>
       )}
-      <Text style={[txt, { fontSize: 12 * k, lineHeight: 13.7 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>
-        торкнись продукту чи вільного місця · збоку полиці
-      </Text>
-      {have.length === 0 && (
-        <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 4 * k }}>
-          <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>заповнити прикладом, щоб подивитись</Text>
+      {have.length === 0 ? (
+        // An empty fridge is filled in one go: tick everything you have, the shelves fill themselves.
+        <View style={{ alignItems: 'center', gap: 8 * k, marginTop: 8 * k }}>
+          <Tap to={0.96} onPress={() => (buzz(), setQuick(true))} accessibilityRole="button" style={{ height: 44 * k, paddingHorizontal: 22 * k, borderRadius: 22 * k, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.bg[0] }}>Що є вдома?</Text>
+          </Tap>
+          <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6, textAlign: 'center' }]}>познач усе, що маєш, і полиці заповняться самі</Text>
+          <Tap onPress={() => (setItems(startItems()), setOpen(null))} accessibilityRole="button" hitSlop={8}>
+            <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>заповнити прикладом, щоб подивитись</Text>
+          </Tap>
+        </View>
+      ) : have.length < 4 ? (
+        <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, opacity: 0.6, textAlign: 'center', marginTop: 6 * k }]}>торкнись продукту чи вільного місця · збоку полиці</Text>
+      ) : null}
+      {have.length > 0 && freeSlots.length > 0 && (
+        <Tap onPress={() => (buzz(), setQuick(true))} accessibilityRole="button" style={{ alignSelf: 'center', height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, justifyContent: 'center', marginTop: 8 * k }}>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k }]}>Додати кілька одразу</Text>
         </Tap>
       )}
 
@@ -848,7 +906,7 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
           <Text style={[txt, { fontFamily: fontMedium, color: LOW }]}>Скоро зіпсується</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k, marginTop: 8 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 14 * k }}>
             {late.map((it) => (
-              <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ width: 92 * k, alignItems: 'center', gap: 4 * k })}>
+              <Tap key={it.id} onPress={() => (buzz(), setRescue(rescue === it.id ? null : it.id))} accessibilityRole="button" accessibilityLabel={`${CAT[it.key].n}: що приготувати`} accessibilityState={{ expanded: rescue === it.id }} style={{ width: 92 * k, alignItems: 'center', gap: 4 * k, opacity: saving && rescue !== it.id ? 0.45 : 1 }}>
                 <BrownTile size={72 * k}>
                   <Image source={ICON[it.key]} style={{ width: 58 * k, height: 52 * k }} contentFit="contain" />
                 </BrownTile>
@@ -857,6 +915,26 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
               </Tap>
             ))}
           </ScrollView>
+          {saving && (
+            // The dishes that would use the product up before it spoils, the ones needing least first.
+            <View style={{ marginTop: 10 * k, paddingLeft: 12 * k, borderLeftWidth: 2, borderLeftColor: SPOIL, gap: 8 * k }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+                <Text style={[txt, { flex: 1, fontSize: 13 * k }]}>{saves.length ? `${CAT[saving.key].n}: встигни приготувати` : `Для «${CAT[saving.key].n}» страв поки немає`}</Text>
+                <Tap onPress={() => (buzz(), setOpen(saving.id))} accessibilityRole="button" hitSlop={8}>
+                  <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, textDecorationLine: 'underline' }]}>змінити</Text>
+                </Tap>
+              </View>
+              {saves.map(({ r, missing }) => (
+                <Tap key={r.id} onPress={() => router.push(`/recipe/${r.id}`)} accessibilityRole="button" accessibilityLabel={r.name} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, opacity: pressed ? 0.5 : 1 })}>
+                  <Dish recipe={r} size={44 * k} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[txt, { fontSize: 13 * k, lineHeight: 16 * k }]}>{r.name}</Text>
+                    <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: missing.length ? t.textSoft : OK }}>{missing.length ? `докупити: ${missing.join(', ')}` : 'усе є вдома'}</Text>
+                  </View>
+                </Tap>
+              ))}
+            </View>
+          )}
         </View>
       )}
 
@@ -883,21 +961,41 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
 
       {children}
 
-      <View style={{ marginTop: 18 * k }}>
-        {all.length > 0 && <Text style={[txt, { opacity: 0.6, marginBottom: 4 * k }]}>Усі продукти · {all.length}</Text>}
-        {all.map((it) => (
-          <Tap
-            key={it.id}
-            onPress={() => (buzz(), setOpen(it.id))}
-            accessibilityRole="button"
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 7 * k, borderBottomWidth: 1, borderBottomColor: 'rgba(127,127,127,0.2)', opacity: pressed ? 0.5 : 1 })}
-          >
-            <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: COLOR[it.st] }} />
-            <Text style={[txt, { flex: 1 }]}>{CAT[it.key].n}</Text>
-            <Text style={[txt, { opacity: 0.6 }, soon(it) && { color: LOW, opacity: 1 }]}>{soon(it) ? expText(it) : fmt(it)}</Text>
-          </Tap>
-        ))}
-      </View>
+      {all.length > 0 && (
+        // Everything at home, folded by where it stands; the search looks through all of it.
+        <View style={{ marginTop: 22 * k }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+            <Text style={[txt, { fontFamily: fontMedium, flexShrink: 0 }]}>Усі продукти</Text>
+            <Text style={[txt, { fontSize: 12 * k, opacity: 0.6 }]}>{all.length}</Text>
+            <TextInput value={find} onChangeText={setFind} placeholder="пошук" placeholderTextColor={t.textSoft} autoCorrect={false} accessibilityLabel="Пошук у холодильнику" style={{ flex: 1, fontFamily: font, fontSize: 13 * k, color: t.text, backgroundColor: t.glass, borderRadius: 18 * k, paddingHorizontal: 14 * k, height: 36 * k, minWidth: 0, outlineStyle: 'none' } as any} />
+          </View>
+          {(find.trim() ? ([['', all.filter((it) => CAT[it.key].n.toLowerCase().includes(find.trim().toLowerCase()))]] as [string, Item[]][]) : PLACES.map((pl): [string, Item[]] => [pl, all.filter((it) => placeOf(spec, it.slot) === pl)]).filter(([, l]) => l.length)).map(([pl, list]) => {
+            const shown = !pl || fold === pl;
+            const bad = list.filter((it) => soon(it) || it.st === 'low').length;
+            return (
+              <View key={pl || 'find'}>
+                {!!pl && (
+                  <Tap onPress={() => (buzz(), setFold(shown ? '' : pl))} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8 * k, height: 48 * k, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(127,127,127,0.3)', opacity: pressed ? 0.5 : 1 })}>
+                    <Text style={[txt, { flex: 1 }]}>{PLACE_NAME[pl]}</Text>
+                    {bad > 0 && <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: LOW }} />}
+                    <Text style={[txt, { opacity: 0.6 }]}>{list.length}</Text>
+                    <Text style={[txt, { opacity: 0.6, width: 14 * k, textAlign: 'center' }]}>{shown ? '−' : '+'}</Text>
+                  </Tap>
+                )}
+                {shown &&
+                  list.map((it) => (
+                    <Tap key={it.id} onPress={() => (buzz(), setOpen(it.id))} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10 * k, paddingVertical: 7 * k, paddingLeft: pl ? 10 * k : 0, opacity: pressed ? 0.5 : 1 })}>
+                      <View style={{ width: 8 * k, height: 8 * k, borderRadius: 4 * k, backgroundColor: soon(it) ? SPOIL : COLOR[it.st] }} />
+                      <Text style={[txt, { flex: 1 }]}>{CAT[it.key].n}</Text>
+                      <Text style={[txt, { opacity: 0.6 }, soon(it) && { color: LOW, opacity: 1 }]}>{soon(it) ? expText(it) : fmt(it)}</Text>
+                    </Tap>
+                  ))}
+                {shown && !list.length && <Text style={[txt, { opacity: 0.6, marginTop: 10 * k }]}>нічого не знайшлося</Text>}
+              </View>
+            );
+          })}
+        </View>
+      )}
 
       <ItemSheet
         spec={spec}
@@ -911,6 +1009,17 @@ export function FridgeStage({ ask = 0, children }: { ask?: number; children?: Re
           remove(current.id);
           setOpen(null);
           setTimeout(() => setPicker(slot), 300);
+        }}
+      />
+      <QuickFill
+        open={quick}
+        slots={freeSlots}
+        spec={spec}
+        onClose={() => setQuick(false)}
+        onDone={(slots) => {
+          setItems((xs) => [...xs.filter((x) => !slots.includes(x.slot)), ...slots.map((slot, i) => ({ id: Date.now() + i, slot, key: keyOf(slot), st: 'ok' as St, q: CAT[keyOf(slot)].q, exp: today() + CAT[keyOf(slot)].d * DAY }))]);
+          setQuick(false);
+          toast(`На полицях: +${slots.length}`);
         }}
       />
       <Picker
@@ -1067,6 +1176,53 @@ function Round({ label, onPress }: { label: string; onPress: () => void }) {
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label === '+' ? 'більше' : 'менше'} style={({ pressed }) => ({ width: 36 * k, height: 36 * k, borderRadius: 18 * k, borderWidth: 1, borderColor: 'rgba(127,127,127,0.5)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
       <Text style={{ fontFamily: fontMedium, fontSize: 15.8 * k, color: t.text, lineHeight: 17.3 * k }}>{label}</Text>
     </Tap>
+  );
+}
+
+// «Що є вдома?»: every product that has its own place on the shelves, as pictures. Tick all you have
+// and they are put in their places at once, with the usual amount and shelf life (both can be changed after).
+function QuickFill({ open, slots, spec, onClose, onDone }: { open: boolean; slots: string[]; spec: Spec; onClose: () => void; onDone: (slots: string[]) => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const [on, setOn] = useState<string[]>([]);
+  const { height: winH } = useWindowDimensions();
+  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const tile = 70 * k;
+  const groups = PLACES.map((pl): [string, string[]] => [pl, slots.filter((s) => CAT[keyOf(s)] && placeOf(spec, s) === pl).sort((a, b) => CAT[keyOf(a)].n.localeCompare(CAT[keyOf(b)].n, 'uk'))]).filter(([, l]) => l.length);
+  const close = () => (setOn([]), onClose());
+  return (
+    <Sheet open={open} onClose={close}>
+      <View style={{ gap: 12 * k }}>
+        <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>Що є вдома?</Text>
+        <Text style={[txt, { opacity: 0.6, fontSize: 12.2 * k }]}>познач усе, що маєш. Кількість і термін можна поправити потім.</Text>
+        <ScrollView style={{ maxHeight: Math.min(400 * k, winH - 420 * k) }}>
+          {groups.map(([pl, list]) => (
+            <View key={pl} style={{ marginBottom: 14 * k }}>
+              <Text style={[txt, { fontSize: 12 * k, opacity: 0.6, marginBottom: 8 * k }]}>{PLACE_NAME[pl]}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 * k }}>
+                {list.map((s) => {
+                  const picked = on.includes(s);
+                  return (
+                    <Tap key={s} to={0.94} onPress={() => (buzz(), setOn((v) => (picked ? v.filter((x) => x !== s) : [...v, s])))} accessibilityRole="checkbox" accessibilityState={{ checked: picked }} accessibilityLabel={CAT[keyOf(s)].n} style={{ width: tile, alignItems: 'center', gap: 4 * k }}>
+                      <View style={{ borderRadius: 16 * k, borderWidth: 2, borderColor: picked ? OK : 'transparent' }}>
+                        <Cutout k={keyOf(s)} size={tile - 4} />
+                      </View>
+                      <Text style={[txt, { fontSize: 12 * k, lineHeight: 14 * k, textAlign: 'center' }, picked && { color: OK }]}>{CAT[keyOf(s)].n}</Text>
+                    </Tap>
+                  );
+                })}
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+        <View style={{ flexDirection: 'row', gap: 10 * k }}>
+          <Tap onPress={close} accessibilityRole="button" style={{ height: 48 * k, paddingHorizontal: 18 * k, borderRadius: 14 * k, borderWidth: 1, borderColor: 'rgba(127,127,127,0.4)', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>скасувати</Text>
+          </Tap>
+          <Btn label={on.length ? `поставити · ${on.length}` : 'познач продукти'} main onPress={() => on.length && (onDone(on), setOn([]))} />
+        </View>
+      </View>
+    </Sheet>
   );
 }
 

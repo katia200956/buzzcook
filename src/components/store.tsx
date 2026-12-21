@@ -58,6 +58,8 @@ type State = {
   products: Record<string, Food>; // scanned or typed-in products, by id ("bc:<barcode>" or "my:<time>")
   fridge: FridgeItem[]; // what is at home
   shop: ShopItem[]; // the shopping list; a ticked item has gone into the fridge
+  secOrder: string[]; // the person's own order of the store sections on the shopping list (empty = ours)
+  budget: number; // weekly limit for the shopping list in UAH, 0 = none
   often: Record<string, number>; // names typed into the list by hand and how many times: «купую часто»
   shopNew: number; // products put on the list since the list was last looked at: the red dot on its tab
   cooked: Record<string, string[]>; // per week, the plan slots ("day|meal") already cooked
@@ -108,6 +110,9 @@ type Store = State & {
   addShop: (name: string) => void;
   addShared: (items: Omit<ShopItem, 'id' | 'done' | 'from' | 'doneAt'>[]) => void;
   noteShop: (id: string, note: string) => void;
+  setSecOrder: (order: string[]) => void;
+  setBudget: (uah: number) => void;
+  ranOut: (fridgeId: string) => void; // a product is finished: it leaves the fridge and goes on the shopping list
   seenShop: () => void; // the list is on screen: its red dot goes away
   addRecipeToShop: (recipe: string, only?: string[]) => void; // what the dish needs minus what is at home and already on the list; `only` keeps just these product keys
   removeShop: (id: string) => void;
@@ -133,7 +138,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], often: {}, shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -356,6 +361,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const have = new Set(s.shop.filter((x) => !x.done && x.unit === 'є').map((x) => x.key ?? x.name.toLowerCase()));
         const fresh = items.filter((x) => x.unit !== 'є' || !have.has(x.key ?? x.name.toLowerCase()));
         return { ...s, shop: [...s.shop, ...fresh.map((x) => ({ ...x, id: newId(), done: false, from: 'shared' }))] };
+      }),
+    setSecOrder: (order) => setState((s) => ({ ...s, secOrder: order })),
+    setBudget: (uah) => setState((s) => ({ ...s, budget: Math.max(0, Math.round(uah) || 0) })),
+    ranOut: (fridgeId) =>
+      setState((s) => {
+        const f = s.fridge.find((x) => x.id === fridgeId);
+        if (!f) return s;
+        const fridge = s.fridge.filter((x) => x.id !== fridgeId);
+        const ing = f.key ? INGREDIENTS[f.key] : undefined;
+        const onList = s.shop.some((x) => !x.done && (f.key ? x.key === f.key : x.name.toLowerCase() === f.name.toLowerCase()));
+        if (onList) return { ...s, fridge };
+        // One pack (or one piece) of it; `from` keeps it through recounts of the list.
+        const unit = ing?.unit ?? 'є';
+        const item: ShopItem = { id: newId(), key: ing ? f.key : undefined, name: ing?.name ?? f.name, qty: unit === 'є' ? 0 : unit === 'шт' ? 1 : 100, unit, sec: ing?.sec ?? 'інше', done: false, from: 'fridge' };
+        return { ...s, fridge, shop: [...s.shop, item], shopNew: (s.shopNew || 0) + 1 };
       }),
     noteShop: (id, note) => setState((s) => ({ ...s, shop: s.shop.map((x) => (x.id === id ? { ...x, note: note.trim().slice(0, 60) || undefined } : x)) })),
     seenShop: () => setState((s) => (s.shopNew ? { ...s, shopNew: 0 } : s)),

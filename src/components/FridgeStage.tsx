@@ -16,7 +16,7 @@ import { BrownTile } from './ProductTile';
 import { DRINK_CATS, products, type Place } from '../data/foods';
 import { NAME_ASPECT, NAME_TILE } from '../data/productTiles';
 import NP_ASPECT from '../data/npAspect.json';
-import { Tap } from './motion';
+import { Tap, toast } from './motion';
 
 // The open fridge from the "Розробити холодильник" thread, with a pantry rack pressed to each side.
 // The fridge and racks are photos cut out of their studio background, so they stand right on the app
@@ -877,7 +877,7 @@ function Cutout({ k: key, size }: { k: string; size: number }) {
 function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: Spec; item: Item | null; onClose: () => void; onPatch: (p: Partial<Item>) => void; onRemove: () => void; onSwap: () => void }) {
   const k = useScale();
   const t = useTheme();
-  const { premium, showPaywall } = useStore();
+  const { premium, showPaywall, shop, addShop } = useStore();
   const [last, setLast] = useState<Item | null>(item);
   // Keep the last item while the sheet slides away, so it does not go blank mid-animation.
   if (item && item !== last) setLast(item);
@@ -962,6 +962,18 @@ function ItemSheet({ spec, item, onClose, onPatch, onRemove, onSwap }: { spec: S
         <Text style={[txt, { fontSize: 12 * k, opacity: 0.55 }]}>
           {it.manual ? 'термін змінено вручну' : `типовий термін для «${c.n}»: ${c.d >= 60 ? `~${Math.round(c.d / 30)} міс.` : `${c.d} дн.`} від покупки`}
         </Text>
+        {/* Finished: one tap marks it «немає» and puts it on the shopping list. */}
+        <View style={{ flexDirection: 'row' }}>
+          <Btn
+            label="закінчилось, у список покупок"
+            onPress={() => {
+              onPatch({ st: 'none' });
+              if (!shop.some((x) => !x.done && x.name.toLowerCase() === c.n.toLowerCase())) addShop(c.n);
+              toast('Додано в список покупок');
+              onClose();
+            }}
+          />
+        </View>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
           <Btn label="замінити на свій" onPress={onSwap} />
           <Btn label="прибрати" danger onPress={onRemove} />

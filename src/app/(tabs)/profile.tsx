@@ -77,7 +77,7 @@ export default function Profile() {
       <View pointerEvents="none" style={{ position: 'absolute', left: -20 * k, right: -20 * k, top: -160 * k, height: 470 * k }}>
         <Image source={require('../../../assets/awards/plate.webp')} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.8 }} contentFit="cover" />
         <LinearGradient colors={[look.top, 'rgba(0,0,0,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-        <LinearGradient colors={['rgba(34,34,34,0)', t.bg[0]]} locations={[0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+        <LinearGradient colors={['rgba(22,22,22,0)', t.bg[0]]} locations={[0.35, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text }}>Профіль</Text>

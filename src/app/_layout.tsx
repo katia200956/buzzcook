@@ -22,7 +22,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) hideBoot();
   }, [loaded]);
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: '#232323' }} />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: '#161616' }} />;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

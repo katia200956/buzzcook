@@ -28,7 +28,7 @@ export const cookGreen = '#2E9E5B';
 const dark = {
   mode: 'dark' as const,
   // The same dark grey as the background of the dish photos, so a dish never sits in a visible box.
-  bg: ['#222222', '#222222', '#222222', '#222222'] as const,
+  bg: ['#161616', '#161616', '#161616', '#161616'] as const,
   text: '#FFFFFF',
   textSoft: 'rgba(255,255,255,0.55)',
   glass: 'rgba(255,255,255,0.06)',
@@ -52,7 +52,7 @@ export const fontBold = 'Unbounded_600SemiBold';
 // Dish names on the home shelves: the display face of the recipe pages ("Сирники", "Тости з авокадо").
 export const display = 'Unbounded_500Medium';
 // The dish strip and tiles stay this dark grey in both themes.
-export const shelf = '#222222';
+export const shelf = '#161616';
 
 // Screens inside <ForceDark.Provider value> always use the dark palette.
 export const ForceDark = createContext(false);

@@ -82,6 +82,13 @@ export default function Profile() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text }}>Профіль</Text>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
+          {!guest && (
+            <Tap onPress={() => setSharing(true)} accessibilityRole="button" accessibilityLabel="Поділитися профілем">
+              <Glass radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="share" size={21 * k} color={t.text} />
+              </Glass>
+            </Tap>
+          )}
           <Tap onPress={() => setGuest(!guest)} accessibilityRole="button" accessibilityLabel="Очима гостя">
             <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: guest ? t.text : t.glass }}>
               <Icon name="eye" size={22 * k} color={guest ? t.bg[0] : t.text} />
@@ -157,9 +164,6 @@ export default function Profile() {
             <Tap onPress={() => setLooks(true)} accessibilityRole="button" accessibilityLabel="Редагувати профіль" style={{ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: t.glassStrong, flexDirection: 'row', gap: 8 * k, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="pencil" size={16 * k} color={t.text} />
               <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.text }}>Редагувати профіль</Text>
-            </Tap>
-            <Tap onPress={() => setSharing(true)} accessibilityRole="button" accessibilityLabel="Поділитися профілем" style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: t.glassStrong, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="share" size={18 * k} color={t.text} />
             </Tap>
           </View>
         )}

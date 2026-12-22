@@ -21,3 +21,19 @@ alter table public.menu_photos enable row level security;
 drop policy if exists "menu_photos: anyone can add" on public.menu_photos;
 create policy "menu_photos: anyone can add" on public.menu_photos
   for insert to anon, authenticated with check (true);
+
+-- What bills taught us: a dish we did not have on a place's menu, or a price that changed
+-- (the person photographed a bill in «Я тут їм»). Add-only, like the photos; we check before the shared menu changes.
+create table if not exists public.menu_fixes (
+  id bigint generated always as identity primary key,
+  place_id text not null check (char_length(place_id) <= 80),
+  place_name text not null check (char_length(place_name) <= 200),
+  dish text not null check (char_length(dish) between 1 and 200),
+  price integer not null check (price between 1 and 100000),
+  was integer,
+  created_at timestamptz not null default now()
+);
+alter table public.menu_fixes enable row level security;
+drop policy if exists "menu_fixes: anyone can add" on public.menu_fixes;
+create policy "menu_fixes: anyone can add" on public.menu_fixes
+  for insert to anon, authenticated with check (true);

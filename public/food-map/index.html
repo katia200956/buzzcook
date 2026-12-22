@@ -71,8 +71,16 @@
   .kdot svg { width:20px; height:20px; }
   .prow b svg { width:13px; height:13px; color:var(--love); margin-left:6px; vertical-align:-1px; }
   .fact.money { color:var(--money); }
-  .home { display:inline-flex; align-items:center; gap:5px; margin-top:4px; padding:3px 9px; border-radius:10px; background:rgba(74,222,128,.14); color:#4ADE80; font-size:12px; font-weight:500; line-height:16px; text-align:left; }
-  #sheet.list #facts, #sheet.list #acts, #sheet.list #fav { display:none !important; }
+  .hint { color:#FFD166; font-size:12px; font-weight:500; line-height:16px; margin-top:1px; }
+  #b-eat { display:none; width:100%; height:46px; border-radius:23px; background:var(--money); color:#3B1F00; font-size:13px; font-weight:500; align-items:center; justify-content:center; gap:8px; transition:transform .12s; }
+  #b-eat:active { transform:scale(.97); }
+  #b-eat svg { width:18px; height:18px; }
+  #here { border-radius:18px; padding:12px 12px 12px 16px; display:none; flex-direction:column; gap:10px; animation:rise .34s cubic-bezier(.2,.8,.2,1) both; }
+  #here .row b { flex:1; font-size:13px; font-weight:500; line-height:18px; }
+  #here-x { width:36px; height:36px; border-radius:18px; background:var(--raised); font-size:12px; flex:none; }
+  #here-l { display:flex; flex-wrap:wrap; gap:8px; }
+  #here-l button { min-height:36px; padding:6px 14px; border-radius:18px; background:var(--accent); color:var(--accentText); font-size:12px; font-weight:500; line-height:16px; text-align:left; }
+  #sheet.list #facts, #sheet.list #acts, #sheet.list #fav, #sheet.list #b-eat { display:none !important; }
   .big { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
   .small { color:var(--dim); font-size:11px; font-weight:400; }
   .meta { color:var(--dim); font-size:11px; }
@@ -130,6 +138,7 @@
   <div id="seg" class="panel"><button data-m="food" class="on">Заклади</button><button data-m="stores">Магазини</button></div>
   <div id="results" class="panel"></div>
   <div id="tip" class="panel"><span id="tip-t"></span><button id="tip-go">Показати</button><button id="tip-x" aria-label="Закрити">✕</button></div>
+  <div id="here" class="panel"><div class="row"><b id="here-t"></b><button id="here-x" aria-label="Закрити">✕</button></div><div id="here-l"></div></div>
   <div id="chips">
     <button class="chip panel" id="c-pick"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></svg><span id="pick-t">Обери за мене</span></button>
     <button class="chip panel" id="c-fav"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></svg>Мої</button>
@@ -155,6 +164,7 @@
     <div id="sub"></div>
     <div id="facts"></div>
     <div id="acts"><button class="btn primary" id="b-open">Відкрити меню</button><button class="btn" id="b-route">Маршрут</button></div>
+    <button id="b-eat"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></svg>Я тут їм</button>
   </div>
   <div id="body"></div>
 </div>
@@ -174,7 +184,8 @@ const TXT = {
   food: { yes: 'Меню є', review: 'Меню на перевірці', none: 'Меню ще немає', yesShort: 'меню є', reviewShort: 'меню на перевірці', open: 'Відкрити меню', search: 'Де поїсти?', all: 'Усі заклади', only: 'Є меню й ціни', heat: 'Де людно з їжею' },
   stores: { yes: 'Ціни є', review: 'Цін поки немає', none: 'Маленький магазин', yesShort: 'ціни є', reviewShort: 'без цін', open: 'Подивитись ціни', search: 'Знайти магазин', all: 'Усі магазини', only: 'Супермаркети', heat: 'Де багато магазинів' },
 };
-const PEEK = 300;
+const PEEK = inAppEarly() ? 356 : 300;
+function inAppEarly() { return !!window.ReactNativeWebView || window.parent !== window; }
 const params = new URLSearchParams(location.search);
 
 let theme = params.has('day') ? 'day' : params.has('night') ? 'night' : ((h) => (h >= 18 || h < 7 ? 'night' : 'day'))(new Date().getHours());
@@ -197,7 +208,7 @@ const KINDS = [
 const kindOf = (p) => (p._kd !== undefined ? p._kd : (p._kd = KINDS.find((k) => k.test(p)) || null));
 const PIN = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></svg>';
 const HEART = '<svg viewBox="0 0 256 256" fill="currentColor" aria-label="улюблений"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></svg>';
-let kind = null, favOnly = false, budget = 0, picked = new Set();
+let kind = null, favOnly = false, budget = 0, picked = new Set(), eatMode = false;
 const BUDGETS = [150, 250, 400];
 // What a meal starts from in a place: the cheapest real dish on its menu (not a drink, not a sauce for 30 ₴).
 const isFood = (d) => d.price_uah >= 60 && !/мл|\d\s*л$/.test(String(d.weight || ''));
@@ -300,7 +311,11 @@ map.on('idle', () => { if (!map.__treesOnce) { map.__treesOnce = true; rebuildTr
 // ---- data ----
 async function loadFood() {
   food = await (await fetch('./data/places.json')).json();
-  setMode('food');
+  await setMode('food');
+  if (pendingMe) setMe(pendingMe);
+  // Opened from the calorie page: straight to choosing the place, or to one place.
+  const want = params.get('place') && food.find((p) => p.id === params.get('place'));
+  if (want) { open(want); eatAt(want); } else if (params.get('eat') === '1') setTimeout(() => { eatMode = true; openList(); }, me ? 0 : 1500);
 }
 async function loadStores() {
   if (stores) return;
@@ -332,7 +347,7 @@ function refreshMe() { map.getSource('me')?.setData(me ? { type: 'Feature', prop
 let centered = false;
 if ('geolocation' in navigator) {
   navigator.geolocation.watchPosition((p) => {
-    me = [p.coords.longitude, p.coords.latitude]; refreshMe(); if (sel) refreshSel();
+    me = [p.coords.longitude, p.coords.latitude]; refreshMe(); if (sel) refreshSel(); checkHere();
     if (!centered) { centered = true; map.jumpTo({ center: me, zoom: 15.3, pitch: is3d ? 58 : 0, bearing: is3d ? -24 : 0 }); renderNear(); }
   }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
 }
@@ -347,11 +362,11 @@ function renderNear() {
 // The list behind the button answers "where and for how much": the walk and what a meal starts from.
 function openList() {
   const r = ref(), T = TXT[mode];
-  const list = places.map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).filter((x) => (filtered() ? pass(x.p) : x.p.status !== 'none')).sort((a, b) => a.m - b.m).slice(0, 25);
+  const list = places.map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).filter((x) => (eatMode ? true : filtered() ? pass(x.p) : x.p.status !== 'none')).sort((a, b) => a.m - b.m).slice(0, 25);
   sel = null; refreshSel();
   $('sheet').classList.add('list');
-  $('title').textContent = $('near-t').textContent;
-  $('sub').textContent = !list.length ? '' : mode === 'food' ? 'Найближчі зверху. Ціна показує, від скільки тут коштує страва.' : 'Найближчі зверху.';
+  $('title').textContent = eatMode ? 'Де ти їси?' : $('near-t').textContent;
+  $('sub').textContent = !list.length ? '' : eatMode ? 'Обери заклад, і відмітимо, що ти їси. Найближчі зверху.' : mode === 'food' ? 'Найближчі зверху. Ціна показує, від скільки тут коштує страва.' : 'Найближчі зверху.';
   $('body').innerHTML = list.length ? list.map(({ p, m }, at) => {
     const f = mode === 'food' ? from(p) : Infinity;
     const what = [p.type, mode === 'food' ? cuisineText(p.cuisine) : '', p.status === 'confirmed' ? '' : p.status === 'review' ? T.reviewShort : mode === 'food' ? 'меню ще немає' : ''].filter(Boolean).join(' · ');
@@ -362,8 +377,9 @@ function openList() {
 }
 $('near-b').onclick = openList;
 $('body').addEventListener('click', (e) => {
-  const h = e.target.closest('.home'); if (h) { toApp('buzzcook:recipe:' + h.dataset.r, '/recipe/' + h.dataset.r); return; }
-  const b = e.target.closest('.prow'); if (b) open(places.find((p) => p.id === b.dataset.id));
+  const b = e.target.closest('.prow'); if (!b) return;
+  const p = places.find((x) => x.id === b.dataset.id);
+  if (eatMode && p) { eatMode = false; open(p); eatAt(p); } else open(p);
 });
 
 // ---- search ----
@@ -464,6 +480,7 @@ function go(s) {
   sheet = s;
   $('sheet').style.transform = s === 'full' ? 'translateY(0)' : s === 'peek' ? `translateY(calc(100% - ${PEEK}px))` : 'translateY(100%)';
   renderNear();
+  checkHere();
 }
 function refreshSel() {
   map.getSource('sel')?.setData(sel ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [sel.lon, sel.lat] } } : EMPTY);
@@ -496,13 +513,16 @@ function median(menu) {
 }
 function open(p, opt = {}) {
   if (!p) return;
-  sel = p; refreshSel(); popSel(); $('sheet').classList.remove('list');
+  sel = p; refreshSel(); if (!opt.keep) popSel(); $('sheet').classList.remove('list');
+  $('b-eat').style.display = inApp && mode === 'food' ? 'flex' : 'none';
   $('fav').style.display = mode === 'food' ? '' : 'none'; $('fav').classList.toggle('on', favs.has(p.id));
   const T = TXT[mode];
   $('title').textContent = p.name;
   $('sub').textContent = [p.type, cuisineText(p.cuisine)].filter(Boolean).join(' · ') + (p.address ? `\n${p.address}` : '');
   const facts = [`<span class="fact"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i>${p.status === 'confirmed' ? T.yes : p.status === 'review' ? T.review : T.none}</span>`];
   if (me) { const m = distance(me, [p.lon, p.lat]); facts.push(`<span class="fact">${distText(m)} · ${walkText(m)}</span>`); }
+  const been = mode === 'food' ? ME.visits[p.id] || 0 : 0;
+  if (been) facts.push(`<span class="fact">Ти тут ${been === 1 ? 'вже був' : `був ${been} ${been < 5 ? 'рази' : 'разів'}`}</span>`);
   if (p.price_range) facts.push(`<span class="fact">${esc(p.price_range)}</span>`);
   if (mode === 'food' && p.dishes?.length) facts.push(`<span class="fact money">Страва ≈ ${median(p.dishes)} ₴</span>`);
   const tip = opt.dish != null && !opt.full ? p.dishes?.[opt.dish] : null;
@@ -524,45 +544,51 @@ function open(p, opt = {}) {
   $('body').scrollTop = 0;
   const hit = opt.dish != null ? $('body').querySelector(`.dish[data-n="${opt.dish}"]`) : null;
   if (hit) hit.classList.add('hit');
+  if (opt.keep) return;
   go(opt.full ? 'full' : 'peek');
   if (hit) { const b = $('body'); b.scrollTop = Math.max(0, hit.offsetTop - b.offsetTop - b.clientHeight / 3); }
   // A soft flight to the place instead of a jump.
   const far = distance((({ lng, lat }) => [lng, lat])(map.getCenter()), [p.lon, p.lat]);
   map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 16), duration: calm ? 0 : far > 4000 ? 1700 : 1000, curve: 1.25, essential: true, padding: { top: 80, bottom: PEEK, left: 0, right: 0 } });
 }
-function close() { $('sheet').classList.remove('list'); sel = null; refreshSel(); go('hidden'); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
-// ---- «вдома дешевше» ----
-// The app sends its recipes with the cost of one portion cooked at home. When a dish on a menu is one we
-// have a recipe for, the row shows what it costs at home and opens the recipe.
-let home = [];
-const STOP = new Set(['із', 'зі', 'та', 'або', 'для', 'під', 'над', 'без', 'від', 'по-']);
-const stems = (t) => String(t).toLowerCase().replace(/[^a-zа-яіїєґ' -]/g, ' ').split(/[\s-]+/).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.slice(0, Math.max(4, w.length - 2)));
-function setHome(list) {
-  home = (list || []).filter((r) => r[2] > 0).map(([id, name, cost]) => ({ id, name, cost, st: stems(name) })).filter((r) => r.st.length);
-  if (sel && mode === 'food') { const y = $('body').scrollTop; $('body').querySelectorAll('.dish').forEach((el) => { const d = sel.dishes?.[el.dataset.n]; if (d && !el.querySelector('.home')) el.firstElementChild.insertAdjacentHTML('beforeend', homeHtml(d)); }); $('body').scrollTop = y; }
+function close() { eatMode = false; $('sheet').classList.remove('list'); sel = null; refreshSel(); go('hidden'); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
+// ---- what the app knows about the person ----
+// The app sends words to watch for in dish names (allergies and "I don't eat this" from the profile)
+// and how many times the person has eaten in each place.
+const inApp = !!window.ReactNativeWebView || window.parent !== window;
+const tell = (msg) => { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(msg); else if (window.parent !== window) window.parent.postMessage(msg, '*'); };
+let ME = { hints: [], visits: {} }, pendingMe = null;
+function setMe(x) {
+  // Dishes and prices this person's bills taught us go into the menus right away.
+  for (const [id, list] of Object.entries(x.fixes || {})) {
+    const p = food.find((q) => q.id === id); if (!p || !Array.isArray(list)) continue;
+    p.dishes ??= [];
+    for (const f of list) { const d = p.dishes.find((q) => q.name === f.name); if (d) d.price_uah = f.price; else p.dishes.push({ name: f.name, price_uah: f.price, mine: true }); }
+    delete p._from;
+  }
+  pendingMe = food.length ? null : x;
+  ME = { hints: (x.hints || []).map(([w, re]) => { try { return [w, new RegExp(re, 'i')]; } catch { return null; } }).filter(Boolean), visits: x.visits || {} };
+  if (sel && mode === 'food' && !$('sheet').classList.contains('list')) { const y = $('body').scrollTop; open(sel, { keep: true }); $('body').scrollTop = y; }
 }
-function homeOf(d) {
-  if (d._h !== undefined && d._hn === home.length) return d._h;
-  const w = stems(d.name); let best = null;
-  // The dish must start with the recipe's main word and hold all of its words: «борщ» fits «борщ червоний», not «пампушки до борщу».
-  if (w.length) for (const r of home) if (w[0] === r.st[0] && r.st.every((x) => w.includes(x)) && (!best || r.st.length > best.st.length)) best = r;
-  d._hn = home.length; return (d._h = best && d.price_uah > 0 && best.cost < d.price_uah ? best : null);
-}
-const homeHtml = (d) => { const r = homeOf(d); return r ? `<button class="home" data-r="${esc(r.id)}">вдома за нашим рецептом ≈ ${r.cost} ₴ ›</button>` : ''; };
-window.addEventListener('message', (e) => { if (e.data && Array.isArray(e.data.buzzcookHome)) setHome(e.data.buzzcookHome); });
-if (Array.isArray(window.__buzzcookHome)) setHome(window.__buzzcookHome);
-if (window.parent !== window) window.parent.postMessage('buzzcook:ready', '*');
+const hintHtml = (d) => { const hit = ME.hints.filter(([, re]) => re.test(d.name + ' ' + (d.description || ''))).map(([w]) => w); return hit.length ? `<div class="hint">може містити: ${esc(hit.join(', '))}</div>` : ''; };
+window.addEventListener('message', (e) => { if (e.data && e.data.buzzcookMe) setMe(e.data.buzzcookMe); });
+if (window.__buzzcookMe) setMe(window.__buzzcookMe);
+tell('buzzcook:ready');
+// «Я тут їм»: the app opens the place's menu with ticks and writes what was eaten into the calorie diary.
+const eatAt = (p) => tell('buzzcook:eat:' + JSON.stringify({ id: p.id, name: p.name, dishes: (p.dishes || []).filter((d) => !/сертифікат|доставк|пакет|упаковк|бокс для/i.test(d.name)).slice(0, 80).map((d) => ({ name: d.name, price: d.price_uah > 0 ? Math.round(d.price_uah) : 0, weight: d.weight || '' })) }));
+$('b-eat').onclick = () => { if (sel) eatAt(sel); };
 
 function menuHtml(p) {
   const site = p.menu_url ? `<p class="note"><a href="${esc(p.menu_url)}" target="_blank" rel="noopener">Повне меню на сайті закладу ›</a></p>` : '';
-  if (p.status === 'none') return `<p class="empty">Для цього закладу ми ще не знайшли меню.</p>${site}`;
+  if (p.status === 'none' && !p.dishes?.length) return `<p class="empty">Для цього закладу ми ще не знайшли меню.</p>${site}`;
   const menu = p.dishes ?? [];
   if (!menu.length) return `<p class="empty">Меню є, але страви ще не вивантажені.</p>${site}`;
   const groups = [];
   for (const d of menu) { const c = d.category || 'Меню'; const g = groups.find((x) => x[0] === c); if (g) g[1].push(d); else groups.push([c, [d]]); }
-  return (p.status === 'review' ? '<p class="note">Це меню ще перевіряємо: ціни могли змінитися.</p>' : '')
+  return (p.status === 'review' ? '<p class="note">Це меню ще перевіряємо: ціни могли змінитися.</p>' : p.status === 'none' ? '<p class="note">Це страви з твоїх чеків. Повного меню закладу в нас ще немає.</p>' : '')
+    + (ME.hints.length ? '<p class="note">Підказки про алергени беремо лише з назв страв. Це не гарантія, уточнюй у закладі.</p>' : '')
     + groups.map(([cat, list]) => `<div class="cat">${esc(cat.toUpperCase())}</div>` + list.map((d) =>
-      `<div class="dish" data-n="${menu.indexOf(d)}"><div><div class="dname">${esc(d.name)}${d.weight ? `<small> · ${esc(d.weight)}</small>` : ''}</div>${d.description ? `<div class="ddesc">${esc(d.description)}</div>` : ''}${homeHtml(d)}</div>${d.price_uah > 0 ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</div>`).join('')).join('')
+      `<div class="dish" data-n="${menu.indexOf(d)}"><div><div class="dname">${esc(d.name)}${d.weight ? `<small> · ${esc(d.weight)}</small>` : ''}</div>${d.description ? `<div class="ddesc">${esc(d.description)}</div>` : ''}${hintHtml(d)}</div>${d.price_uah > 0 ? `<span class="dprice">${Math.round(d.price_uah)} ₴</span>` : ''}</div>`).join('')).join('')
     + site;
 }
 function priceHtml(chain) {
@@ -573,9 +599,11 @@ function priceHtml(chain) {
     + `<p class="note">${esc([chain.updated && `Оновлено ${chain.updated}`, chain.source].filter(Boolean).join(' · '))}</p>`;
 }
 $('x').onclick = close;
-$('b-open').onclick = () => { if (mode === 'food' && sel?.status === 'none' && sel.menu_url) window.open(sel.menu_url, '_blank', 'noopener'); else go('full'); };
+$('b-open').onclick = () => { if (sel && mode === 'food') intend(sel);
+  if (mode === 'food' && sel?.status === 'none' && sel.menu_url) window.open(sel.menu_url, '_blank', 'noopener'); else go('full'); };
 // The walking route opens in the phone's own maps: Apple Maps on iPhone, Google Maps elsewhere.
-$('b-route').onclick = () => { if (sel) window.open(/iPhone|iPad|iPod/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${sel.lat},${sel.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lon}&travelmode=walking`, '_blank', 'noopener'); };
+$('b-route').onclick = () => { if (sel && mode === 'food') { intend(sel); tell('buzzcook:route:' + JSON.stringify({ id: sel.id, name: sel.name })); }
+  if (sel) window.open(/iPhone|iPad|iPod/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${sel.lat},${sel.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lon}&travelmode=walking`, '_blank', 'noopener'); };
 $('grab').onclick = () => go(sheet === 'full' ? 'peek' : 'full');
 // Drag the handle up or down to open or lower the sheet.
 let y0 = null;
@@ -628,6 +656,35 @@ $('file').onchange = async () => {
 
 // The page itself never scrolls: only the map and the sheet move.
 window.addEventListener('scroll', () => { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); });
+
+// ---- «Ти зараз тут?» ----
+// The strip never shows just because a place is near. It needs a reason to think the person went there
+// (they opened a route or the menu within two hours, or it is a favourite) and a few minutes spent on the spot.
+// One question per place a day, only while the map is open; nothing is sent to the phone.
+const load = (key) => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } };
+const keep = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+const intents = load('buzzcook:mapintent'), asked = load('buzzcook:maphere');
+const intend = (p) => { intents[p.id] = Date.now(); keep('buzzcook:mapintent', intents); };
+const DWELL = (params.has('dwell') ? Number(params.get('dwell')) : 180) * 1000, HERE_M = 90;
+const nearSince = {};
+const todayKey = () => new Date().toDateString();
+function checkHere() {
+  const el = $('here');
+  if (!inApp || !me || mode !== 'food' || sheet !== 'hidden') { el.style.display = 'none'; return; }
+  const now = Date.now(), ids = new Set([...favs, ...Object.keys(intents).filter((id) => now - intents[id] < 2 * 3600e3)]);
+  const near = food.filter((p) => ids.has(p.id)).map((p) => ({ p, m: distance(me, [p.lon, p.lat]) })).filter((x) => x.m <= HERE_M).sort((a, b) => a.m - b.m);
+  for (const id of Object.keys(nearSince)) if (!near.some((x) => x.p.id === id)) delete nearSince[id];
+  for (const { p } of near) nearSince[p.id] ??= now;
+  const list = near.filter(({ p }) => now - nearSince[p.id] >= DWELL && asked[p.id] !== todayKey()).slice(0, 3);
+  if (!list.length) { el.style.display = 'none'; return; }
+  $('here-t').textContent = list.length > 1 ? 'Ти в одному з цих закладів? Обери, і відмітимо, що ти їси.' : 'Ти зараз тут? Відмітимо, що ти їси.';
+  $('here-l').innerHTML = list.map(({ p }) => `<button data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('');
+  el.style.display = 'flex';
+}
+const hereDone = (ids) => { ids.forEach((id) => (asked[id] = todayKey())); keep('buzzcook:maphere', asked); $('here').style.display = 'none'; };
+$('here-x').onclick = () => hereDone([...$('here-l').querySelectorAll('[data-id]')].map((b) => b.dataset.id));
+$('here-l').onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; const p = food.find((x) => x.id === b.dataset.id); hereDone([...$('here-l').querySelectorAll('[data-id]')].map((x) => x.dataset.id)); if (p) eatAt(p); };
+setInterval(checkHere, 20000);
 
 let toastT;
 function toast(t) { const el = $('toast'); clearTimeout(toastT); el.textContent = t; el.style.display = t ? 'block' : 'none'; if (t) toastT = setTimeout(() => (el.style.display = 'none'), 3500); }

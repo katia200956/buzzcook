@@ -2,7 +2,13 @@
 // (cooked dishes, photos, savings, the longest streak), so nothing new is stored.
 export type Badge = { id: string; mark: string; title: string; hint: string; done: boolean; icon: string; color: string; now: number; goal: number; unit: [string, string, string] };
 
-export function achievements(log: { at: number; photo?: boolean }[], saved: number, bestStreak: number): Badge[] {
+export function achievements(log: { at: number; photo?: boolean }[], saved: number, bestStreak: number, visits: { place: string }[] = []): Badge[] {
+  const byPlace = new Map<string, number>();
+  for (const v of visits) byPlace.set(v.place, (byPlace.get(v.place) ?? 0) + 1);
+  const placesSeen = byPlace.size;
+  const regular = Math.max(0, ...byPlace.values());
+  const PLACE: [string, string, string] = ['заклад', 'заклади', 'закладів'];
+  const VISIT: [string, string, string] = ['візит', 'візити', 'візитів'];
   const dishes = log.length;
   const photos = log.filter((x) => x.photo === true).length;
   const DISH: [string, string, string] = ['страва', 'страви', 'страв'];
@@ -23,5 +29,8 @@ export function achievements(log: { at: number; photo?: boolean }[], saved: numb
     b('photo10', '10ф', '10 страв із фото', 'Сфотографуй 10 страв', photos, 10, PHOTO, 'star', '#9DB4FF'),
     b('dish50', '50', '50 страв', 'Приготуй 50 страв', dishes, 50, DISH, 'medal', '#FF8FA3'),
     b('dish100', '100', '100 страв', 'Приготуй 100 страв', dishes, 100, DISH, 'trophy', '#FFD166'),
+    b('out5', '5', '5 закладів', 'Відміть їжу в 5 різних закладах', placesSeen, 5, PLACE, 'shop', '#6CB6FF'),
+    b('out10', '10', '10 закладів', 'Відміть їжу в 10 різних закладах', placesSeen, 10, PLACE, 'shop', '#C792EA'),
+    b('regular3', '3', 'Свій у закладі', 'Побувай в одному закладі 3 рази', regular, 3, VISIT, 'heart', '#FF5A6E'),
   ];
 }

@@ -43,14 +43,14 @@ const SOCIAL = false;
 export default function Profile() {
   const k = useScale();
   const t = useTheme();
-  const { me, setMe, cookLog, saved, savedSince, plan, cooked } = useStore();
+  const { me, setMe, cookLog, saved, savedSince, plan, cooked, visits } = useStore();
   const [soon, setSoon] = useState(false);
   const [allBadges, setAllBadges] = useState(false);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
   const streak = streakOf(proofTimes(cookLog));
   const money = Math.round(savedSince(0).saved);
-  const badges = achievements(cookLog, money, streak.best);
+  const badges = achievements(cookLog, money, streak.best, visits);
   const got = badges.filter((b) => b.done);
   // The nearest goal: the one with the largest share already done.
   const next = badges.filter((b) => !b.done).sort((a, b) => b.now / b.goal - a.now / a.goal)[0];

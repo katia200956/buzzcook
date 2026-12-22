@@ -60,3 +60,17 @@ export async function bumpLike(recipe: string, d: 1 | -1): Promise<number | null
     return null;
   }
 }
+
+// What a bill taught us about a place's menu: a dish we did not have, or a price that changed
+// (table from supabase/menus.sql). The app can only add rows; we look at them before the shared menu changes.
+export type MenuFix = { name: string; price: number };
+export async function sendMenuFixes(place: string, placeName: string, fixes: (MenuFix & { was?: number })[]): Promise<void> {
+  if (!hasShared || !fixes.length) return;
+  try {
+    await fetch(`${url}/rest/v1/menu_fixes`, {
+      method: 'POST',
+      headers: { ...headers, Authorization: `Bearer ${key}`, Prefer: 'return=minimal' },
+      body: JSON.stringify(fixes.slice(0, 40).map((f) => ({ place_id: place.slice(0, 80), place_name: placeName.slice(0, 200), dish: f.name.slice(0, 200), price: Math.round(f.price), was: f.was ? Math.round(f.was) : null }))),
+    });
+  } catch {}
+}

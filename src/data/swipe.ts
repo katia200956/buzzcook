@@ -11,7 +11,7 @@ import { old4Recipes } from './swipeOld4';
 import { old5Recipes } from './swipeOld5';
 import { newRecipes } from './swipeNew';
 // Generated from the approved web prototypes (artifacts) of the swipe recipes. Edit texts here.
-// Photos have a flat #222222 background, so the screen behind them must be exactly that grey.
+// Photos have a flat #161616 background, so the screen behind them must be exactly that grey.
 export type Equip = 'pan' | 'oven' | 'toaster' | 'pot' | 'bowl';
 // `v`, `c`: the part of the photo worth showing (its height and centre, as fractions of the photo),
 // measured from the picture; cook mode zooms so that part fills the picture box. Cropped photos have none.

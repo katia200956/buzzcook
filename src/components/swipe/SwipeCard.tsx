@@ -30,8 +30,8 @@ const body700 = 'Unbounded_600SemiBold';
 
 // Recipe card for photo-swipe recipes: everything you decide before cooking lives here
 // (time, portion, price, what you cook with, ingredients, what can go wrong). Cooking itself
-// opens a separate screen. Dark grey #222222 is the same grey as the photos' background.
-export const BG = '#222222';
+// opens a separate screen. Dark grey #161616 is the same grey as the photos' background.
+export const BG = '#161616';
 const LINE = '#3a3a3c';
 const CARD = '#2c2c2e'; // flat tiles and buttons on the dark page
 const MUTED = '#bdbdbb';
@@ -411,7 +411,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
 
       </ScrollView>
       {/* Always in reach: start cooking, or put what is missing on the shopping list. */}
-      <LinearGradient pointerEvents="none" colors={['rgba(34,34,34,0)', BG]} style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom + 54 * k, height: 40 * k }} />
+      <LinearGradient pointerEvents="none" colors={['rgba(22,22,22,0)', BG]} style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom + 54 * k, height: 40 * k }} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: barBottom + 54 * k, backgroundColor: BG }} />
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: barBottom, flexDirection: 'row', gap: 8 * k }}>
         {/* One wide button, centred. */}

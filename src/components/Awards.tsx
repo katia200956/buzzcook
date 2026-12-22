@@ -32,11 +32,12 @@ export function useAwards() {
     const got = list.filter((a) => a.done);
     const points = got.reduce((n, a) => n + a.points, 0);
     const open = Math.min(HACKS.length, hacksOpen(list, claimed ?? {}, now));
-    const lv = level(points);
+    const dishes = list.find((a) => a.id === 'dish100')?.now ?? 0;
+    const lv = level(dishes);
     const titles = titlesOf(list);
     const looks = LOOKS.map((l) => ({ ...l, open: lookOpen(l, lv.n, list) }));
     const look = looks.find((l) => l.id === me.look && l.open) ?? looks[0];
-    return { list, got, points, level: lv, hacks: HACKS.slice(0, open), streak, titles, worn: titles.find((x) => x.title === me.title), looks, look };
+    return { list, got, points, dishes, level: lv, hacks: HACKS.slice(0, open), streak, titles, worn: titles.find((x) => x.title === me.title), looks, look };
     // savedSince is rebuilt on every store change; the savings behind it are what matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cookLog, visits, menuFixes, fridge, bought, cooked, water, waterAt, diary, weights, saved, ratings, custom, me, claimed, s.savings, now]);
@@ -80,7 +81,6 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
   const t = useTheme();
   const { width } = useWindowDimensions();
   const { claimed, claimAward, me, setMe } = useStore();
-  const pins = me.pins ?? [];
   // The sheet keeps the last award while it slides away.
   const [last, setLast] = useState(shown);
   if (shown && shown !== last) setLast(shown);
@@ -127,7 +127,6 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
             ) : (
               <>
                 {pill(worn ? 'Зняти титул' : 'Носити титул', () => setMe({ title: worn ? undefined : a.title }), !worn)}
-                {pill(pins.includes(a.id) ? 'Зняти з вітрини' : 'На вітрину', () => setMe({ pins: pins.includes(a.id) ? pins.filter((x) => x !== a.id) : [...pins, a.id].slice(-3) }), false)}
                 {r.kind === 'frame' && pill(framed ? 'Зняти рамку' : 'Надіти рамку', () => setMe({ frame: framed ? undefined : r.color }), false)}
                 {(r.kind === 'hack' || r.kind === 'daily') && pill('Лайфхаки', () => { onClose(); router.push('/collection?tab=hacks' as any); }, false)}
               </>
@@ -213,7 +212,7 @@ export function LookSheet({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Sheet open={open} onClose={onClose}>
       <View style={{ paddingHorizontal: 20 * k, paddingBottom: 8 * k }}>
-        <Text style={{ fontFamily: fontBold, fontSize: 21 * k, lineHeight: 27 * k, color: t.text }}>Мій вигляд</Text>
+        <Text style={{ fontFamily: fontBold, fontSize: 21 * k, lineHeight: 27 * k, color: t.text }}>Редагувати профіль</Text>
         <Text style={head}>Титул</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k }}>
           {titles.slice(0, 24).map((x) => {
@@ -225,7 +224,7 @@ export function LookSheet({ open, onClose }: { open: boolean; onClose: () => voi
             );
           })}
         </View>
-        <Text style={head}>Оформлення</Text>
+        <Text style={head}>Колір</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 * k }}>
           {looks.map((l) => dot(l.accent, look.id === l.id, () => setMe({ look: l.id }), l.name, !l.open))}
         </View>

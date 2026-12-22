@@ -218,13 +218,14 @@ export function awards(f: Facts): Award[] {
 // The cook's rank grows from the points of earned awards.
 export const LEVELS: [number, string][] = [
   [0, 'Новачок'],
-  [60, 'Помічник кухаря'],
-  [200, 'Кухар'],
-  [500, 'Су-шеф'],
-  [1000, 'Шеф'],
-  [2000, 'Шеф-легенда'],
+  [10, 'Помічник кухаря'],
+  [50, 'Кухар'],
+  [100, 'Су-шеф'],
+  [200, 'Шеф'],
+  [500, 'Шеф-легенда'],
 ];
 
+// The rank counts cooked dishes only (the same count as the dish awards: at most three a day).
 export function level(points: number) {
   let i = 0;
   while (i + 1 < LEVELS.length && points >= LEVELS[i + 1][0]) i++;
@@ -281,10 +282,13 @@ export function titlesOf(list: Award[]): Title[] {
 // Looks for the profile, opened by the cook's rank (the last one by any secret award).
 export type Look = { id: string; name: string; level: number; accent: string; top: string };
 export const LOOKS: Look[] = [
-  { id: 'graphite', name: 'Графіт', level: 1, accent: '#F6D58A', top: 'rgba(255,255,255,0)' },
-  { id: 'steel', name: 'Сталь', level: 3, accent: '#DDE3EC', top: 'rgba(150,165,185,0.30)' },
+  { id: 'graphite', name: 'Графіт', level: 1, accent: '#F1F1F1', top: 'rgba(255,255,255,0.06)' },
+  { id: 'steel', name: 'Сталь', level: 1, accent: '#B9CCE8', top: 'rgba(120,150,200,0.34)' },
   { id: 'gold', name: 'Золото', level: 4, accent: '#FFD98A', top: 'rgba(217,164,65,0.30)' },
   { id: 'copper', name: 'Мідь', level: 5, accent: '#FFB07A', top: 'rgba(224,118,42,0.32)' },
   { id: 'night', name: 'Північ', level: 0, accent: '#C9D4FF', top: 'rgba(90,105,210,0.34)' },
 ];
-export const lookOpen = (l: Look, levelN: number, list: Award[]) => (l.level ? levelN >= l.level : list.some((a) => a.secret && a.done));
+// Graphite and steel are there from the start; the other colours come with awards: gold with any
+// gold medal, copper with any of the rarest, night with a secret one.
+export const lookOpen = (l: Look, _levelN: number, list: Award[]) =>
+  l.level === 1 || list.some((a) => a.done && (l.id === 'night' ? !!a.secret : l.id === 'copper' ? !a.secret && a.points >= 100 : !a.secret && a.points >= 40));

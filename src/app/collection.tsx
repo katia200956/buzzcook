@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { AwardSheet, Medal, metal, useAwards } from '../components/Awards';
+import { AwardSheet, Medal, metal, plural, useAwards } from '../components/Awards';
 import { Glass } from '../components/Glass';
 import { Tap } from '../components/motion';
 import { useScale } from '../components/scale';
@@ -20,7 +20,7 @@ export default function Collection() {
   const [tab, setTab] = useState<'awards' | 'hacks'>(params.tab === 'hacks' ? 'hacks' : 'awards');
   const [open, setOpen] = useState<Award | null>(null);
   const { claimed } = useStore();
-  const { list, got, points, level, hacks } = useAwards();
+  const { list, got, dishes: points, level, hacks } = useAwards();
   const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
   const groups = [...new Set(list.map((a) => a.group))];
   const span = level.next ? (points - level.from) / (level.next - level.from) : 1;
@@ -33,7 +33,7 @@ export default function Collection() {
             <Text style={soft}>рівень {level.n}</Text>
             <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text }}>{level.name}</Text>
           </View>
-          <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 20 * k, color: '#F6D58A' }}>{points} балів</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 20 * k, color: '#F6D58A' }}>{points} {plural(points, ['страва', 'страви', 'страв'])}</Text>
         </View>
         <View style={{ height: 6 * k, borderRadius: 100, backgroundColor: t.glassStrong, overflow: 'hidden' }}>
           <View style={{ width: `${Math.max(3, Math.round(span * 100))}%`, height: '100%', borderRadius: 100, backgroundColor: '#F6D58A' }} />

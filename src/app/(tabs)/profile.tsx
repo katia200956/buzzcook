@@ -138,8 +138,6 @@ export default function Profile() {
               </View>
             ))}
           </View>
-            )}
-          </View>
           {level.next !== undefined && (
             <View style={{ gap: 7 * k }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>

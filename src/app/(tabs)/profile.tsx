@@ -132,8 +132,8 @@ export default function Profile() {
           <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 18 * k, color: look.accent }}>{level.name}</Text>
           {/* The title from an award: a soft fill in its own colour, so it reads apart from the plain rank. */}
           {worn && (
-            <View style={{ borderRadius: 100, backgroundColor: worn.color + '2E', paddingHorizontal: 12 * k, paddingVertical: 5 * k }}>
-              <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k, color: worn.color }}>{worn.title}</Text>
+            <View style={{ borderRadius: 100, backgroundColor: '#FFFFFF', paddingHorizontal: 12 * k, paddingVertical: 5 * k }}>
+              <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k, color: '#1C1C1E' }}>{worn.title}</Text>
             </View>
           )}
         </View>
@@ -200,9 +200,10 @@ export default function Profile() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k }}>
               <Icon name="flame" size={24 * k} color={streak.run ? SPOIL : t.textSoft} soft={0.4} />
               <Text style={{ fontFamily: fontBold, fontSize: 24 * k, lineHeight: 28 * k, color: streak.run ? SPOIL : t.text }}>{streak.run}</Text>
-              <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 17 * k, color: t.text }}>{daysWord(streak.run)} поспіль</Text>
+              <Text style={{ flex: 1, fontFamily: fontMedium, fontSize: 13 * k, lineHeight: 17 * k, color: t.text }}>{daysWord(streak.run)} поспіль</Text>
+              {!guest && streak.best > 0 && <Text style={soft}>рекорд {streak.best}</Text>}
             </View>
-            <View style={{ flexDirection: 'row', gap: 6 * k }}>
+            {!guest && <View style={{ flexDirection: 'row', gap: 6 * k }}>
               {DAYS.map((d, i) => (
                 <View key={d} style={{ alignItems: 'center', gap: 2 * k }}>
                   <View style={{ width: 28 * k, height: 28 * k, borderRadius: 10 * k, backgroundColor: streak.week[i] ? 'rgba(255,138,61,0.22)' : 'transparent', borderWidth: i === streak.today && !streak.week[i] ? 1.5 : 0, borderColor: t.text, alignItems: 'center', justifyContent: 'center' }}>
@@ -211,9 +212,9 @@ export default function Profile() {
                   <Text style={[soft, { fontSize: 12 * k, lineHeight: 14 * k }, i === streak.today && { color: t.text, fontFamily: fontMedium }]}>{d}</Text>
                 </View>
               ))}
-            </View>
+            </View>}
           </View>
-          {aim && (
+          {!guest && aim && (
             <Tap onPress={() => setAward(aim)} accessibilityRole="button" accessibilityLabel={aim.title} style={{ alignItems: 'center', gap: 4 * k }}>
               <Medal a={aim} size={58 * k} ring />
               <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k, color: t.text }}>{aim.now} / {aim.goal}</Text>

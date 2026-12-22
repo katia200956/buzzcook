@@ -1,21 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { dur } from '../../data/dur';
 import { ComponentRef, Fragment, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { PullScroll } from '../../components/PullScroll';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CoverTile, Dish } from '../../components/Cover';
-import { Carousel, FilterCircles, MiniDish, PeekHost, Pop } from '../../components/HomeParts';
+import { CoverTile, Dish, StripDish } from '../../components/Cover';
+import { PeekHost, Pop } from '../../components/HomeParts';
+import { hasFish, isVeg } from '../../data/diet';
 import { Screen } from '../../components/Screen';
 import { useStore } from '../../components/store';
 import { useScale } from '../../components/scale';
-import { Recipe, recipes } from '../../data';
+import { MEALS, Recipe, recipes } from '../../data';
 import { haveOf, needsOf } from '../../data/pantry';
-import { passes, searchByName, searchByProducts } from '../../data/find';
+import { cuisineOf, passes, searchByName, searchByProducts } from '../../data/find';
 import { hashtagsOf } from '../../data/labels';
 import { dislikedIn } from '../../data/recommend';
+import { FilterChips } from '../../components/FilterChips';
 import { inSeason, offSeason } from '../../data/season';
 import { ShelfPage } from '../../components/DishList';
 import { font, fontMedium, shelf, useTheme, fontLight, fontBold } from '../../theme';
@@ -35,6 +37,7 @@ const CATS: [string, string][] = [
 const newSeed = () => (Math.random() * 0x7fffffff) | 0;
 // Which of the three main meals this hour belongs to: 0 breakfast, 1 lunch, 2 dinner (the night counts as dinner).
 const mealNow = () => ((h) => (h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2))(new Date().getHours());
+const HOME = 'З того, що вдома';
 function mix(seed: number, id: string) {
   let h = seed ^ 0x9e3779b9;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x45d9f3b);
@@ -64,7 +67,6 @@ export default function Home() {
   }
   const [seed, setSeed] = useState(newSeed);
   const [nowAt] = useState(mealNow);
-  const { width } = useWindowDimensions();
   const away = useRef(false);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => {
@@ -80,7 +82,6 @@ export default function Home() {
   // Search looks through everything; the shelves leave out holiday dishes whose holiday is far away
   // and dishes with a product the person said they don't eat, so no reshuffle can bring those up.
   const all = rank(recipes.filter((r) => passes(r, filters)));
-  const pool = recipes.filter((r) => !offSeason(r));
   const ranked = all.filter(({ r }) => !offSeason(r) && !dislikedIn(r, profile));
   const n = q.trim().toLowerCase();
   // By name: names starting with the letters first, then names containing them. Then by products.
@@ -93,28 +94,59 @@ export default function Home() {
   const byProducts = n && !n.startsWith('#') && (n.includes(',') || !found.length) ? searchByProducts(all.map(({ r }) => r), n).filter((x) => !found.includes(x.r)) : [];
   const meta = (r: Recipe) => `${dur(r.total)} · ${r.diff.toLowerCase()}`;
 
-  // Shelves, each from the ranked feed so the best match always comes first.
-  // The best matches stay the pool for the top shelf, but which six of them show changes every visit.
-  const top = deal(ranked.slice(0, 30), seed, (x) => x.r.id).slice(0, 6);
-    const WINTER = /різдво|новий рік|зима/;
-  const winterNames = /олів|під шубою|мімоза|медовик|глінтвейн/i;
-  const winter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.some((x) => WINTER.test(x)) || winterNames.test(r.name)), seed + 4, (r) => r.id);
-  const easter = deal(ranked.map(({ r }) => r).filter((r) => r.tags.includes('великдень')), seed + 5, (r) => r.id);
-  // A holiday shelf appears only when its holiday is near.
-  const holidays: [string, string, Recipe[]][] = [];
-  if (inSeason('easter')) holidays.push(['Великдень', 'святковий стіл різних країн', easter]);
-  if (inSeason('winter')) holidays.push(['Зимові свята', 'Різдво, Новий рік і те, що гріє взимку', winter]);
-  const quick = deal(ranked.filter(({ r }) => r.total <= 20).map(({ r }) => r), seed + 2, (r) => r.id);
-  const fromHome = ranked
-    .map(({ r }) => {
+  // The top shelf is for this hour: breakfasts in the morning, lunch dishes by day, dinners in the evening.
+  // It takes the best matches of that meal, and which six of them show changes every visit.
+  const list = ranked.map(({ r }) => r);
+  const nowCat = MEALS[nowAt];
+  const forNow = list.filter((r) => r.cat === nowCat);
+  const top = deal((forNow.length >= 6 ? forNow : list).slice(0, 30), seed, (r) => r.id).slice(0, 6);
+  const homeBadge: Record<string, string> = {};
+  const fromHome = list
+    .map((r) => {
       const needs = needsOf(r.id);
       const have = needs.filter(([key]) => haveOf(fridge, key) > 0).length;
       return { r, have, all: needs.length };
     })
     .filter((x) => x.have > 0)
     .sort((a, b) => b.have / b.all - a.have / a.all)
-    .slice(0, 10);
-  const liked = ranked.map(({ r }) => r).filter((r) => saved.includes(r.id));
+    .slice(0, 12);
+  fromHome.forEach((x) => (homeBadge[x.r.id] = `є ${x.have} з ${x.all}`));
+  // The catalogue: many shelves, each with its own idea. A shelf shows only when it has enough dishes,
+  // every shelf is dealt anew on each visit, and the meals of the day come in the order of the clock.
+  const pick = (test: (r: Recipe) => boolean, n: number) => deal(list.filter(test), seed + n, (r) => r.id);
+  const named = (re: RegExp) => (r: Recipe) => re.test(r.name.toLowerCase());
+  const cuisine = (...c: string[]) => (r: Recipe) => c.includes(cuisineOf(r) ?? '');
+  const WINTER = /різдво|новий рік|зима/;
+  const winterNames = /олів|під шубою|мімоза|медовик|глінтвейн/i;
+  const meal = (i: number): [string, Recipe[]] => [CATS[i][1], pick((r) => r.cat === CATS[i][0], 3)];
+  const shelves: [string, Recipe[]][] = ([
+    [HOME, fromHome.length >= 2 ? fromHome.map((x) => x.r) : []],
+    inSeason('easter') ? ['Великдень', pick((r) => r.tags.includes('великдень'), 5)] : ['', []],
+    inSeason('winter') ? ['Зимові свята', pick((r) => r.tags.some((x) => WINTER.test(x)) || winterNames.test(r.name), 4)] : ['', []],
+    ['Швидко, до 20 хв', pick((r) => r.total <= 20, 2)],
+    meal((nowAt + 1) % 3),
+    ['Коли лінь готувати', pick((r) => r.diff.toLowerCase() === 'легко' && r.total <= 30 && r.cat !== 'Десерт', 6)],
+    ['Італія на тарілці', pick(cuisine('it'), 7)],
+    ['Суп дня', pick(named(/суп|борщ|бульйон|юшк|капусняк|солянк|харчо|рамен|том ям|мінестрон|розсольник|окрошк|холодник/), 8)],
+    ['Азія вдома', pick(cuisine('jp', 'cn', 'th', 'kr', 'vn', 'id'), 9)],
+    meal((nowAt + 2) % 3),
+    ['З куркою', pick(named(/кур|індич/), 10)],
+    ['Рідне українське', pick(cuisine('ua'), 11)],
+    ['Паста й локшина', pick(named(/паста|спагет|локшин|лазань|фетучін|пене|удон|рамен|макарон|ньокі|карбонар/), 12)],
+    ['Без м’яса', pick((r) => isVeg(r) && r.cat !== 'Десерт' && r.cat !== 'Сніданок', 13)],
+    ['Риба й морепродукти', pick(hasFish, 14)],
+    ['Солодке до чаю', pick((r) => r.cat === 'Десерт', 15)],
+    ['Грузинський стіл', pick(cuisine('ge'), 16)],
+    ['Мексиканський вечір', pick(cuisine('mx'), 17)],
+    ['Салати', pick(named(/салат|боул|вінегрет|цезар/), 18)],
+    ['Випічка', pick(named(/пиріг|пирі|хліб|булочк|печиво|кекс|мафін|тарт|круасан|штрудель|хачапурі|піца|кіш|бріош|бабка|паска/), 19)],
+    ['Виклик для шефа', pick((r) => r.diff.toLowerCase() === 'складно', 20)],
+    [CATS[3][1], pick((r) => r.cat === CATS[3][0], 21)],
+    ['Світ на смак', pick(cuisine('in', 'fr', 'tr', 'gr', 'es', 'me', 'us', 'gb', 'de', 'uz', 'pl', 'world'), 22)],
+    [CATS[4][1], pick((r) => r.cat === CATS[4][0], 23)],
+    ['Їжа з ігор', pick(cuisine('game'), 24)],
+    ['Уподобане', list.filter((r) => saved.includes(r.id))],
+  ] as [string, Recipe[]][]).filter(([title, l]) => l.length >= (title === 'Уподобане' || title === HOME ? 1 : 4));
   // Pulling the feed down from the top deals a new set of dishes, the same way a new visit does.
   const reshuffle = useCallback(() => setSeed(newSeed()), []);
   // Leaving the search (a tap on any empty spot of the results) puts the home back where it was.
@@ -139,14 +171,8 @@ export default function Home() {
     setQ('');
   };
   const side = 20 * k;
+  const big = 230 * k;
   const tile = 150 * k;
-  const half = (width - 2 * side - 12 * k) / 2;
-  // The meal of this hour leads the page: breakfasts in the morning, dinners in the evening.
-  // The other meals follow below in the order they come in the day, then desserts.
-  const now = CATS[nowAt];
-  const nowAll = deal(ranked.filter(({ r }) => r.cat === now[0]).map(({ r }) => r), seed, (r) => r.id);
-  const hero = (nowAll.length >= 3 ? nowAll : top.map(({ r }) => r)).slice(0, 7);
-  const later = [...[1, 2].map((d) => CATS[(nowAt + d) % 3]), CATS[5]];
 
   return (
     <Screen>
@@ -161,7 +187,7 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <FilterCircles pool={pool} />
+        <FilterChips />
         {n ? (
           // The empty space around the results is one big "back" button: dishes keep their own taps.
           <Pressable onPress={leaveSearch} accessible={false} style={{ flexGrow: 1, paddingHorizontal: side, paddingTop: 14 * k, cursor: 'auto' } as object}>
@@ -182,61 +208,20 @@ export default function Home() {
         ) : (
           // Keyed by the deal, so after a pull the shelves come in again with the new dishes from their start.
           <Fragment key={seed}>
-            <Enter y={8} style={{ marginTop: 18 * k }}>
-              <Tap onPress={open(now[1], nowAll)} accessibilityRole="button" accessibilityLabel={`${now[1]}: усі страви`} style={{ paddingHorizontal: 20 * k, marginBottom: 4 * k }}>
-                <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 27 * k, color: t.text }}>
-                  {now[1]} <Text style={{ color: t.textSoft }}>›</Text>
-                </Text>
-              </Tap>
-              <Carousel list={hero} />
-            </Enter>
-            {fromHome.length >= 2 && (
-              <Shelf title="З того, що вдома" onMore={open('З того, що вдома', fromHome.map((x) => x.r))}>
-                {fromHome.map(({ r, have, all }, i) => (
-                  <Pop key={r.id} i={i}>
-                    <CoverTile recipe={r} size={tile} sub={dur(r.total)} badge={`є ${have} з ${all}`} />
-                  </Pop>
-                ))}
-              </Shelf>
-            )}
-            <Shelf title="Швидко, до 20 хв" onMore={open('Швидко, до 20 хв', quick)}>
-              {quick.slice(0, 14).map((r, i) => (
+            <Shelf title="Найкраще для тебе" first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
+              {top.map((r, i) => (
                 <Pop key={r.id} i={i}>
-                  <MiniDish recipe={r} />
+                  <StripDish recipe={r} width={big} />
                 </Pop>
               ))}
             </Shelf>
-            <Grid title="Найкраще для тебе" onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
-              {top.slice(0, 4).map(({ r }) => (
-                <CoverTile key={r.id} recipe={r} size={half} sub={meta(r)} />
-              ))}
-            </Grid>
-            {holidays.map(([title, , list]) =>
-              list.length ? (
-                <Shelf key={title} title={title} onMore={open(title, list)}>
-                  {list.slice(0, 14).map((r) => (
-                    <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
-                  ))}
-                </Shelf>
-              ) : null,
-            )}
-            {later.map(([cat, title]) => {
-              const list = deal(ranked.filter(({ r }) => r.cat === cat).map(({ r }) => r), seed + 3, (r) => r.id);
-              return list.length ? (
-                <Shelf key={cat} title={title} onMore={open(title, list)}>
-                  {list.slice(0, 14).map((r) => (
-                    <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
-                  ))}
-                </Shelf>
-              ) : null;
-            })}
-            {!!liked.length && (
-              <Shelf title="Уподобане" onMore={open('Уподобане', liked)}>
-                {liked.map((r) => (
-                  <CoverTile key={r.id} recipe={r} size={tile} sub={meta(r)} />
+            {shelves.map(([title, list]) => (
+              <Shelf key={title} title={title} onMore={open(title, list)}>
+                {list.slice(0, 12).map((r) => (
+                  <CoverTile key={r.id} recipe={r} size={tile} badge={title === HOME ? homeBadge[r.id] : undefined} />
                 ))}
               </Shelf>
-            )}
+            ))}
           </Fragment>
         )}
       </PullScroll>
@@ -273,22 +258,6 @@ function Shelf({ title, sub, band, first, onMore, children }: { title: string; s
   );
 }
 
-
-// Four dishes two by two: a calmer block between the shelves that scroll sideways.
-function Grid({ title, onMore, children }: { title: string; onMore?: () => void; children: ReactNode }) {
-  const k = useScale();
-  const t = useTheme();
-  return (
-    <Enter delay={120} y={14} style={{ marginTop: 26 * k }}>
-      <Tap onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={{ paddingHorizontal: 20 * k, marginBottom: 10 * k }}>
-        <Text style={{ fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k, color: t.text }}>
-          {title} <Text style={{ color: t.textSoft }}>›</Text>
-        </Text>
-      </Tap>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20 * k, columnGap: 12 * k, rowGap: 16 * k }}>{children}</View>
-    </Enter>
-  );
-}
 
 // One search result: the dish, its name and a short grey line.
 function Row({ r, sub }: { r: Recipe; sub: string }) {

@@ -17,7 +17,7 @@ import { Tap } from './motion';
 export const headerTop = (inset: number, k: number) => Math.max(inset + 6, 14 * k);
 export const headerRoom = (inset: number, k: number) => headerTop(inset, k) + 58 * k;
 
-// Home screen only. One row: the search, the map and the round calorie button. Settings, the streak and the savings live in the profile.
+// Home screen only. One row: the round calorie button, the search, the map. Settings, the streak and the savings live in the profile.
 export function Header({
   query,
   onQuery,
@@ -45,8 +45,27 @@ export function Header({
     <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: top, paddingHorizontal: 20 * k, zIndex: 10 }}>
       <EdgeFade edge="top" height={top + 70 * k} />
       <View style={s.row}>
+        {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
+        <Tap
+          onPress={() => (premium ? router.push('/diary') : showPaywall(true))}
+          accessibilityRole="button"
+          accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в Buzzcook+'}
+          style={({ pressed }) => ({ })}
+        >
+          <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
+            {/* Just the ring: a light grey track that fills green as today's calories are added. */}
+            <Ring size={34 * k} width={3 * k} value={eaten / Math.max(goal, 1)} />
+            {/* Says what the ring is for, so it isn't a mystery black circle (2026-12-05 review). */}
+            <Text pointerEvents="none" style={{ position: 'absolute', fontFamily: font, fontSize: 8 * k, color: '#FFFFFF', opacity: 0.85 }}>ккал</Text>
+            {!premium && (
+              <View style={[s.badge, { width: 18 * k, height: 18 * k, top: -4 * k, right: -4 * k }]}>
+                <Image source={require('../../assets/icons/lock.svg')} style={{ width: 10 * k, height: 10 * k }} tintColor="#FFFFFF" />
+              </View>
+            )}
+          </View>
+        </Tap>
         {/* The search sits on the dark plaque so the white text reads on any background. */}
-        <Plaque radius={100} style={{ flex: 1, marginRight: 8 * k, height: 44 * k, flexDirection: 'row', alignItems: 'center' }}>
+        <Plaque radius={100} style={{ flex: 1, marginHorizontal: 10 * k, height: 44 * k, flexDirection: 'row', alignItems: 'center' }}>
           {searching ? (
             <Tap onPress={leave} hitSlop={10} accessibilityRole="button" accessibilityLabel="Вийти з пошуку"
               style={({ pressed }) => ({ width: 19 * k, marginLeft: 14 * k, alignItems: 'center', opacity: pressed ? 0.5 : 1 })}>
@@ -68,28 +87,9 @@ export function Header({
           />
         </Plaque>
         {/* The map of places nearby. */}
-        <Tap onPress={() => router.push('/map')} accessibilityRole="button" accessibilityLabel="Карта закладів поруч" style={{ marginRight: 8 * k }}>
+        <Tap onPress={() => router.push('/map')} accessibilityRole="button" accessibilityLabel="Карта закладів поруч">
           <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
             <Image source={require('../../assets/icons/map.svg')} style={{ width: 20 * k, height: 20 * k }} tintColor="#FFFFFF" />
-          </View>
-        </Tap>
-        {/* Premium calorie diary in the black ring circle (where the logo was). On free it carries a lock and opens the paywall. */}
-        <Tap
-          onPress={() => (premium ? router.push('/diary') : showPaywall(true))}
-          accessibilityRole="button"
-          accessibilityLabel={premium ? 'Щоденник калорій' : 'Щоденник калорій: доступно в Buzzcook+'}
-          style={({ pressed }) => ({ })}
-        >
-          <View style={[s.kcal, { width: 44 * k, height: 44 * k }]}>
-            {/* Just the ring: a light grey track that fills green as today's calories are added. */}
-            <Ring size={34 * k} width={3 * k} value={eaten / Math.max(goal, 1)} />
-            {/* Says what the ring is for, so it isn't a mystery black circle (2026-12-05 review). */}
-            <Text pointerEvents="none" style={{ position: 'absolute', fontFamily: font, fontSize: 8 * k, color: '#FFFFFF', opacity: 0.85 }}>ккал</Text>
-            {!premium && (
-              <View style={[s.badge, { width: 18 * k, height: 18 * k, top: -4 * k, right: -4 * k }]}>
-                <Image source={require('../../assets/icons/lock.svg')} style={{ width: 10 * k, height: 10 * k }} tintColor="#FFFFFF" />
-              </View>
-            )}
           </View>
         </Tap>
       </View>

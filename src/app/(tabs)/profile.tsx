@@ -11,8 +11,9 @@ import { Page } from '../../components/Page';
 import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
 import { byId, DAYS as WEEK, isShown, Recipe, weekKey } from '../../data';
-import { DAYS, daysWord, proofTimes, streakOf } from '../../data/streak';
-import { achievements, Badge } from '../../data/achievements';
+import { DAYS, daysWord } from '../../data/streak';
+import { AwardSheet, Medal, metal, plural, useAwards } from '../../components/Awards';
+import { Award, rewardLine } from '../../data/awards';
 import { Icon, IconName } from '../../components/Icon';
 import { Head } from '../../components/FridgeStage';
 import { CoverTile } from '../../components/Cover';
@@ -43,17 +44,17 @@ const SOCIAL = false;
 export default function Profile() {
   const k = useScale();
   const t = useTheme();
-  const { me, setMe, cookLog, saved, savedSince, plan, cooked, visits } = useStore();
+  const { me, setMe, cookLog, saved, savedSince, plan, cooked, claimed } = useStore();
   const [soon, setSoon] = useState(false);
-  const [allBadges, setAllBadges] = useState(false);
+  const [award, setAward] = useState<Award | null>(null);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
-  const streak = streakOf(proofTimes(cookLog));
+  const { list: badges, got, streak, level } = useAwards();
   const money = Math.round(savedSince(0).saved);
-  const badges = achievements(cookLog, money, streak.best, visits);
-  const got = badges.filter((b) => b.done);
-  // The nearest goal: the one with the largest share already done.
-  const next = badges.filter((b) => !b.done).sort((a, b) => b.now / b.goal - a.now / a.goal)[0];
+  // The nearest goal: the one with the largest share already done (secret ones stay secret).
+  const next = badges.filter((b) => !b.done && !b.secret).sort((a, b) => b.now / b.goal - a.now / a.goal)[0];
+  // Earned awards whose reward waits to be taken come first on the shelf.
+  const shelf = [...got.filter((b) => !(claimed ?? {})[b.id]), ...got.filter((b) => (claimed ?? {})[b.id]).reverse(), ...badges.filter((b) => !b.done && !b.secret && b !== next)].slice(0, 4);
   const left = next ? next.goal - next.now : 0;
   // Today's dish from the plan that is not cooked yet: where «Приготувати сьогодні» leads.
   const day = WEEK[(new Date().getDay() + 6) % 7];
@@ -87,7 +88,7 @@ export default function Profile() {
           accessibilityLabel="Змінити фото"
           style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
         >
-          <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: t.glassStrong, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: t.glassStrong, alignItems: 'center', justifyContent: 'center', borderWidth: me.frame ? 3 : 0, borderColor: me.frame }}>
             {me.avatar ? (
               <Image source={{ uri: me.avatar }} style={{ width: size, height: size }} contentFit="cover" />
             ) : (
@@ -109,7 +110,9 @@ export default function Profile() {
             accessibilityLabel="Ім’я"
             style={{ fontFamily: fontMedium, fontSize: 20 * k, lineHeight: 26 * k, color: t.text, paddingVertical: 2 * k, minWidth: 0, outlineStyle: 'none' } as any}
           />
-          <Text style={soft}>{me.avatar ? 'Натисни на ім’я, щоб змінити' : 'Натисни на кружечок, щоб додати фото'}</Text>
+          <Tap onPress={() => router.push('/collection' as any)} accessibilityRole="button" hitSlop={8}>
+            <Text numberOfLines={1} style={[soft, { color: '#F6D58A' }]}>{me.title ?? level.name}</Text>
+          </Tap>
         </View>
       </View>
 
@@ -168,34 +171,38 @@ export default function Profile() {
         {streak.run > 0 && <Text style={soft}>{streak.freeze ? 'Один пропущений день на тиждень прощається.' : 'Пропущений день цього тижня вже прощено: наступний обнулить стрік.'}</Text>}
       </Glass>
 
-      {/* Achievements: the nearest goal with its progress first, then the badges. */}
+      {/* «Моя колекція»: the nearest award with its progress and reward, then a few coins. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 28 * k, marginBottom: 10 * k }}>
-        <Head icon="trophy" color="#FFD166" title="Досягнення" count={`${got.length} з ${badges.length}` as any} />
-        <Tap onPress={() => setAllBadges(!allBadges)} hitSlop={10} accessibilityRole="button" style={{ height: 36 * k, justifyContent: 'center' }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: t.textSoft }]}>{allBadges ? 'Згорнути' : 'Усі ›'}</Text>
+        <Head icon="trophy" color="#F6D58A" title="Моя колекція" count={`${got.length} з ${badges.length}` as any} />
+        <Tap onPress={() => router.push('/collection' as any)} hitSlop={10} accessibilityRole="button" style={{ height: 36 * k, justifyContent: 'center' }}>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 13 * k, color: t.textSoft }]}>Усі ›</Text>
         </Tap>
       </View>
       {next && (
-        <Glass radius={20} style={{ padding: 14 * k, flexDirection: 'row', alignItems: 'center', gap: 14 * k, marginBottom: 16 * k }}>
-          <Medal b={next} size={56 * k} lit />
-          <View style={{ flex: 1, minWidth: 0, gap: 6 * k }}>
-            <Text style={[soft, { lineHeight: 14 * k }]}>наступне</Text>
-            <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 19 * k, color: t.text }}>{next.title}</Text>
-            <View style={{ height: 6 * k, borderRadius: 100, backgroundColor: t.glassStrong, overflow: 'hidden' }}>
-              <View style={{ width: `${Math.max(4, Math.round((next.now / next.goal) * 100))}%`, height: '100%', borderRadius: 100, backgroundColor: next.color }} />
+        <Tap onPress={() => setAward(next)} accessibilityRole="button" to={0.98}>
+          <Glass radius={20} style={{ padding: 14 * k, flexDirection: 'row', alignItems: 'center', gap: 14 * k, marginBottom: 16 * k }}>
+            <Medal a={next} size={64 * k} lit />
+            <View style={{ flex: 1, minWidth: 0, gap: 6 * k }}>
+              <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 19 * k, color: t.text }}>{next.title}</Text>
+              <View style={{ height: 6 * k, borderRadius: 100, backgroundColor: t.glassStrong, overflow: 'hidden' }}>
+                <View style={{ width: `${Math.max(4, Math.round((next.now / next.goal) * 100))}%`, height: '100%', borderRadius: 100, backgroundColor: metal(next)[0] }} />
+              </View>
+              <Text style={soft}>{next.now === 0 && next.goal === 1 ? next.task : `ще ${left} ${plural(left, next.unit)}`} · {rewardLine(next.reward).toLowerCase()}</Text>
             </View>
-            <Text style={soft}>{next.now === 0 && next.goal === 1 ? next.hint : `ще ${left} ${plural(left, next.unit)}`}</Text>
-          </View>
-        </Glass>
+          </Glass>
+        </Tap>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 * k }}>
-        {(allBadges ? badges : [...got, ...badges.filter((b) => !b.done && b !== next)].slice(0, 4)).map((b, i) => (
-          <Enter key={b.id} delay={i * 40} y={10} style={{ width: '25%', alignItems: 'center', gap: 6 * k }}>
-            <Medal b={b} size={58 * k} />
-            <Text numberOfLines={2} style={[soft, { textAlign: 'center', lineHeight: 14 * k, color: b.done ? t.text : t.textSoft, paddingHorizontal: 2 * k }]}>{b.title}</Text>
+      <View style={{ flexDirection: 'row' }}>
+        {shelf.map((b, i) => (
+          <Enter key={b.id} delay={i * 40} y={10} style={{ width: '25%' }}>
+            <Tap onPress={() => setAward(b)} accessibilityRole="button" accessibilityLabel={b.title} style={{ alignItems: 'center', gap: 6 * k }}>
+              <Medal a={b} size={66 * k} />
+              <Text style={[soft, { textAlign: 'center', lineHeight: 14 * k, color: b.done ? t.text : t.textSoft, paddingHorizontal: 2 * k }]}>{b.title}</Text>
+            </Tap>
           </Enter>
         ))}
       </View>
+      <AwardSheet a={award && (badges.find((b) => b.id === award.id) ?? award)} onClose={() => setAward(null)} />
 
       {SOCIAL && (<>
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>
@@ -214,26 +221,6 @@ export default function Profile() {
 
       <Shelf ids={saved} />
     </Page>
-  );
-}
-
-const plural = (n: number, [one, few, many]: [string, string, string]) => {
-  const a = n % 10;
-  const b = n % 100;
-  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
-};
-
-// A badge: its own icon in its own colour once earned, a quiet grey outline while it waits.
-function Medal({ b, size, lit }: { b: Badge; size: number; lit?: boolean }) {
-  const t = useTheme();
-  const on = b.done || lit;
-  return (
-    <View
-      accessibilityLabel={`${b.title}: ${b.done ? 'отримано' : b.hint}`}
-      style={{ width: size, height: size, borderRadius: 100, borderWidth: 1.5, borderColor: b.done ? b.color : t.border, backgroundColor: b.done ? b.color + '2E' : 'transparent', alignItems: 'center', justifyContent: 'center' }}
-    >
-      <Icon name={b.icon as IconName} size={size * 0.5} color={on ? b.color : t.textSoft} soft={on ? 0.35 : 0.18} />
-    </View>
   );
 }
 

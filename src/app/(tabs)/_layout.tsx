@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { AwardHost } from '../../components/Awards';
 import { TabBar } from '../../components/TabBar';
 
 export default function TabsLayout() {
@@ -7,6 +8,7 @@ export default function TabsLayout() {
   // Sign-in is still reachable from the settings.
   // Tabs switch at once, with no fade (Петя, 2026-12-01).
   return (
+    <>
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' }, animation: 'none' }}
@@ -19,5 +21,7 @@ export default function TabsLayout() {
       {/* Not a tab button: our own TabBar draws only the main tabs. SDK 58 makes href: null routes unreachable, so it stays a plain screen. */}
       <Tabs.Screen name="recipe/[id]" />
     </Tabs>
+    <AwardHost />
+    </>
   );
 }

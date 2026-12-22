@@ -6,7 +6,8 @@ export const proofTimes = (log: { at: number; photo?: boolean }[]) => log.filter
 // `week` says which of this week's days (Mon..Sun) had a dish, `best` is the longest run ever.
 // One missed day in any seven is forgiven (the "freeze"): it doesn't add to the run and doesn't break it.
 // `frozen` counts the forgiven days inside the current run, `freeze` says whether one is still unused.
-export function streakOf(times: number[], now = new Date()) {
+// `spare`: extra forgiven days won as rewards; each is used once, on a gap the weekly one cannot cover.
+export function streakOf(times: number[], now = new Date(), spare = 0) {
   const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   const days = new Set(times.map((t) => key(new Date(t))));
   const from = new Date(now);
@@ -22,7 +23,13 @@ export function streakOf(times: number[], now = new Date()) {
     }
     const before = new Date(d);
     before.setDate(before.getDate() - 1);
-    if (since < 7 || !days.has(key(before))) break;
+    if (!days.has(key(before))) break;
+    if (since < 7) {
+      if (spare <= 0) break;
+      spare--;
+      frozen++;
+      continue;
+    }
     frozen++;
     since = 0;
   }

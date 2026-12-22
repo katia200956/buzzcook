@@ -12,7 +12,8 @@ import { useScale } from '../../components/scale';
 import { useStore } from '../../components/store';
 import { byId, DAYS as WEEK, isShown, Recipe, weekKey } from '../../data';
 import { DAYS, daysWord } from '../../data/streak';
-import { AwardSheet, Medal, metal, plural, useAwards } from '../../components/Awards';
+import { AwardSheet, LookSheet, Medal, metal, plural, Rim, useAwards } from '../../components/Awards';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Award, rewardLine } from '../../data/awards';
 import { Icon, IconName } from '../../components/Icon';
 import { Head } from '../../components/FridgeStage';
@@ -49,7 +50,9 @@ export default function Profile() {
   const [award, setAward] = useState<Award | null>(null);
   const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
-  const { list: badges, got, streak, level } = useAwards();
+  const { list: badges, got, streak, level, worn, look } = useAwards();
+  const [looks, setLooks] = useState(false);
+  const pinned = (me.pins ?? []).map((id) => badges.find((b) => b.id === id && b.done)).filter(Boolean) as Award[];
   const money = Math.round(savedSince(0).saved);
   // The nearest goal: the one with the largest share already done (secret ones stay secret).
   const next = badges.filter((b) => !b.done && !b.secret).sort((a, b) => b.now / b.goal - a.now / a.goal)[0];
@@ -71,6 +74,8 @@ export default function Profile() {
 
   return (
     <Page>
+      {/* The look of the profile: a wash of its colour behind the top. */}
+      <LinearGradient pointerEvents="none" colors={[look.top, 'rgba(0,0,0,0)']} style={{ position: 'absolute', left: -20 * k, right: -20 * k, top: -120 * k, height: 420 * k }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text }}>Профіль</Text>
         <Tap onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Налаштування">
@@ -90,13 +95,14 @@ export default function Profile() {
           accessibilityLabel="Змінити фото"
           style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
         >
-          <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: t.glassStrong, alignItems: 'center', justifyContent: 'center', borderWidth: me.frame ? 3 : 0, borderColor: me.frame }}>
+          <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: t.glassStrong, alignItems: 'center', justifyContent: 'center' }}>
             {me.avatar ? (
               <Image source={{ uri: me.avatar }} style={{ width: size, height: size }} contentFit="cover" />
             ) : (
               <Icon name="user" size={38 * k} color={t.textSoft} />
             )}
           </View>
+          <Rim size={size} color={me.frame} shine={level.n >= 6} />
           <View style={{ position: 'absolute', right: -2 * k, bottom: -2 * k, width: 30 * k, height: 30 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: t.bg[0] }}>
             <Icon name="camera" size={15 * k} color={t.bg[0]} />
           </View>
@@ -112,11 +118,24 @@ export default function Profile() {
             accessibilityLabel="Ім’я"
             style={{ fontFamily: fontMedium, fontSize: 20 * k, lineHeight: 26 * k, color: t.text, paddingVertical: 2 * k, minWidth: 0, outlineStyle: 'none' } as any}
           />
-          <Tap onPress={() => router.push('/collection' as any)} accessibilityRole="button" hitSlop={8}>
-            <Text numberOfLines={1} style={[soft, { color: '#F6D58A' }]}>{me.title ?? level.name}</Text>
+          <Tap onPress={() => setLooks(true)} accessibilityRole="button" accessibilityLabel="Мій вигляд" hitSlop={8} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6 * k }}>
+            <Text style={[soft, { color: look.accent }]}>{level.name}</Text>
+            {worn && <Text style={[soft, { color: worn.color }]}>· {worn.title}</Text>}
           </Tap>
         </View>
       </View>
+
+      {/* The showcase: up to three medals the person pinned themselves. */}
+      {pinned.length > 0 && (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18 * k, marginTop: 24 * k }}>
+          {pinned.map((b) => (
+            <Tap key={b.id} onPress={() => setAward(b)} accessibilityRole="button" accessibilityLabel={b.title} style={{ alignItems: 'center', gap: 6 * k, width: 100 * k }}>
+              <Medal a={b} size={92 * k} />
+              <Text style={[soft, { textAlign: 'center', lineHeight: 14 * k, color: metal(b)[0] }]}>{b.title}</Text>
+            </Tap>
+          ))}
+        </View>
+      )}
 
       {/* Three numbers, each about something different: dishes, money, liked. */}
       <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 18 * k }}>
@@ -205,6 +224,7 @@ export default function Profile() {
         ))}
       </View>
       <AwardSheet a={award && (badges.find((b) => b.id === award.id) ?? award)} onClose={() => setAward(null)} />
+      <LookSheet open={looks} onClose={() => setLooks(false)} />
 
       {SOCIAL && (<>
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>

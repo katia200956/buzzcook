@@ -62,5 +62,8 @@ export const AWARD_IMG: Record<string, [number, number]> = {
   early: [require('../../assets/awards/early.webp'), require('../../assets/awards/early-off.webp')],
   ten: [require('../../assets/awards/ten.webp'), require('../../assets/awards/ten-off.webp')],
   thirty: [require('../../assets/awards/thirty.webp'), require('../../assets/awards/thirty-off.webp')],
+  santa: [require('../../assets/awards/santa.webp'), require('../../assets/awards/santa-off.webp')],
+  easter: [require('../../assets/awards/easter.webp'), require('../../assets/awards/easter-off.webp')],
+  pumpkin: [require('../../assets/awards/pumpkin.webp'), require('../../assets/awards/pumpkin-off.webp')],
   secret: [require('../../assets/awards/secret.webp'), require('../../assets/awards/secret-off.webp')],
 };

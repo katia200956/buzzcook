@@ -186,3 +186,14 @@ SCENES.update({
  # a museum in the kitchen
  'thirty': ic('bank', 0.8, 128, 146) + ic('chef-hat', 0.24, 128, 40, 0, True),
 })
+
+SCENES.update({
+ # Father Frost in the kitchen: the pot in a winter hat
+ 'santa': ic('cooking-pot', 0.62, 128, 170) + ko('<path d="M76,104 C92,44 150,30 186,64 L172,104 Z"/>', 14)
+        + st('<path d="M80,96 C96,46 148,34 184,66"/><rect x="66" y="94" width="116" height="24" rx="12"/><circle cx="194" cy="74" r="13"/>', 9) + ic('snowflake', 0.2, 44, 60) + ic('snowflake', 0.14, 220, 150),
+ # the Easter bread came out well
+ 'easter': st('<path d="M56,116 V214 H152 V116"/><path d="M48,116 c0,-70 112,-70 112,0 c0,18 -14,18 -14,2 c0,26 -22,26 -22,2 c0,22 -22,22 -22,0 c0,24 -22,24 -22,0 c0,16 -18,14 -18,-4 Z"/><path d="M84,74 l6,8 M112,62 l2,10 M130,80 l8,-6" stroke-width="6"/>', 9)
+         + st('<ellipse cx="200" cy="176" rx="28" ry="38"/><path d="M174,170 l12,-12 l14,12 l14,-12 l12,12"/>', 8),
+ # the pumpkin king
+ 'pumpkin': st('<ellipse cx="128" cy="160" rx="88" ry="62"/><ellipse cx="128" cy="160" rx="44" ry="62"/><path d="M128,98 V222"/><path d="M128,98 c0,-16 8,-24 22,-26"/>', 9) + ic('crown-simple', 0.34, 128, 50, 0, True),
+})

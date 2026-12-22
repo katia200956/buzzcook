@@ -84,7 +84,7 @@ type State = {
   myPrices: Record<string, number>; // ingredient prices the person typed in, per kg / litre / piece
   myOut: Record<string, number>; // what one portion of a dish costs them out, typed in
   remind: boolean; // all reminders: before each meal, the evening shopping one and the Sunday summary
-  me: { nick: string; avatar?: string; title?: string; frame?: string }; // the profile page: nickname and avatar photo (a data/file uri)
+  me: { nick: string; avatar?: string; title?: string; frame?: string; look?: string; pins?: string[] }; // the profile page: nickname and avatar photo (a data/file uri)
 };
 
 type Store = State & {

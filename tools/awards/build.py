@@ -13,7 +13,7 @@ L = dict(single=((1,0,128,128),None), pair=((0.76,0,104,150),(0.42,0,198,60)), u
 T = lambda s,r,x,y: f'translate({x} {y}) rotate({r}) scale({s}) translate(-128 -128)'
 if sys.argv[1:] == ['html']:
     html = '<html><body style="margin:0;background:#000">'
-    for k,(m,a,l) in S.items():
+    for k,(m,a,l) in list(S.items()) + [(x, (None, None, None)) for x in SCENES if x not in S]:
         if k in SCENES:
             html += f'<svg id="{k}" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" style="display:block">{SCENES[k]}</svg>'
             continue
@@ -28,7 +28,8 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render.py')
 exec(src[:src.index('if __name__')])
 from PIL import Image
 os.makedirs(OUT, exist_ok=True)
-for line in open(AWARDS).read().split('\n'):
+EXTRA = ["  a('santa', 60, RECIPE);", "  a('easter', 60, RECIPE);", "  a('pumpkin', 60, RECIPE);"]
+for line in open(AWARDS).read().split('\n') + EXTRA:
     m = re.match(r"\s+a\('(\w+)'.*?(\d+), (?:hack|daily|RECIPE|frame|freeze|plus)[^)]*\)?(, true)?\);", line)
     if not m: continue
     k, pts, sec = m.group(1), int(m.group(2)), line.rstrip().endswith(', true);')

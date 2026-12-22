@@ -18,6 +18,7 @@ import { Steam } from './Steam';
 import { BG } from './SwipeCard';
 import { cheer, Confetti, Dots, EASE, Enter, ND, Tap, thud, tick, toast } from '../motion';
 import { Like } from '../Like';
+import { useAwards } from '../Awards';
 
 const BOLD = 'Unbounded_600SemiBold';
 const REG = 'Unbounded_300Light';
@@ -46,6 +47,7 @@ export function Finish({ r, mode, startedAt, onClose }: { r: SwipeRecipe; mode: 
   const k = useScale();
   const insets = useSafeAreaInsets();
   const { cookLog, savings, cookedDish } = useStore();
+  const { worn } = useAwards();
   const [stage, setStage] = useState<Stage>('done');
   const [photo, setPhoto] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -57,8 +59,8 @@ export function Finish({ r, mode, startedAt, onClose }: { r: SwipeRecipe; mode: 
   }, [veil]);
   const info: CardInfo = useMemo(() => {
     const rec = byId(r.id);
-    return { name: r.name, time: r.modes.find((m) => m.key === mode)?.time, kcal: rec?.kcal, diff: rec?.diff };
-  }, [r, mode]);
+    return { name: r.name, time: r.modes.find((m) => m.key === mode)?.time, kcal: rec?.kcal, diff: rec?.diff, title: worn?.title, accent: worn?.color };
+  }, [r, mode, worn]);
 
   // The dish counts once cookedDish has landed in the store (the next render); its saving comes with it.
   const isIn = pending !== null && cookLog.length > pending;

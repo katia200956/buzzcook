@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import Svg, { Circle } from 'react-native-svg';
+import { LinearGradient as Fade } from 'expo-linear-gradient';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { AWARD_IMG } from '../data/awardImg';
-import { Award, awards, freezesOf, hacksOpen, level, rewardLine } from '../data/awards';
+import { Award, awards, freezesOf, hacksOpen, level, LOOKS, lookOpen, rewardLine, tier, titlesOf } from '../data/awards';
 import { HACKS } from '../data/hacks';
 import { proofTimes, streakOf } from '../data/streak';
 import { fontBold, fontLight, fontMedium, useTheme } from '../theme';
@@ -21,7 +22,7 @@ export function useAwards() {
   const { cookLog, visits, menuFixes, fridge, bought, cooked, water, waterAt, diary, weights, saved, ratings, custom, me, claimed, savedSince } = s;
   return useMemo(() => {
     const times = proofTimes(cookLog);
-    const facts = { cookLog, visits, menuFixes, fridge, bought, cooked, water, waterAt: waterAt ?? {}, diary, weights, saved, ratings, custom, me, money: Math.round(savedSince(0).saved) };
+    const facts = { cookLog, visits, menuFixes, fridge, bought, cooked, water, waterAt: waterAt ?? {}, diary, weights, saved, ratings, custom, me, money: Math.round(savedSince(0).saved), now };
     // The spare days come from awards, and one award comes from the streak: work the streak out
     // without them first, then once more with the days already won.
     const first = awards({ ...facts, bestStreak: streakOf(times).best });
@@ -31,14 +32,17 @@ export function useAwards() {
     const got = list.filter((a) => a.done);
     const points = got.reduce((n, a) => n + a.points, 0);
     const open = Math.min(HACKS.length, hacksOpen(list, claimed ?? {}, now));
-    return { list, got, points, level: level(points), hacks: HACKS.slice(0, open), streak, toClaim: got.filter((a) => !(claimed ?? {})[a.id]) };
+    const lv = level(points);
+    const titles = titlesOf(list);
+    const looks = LOOKS.map((l) => ({ ...l, open: lookOpen(l, lv.n, list) }));
+    const look = looks.find((l) => l.id === me.look && l.open) ?? looks[0];
+    return { list, got, points, level: lv, hacks: HACKS.slice(0, open), streak, titles, worn: titles.find((x) => x.title === me.title), looks, look };
     // savedSince is rebuilt on every store change; the savings behind it are what matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cookLog, visits, menuFixes, fridge, bought, cooked, water, waterAt, diary, weights, saved, ratings, custom, me, claimed, s.savings, now]);
 }
 
-// The line colour of a medal follows how hard the award is.
-export const metal = (a: Award): [string, string] => (a.secret ? ['#C9D4FF', '#7F8FE6'] : a.points >= 100 ? ['#FFC58A', '#FF8A3D'] : a.points >= 40 ? ['#FFE9A8', '#D9A441'] : ['#FFFFFF', '#C9CDD3']);
+export const metal = tier;
 
 // An engraved metal disc. Not earned yet: the same disc, dark, with the engraving empty and a ring
 // around it that fills as the goal gets closer.
@@ -76,6 +80,7 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
   const t = useTheme();
   const { width } = useWindowDimensions();
   const { claimed, claimAward, me, setMe } = useStore();
+  const pins = me.pins ?? [];
   // The sheet keeps the last award while it slides away.
   const [last, setLast] = useState(shown);
   if (shown && shown !== last) setLast(shown);
@@ -90,7 +95,7 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
   const framed = r.kind === 'frame' && me.frame === r.color;
   const soft = { fontFamily: fontLight, fontSize: 13 * k, lineHeight: 18 * k, color: t.textSoft };
   const pill = (label: string, onPress: () => void, solid: boolean) => (
-    <Tap onPress={onPress} haptic accessibilityRole="button" style={{ flex: 1, height: 48 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: solid ? t.text : 'transparent', borderWidth: solid ? 0 : 1, borderColor: t.border }}>
+    <Tap onPress={onPress} haptic accessibilityRole="button" style={{ flexGrow: 1, flexBasis: '40%', height: 48 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: solid ? t.text : 'transparent', borderWidth: solid ? 0 : 1, borderColor: t.border }}>
       <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: solid ? t.bg[0] : t.text }}>{label}</Text>
     </Tap>
   );
@@ -116,12 +121,13 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
           {r.kind === 'recipe' && a.done && <Text style={soft}>Рецепт з’явиться тут найближчим часом.</Text>}
         </View>
         {a.done && (
-          <View style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 10 * k, marginTop: 14 * k }}>
+          <View style={{ alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: 10 * k, marginTop: 14 * k }}>
             {!taken ? (
               pill('Забрати нагороду', () => { cheer(); claimAward(a.id, r.kind === 'plus' ? r.days : undefined); }, true)
             ) : (
               <>
                 {pill(worn ? 'Зняти титул' : 'Носити титул', () => setMe({ title: worn ? undefined : a.title }), !worn)}
+                {pill(pins.includes(a.id) ? 'Зняти з вітрини' : 'На вітрину', () => setMe({ pins: pins.includes(a.id) ? pins.filter((x) => x !== a.id) : [...pins, a.id].slice(-3) }), false)}
                 {r.kind === 'frame' && pill(framed ? 'Зняти рамку' : 'Надіти рамку', () => setMe({ frame: framed ? undefined : r.color }), false)}
                 {(r.kind === 'hack' || r.kind === 'daily') && pill('Лайфхаки', () => { onClose(); router.push('/collection?tab=hacks' as any); }, false)}
               </>
@@ -152,4 +158,87 @@ export function AwardHost() {
     return () => clearTimeout(id);
   }, [ready, got, seenAwards, seeAwards, show]);
   return <AwardSheet a={show} fresh onClose={() => setShow(null)} />;
+}
+
+// The avatar's ring: a polished metal rim in the colour of the frame won as a reward (steel without one).
+// On the highest rank a glint runs across it every few seconds.
+export function Rim({ size, color, shine }: { size: number; color?: string; shine?: boolean }) {
+  const w = Math.max(3, size * 0.045);
+  const c = color ?? '#9AA0A8';
+  const [x] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!shine) return;
+    const loop = Animated.loop(Animated.sequence([Animated.delay(2600), Animated.timing(x, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: true })]));
+    loop.start();
+    return () => loop.stop();
+  }, [shine, x]);
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
+      <Svg width={size} height={size}>
+        <Defs>
+          <LinearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" />
+            <Stop offset="0.28" stopColor={c} />
+            <Stop offset="0.62" stopColor="#2A2B2E" />
+            <Stop offset="1" stopColor={c} />
+          </LinearGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={(size - w) / 2} fill="none" stroke="url(#rim)" strokeWidth={w} />
+      </Svg>
+      {shine && (
+        <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, width: size * 0.5, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-size * 0.6, size * 1.1] }) }, { skewX: '-20deg' }] }}>
+          <Fade colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+// «Мій вигляд»: the title to wear, the look of the profile, the avatar's frame.
+export function LookSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const k = useScale();
+  const t = useTheme();
+  const { me, setMe, claimed } = useStore();
+  const { titles, looks, look, list } = useAwards();
+  const frames = [...new Set(list.filter((a) => a.done && (claimed ?? {})[a.id] && a.reward.kind === 'frame').map((a) => (a.reward.kind === 'frame' ? a.reward.color : '')))];
+  const head = { fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 20 * k, color: t.text, marginTop: 18 * k, marginBottom: 10 * k };
+  const dot = (color: string, on: boolean, onPress: () => void, label: string, dim?: boolean) => (
+    <Tap key={label + color} onPress={onPress} disabled={dim} accessibilityRole="button" accessibilityLabel={label} style={{ alignItems: 'center', gap: 6 * k, opacity: dim ? 0.35 : 1, width: 62 * k }}>
+      <View style={{ width: 48 * k, height: 48 * k, borderRadius: 100, borderWidth: on ? 3 : 1, borderColor: on ? t.text : t.border, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 34 * k, height: 34 * k, borderRadius: 100, backgroundColor: color }} />
+      </View>
+      <Text numberOfLines={1} style={{ fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: on ? t.text : t.textSoft }}>{label}</Text>
+    </Tap>
+  );
+  return (
+    <Sheet open={open} onClose={onClose}>
+      <View style={{ paddingHorizontal: 20 * k, paddingBottom: 8 * k }}>
+        <Text style={{ fontFamily: fontBold, fontSize: 21 * k, lineHeight: 27 * k, color: t.text }}>Мій вигляд</Text>
+        <Text style={head}>Титул</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k }}>
+          {titles.slice(0, 24).map((x) => {
+            const on = me.title === x.title;
+            return (
+              <Tap key={x.title} onPress={() => setMe({ title: on ? undefined : x.title })} accessibilityRole="button" style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, justifyContent: 'center', backgroundColor: on ? t.text : t.glass }}>
+                <Text style={{ fontFamily: fontMedium, fontSize: 12.5 * k, color: on ? t.bg[0] : x.color }}>{x.title}</Text>
+              </Tap>
+            );
+          })}
+        </View>
+        <Text style={head}>Оформлення</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 * k }}>
+          {looks.map((l) => dot(l.accent, look.id === l.id, () => setMe({ look: l.id }), l.name, !l.open))}
+        </View>
+        {frames.length > 0 && (
+          <>
+            <Text style={head}>Рамка</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 * k }}>
+              {dot('#9AA0A8', !me.frame, () => setMe({ frame: undefined }), 'Сталь')}
+              {frames.map((c, i) => dot(c, me.frame === c, () => setMe({ frame: c }), `№ ${i + 1}`))}
+            </View>
+          </>
+        )}
+      </View>
+    </Sheet>
+  );
 }

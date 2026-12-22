@@ -26,6 +26,7 @@ export type Award = {
   points: number;
   reward: Reward;
   secret?: boolean; // hidden until earned
+  season?: boolean; // can be earned only in its time of year; out of season it shows only if earned
 };
 
 export type Facts = {
@@ -45,6 +46,7 @@ export type Facts = {
   ratings: Record<string, number>;
   custom: unknown[];
   me: { nick: string; avatar?: string };
+  now: number;
 };
 
 const DISH: Award['unit'] = ['страва', 'страви', 'страв'];
@@ -110,8 +112,8 @@ export function awards(f: Facts): Award[] {
   const weighIns = Object.keys(f.weights).length;
 
   const list: Award[] = [];
-  const a = (id: string, group: string, title: string, task: string, now: number, goal: number, unit: Award['unit'], icon: string, color: string, points: number, reward: Reward, secret?: boolean) =>
-    list.push({ id, group, title, task, now: Math.min(Math.floor(now), goal), goal, done: now >= goal, unit, icon, color, points, reward, secret });
+  const a = (id: string, group: string, title: string, task: string, now: number, goal: number, unit: Award['unit'], icon: string, color: string, points: number, reward: Reward, secret?: boolean, season?: boolean) =>
+    list.push({ id, group, title, task, now: Math.min(Math.floor(now), goal), goal, done: now >= goal, unit, icon, color, points, reward, secret, season });
 
   const COOK = 'Плита';
   a('dish1', COOK, 'Яєчня вже не згорить', 'Приготуй першу страву', all.length, 1, DISH, 'fork', '#FF9F45', 10, hack());
@@ -195,6 +197,17 @@ export function awards(f: Facts): Award[] {
   a('night5', SECRET, 'Сова з ополоником', 'Сфотографуй готову страву після півночі 5 разів', night, 5, ONE, 'moon', '#9DB4FF', 80, RECIPE, true);
   a('early', SECRET, 'Рання пташка', 'Сфотографуй готову страву до сьомої ранку', early, 1, ONE, 'bell', '#FFD166', 40, frame('#FFD166'), true);
 
+  // Seasonal: counted only for dishes cooked in that time of year, and shown only then (or once earned).
+  const SEASON = 'Сезонні';
+  const month = new Date(f.now).getMonth();
+  const inMonths = (ms: number[], ...tags: string[]) => new Set(all.filter((x) => ms.includes(new Date(x.at).getMonth()) && tagsOf(x.id).some((t) => tags.includes(t))).map((x) => x.id)).size;
+  const season = (ms: number[], id: string, title: string, task: string, n: number, goal: number, color: string, reward: Reward) => {
+    if (ms.includes(month) || n >= goal) a(id, SEASON, title, task, n, goal, DISH, 'star', color, 60, reward, false, true);
+  };
+  season([11, 0], 'santa', 'Дід Мороз на кухні', 'Приготуй 3 святкові страви взимку', inMonths([11, 0], 'свято', 'різдво', 'новий рік', 'святкове', 'зима'), 3, '#FF5A6E', frame('#FF5A6E'));
+  season([2, 3, 4], 'easter', 'Паска вдалась', 'Приготуй 2 великодні страви навесні', inMonths([2, 3, 4], 'великдень'), 2, '#FFD166', hack(3));
+  season([8, 9, 10], 'pumpkin', 'Гарбузовий король', 'Приготуй 2 страви з гарбузом восени', inMonths([8, 9, 10], 'гарбуз'), 2, '#FF9F45', frame('#FF9F45'));
+
   // The collection itself.
   const got = list.filter((x) => x.done).length;
   a('ten', MINE, 'Колекціонер', 'Збери 10 нагород', got, 10, AWARD, 'medal', '#FFD166', 50, freeze(1));
@@ -237,3 +250,41 @@ export function hacksOpen(list: Award[], claimed: Record<string, number>, now: n
 }
 
 export const freezesOf = (list: Award[], claimed: Record<string, number>) => list.reduce((n, x) => n + (x.done && claimed[x.id] && x.reward.kind === 'freeze' ? x.reward.n : 0), 0);
+
+// The line colour of a medal and of its title: white, gold, orange by difficulty, blue for secrets.
+export const tier = (a: { secret?: boolean; points: number }): [string, string] =>
+  a.secret ? ['#C9D4FF', '#7F8FE6'] : a.points >= 100 ? ['#FFC58A', '#FF8A3D'] : a.points >= 40 ? ['#FFE9A8', '#D9A441'] : ['#FFFFFF', '#C9CDD3'];
+
+// A whole theme collected gives a title of its own. They are not listed anywhere beforehand.
+const SETS: Record<string, string> = {
+  Плита: 'Володар плити',
+  Фото: 'Око епохи',
+  Серія: 'Вічний вогонь',
+  Гаманець: 'Скарбник',
+  'Холодильник і покупки': 'Господар запасів',
+  План: 'Стратег',
+  'Калорії й вода': 'Майстер рівноваги',
+  Карта: 'Мер району',
+  Смаки: 'Громадянин світу',
+  Секретні: 'Той, хто знає',
+};
+
+export type Title = { title: string; color: string };
+export function titlesOf(list: Award[]): Title[] {
+  const own = list.filter((a) => a.done).map((a) => ({ title: a.title, color: tier(a)[0] }));
+  const sets = Object.entries(SETS)
+    .filter(([g]) => list.some((a) => a.group === g) && list.filter((a) => a.group === g).every((a) => a.done))
+    .map(([, title]) => ({ title, color: '#FF8A3D' }));
+  return [...sets, ...own];
+}
+
+// Looks for the profile, opened by the cook's rank (the last one by any secret award).
+export type Look = { id: string; name: string; level: number; accent: string; top: string };
+export const LOOKS: Look[] = [
+  { id: 'graphite', name: 'Графіт', level: 1, accent: '#F6D58A', top: 'rgba(255,255,255,0)' },
+  { id: 'steel', name: 'Сталь', level: 3, accent: '#DDE3EC', top: 'rgba(150,165,185,0.30)' },
+  { id: 'gold', name: 'Золото', level: 4, accent: '#FFD98A', top: 'rgba(217,164,65,0.30)' },
+  { id: 'copper', name: 'Мідь', level: 5, accent: '#FFB07A', top: 'rgba(224,118,42,0.32)' },
+  { id: 'night', name: 'Північ', level: 0, accent: '#C9D4FF', top: 'rgba(90,105,210,0.34)' },
+];
+export const lookOpen = (l: Look, levelN: number, list: Award[]) => (l.level ? levelN >= l.level : list.some((a) => a.secret && a.done));

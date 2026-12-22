@@ -11,7 +11,7 @@
   /* The web version of the approved map design (thread "Розробити дизайн карти ресторанів"):
      cream 3D buildings with thin outlines, blue water, green parks with 3D trees by day;
      dark with lit windows by night. UI and markers use only white and near-black. */
-  :root { --bg:#ece8dc; --panel:#16181b; --raised:#22252a; --text:#fff; --dim:rgba(255,255,255,.62); --hair:rgba(255,255,255,.10); --accent:#fff; --accentText:#0d0e10; --label:rgba(22,24,27,.6); }
+  :root { --money:#FF9F45; --love:#FF5A6E; --bg:#ece8dc; --panel:#16181b; --raised:#22252a; --text:#fff; --dim:rgba(255,255,255,.62); --hair:rgba(255,255,255,.10); --accent:#fff; --accentText:#0d0e10; --label:rgba(22,24,27,.6); }
   body.night { --bg:#0d0e10; --panel:#17181b; --raised:#212327; --label:rgba(255,255,255,.62); }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); font-family:Unbounded,system-ui,sans-serif; color:var(--text); }
@@ -49,6 +49,9 @@
   #tip-go { background:var(--accent); color:var(--accentText); }
   @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
   .chip.on { background:var(--accent); border-color:var(--accent); color:var(--accentText); }
+  #kinds .chip svg { color:var(--k); } #kinds .chip.on svg { color:inherit; }
+  #c-fav svg { color:var(--love); } #c-fav.on svg { color:inherit; }
+  #buds .chip svg { color:var(--money); } #buds .chip.on svg { color:inherit; }
   .dot { width:9px; height:9px; border-radius:5px; background:var(--text); flex:none; }
   .dot.r { background:none; border:2px solid var(--text); width:10px; height:10px; }
   .dot.n { opacity:.4; width:7px; height:7px; }
@@ -59,11 +62,15 @@
   #near-b:active { transform:scale(.96); }
   #near-b svg { width:18px; height:18px; }
   .prow { display:flex; align-items:center; gap:12px; width:100%; padding:10px 0; border-bottom:1px solid var(--hair); text-align:left; animation:rise .3s cubic-bezier(.2,.8,.2,1) both; }
-  .prow > span:first-child { flex:1; min-width:0; }
+  .prow > span.pt { flex:1; min-width:0; }
   .prow b { display:block; font-size:13px; font-weight:500; line-height:18px; }
   .prow small { display:block; color:var(--dim); font-size:12px; font-weight:300; line-height:16px; }
-  .prow em { font-style:normal; font-size:12px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
+  .prow em { color:var(--money); font-style:normal; font-size:12px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
   .prow em small { font-weight:300; }
+  .kdot { width:40px; height:40px; border-radius:20px; flex:none; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--k) 18%, transparent); color:var(--k); }
+  .kdot svg { width:20px; height:20px; }
+  .prow b svg { width:13px; height:13px; color:var(--love); margin-left:6px; vertical-align:-1px; }
+  .fact.money { color:var(--money); }
   .home { display:inline-flex; align-items:center; gap:5px; margin-top:4px; padding:3px 9px; border-radius:10px; background:rgba(74,222,128,.14); color:#4ADE80; font-size:12px; font-weight:500; line-height:16px; text-align:left; }
   #sheet.list #facts, #sheet.list #acts, #sheet.list #fav { display:none !important; }
   .big { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
@@ -76,7 +83,7 @@
   #title { flex:1; font-size:18px; font-weight:600; line-height:23px; }
   #x, #fav { width:44px; height:44px; border-radius:22px; background:var(--raised); font-size:13px; flex:none; display:flex; align-items:center; justify-content:center; }
   #fav svg { width:20px; height:20px; transition:transform .25s cubic-bezier(.3,1.8,.5,1); }
-  #fav.on svg { transform:scale(1.15); }
+  #fav.on svg { transform:scale(1.15); color:var(--love); }
   #fav .full { display:none; } #fav.on .full { display:block; } #fav.on .line { display:none; }
   .fact.pick { background:var(--accent); color:var(--accentText); height:auto; min-height:30px; padding:6px 11px; line-height:16px; }
   .dish.hit { background:rgba(255,255,255,.08); margin:0 -10px; padding:7px 10px; border-radius:12px; border-bottom-color:transparent; }
@@ -95,7 +102,7 @@
   .dname { font-size:12px; font-weight:500; line-height:16px; }
   .dname small { color:var(--dim); font-size:12px; font-weight:300; }
   .ddesc { color:var(--dim); font-size:12px; line-height:15px; margin-top:1px; font-weight:300; }
-  .dprice { font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dprice { color:var(--money); font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .note { color:var(--dim); font-size:12px; line-height:18px; margin:14px 0; font-weight:300; }
   .note a { color:var(--text); }
   #add { display:none; align-items:center; gap:12px; width:100%; margin:14px 0 4px; padding:12px 14px; border-radius:16px; background:var(--raised); border:1px solid var(--hair); text-align:left; transition:transform .12s; }
@@ -179,13 +186,17 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Kinds of food to filter by: each has its own sign and a test on what the place says about itself.
 const cu = (p) => String(p.cuisine || '').toLowerCase();
 const KINDS = [
-  { id: 'coffee', t: 'Кава', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z"/></svg>', test: (p) => p.type === "кав'ярня" || /coffee/.test(cu(p)) },
-  { id: 'pizza', t: 'Піца', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M239.54,63a15.91,15.91,0,0,0-7.25-9.9,201.49,201.49,0,0,0-208.58,0,16,16,0,0,0-5.37,22l96,157.27a16,16,0,0,0,27.36,0l96-157.27A15.82,15.82,0,0,0,239.54,63ZM63.59,118.5a24,24,0,1,1,24.47,40.09Zm87.92,66.95A24,24,0,0,1,176,145.37Zm32.93-53.93a40,40,0,0,0-41.38,67.77L128,224,96.5,172.43a40,40,0,1,0-41.35-67.76L48.8,94.26a152,152,0,0,1,158.39,0Zm31.1-50.93a168.12,168.12,0,0,0-175.08,0L32,66.77a185.6,185.6,0,0,1,192,0Z"/></svg>', test: (p) => /pizza|піц/.test(cu(p)) || /піц|pizza/i.test(p.name) },
-  { id: 'sushi', t: 'Суші', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,76a12,12,0,1,1-12-12A12,12,0,0,1,168,76Zm48.72,67.64c-19.37,34.9-55.44,53.76-107.24,56.1l-22,51.41A8,8,0,0,1,80.1,256l-.51,0a8,8,0,0,1-7.19-5.78L57.6,198.39,5.8,183.56a8,8,0,0,1-1-15.05l51.41-22c2.35-51.78,21.21-87.84,56.09-107.22,24.75-13.74,52.74-15.84,71.88-15.18,18.64.64,36,4.27,38.86,6a8,8,0,0,1,2.83,2.83c1.69,2.85,5.33,20.21,6,38.85C232.55,90.89,230.46,118.89,216.72,143.64Zm-55.18,29a52.11,52.11,0,0,1-33.4-44.78A52.09,52.09,0,0,1,83.37,94.47q-10.45,23.79-11.3,57.59a8,8,0,0,1-4.85,7.17L31.83,174.37l34.45,9.86a8,8,0,0,1,5.49,5.5l9.84,34.44,15.16-35.4a8,8,0,0,1,7.17-4.84Q137.71,183.12,161.54,172.64ZM212.42,43.57c-14.15-3-64.1-11-100.3,14.75a81.21,81.21,0,0,0-16,15.07,36,36,0,0,0,39.35,38.44,8,8,0,0,1,8.73,8.73,36,36,0,0,0,38.47,39.34,80.81,80.81,0,0,0,15-16C223.42,107.73,215.42,57.74,212.42,43.57Z"/></svg>', test: (p) => /sushi|japanese|суші/.test(cu(p)) || /суші|sushi/i.test(p.name) },
-  { id: 'burger', t: 'Бургери', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M48.07,104H207.93a16,16,0,0,0,15.72-19.38C216.22,49.5,176,24,128,24S39.78,49.5,32.35,84.62A16,16,0,0,0,48.07,104ZM128,40c39.82,0,74.21,20.61,79.93,48H48.07L48,87.93C53.79,60.61,88.18,40,128,40ZM229.26,152.48l-41.13,15L151,152.57a8,8,0,0,0-5.94,0l-37,14.81L71,152.57a8,8,0,0,0-5.7-.09l-44,16a8,8,0,0,0,5.47,15L40,178.69V184a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40v-9.67l18.73-6.81a8,8,0,1,0-5.47-15ZM200,184a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V172.88l11.87-4.32L105,183.43a8,8,0,0,0,5.94,0l37-14.81,37,14.81a8,8,0,0,0,5.7.09l9.27-3.37ZM16,128a8,8,0,0,1,8-8H232a8,8,0,0,1,0,16H24A8,8,0,0,1,16,128Z"/></svg>', test: (p) => /burger/.test(cu(p)) || /бургер|burger/i.test(p.name) },
-  { id: 'ua', t: 'Українська', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104Zm-24.46,0H148.12a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z"/></svg>', test: (p) => /ukrainian|українська|regional|local/.test(cu(p)) },
-  { id: 'bar', t: 'Бари', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M104,104v80a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm40-8a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V104A8,8,0,0,0,144,96Zm96,16v64a24,24,0,0,1-24,24H200v8a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V72c0-30.88,28.71-56,64-56,16.77,0,32.91,5.8,44.82,16H160a40,40,0,0,1,40,40V88h16A24,24,0,0,1,240,112ZM57,64H182.62A24,24,0,0,0,160,48H145.74a8,8,0,0,1-5.53-2.22C131.06,37,117.87,32,104,32,80.82,32,61.43,45.76,57,64ZM184,208V80H56V208H184Zm40-96a8,8,0,0,0-8-8H200v80h16a8,8,0,0,0,8-8Z"/></svg>', test: (p) => p.type === 'бар' || p.type === 'паб' },
+  { id: 'coffee', c: '#D4A373', t: 'Кава', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z"/></svg>', test: (p) => p.type === "кав'ярня" || /coffee/.test(cu(p)) },
+  { id: 'pizza', c: '#FF7B54', t: 'Піца', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M239.54,63a15.91,15.91,0,0,0-7.25-9.9,201.49,201.49,0,0,0-208.58,0,16,16,0,0,0-5.37,22l96,157.27a16,16,0,0,0,27.36,0l96-157.27A15.82,15.82,0,0,0,239.54,63ZM63.59,118.5a24,24,0,1,1,24.47,40.09Zm87.92,66.95A24,24,0,0,1,176,145.37Zm32.93-53.93a40,40,0,0,0-41.38,67.77L128,224,96.5,172.43a40,40,0,1,0-41.35-67.76L48.8,94.26a152,152,0,0,1,158.39,0Zm31.1-50.93a168.12,168.12,0,0,0-175.08,0L32,66.77a185.6,185.6,0,0,1,192,0Z"/></svg>', test: (p) => /pizza|піц/.test(cu(p)) || /піц|pizza/i.test(p.name) },
+  { id: 'sushi', c: '#6CB6FF', t: 'Суші', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,76a12,12,0,1,1-12-12A12,12,0,0,1,168,76Zm48.72,67.64c-19.37,34.9-55.44,53.76-107.24,56.1l-22,51.41A8,8,0,0,1,80.1,256l-.51,0a8,8,0,0,1-7.19-5.78L57.6,198.39,5.8,183.56a8,8,0,0,1-1-15.05l51.41-22c2.35-51.78,21.21-87.84,56.09-107.22,24.75-13.74,52.74-15.84,71.88-15.18,18.64.64,36,4.27,38.86,6a8,8,0,0,1,2.83,2.83c1.69,2.85,5.33,20.21,6,38.85C232.55,90.89,230.46,118.89,216.72,143.64Zm-55.18,29a52.11,52.11,0,0,1-33.4-44.78A52.09,52.09,0,0,1,83.37,94.47q-10.45,23.79-11.3,57.59a8,8,0,0,1-4.85,7.17L31.83,174.37l34.45,9.86a8,8,0,0,1,5.49,5.5l9.84,34.44,15.16-35.4a8,8,0,0,1,7.17-4.84Q137.71,183.12,161.54,172.64ZM212.42,43.57c-14.15-3-64.1-11-100.3,14.75a81.21,81.21,0,0,0-16,15.07,36,36,0,0,0,39.35,38.44,8,8,0,0,1,8.73,8.73,36,36,0,0,0,38.47,39.34,80.81,80.81,0,0,0,15-16C223.42,107.73,215.42,57.74,212.42,43.57Z"/></svg>', test: (p) => /sushi|japanese|суші/.test(cu(p)) || /суші|sushi/i.test(p.name) },
+  { id: 'burger', c: '#FFD166', t: 'Бургери', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M48.07,104H207.93a16,16,0,0,0,15.72-19.38C216.22,49.5,176,24,128,24S39.78,49.5,32.35,84.62A16,16,0,0,0,48.07,104ZM128,40c39.82,0,74.21,20.61,79.93,48H48.07L48,87.93C53.79,60.61,88.18,40,128,40ZM229.26,152.48l-41.13,15L151,152.57a8,8,0,0,0-5.94,0l-37,14.81L71,152.57a8,8,0,0,0-5.7-.09l-44,16a8,8,0,0,0,5.47,15L40,178.69V184a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40v-9.67l18.73-6.81a8,8,0,1,0-5.47-15ZM200,184a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V172.88l11.87-4.32L105,183.43a8,8,0,0,0,5.94,0l37-14.81,37,14.81a8,8,0,0,0,5.7.09l9.27-3.37ZM16,128a8,8,0,0,1,8-8H232a8,8,0,0,1,0,16H24A8,8,0,0,1,16,128Z"/></svg>', test: (p) => /burger/.test(cu(p)) || /бургер|burger/i.test(p.name) },
+  { id: 'ua', c: '#C792EA', t: 'Українська', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104Zm-24.46,0H148.12a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z"/></svg>', test: (p) => /ukrainian|українська|regional|local/.test(cu(p)) },
+  { id: 'bar', c: '#F78FB3', t: 'Бари', svg: '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M104,104v80a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm40-8a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V104A8,8,0,0,0,144,96Zm96,16v64a24,24,0,0,1-24,24H200v8a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V72c0-30.88,28.71-56,64-56,16.77,0,32.91,5.8,44.82,16H160a40,40,0,0,1,40,40V88h16A24,24,0,0,1,240,112ZM57,64H182.62A24,24,0,0,0,160,48H145.74a8,8,0,0,1-5.53-2.22C131.06,37,117.87,32,104,32,80.82,32,61.43,45.76,57,64ZM184,208V80H56V208H184Zm40-96a8,8,0,0,0-8-8H200v80h16a8,8,0,0,0,8-8Z"/></svg>', test: (p) => p.type === 'бар' || p.type === 'паб' },
 ];
+// The kind a place belongs to (the first that fits), for its colour and sign; null when we cannot tell.
+const kindOf = (p) => (p._kd !== undefined ? p._kd : (p._kd = KINDS.find((k) => k.test(p)) || null));
+const PIN = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></svg>';
+const HEART = '<svg viewBox="0 0 256 256" fill="currentColor" aria-label="улюблений"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></svg>';
 let kind = null, favOnly = false, budget = 0, picked = new Set();
 const BUDGETS = [150, 250, 400];
 // What a meal starts from in a place: the cheapest real dish on its menu (not a drink, not a sauce for 30 ₴).
@@ -201,7 +212,7 @@ function geo(forBubbles) {
   const features = [];
   places.forEach((p, i) => {
     if (!pass(p) || (forBubbles && !showAll && p.status === 'none')) return;
-    features.push({ type: 'Feature', id: i, properties: { i, n: p.name, k: p.status === 'confirmed' ? 'c' : p.status === 'review' ? 'r' : 'n' }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
+    features.push({ type: 'Feature', id: i, properties: { i, n: p.name, k: p.status === 'confirmed' ? 'c' : p.status === 'review' ? 'r' : 'n', ...(mode === 'food' && kindOf(p) ? { c: kindOf(p).c } : {}), ...(mode === 'food' && favs.has(p.id) ? { f: 1 } : {}) }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
   });
   return { type: 'FeatureCollection', features };
 }
@@ -230,6 +241,7 @@ function addOverlays() {
   map.addSource('venues', { type: 'geojson', data: geo(false) });
   map.addSource('vc', { type: 'geojson', data: geo(true), cluster: true, clusterMaxZoom: 13, clusterRadius: 48 });
   const glow = (a) => `rgba(${P.glow},${a})`;
+  const KC = ['coalesce', ['get', 'c'], P.dot];  // the colour of the kind of food, white when we cannot tell
   map.addLayer({ id: 'heat', type: 'heatmap', source: 'venues', maxzoom: 16, filter: ['!=', ['get', 'k'], 'n'], layout: { visibility: showHeat ? 'visible' : 'none' },
     paint: { 'heatmap-weight': ['match', ['get', 'k'], 'c', 1, 0.6], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 15, 1.6],
       'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 14, 13, 26, 15, 44],
@@ -238,11 +250,13 @@ function addOverlays() {
   map.addLayer({ id: 'v-none', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'n'], layout: { visibility: showAll ? 'visible' : 'none' },
     paint: { 'circle-color': P.dot, 'circle-opacity': 0.55, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 0, 17, 1.2], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 2, 17, 5], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'v-glow', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'c'],
-    paint: { 'circle-color': P.dot, 'circle-opacity': 0.16, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 22], 'circle-pitch-alignment': 'viewport' } });
+    paint: { 'circle-color': KC, 'circle-opacity': 0.22, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 22], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'v-review', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'r'],
-    paint: { 'circle-color': P.ring, 'circle-stroke-color': P.dot, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 17, 2.4], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2, 17, 7], 'circle-pitch-alignment': 'viewport' } });
+    paint: { 'circle-color': P.ring, 'circle-stroke-color': KC, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 17, 2.4], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2, 17, 7], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'v-menu', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'k'], 'c'],
-    paint: { 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 2.5], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.6, 17, 9], 'circle-pitch-alignment': 'viewport' } });
+    paint: { 'circle-color': KC, 'circle-stroke-color': P.ring, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 17, 2.5], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.6, 17, 9], 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({ id: 'v-fav', type: 'circle', source: 'venues', minzoom: 14, filter: ['==', ['get', 'f'], 1],
+    paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#FF5A6E', 'circle-stroke-width': 2.5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 7, 17, 14], 'circle-pitch-alignment': 'viewport' } });
   // Назви закладів: з меню видно з 15-го масштабу, решту (якщо ввімкнено «Усі заклади») з 16-го; підписи не налазять один на одного.
   map.addLayer({ id: 'v-names', type: 'symbol', source: 'venues', minzoom: 15,
     filter: ['any', ['!=', ['get', 'k'], 'n'], ['all', ['>=', ['zoom'], 16], ['literal', showAll]]],
@@ -341,7 +355,7 @@ function openList() {
   $('body').innerHTML = list.length ? list.map(({ p, m }, at) => {
     const f = mode === 'food' ? from(p) : Infinity;
     const what = [p.type, mode === 'food' ? cuisineText(p.cuisine) : '', p.status === 'confirmed' ? '' : p.status === 'review' ? T.reviewShort : mode === 'food' ? 'меню ще немає' : ''].filter(Boolean).join(' · ');
-    return `<button class="prow" style="animation-delay:${Math.min(at, 8) * 30}ms" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>${esc(what)}</small></span><em>${f < Infinity ? `від ${Math.round(f)} ₴` : ''}<small>${walkText(m)}</small></em></button>`;
+    return `<button class="prow" style="animation-delay:${Math.min(at, 8) * 30}ms" data-id="${esc(p.id)}"><i class="kdot" style="--k:${kindOf(p)?.c || 'rgba(255,255,255,.6)'}">${mode === 'food' && kindOf(p) ? kindOf(p).svg : PIN}</i><span class="pt"><b>${esc(p.name)}${favs.has(p.id) ? HEART : ''}</b><small>${esc(what)}</small></span><em>${f < Infinity ? `від ${Math.round(f)} ₴` : ''}<small>${walkText(m)}</small></em></button>`;
   }).join('') : `<p class="empty">${favOnly ? 'Улюблених закладів поки немає.' : budget ? 'Поруч немає закладів із такими цінами. Спробуй більший бюджет.' : 'Поруч нічого не знайшлося.'}</p>`;
   $('body').scrollTop = 0;
   go('full');
@@ -397,7 +411,7 @@ function namesFilter() { if (map.getLayer('v-names')) map.setFilter('v-names', [
 $('c-heat').onclick = () => { showHeat = !showHeat; $('c-heat').classList.toggle('on', showHeat); setVis('heat', showHeat); };
 
 // Kinds of food and «Мої»: the map, the bubbles and the strip below show only what fits.
-$('kinds').innerHTML = KINDS.map((k) => `<button class="chip panel" data-k="${k.id}">${k.svg}${k.t}</button>`).join('');
+$('kinds').innerHTML = KINDS.map((k) => `<button class="chip panel" style="--k:${k.c}" data-k="${k.id}">${k.svg}${k.t}</button>`).join('');
 function syncChips() {
   document.querySelectorAll('#kinds .chip').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
   $('c-fav').classList.toggle('on', favOnly);
@@ -474,7 +488,7 @@ $('fav').onclick = () => {
   if (!sel) return;
   if (favs.has(sel.id)) favs.delete(sel.id); else favs.add(sel.id);
   saveFavs(); $('fav').classList.toggle('on', favs.has(sel.id));
-  if (favOnly) refreshData();
+  refreshData();
 };
 function median(menu) {
   const p = menu.map((d) => d.price_uah ?? 0).filter((x) => x > 0).sort((a, b) => a - b);
@@ -490,7 +504,7 @@ function open(p, opt = {}) {
   const facts = [`<span class="fact"><i class="dot ${p.status === 'review' ? 'r' : p.status === 'none' ? 'n' : ''}"></i>${p.status === 'confirmed' ? T.yes : p.status === 'review' ? T.review : T.none}</span>`];
   if (me) { const m = distance(me, [p.lon, p.lat]); facts.push(`<span class="fact">${distText(m)} · ${walkText(m)}</span>`); }
   if (p.price_range) facts.push(`<span class="fact">${esc(p.price_range)}</span>`);
-  if (mode === 'food' && p.dishes?.length) facts.push(`<span class="fact">Страва ≈ ${median(p.dishes)} ₴</span>`);
+  if (mode === 'food' && p.dishes?.length) facts.push(`<span class="fact money">Страва ≈ ${median(p.dishes)} ₴</span>`);
   const tip = opt.dish != null && !opt.full ? p.dishes?.[opt.dish] : null;
   if (tip) facts.unshift(`<span class="fact pick">Спробуй: ${esc(tip.name)} · ${Math.round(tip.price_uah)} ₴</span>`);
   $('facts').innerHTML = facts.join('');

@@ -80,6 +80,19 @@
   #here-x { width:36px; height:36px; border-radius:18px; background:var(--raised); font-size:12px; flex:none; }
   #here-l { display:flex; flex-wrap:wrap; gap:8px; }
   #here-l button { min-height:36px; padding:6px 14px; border-radius:18px; background:var(--accent); color:var(--accentText); font-size:12px; font-weight:500; line-height:16px; text-align:left; }
+  #tools { display:none; flex-direction:column; gap:8px; }
+  #sheet.list:not(.eat) #tools { display:flex; }
+  .trow { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px; align-items:center; }
+  .trow::-webkit-scrollbar { display:none; }
+  .trow > span { color:var(--dim); font-size:12px; flex:none; margin-right:2px; }
+  .tchip { height:36px; padding:0 13px; border-radius:18px; background:var(--raised); font-size:12px; font-weight:500; white-space:nowrap; flex:none; display:flex; align-items:center; gap:7px; }
+  .tchip i { width:10px; height:10px; border-radius:5px; background:var(--k); flex:none; }
+  .tchip.on { background:var(--accent); color:var(--accentText); }
+  #legend { color:var(--dim); font-size:12px; line-height:17px; font-weight:300; }
+  #c-filt b { min-width:18px; height:18px; border-radius:9px; background:var(--accent); color:var(--accentText); font-size:11px; font-weight:600; display:none; align-items:center; justify-content:center; padding:0 4px; }
+  #more { width:100%; height:44px; border-radius:22px; background:var(--raised); font-size:13px; font-weight:500; margin:14px 0 0; }
+  #sheet.drag { transition:none; }
+  #sheet:not(.up) #body { overflow:hidden; }
   #sheet.list #facts, #sheet.list #acts, #sheet.list #fav, #sheet.list #b-eat { display:none !important; }
   .big { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
   .small { color:var(--dim); font-size:11px; font-weight:400; }
@@ -135,11 +148,12 @@
     <button id="back" class="panel" aria-label="Назад">‹</button>
     <label id="search" class="panel"><span>⌕</span><input id="q" placeholder="Де поїсти?" autocomplete="off" enterkeyhint="search"></label>
   </div>
-  <div id="seg" class="panel"><button data-m="food" class="on">Заклади</button><button data-m="stores">Магазини</button></div>
+  <div id="seg" class="panel"><button data-m="food" class="on">Заклади</button><button data-m="stores">Продукти</button></div>
   <div id="results" class="panel"></div>
   <div id="tip" class="panel"><span id="tip-t"></span><button id="tip-go">Показати</button><button id="tip-x" aria-label="Закрити">✕</button></div>
   <div id="here" class="panel"><div class="row"><b id="here-t"></b><button id="here-x" aria-label="Закрити">✕</button></div><div id="here-l"></div></div>
   <div id="chips">
+    <button class="chip panel" id="c-filt"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></svg>Список і фільтри<b id="c-filt-n"></b></button>
     <button class="chip panel" id="c-pick"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></svg><span id="pick-t">Обери за мене</span></button>
     <button class="chip panel" id="c-fav"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></svg>Мої</button>
     <span id="buds"></span>
@@ -164,6 +178,7 @@
     <div id="sub"></div>
     <div id="facts"></div>
     <div id="acts"><button class="btn primary" id="b-open">Відкрити меню</button><button class="btn" id="b-route">Маршрут</button></div>
+    <div id="tools"><div class="trow" id="t-sort"></div><div class="trow" id="t-kind"></div><div class="trow" id="t-more"></div><div id="legend">Колір крапки на карті показує кухню, як на кнопках вище. Біла крапка означає, що кухню закладу ми ще не знаємо. Яскрава крапка з контуром: меню й ціни є.</div></div>
     <button id="b-eat"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></svg>Я тут їм</button>
   </div>
   <div id="body"></div>
@@ -276,11 +291,11 @@ function addOverlays() {
     paint: { 'text-color': P.dot, 'text-halo-color': P.ring, 'text-halo-width': 1.4, 'text-opacity': ['match', ['get', 'k'], 'n', 0.75, 1] } });
   // Zoomed out, places gather into bubbles with a number; a tap on a bubble opens it up.
   map.addLayer({ id: 'cl-one', type: 'circle', source: 'vc', maxzoom: 14, filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': P.dot, 'circle-stroke-color': P.ring, 'circle-stroke-width': 1, 'circle-radius': 3.5, 'circle-opacity': ['match', ['get', 'k'], 'n', 0.6, 1], 'circle-pitch-alignment': 'viewport' } });
+    paint: { 'circle-color': ['coalesce', ['get', 'c'], P.dot], 'circle-stroke-color': P.ring, 'circle-stroke-width': 1, 'circle-radius': 3, 'circle-opacity': ['match', ['get', 'k'], 'n', 0.45, 0.9], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'cl', type: 'circle', source: 'vc', maxzoom: 14, filter: ['has', 'point_count'],
-    paint: { 'circle-color': P.dot, 'circle-opacity': 0.94, 'circle-stroke-color': P.ring, 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 15, 20, 18, 100, 22, 1000, 27], 'circle-pitch-alignment': 'viewport' } });
+    paint: { 'circle-color': P.ring, 'circle-opacity': 0.82, 'circle-stroke-color': P.dot, 'circle-stroke-opacity': 0.35, 'circle-stroke-width': 1, 'circle-radius': ['step', ['get', 'point_count'], 13, 20, 15, 100, 18, 1000, 22], 'circle-pitch-alignment': 'viewport' } });
   map.addLayer({ id: 'cl-n', type: 'symbol', source: 'vc', maxzoom: 14, filter: ['has', 'point_count'],
-    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': P.ring } });
+    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': P.dot } });
   // A straight dotted line from you to the chosen place: the direction, not the street route.
   map.addSource('way', { type: 'geojson', data: EMPTY });
   map.addLayer({ id: 'way-line', type: 'line', source: 'way', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2f7cf6', 'line-width': 3, 'line-opacity': 0.85, 'line-dasharray': [0.1, 2] } });
@@ -339,7 +354,7 @@ async function setMode(m) {
   $('kinds').style.display = $('buds').style.display = $('c-pick').style.display = $('c-fav').style.display = m === 'food' ? '' : 'none';
   refreshData();
 }
-document.querySelectorAll('#seg button').forEach((b) => (b.onclick = () => b.dataset.m !== mode && setMode(b.dataset.m)));
+document.querySelectorAll('#seg button').forEach((b) => (b.onclick = async () => { if (b.dataset.m !== mode) await setMode(b.dataset.m); openList(); }));
 
 // ---- geolocation ----
 const ref = () => me ?? (({ lng, lat }) => [lng, lat])(map.getCenter());
@@ -360,23 +375,53 @@ function renderNear() {
   $('near-t').textContent = mode === 'stores' ? 'Магазини поруч' : budget ? `Де поїсти до ${budget} ₴` : favOnly ? 'Мої заклади' : kind ? `${KINDS.find((k) => k.id === kind).t} поруч` : 'Де поїсти поруч';
 }
 // The list behind the button answers "where and for how much": the walk and what a meal starts from.
-function openList() {
+let sortBy = 'near', listN = 60;
+const SORTS = [['near', 'Ближче'], ['cheap', 'Дешевше'], ['name', 'За назвою']];
+function renderTools() {
+  $('t-sort').innerHTML = '<span>Спочатку</span>' + SORTS.map(([id, t]) => `<button class="tchip${sortBy === id ? ' on' : ''}" data-s="${id}">${t}</button>`).join('');
+  $('t-kind').innerHTML = mode === 'food' ? KINDS.map((k) => `<button class="tchip${kind === k.id ? ' on' : ''}" style="--k:${k.c}" data-k="${k.id}"><i></i>${k.t}</button>`).join('') : '';
+  $('t-more').innerHTML = (mode === 'food' ? BUDGETS.map((b) => `<button class="tchip${budget === b ? ' on' : ''}" data-b="${b}">до ${b} ₴</button>`).join('') + `<button class="tchip${favOnly ? ' on' : ''}" data-f="1">Мої</button>` : '') + `<button class="tchip${showAll ? '' : ' on'}" data-o="1">${TXT[mode].only}</button>`;
+  $('legend').style.display = mode === 'food' ? '' : 'none';
+  const n = mode === 'food' ? (kind ? 1 : 0) + (budget ? 1 : 0) + (favOnly ? 1 : 0) + (showAll ? 0 : 1) : 0;
+  $('c-filt-n').textContent = n; $('c-filt-n').style.display = n ? 'flex' : 'none';
+}
+$('tools').onclick = (e) => {
+  const b = e.target.closest('.tchip'); if (!b) return;
+  if (b.dataset.s) sortBy = b.dataset.s;
+  else if (b.dataset.k) kind = kind === b.dataset.k ? null : b.dataset.k;
+  else if (b.dataset.b) budget = budget === Number(b.dataset.b) ? 0 : Number(b.dataset.b);
+  else if (b.dataset.f) { if (!favOnly && !favs.size) { toast('Натисни сердечко на картці закладу, і він зʼявиться тут'); return; } favOnly = !favOnly; }
+  else if (b.dataset.o) { showAll = !showAll; $('c-only').classList.toggle('on', !showAll); setVis('v-none', showAll); namesFilter(); }
+  picked.clear(); listN = 60; syncChips(); if (!b.dataset.s) refreshData(); renderList();
+};
+// The whole list of places: every one that fits the filters, in the order the person chose.
+function renderList() {
   const r = ref(), T = TXT[mode];
-  const list = places.map((p) => ({ p, m: distance(r, [p.lon, p.lat]) })).filter((x) => (eatMode ? true : filtered() ? pass(x.p) : x.p.status !== 'none')).sort((a, b) => a.m - b.m).slice(0, 25);
-  sel = null; refreshSel();
-  $('sheet').classList.add('list');
-  $('title').textContent = eatMode ? 'Де ти їси?' : $('near-t').textContent;
-  $('sub').textContent = !list.length ? '' : eatMode ? 'Обери заклад, і відмітимо, що ти їси. Найближчі зверху.' : mode === 'food' ? 'Найближчі зверху. Ціна показує, від скільки тут коштує страва.' : 'Найближчі зверху.';
+  let list = places.filter((p) => eatMode || (pass(p) && (showAll || p.status !== 'none'))).map((p) => ({ p, m: distance(r, [p.lon, p.lat]) }));
+  if (!eatMode && sortBy === 'cheap' && mode === 'food') { const near = list.filter((x) => from(x.p) < Infinity && x.m <= 5000); list = (near.length ? near : list.filter((x) => from(x.p) < Infinity)).sort((a, b) => from(a.p) - from(b.p) || a.m - b.m); }
+  else if (!eatMode && sortBy === 'name') list.sort((a, b) => a.p.name.localeCompare(b.p.name, 'uk'));
+  else list.sort((a, b) => a.m - b.m);
+  const all = list.length; list = list.slice(0, eatMode ? 25 : listN);
+  renderTools();
+  $('title').textContent = eatMode ? 'Де ти їси?' : mode === 'stores' ? 'Магазини' : 'Заклади';
+  $('sub').textContent = eatMode ? 'Обери заклад, і відмітимо, що ти їси. Найближчі зверху.' : !all ? '' : `${all.toLocaleString('uk')} ${mode === 'food' ? 'закладів' : 'магазинів'}${sortBy === 'cheap' && mode === 'food' ? ' із цінами до 5 км від тебе. Ціна показує, від скільки тут коштує страва.' : ''}`;
   $('body').innerHTML = list.length ? list.map(({ p, m }, at) => {
     const f = mode === 'food' ? from(p) : Infinity;
     const what = [p.type, mode === 'food' ? cuisineText(p.cuisine) : '', p.status === 'confirmed' ? '' : p.status === 'review' ? T.reviewShort : mode === 'food' ? 'меню ще немає' : ''].filter(Boolean).join(' · ');
-    return `<button class="prow" style="animation-delay:${Math.min(at, 8) * 30}ms" data-id="${esc(p.id)}"><i class="kdot" style="--k:${kindOf(p)?.c || 'rgba(255,255,255,.6)'}">${mode === 'food' && kindOf(p) ? kindOf(p).svg : PIN}</i><span class="pt"><b>${esc(p.name)}${favs.has(p.id) ? HEART : ''}</b><small>${esc(what)}</small></span><em>${f < Infinity ? `від ${Math.round(f)} ₴` : ''}<small>${walkText(m)}</small></em></button>`;
-  }).join('') : `<p class="empty">${favOnly ? 'Улюблених закладів поки немає.' : budget ? 'Поруч немає закладів із такими цінами. Спробуй більший бюджет.' : 'Поруч нічого не знайшлося.'}</p>`;
+    return `<button class="prow" style="animation-delay:${Math.min(at, 8) * 30}ms" data-id="${esc(p.id)}"><i class="kdot" style="--k:${kindOf(p)?.c || 'rgba(255,255,255,.6)'}">${mode === 'food' && kindOf(p) ? kindOf(p).svg : PIN}</i><span class="pt"><b>${esc(p.name)}${favs.has(p.id) ? HEART : ''}</b><small>${esc(what)}</small></span><em>${f < Infinity ? `від ${Math.round(f)} ₴` : ''}<small>${m > 4000 ? distText(m) : walkText(m)}</small></em></button>`;
+  }).join('') + (all > list.length && !eatMode ? `<button id="more">Показати ще</button>` : '') : `<p class="empty">${favOnly ? 'Улюблених закладів поки немає.' : budget ? 'Немає закладів із такими цінами. Спробуй більший бюджет.' : 'Нічого не знайшлося. Спробуй зняти фільтри.'}</p>`;
+}
+function openList() {
+  sel = null; refreshSel(); listN = 60;
+  $('sheet').classList.add('list'); $('sheet').classList.toggle('eat', eatMode);
+  renderList();
   $('body').scrollTop = 0;
   go('full');
 }
 $('near-b').onclick = openList;
+$('c-filt').onclick = openList;
 $('body').addEventListener('click', (e) => {
+  if (e.target.closest('#more')) { const y = $('body').scrollTop; listN += 60; renderList(); $('body').scrollTop = y; return; }
   const b = e.target.closest('.prow'); if (!b) return;
   const p = places.find((x) => x.id === b.dataset.id);
   if (eatMode && p) { eatMode = false; open(p); eatAt(p); } else open(p);
@@ -429,6 +474,7 @@ $('c-heat').onclick = () => { showHeat = !showHeat; $('c-heat').classList.toggle
 // Kinds of food and «Мої»: the map, the bubbles and the strip below show only what fits.
 $('kinds').innerHTML = KINDS.map((k) => `<button class="chip panel" style="--k:${k.c}" data-k="${k.id}">${k.svg}${k.t}</button>`).join('');
 function syncChips() {
+  renderTools();
   document.querySelectorAll('#kinds .chip').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
   $('c-fav').classList.toggle('on', favOnly);
   document.querySelectorAll('#buds .chip').forEach((b) => b.classList.toggle('on', Number(b.dataset.b) === budget));
@@ -478,6 +524,7 @@ $('f-me').onclick = () => {
 // ---- place sheet ----
 function go(s) {
   sheet = s;
+  $('sheet').classList.toggle('up', s === 'full'); $('sheet').classList.remove('drag');
   $('sheet').style.transform = s === 'full' ? 'translateY(0)' : s === 'peek' ? `translateY(calc(100% - ${PEEK}px))` : 'translateY(100%)';
   renderNear();
   checkHere();
@@ -551,7 +598,7 @@ function open(p, opt = {}) {
   const far = distance((({ lng, lat }) => [lng, lat])(map.getCenter()), [p.lon, p.lat]);
   map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 16), duration: calm ? 0 : far > 4000 ? 1700 : 1000, curve: 1.25, essential: true, padding: { top: 80, bottom: PEEK, left: 0, right: 0 } });
 }
-function close() { eatMode = false; $('sheet').classList.remove('list'); sel = null; refreshSel(); go('hidden'); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
+function close() { eatMode = false; $('sheet').classList.remove('list', 'eat'); sel = null; refreshSel(); go('hidden'); map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 300 }); }
 // ---- what the app knows about the person ----
 // The app sends words to watch for in dish names (allergies and "I don't eat this" from the profile)
 // and how many times the person has eaten in each place.
@@ -604,14 +651,39 @@ $('b-open').onclick = () => { if (sel && mode === 'food') intend(sel);
 // The walking route opens in the phone's own maps: Apple Maps on iPhone, Google Maps elsewhere.
 $('b-route').onclick = () => { if (sel && mode === 'food') { intend(sel); tell('buzzcook:route:' + JSON.stringify({ id: sel.id, name: sel.name })); }
   if (sel) window.open(/iPhone|iPad|iPod/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${sel.lat},${sel.lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lon}&travelmode=walking`, '_blank', 'noopener'); };
-$('grab').onclick = () => go(sheet === 'full' ? 'peek' : 'full');
-// Drag the handle up or down to open or lower the sheet.
-let y0 = null;
-$('grab').addEventListener('pointerdown', (e) => { y0 = e.clientY; });
-window.addEventListener('pointerup', (e) => {
-  if (y0 == null) return; const dy = e.clientY - y0; y0 = null;
-  if (dy < -30) go('full'); else if (dy > 30) sheet === 'full' ? go('peek') : close();
-});
+$('grab').onclick = () => go(sheet === 'full' ? ($('sheet').classList.contains('list') ? 'hidden' : 'peek') : 'full');
+// The whole card follows the finger: pull it up to see the menu, pull it down to lower or close it.
+// Lowered, any part of the card pulls; opened, the top part pulls, and the menu too once it is scrolled to its start.
+{
+  const el = $('sheet'); let d = null, dragged = 0;
+  el.addEventListener('click', (e) => { if (Date.now() - dragged < 250) { e.stopPropagation(); e.preventDefault(); } }, true);
+  const base = () => (sheet === 'full' ? 0 : el.offsetHeight - PEEK);
+  const start = (y, target) => { if (sheet === 'hidden') return; d = { y, t: Date.now(), inBody: $('body').contains(target), top: $('body').scrollTop <= 0, on: false, dy: 0 }; };
+  const move = (y, ev) => {
+    if (!d) return; const dy = y - d.y;
+    if (!d.on) {
+      if (Math.abs(dy) < 8) return;
+      if (sheet === 'full' && d.inBody && !(d.top && dy > 0)) { d = null; return; }
+      d.on = true; el.classList.add('drag');
+    }
+    d.dy = dy; if (ev.cancelable) ev.preventDefault();
+    el.style.transform = `translateY(${Math.max(0, base() + dy)}px)`;
+  };
+  const end = () => {
+    if (!d) return; const { on, dy, t } = d; d = null; if (!on) return;
+    const fast = Math.abs(dy) / Math.max(1, Date.now() - t) > 0.5, far = Math.abs(dy) > 70;
+    const list = el.classList.contains('list');
+    if (!(fast || far)) go(sheet); else if (dy < 0) go('full'); else if (sheet === 'full' && !list) go('peek'); else { el.classList.remove('drag'); close(); }
+    dragged = Date.now();
+  };
+  el.addEventListener('touchstart', (e) => start(e.touches[0].clientY, e.target), { passive: true });
+  el.addEventListener('touchmove', (e) => move(e.touches[0].clientY, e), { passive: false });
+  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  // A mouse drags by the handle and the top part.
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !$('body').contains(e.target)) start(e.clientY, e.target); });
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') move(e.clientY, e); });
+  window.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') end(); });
+}
 
 // Tap a place on the map to open it; tap empty map to close the sheet.
 const HIT = ['v-menu', 'v-review', 'v-none', 'v-names', 'cl-one'];

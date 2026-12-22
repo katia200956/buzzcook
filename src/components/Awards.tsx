@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
+import Svg, { Circle } from 'react-native-svg';
 import { AWARD_IMG } from '../data/awardImg';
 import { Award, awards, freezesOf, hacksOpen, level, rewardLine } from '../data/awards';
 import { HACKS } from '../data/hacks';
@@ -39,11 +40,28 @@ export function useAwards() {
 // The line colour of a medal follows how hard the award is.
 export const metal = (a: Award): [string, string] => (a.secret ? ['#C9D4FF', '#7F8FE6'] : a.points >= 100 ? ['#FFC58A', '#FF8A3D'] : a.points >= 40 ? ['#FFE9A8', '#D9A441'] : ['#FFFFFF', '#C9CDD3']);
 
-// An engraved metal disc. Not earned yet: the same disc, dark, with the engraving empty.
-export function Medal({ a, size, lit }: { a: Award; size: number; lit?: boolean }) {
+// An engraved metal disc. Not earned yet: the same disc, dark, with the engraving empty and a ring
+// around it that fills as the goal gets closer.
+export function Medal({ a, size, lit, ring }: { a: Award; size: number; lit?: boolean; ring?: boolean }) {
+  const t = useTheme();
   const hidden = a.secret && !a.done;
   const src = AWARD_IMG[hidden ? 'secret' : a.id] ?? AWARD_IMG.secret;
-  return <Image source={src[a.done || lit ? 0 : 1]} style={{ width: size, height: size }} contentFit="contain" />;
+  const img = <Image source={src[a.done || lit ? 0 : 1]} style={{ width: size, height: size }} contentFit="contain" />;
+  if (!ring || a.done) return img;
+  const w = Math.max(2.5, size * 0.045);
+  const box = size + w * 4;
+  const r = (box - w) / 2;
+  const len = 2 * Math.PI * r;
+  const part = hidden ? 0 : Math.min(1, a.now / a.goal);
+  return (
+    <View style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={box} height={box} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={box / 2} cy={box / 2} r={r} fill="none" stroke={t.glassStrong} strokeWidth={w} />
+        {part > 0 && <Circle cx={box / 2} cy={box / 2} r={r} fill="none" stroke={metal(a)[1]} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${Math.max(len * part, w)} ${len}`} />}
+      </Svg>
+      {img}
+    </View>
+  );
 }
 
 export const plural = (n: number, [one, few, many]: [string, string, string]) => {

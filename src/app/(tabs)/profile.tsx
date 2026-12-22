@@ -53,8 +53,10 @@ export default function Profile() {
   const money = Math.round(savedSince(0).saved);
   // The nearest goal: the one with the largest share already done (secret ones stay secret).
   const next = badges.filter((b) => !b.done && !b.secret).sort((a, b) => b.now / b.goal - a.now / a.goal)[0];
-  // Earned awards whose reward waits to be taken come first on the shelf.
-  const shelf = [...got.filter((b) => !(claimed ?? {})[b.id]), ...got.filter((b) => (claimed ?? {})[b.id]).reverse(), ...badges.filter((b) => !b.done && !b.secret && b !== next)].slice(0, 4);
+  // On the shelf: rewards waiting to be taken, then the goals closest to done with their rings.
+  const waiting = got.filter((b) => !(claimed ?? {})[b.id]);
+  const going = badges.filter((b) => !b.done && !b.secret && b !== next).sort((x, y) => y.now / y.goal - x.now / x.goal);
+  const shelf = [...waiting, ...going, ...got.filter((b) => (claimed ?? {})[b.id]).reverse()].slice(0, 4);
   const left = next ? next.goal - next.now : 0;
   // Today's dish from the plan that is not cooked yet: where «Приготувати сьогодні» leads.
   const day = WEEK[(new Date().getDay() + 6) % 7];
@@ -196,7 +198,7 @@ export default function Profile() {
         {shelf.map((b, i) => (
           <Enter key={b.id} delay={i * 40} y={10} style={{ width: '25%' }}>
             <Tap onPress={() => setAward(b)} accessibilityRole="button" accessibilityLabel={b.title} style={{ alignItems: 'center', gap: 6 * k }}>
-              <Medal a={b} size={66 * k} />
+              <View style={{ height: 68 * k, justifyContent: 'center' }}><Medal a={b} size={b.done ? 66 * k : 56 * k} ring /></View>
               <Text style={[soft, { textAlign: 'center', lineHeight: 14 * k, color: b.done ? t.text : t.textSoft, paddingHorizontal: 2 * k }]}>{b.title}</Text>
             </Tap>
           </Enter>

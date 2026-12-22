@@ -58,8 +58,8 @@ export default function Collection() {
                 const wait = a.done && !(claimed ?? {})[a.id];
                 return (
                   <Tap key={a.id} onPress={() => setOpen(a)} accessibilityRole="button" accessibilityLabel={a.secret && !a.done ? 'Секретна нагорода' : a.title} style={{ width: '33.33%', alignItems: 'center', gap: 6 * k }}>
-                    <View>
-                      <Medal a={a} size={84 * k} />
+                    <View style={{ height: 86 * k, justifyContent: 'center' }}>
+                      <Medal a={a} size={a.done ? 84 * k : 72 * k} ring />
                       {wait && <View style={{ position: 'absolute', right: 4 * k, top: 4 * k, width: 12 * k, height: 12 * k, borderRadius: 100, backgroundColor: metal(a)[0], borderWidth: 2, borderColor: t.bg[0] }} />}
                     </View>
                     <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: a.done ? t.text : t.textSoft, textAlign: 'center', paddingHorizontal: 4 * k }}>{a.secret && !a.done ? '???' : a.title}</Text>

@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { Text } from './Text';
 import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
-import { portionCost, uah } from '../data/prices';
 import { swipeRecipe } from '../data/swipe';
 import { NEW_ASPECT, NEW_CUT } from '../data/swipeNew';
 import { display, font, fontMedium, shelf, useTheme } from '../theme';
@@ -13,6 +12,7 @@ import { useScale } from './scale';
 import { useStore } from './store';
 import { Tap } from './motion';
 import { Like } from './Like';
+import { peek } from './peek';
 
 // Dishes on the home screen are shown as cut-outs: the background-free plate where there is one,
 // otherwise the round plate cropped from the photo, with a soft shadow. Same size everywhere, so
@@ -111,6 +111,8 @@ const HERO_CUT: Record<string, number> = {
 // Height of each cut-out plate against its width (the photo plates are seen at a slight angle).
 const HERO_ASPECT: Record<string, number> = { ...NEW_ASPECT, pasta: 1, syrnyky: 0.92, tost: 0.93, omlet: 1, oatmeal: 0.98, salmonmango: 0.97, eggplanttofu: 0.92, carrotrings: 0.93, crepes: 0.95, shortribs: 0.93, syrvanilla: 0.97, syrchoc: 0.97, syrlemon: 0.97, syrpist: 0.97, syrberry: 0.97, syrblue: 0.97, pankamer: 0.94, pankjapan: 0.95, udon: 0.93, tuna: 0.93, pita: 0.93, alfredo: 0.9, tomatopasta: 0.93, troutbake: 0.93, tatin: 0.93, poppybuns: 0.93, pizzacaesar: 0.93, pizzamush: 0.93, pizzaphila: 0.93, chococheese: 0.93, mochi: 0.93, tortillasoup: 0.93, cookies: 0.93, borshch: 0.93, bowl: 0.95, bulgur: 1.01, chickenbuck: 0.93, chickpeasalad: 1.01, greek: 0.95, hake: 1.01, lentilsoup: 0.92, meatballs: 1.02, noodles: 1.02, nut: 0.94, pancakes: 0.92, peppers: 1.01, ragout: 1.02, salat: 0.94, salmonpotato: 1.02, shakshuka: 0.9, smoothie: 0.93, soup: 0.92, tenders: 0.93, teriyaki: 0.94, tofu: 1.01, tunasalad: 0.93, turkey: 1.01, wrap: 0.94, yogurt: 0.94 };
 
+// Calories are shown only with Buzzcook+, in the same orange as on the calorie page.
+const KCAL = '#FF9F45';
 const LEVEL: Record<string, number> = { легко: 1, середньо: 3, складно: 5 };
 
 // Five little bars, as many lit as the dish is hard.
@@ -136,6 +138,7 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
   return (
     <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
+      onLongPress={() => peek(recipe)}
       accessibilityRole="button"
       accessibilityLabel={`${recipe.name}, ${recipe.total} хвилин, ${recipe.diff.toLowerCase()}`}
       style={({ pressed }) => ({ width })}
@@ -155,37 +158,48 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 16 * k, lineHeight: 20 * k, minHeight: 40 * k, color: t.text, marginTop: 10 * k }}>
         {recipe.name}
       </Text>
-      <Text numberOfLines={1} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft, marginTop: 2 * k }}>
-        {premium ? `${recipe.kcal} ккал · ` : ''}≈ {uah(portionCost(recipe.id))} / порція
-      </Text>
+      {premium && <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 16 * k, color: KCAL, marginTop: 2 * k }}>{recipe.kcal} ккал</Text>}
     </Tap>
   );
 }
 
 // A tile in a lower shelf: a dark grey square with the dish at the same scale as everywhere,
 // the name under it in the display face, and a short grey line.
-export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number; sub?: string }) {
+export function CoverTile({ recipe, size, sub, badge }: { recipe: Recipe; size: number; sub?: string; badge?: string }) {
   const k = useScale();
   const t = useTheme();
+  const { premium } = useStore();
+  const meta = { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
     <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
+      onLongPress={() => peek(recipe)}
       accessibilityRole="button"
-      accessibilityLabel={sub ? `${recipe.name}, ${sub}` : recipe.name}
+      accessibilityLabel={[recipe.name, `${recipe.total} хвилин`, recipe.diff.toLowerCase(), badge, sub].filter(Boolean).join(', ')}
       style={({ pressed }) => ({ width: size })}
     >
-      <View style={{ width: size, height: size, borderRadius: 14 * k, backgroundColor: shelf, alignItems: 'center', justifyContent: 'center' }}>
-        <Dish recipe={recipe} size={size * 0.78} />
-        <Like id={recipe.id} name={recipe.name} size={15} style={{ position: 'absolute', right: 2 * k, top: 2 * k }} />
+      {/* The same card as the big one on top, only smaller: minutes, the heart, the dish, how hard it is. */}
+      <View style={{ width: size, borderRadius: 18 * k, backgroundColor: shelf, paddingHorizontal: 10 * k, paddingTop: 6 * k, paddingBottom: 8 * k, alignItems: 'center' }}>
+        <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginRight: -6 * k }}>
+          <Text style={meta}>{dur(recipe.total)}</Text>
+          <Like id={recipe.id} name={recipe.name} size={15} />
+        </View>
+        <Dish recipe={recipe} size={size * 0.7} />
+        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5 * k, marginTop: 2 * k }}>
+          <Level diff={recipe.diff} />
+          <Text style={[meta, { color: 'rgba(255,255,255,0.7)' }]}>{recipe.diff.toLowerCase()}</Text>
+        </View>
       </View>
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 14 * k, lineHeight: 18 * k, minHeight: 36 * k, color: t.text, marginTop: 8 * k }}>
         {recipe.name}
       </Text>
-      {!!sub && (
+      {(!!sub || !!badge) && (
         <Text numberOfLines={1} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft, marginTop: 2 * k }}>
+          {!!badge && <Text style={{ fontFamily: fontMedium, color: '#5BD77E' }}>{badge}{sub ? ' · ' : ''}</Text>}
           {sub}
         </Text>
       )}
+      {premium && !sub && <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k, color: KCAL, marginTop: 2 * k }}>{recipe.kcal} ккал</Text>}
     </Tap>
   );
 }

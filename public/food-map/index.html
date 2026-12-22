@@ -88,7 +88,6 @@
   .tchip { height:36px; padding:0 13px; border-radius:18px; background:var(--raised); font-size:12px; font-weight:500; white-space:nowrap; flex:none; display:flex; align-items:center; gap:7px; }
   .tchip i { width:10px; height:10px; border-radius:5px; background:var(--k); flex:none; }
   .tchip.on { background:var(--accent); color:var(--accentText); }
-  #legend { color:var(--dim); font-size:12px; line-height:17px; font-weight:300; }
   #c-filt b { min-width:18px; height:18px; border-radius:9px; background:var(--accent); color:var(--accentText); font-size:11px; font-weight:600; display:none; align-items:center; justify-content:center; padding:0 4px; }
   #more { width:100%; height:44px; border-radius:22px; background:var(--raised); font-size:13px; font-weight:500; margin:14px 0 0; }
   #sheet.drag { transition:none; }
@@ -178,7 +177,7 @@
     <div id="sub"></div>
     <div id="facts"></div>
     <div id="acts"><button class="btn primary" id="b-open">Відкрити меню</button><button class="btn" id="b-route">Маршрут</button></div>
-    <div id="tools"><div class="trow" id="t-sort"></div><div class="trow" id="t-kind"></div><div class="trow" id="t-more"></div><div id="legend">Колір крапки на карті показує тип закладу, як на кнопках вище. Велика яскрава крапка: меню й ціни є. Маленька бліда: меню ще немає.</div></div>
+    <div id="tools"><div class="trow" id="t-sort"></div><div class="trow" id="t-kind"></div><div class="trow" id="t-more"></div></div>
     <button id="b-eat"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></svg>Я тут їм</button>
   </div>
   <div id="body"></div>
@@ -380,7 +379,6 @@ function renderTools() {
   $('t-sort').innerHTML = '<span>Спочатку</span>' + SORTS.map(([id, t]) => `<button class="tchip${sortBy === id ? ' on' : ''}" data-s="${id}">${t}</button>`).join('');
   $('t-kind').innerHTML = mode === 'food' ? KINDS.map((k) => `<button class="tchip${kind === k.id ? ' on' : ''}" style="--k:${k.c}" data-k="${k.id}"><i></i>${k.t}</button>`).join('') : '';
   $('t-more').innerHTML = (mode === 'food' ? BUDGETS.map((b) => `<button class="tchip${budget === b ? ' on' : ''}" data-b="${b}">до ${b} ₴</button>`).join('') + `<button class="tchip${favOnly ? ' on' : ''}" data-f="1">Мої</button>` : '') + `<button class="tchip${showAll ? '' : ' on'}" data-o="1">${TXT[mode].only}</button>`;
-  $('legend').style.display = mode === 'food' ? '' : 'none';
   const n = mode === 'food' ? (kind ? 1 : 0) + (budget ? 1 : 0) + (favOnly ? 1 : 0) + (showAll ? 0 : 1) : 0;
   $('c-filt-n').textContent = n; $('c-filt-n').style.display = n ? 'flex' : 'none';
 }
@@ -403,7 +401,7 @@ function renderList() {
   const all = list.length; list = list.slice(0, eatMode ? 25 : listN);
   renderTools();
   $('title').textContent = eatMode ? 'Де ти їси?' : mode === 'stores' ? 'Магазини' : 'Заклади';
-  $('sub').textContent = eatMode ? 'Обери заклад, і відмітимо, що ти їси. Найближчі зверху.' : !all ? '' : `${all.toLocaleString('uk')} ${mode === 'food' ? 'закладів' : 'магазинів'}${sortBy === 'cheap' && mode === 'food' ? ' із цінами до 5 км від тебе. Ціна показує, від скільки тут коштує страва.' : ''}`;
+  $('sub').textContent = eatMode ? 'Обери заклад, і відмітимо, що ти їси. Найближчі зверху.' : !all ? '' : `${all.toLocaleString('uk')} ${mode === 'food' ? 'закладів' : 'магазинів'}${sortBy === 'cheap' && mode === 'food' ? ' із цінами до 5 км від тебе' : ''}`;
   $('body').innerHTML = list.length ? list.map(({ p, m }, at) => {
     const f = mode === 'food' ? from(p) : Infinity;
     const what = [p.type, mode === 'food' ? cuisineText(p.cuisine) : '', p.status === 'confirmed' ? '' : p.status === 'review' ? T.reviewShort : mode === 'food' ? 'меню ще немає' : ''].filter(Boolean).join(' · ');

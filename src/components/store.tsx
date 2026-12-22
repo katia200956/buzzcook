@@ -57,6 +57,10 @@ type State = {
   guest: boolean; // chose "пізніше" on the sign-in screen
   diary: Record<string, Entry[]>; // calorie diary per day, keyed yyyy-mm-dd (premium)
   goal: number; // daily calorie goal the user typed in
+  claimed: Record<string, number>; // awards whose reward was taken, and when
+  seenAwards: string[]; // earned awards already shown with their little celebration
+  plusUntil?: number; // Buzzcook+ days won as rewards run until this time
+  waterAt: Record<string, [number, number]>; // first and last glass of each day: a water day has to last
   water: Record<string, number>; // glasses of water (250 ml) drunk per day, keyed yyyy-mm-dd
   weights: Record<string, number>; // body weight in kg by day (yyyy-mm-dd), for the trend on the calorie page
   products: Record<string, Food>; // scanned or typed-in products, by id ("bc:<barcode>" or "my:<time>")
@@ -80,7 +84,7 @@ type State = {
   myPrices: Record<string, number>; // ingredient prices the person typed in, per kg / litre / piece
   myOut: Record<string, number>; // what one portion of a dish costs them out, typed in
   remind: boolean; // all reminders: before each meal, the evening shopping one and the Sunday summary
-  me: { nick: string; avatar?: string }; // the profile page: nickname and avatar photo (a data/file uri)
+  me: { nick: string; avatar?: string; title?: string; frame?: string; look?: string; pins?: string[] }; // the profile page: nickname and avatar photo (a data/file uri)
 };
 
 type Store = State & {
@@ -144,6 +148,8 @@ type Store = State & {
   setMyOut: (recipe: string, price?: number) => void;
   resetMyPrices: (recipe: string, keys: string[]) => void;
   setMe: (patch: Partial<State['me']>) => void;
+  claimAward: (id: string, plusDays?: number) => void;
+  seeAwards: (ids: string[]) => void;
   setFilters: (filters: Filter[]) => void;
   setFridgeModel: (m: State['fridgeModel']) => void;
   setExtras: (recipe: string, list: Extra[]) => void;
@@ -151,7 +157,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, weights: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, visits: [], menuFixes: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, waterAt: {}, claimed: {}, seenAwards: [], weights: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, visits: [], menuFixes: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -244,6 +250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(initial);
   const [ready, setReady] = useState(false);
   const [paywall, setPaywall] = useState(false);
+  const [opened] = useState(() => Date.now());
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -265,6 +272,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ...state,
     ready,
     paywall,
+    premium: state.premium || (state.plusUntil ?? 0) > opened, // paid, or days won as a reward
     plan: weekPlan(state, weekKey(0)),
     planOf: (week) => weekPlan(state, week),
     toggleLiked: (id) =>
@@ -318,6 +326,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ...s, plans };
       }),
     setPremium: (premium) => setState((s) => ({ ...s, premium })),
+    // Taking an award's reward. Days of Buzzcook+ are added after the ones already won.
+    claimAward: (id, plusDays) =>
+      setState((s) => {
+        if ((s.claimed ?? {})[id]) return s;
+        const now = Date.now();
+        return { ...s, claimed: { ...(s.claimed ?? {}), [id]: now }, plusUntil: plusDays ? Math.max(now, s.plusUntil ?? 0) + plusDays * 86400e3 : s.plusUntil };
+      }),
+    seeAwards: (ids) => setState((s) => ({ ...s, seenAwards: [...new Set([...(s.seenAwards ?? []), ...ids])] })),
     showPaywall: setPaywall,
     // Stub sign-in: no keys yet. Real auth plugs in here (expo-apple-authentication, Google via expo-auth-session).
     signIn: (provider) => setState((s) => ({ ...s, user: { provider, name: names[provider] }, guest: false })),
@@ -362,7 +378,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setWater: (day, glasses) =>
       setState((s) => {
         const { [day]: _, ...water } = s.water ?? {};
-        return { ...s, water: glasses > 0 ? { ...water, [day]: Math.min(30, glasses) } : water };
+        const at = (s.waterAt ?? {})[day];
+        return { ...s, water: glasses > 0 ? { ...water, [day]: Math.min(30, glasses) } : water, waterAt: { ...(s.waterAt ?? {}), [day]: [at?.[0] ?? Date.now(), Date.now()] } };
       }),
     // A weigh-in also becomes the weight in the profile, so the day's norm follows it.
     setWeight: (day, kg) => setState((s) => ({ ...s, weights: { ...(s.weights ?? {}), [day]: kg }, profile: { ...s.profile, weight: kg } })),
@@ -467,7 +484,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           diary: eaten.length ? { ...s.diary, [day]: [...had, ...eaten] } : s.diary,
           fridge: takeOut(s.fridge, recipe, slots[0]?.add),
           cooked: slots.length ? { ...s.cooked, [w]: [...done, ...slots.map(slotId)] } : s.cooked,
-          cookLog: [...s.cookLog, { id: recipe, at: Date.now(), photo }].slice(-100),
+          cookLog: [...s.cookLog, { id: recipe, at: Date.now(), photo }].slice(-400),
           savings: [...s.savings, saving].slice(-500),
         };
       }),

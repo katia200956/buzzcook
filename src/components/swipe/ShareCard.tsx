@@ -12,7 +12,8 @@ import { captureRef } from 'react-native-view-shot';
 // Instagram puts the name and story bars over the top of a story. The bottom keeps 13% free for the
 // "send message" field. Every size is a share of the card width, so the card on screen and the
 // 1080×1920 picture that is shared look the same.
-export type CardInfo = { name: string; time?: string; kcal?: number; diff?: string };
+// `title`: the cook's title from «Моя колекція», shown above the dish name in its own colour.
+export type CardInfo = { name: string; time?: string; kcal?: number; diff?: string; title?: string; accent?: string };
 type Key = 'time' | 'kcal' | 'diff';
 export type Preset = { name: string; keys: Key[]; box?: boolean };
 
@@ -56,15 +57,19 @@ export const CardView = forwardRef<ComponentRef<typeof View>, { w: number; photo
       )}
     </>
   );
+  const tag = info.title ? <Text numberOfLines={1} style={{ fontFamily: BOLD, fontSize: L.label * 1.15 * w, lineHeight: L.label * 1.5 * w, color: info.accent ?? '#fff', marginBottom: 0.018 * w }}>{info.title}</Text> : null;
   return (
     <View ref={ref} collapsable={false} style={{ width: w, height: h, backgroundColor: '#111', overflow: 'hidden' }}>
       <Image source={{ uri: photo }} style={{ position: 'absolute', width: w, height: h }} contentFit="cover" />
       {p.box ? (
-        <View style={{ position: 'absolute', left: L.side * w, right: L.side * w, bottom: L.bottom * h, backgroundColor: '#fff', borderRadius: 0.05 * w, padding: L.box * w }}>{inner}</View>
+        <View style={{ position: 'absolute', left: L.side * w, right: L.side * w, bottom: L.bottom * h }}>
+          {tag}
+          <View style={{ backgroundColor: '#fff', borderRadius: 0.05 * w, padding: L.box * w }}>{inner}</View>
+        </View>
       ) : (
         <>
           <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.82)']} locations={[0, 0.5]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: h * 0.45 }} />
-          <View style={{ position: 'absolute', left: L.side * w, right: L.side * w, bottom: L.bottom * h }}>{inner}</View>
+          <View style={{ position: 'absolute', left: L.side * w, right: L.side * w, bottom: L.bottom * h }}>{tag}{inner}</View>
         </>
       )}
     </View>
@@ -176,6 +181,12 @@ async function drawWeb(photo: string, info: CardInfo, p: Preset): Promise<Blob> 
   }
   const x0 = side + pad;
   let y = top + pad;
+  if (info.title) {
+    g.fillStyle = info.accent ?? '#fff';
+    g.textBaseline = 'alphabetic';
+    g.font = `600 ${L.label * 1.15 * W}px ${BOLD}`;
+    g.fillText(info.title, side, top - 0.018 * W - L.label * 0.35 * W);
+  }
   g.fillStyle = fg;
   g.textBaseline = 'alphabetic';
   g.font = `600 ${nameSize}px ${BOLD}`;

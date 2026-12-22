@@ -82,7 +82,7 @@ export function Header({
             onChangeText={onQuery}
             placeholder="Пошук..."
             placeholderTextColor="rgba(255,255,255,0.7)"
-            style={[s.input, { fontSize: 14.4 * k, marginLeft: 8 * k }]}
+            style={[s.input, { fontSize: 14 * k, marginLeft: 8 * k }]}
             returnKeyType="search"
           />
         </Plaque>

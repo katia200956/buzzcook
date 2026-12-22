@@ -68,7 +68,7 @@ export default function Login() {
               ) : (
                 <>
                   <Image source={b.icon} style={{ width: 22 * k, height: 22 * k }} />
-                  <Text style={{ fontFamily: fontMedium, fontSize: 16.6 * k, color: b.fg }}>{b.label}</Text>
+                  <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, color: b.fg }}>{b.label}</Text>
                 </>
               )}
             </Tap>
@@ -84,7 +84,7 @@ export default function Login() {
           style={{ alignSelf: 'center', marginTop: 16 * k }}
           accessibilityRole="button"
         >
-          <Text style={{ fontFamily: font, fontSize: 14.4 * k, color: t.text, textDecorationLine: 'underline' }}>Пізніше</Text>
+          <Text style={{ fontFamily: font, fontSize: 14 * k, color: t.text, textDecorationLine: 'underline' }}>Пізніше</Text>
         </Tap>
       </View>
       {slide && (

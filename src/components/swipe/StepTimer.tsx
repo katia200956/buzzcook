@@ -191,7 +191,7 @@ export function StepTimer({ dish, steps, idx, top, left: x0, right }: { dish: st
         <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 11 * k, color: ORANGE }}>{state}</Text>
         <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 8.5 * k, color: MUTED, maxWidth: '100%' }}>{label}</Text>
       </View>
-      <Text style={{ fontFamily: body400, fontSize: 25 * k, color: ORANGE, fontVariant: ['tabular-nums'] }}>{clock(show.left)}</Text>
+      <Text style={{ fontFamily: body400, fontSize: 24 * k, color: ORANGE, fontVariant: ['tabular-nums'] }}>{clock(show.left)}</Text>
     </Animated.View>
     {others.length > 0 && (
       <View style={{ position: 'absolute', top: top + 54 * k, right, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6 * k, maxWidth: '70%' }}>

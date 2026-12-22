@@ -64,10 +64,10 @@ export function PeekHost() {
         <View style={{ alignItems: 'center' }}>
           <Dish recipe={r} size={170 * k} />
           <Like id={r.id} name={r.name} size={20} style={{ position: 'absolute', right: -6 * k, top: -4 * k }} />
-          <Text balance numberOfLines={2} style={{ fontFamily: display, fontSize: 19 * k, lineHeight: 24 * k, color: t.text, textAlign: 'center', marginTop: 8 * k }}>
+          <Text balance numberOfLines={2} style={{ fontFamily: display, fontSize: 20 * k, lineHeight: 24 * k, color: t.text, textAlign: 'center', marginTop: 8 * k }}>
             {r.name}
           </Text>
-          <Text style={{ fontFamily: font, fontSize: 12.5 * k, lineHeight: 17 * k, color: t.textSoft, marginTop: 4 * k }}>
+          <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 17 * k, color: t.textSoft, marginTop: 4 * k }}>
             {dur(r.total)} · {r.diff.toLowerCase()}
             {premium && <Text style={{ fontFamily: fontMedium, color: '#FF9F45' }}> · {r.kcal} ккал</Text>}
           </Text>

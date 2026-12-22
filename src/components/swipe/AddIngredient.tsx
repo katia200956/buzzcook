@@ -93,7 +93,7 @@ export function AddIngredient({
 
   const txt = {
     fontFamily: body400,
-    fontSize: 13.2 * k,
+    fontSize: 13 * k,
     lineHeight: 18.5 * k,
     color: FG,
   };
@@ -116,7 +116,7 @@ export function AddIngredient({
   });
   const btnTxt = (on: boolean) => ({
     fontFamily: body700,
-    fontSize: 13.2 * k,
+    fontSize: 13 * k,
     color: on ? INK : FG,
   });
   const round = {
@@ -204,7 +204,7 @@ export function AddIngredient({
                   <Text
                     style={{
                       fontFamily: body700,
-                      fontSize: 19 * k,
+                      fontSize: 20 * k,
                       color: FG,
                       marginTop: -3 * k,
                     }}

@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { headerTop } from './Header';
 import { Screen } from './Screen';
 import { useScale } from './scale';
 import { Enter } from './motion';
@@ -13,7 +14,7 @@ export function Page({ children, bottom = 150 }: { children: ReactNode; bottom?:
   return (
     <Screen>
       <ScrollView
-        contentContainerStyle={{ paddingTop: Math.max(insets.top, 12 * k) + 24 * k, paddingBottom: bottom * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
+        contentContainerStyle={{ paddingTop: headerTop(insets.top, k), paddingBottom: bottom * k, paddingLeft: 20 * k, paddingRight: 20 * k }}
         showsVerticalScrollIndicator={false}
       >
         <Enter y={8} duration={320}>{children}</Enter>

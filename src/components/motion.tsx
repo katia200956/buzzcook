@@ -361,12 +361,12 @@ export function ToastHost() {
         {shown.kind === 'ok' && <CheckPop key={shown.id} size={18 * k} color="#141414" bg="#FFFFFF" />}
         {shown.kind === 'busy' && <Dots color="#FFFFFF" size={5 * k} />}
         {shown.kind === 'fail' && <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: '#FFFFFF' }}>!</Text>}
-        <Text numberOfLines={2} style={{ flexShrink: 1, fontFamily: fontMedium, fontSize: 12.2 * k, lineHeight: 16 * k, color: '#FFFFFF' }}>
+        <Text numberOfLines={2} style={{ flexShrink: 1, fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 16 * k, color: '#FFFFFF' }}>
           {shown.text}
         </Text>
         {shown.action && (
           <Tap onPress={() => (shown.action!.run(), hideToast())} hitSlop={10} accessibilityRole="button" accessibilityLabel={shown.action.label} style={{ marginLeft: 4 * k, paddingLeft: 10 * k, borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.25)' }}>
-            <Text style={{ fontFamily: fontMedium, fontSize: 12.2 * k, lineHeight: 16 * k, color: '#FFFFFF' }}>{shown.action.label}</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 16 * k, color: '#FFFFFF' }}>{shown.action.label}</Text>
           </Tap>
         )}
       </Animated.View>

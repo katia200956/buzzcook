@@ -33,11 +33,11 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
   const [open, setOpen] = useState(false);
   const { home, out, saved, place } = useCost(recipe);
   const label = { fontFamily: fontMedium, fontSize: 9.4 * k, letterSpacing: 1.1 * k, color: soft };
-  const num = { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 19.4 * k, color };
+  const num = { fontFamily: fontMedium, fontSize: 17 * k, lineHeight: 19.4 * k, color };
   const cell = (name: string, value: string, tint?: string) => (
     <View key={name} style={stacked ? { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' } : { flex: 1 }}>
       <Text style={label}>{name}</Text>
-      <Text style={[num, stacked && { fontSize: 14.4 * k, lineHeight: 16.6 * k }, tint ? { color: tint } : null]}>{value}</Text>
+      <Text style={[num, stacked && { fontSize: 14 * k, lineHeight: 16.6 * k }, tint ? { color: tint } : null]}>{value}</Text>
     </View>
   );
   return (
@@ -55,7 +55,7 @@ export function CostBlock({ recipe, color, soft, stacked }: { recipe: string; co
         hitSlop={6}
         style={{ alignSelf: 'flex-start', marginTop: 6 * k, borderRadius: 100, borderWidth: 1, borderColor: soft, paddingHorizontal: 12 * k, paddingVertical: 3 * k }}
       >
-        <Text style={{ fontFamily: font, fontSize: 12.2 * k, color }}>✎ свої ціни</Text>
+        <Text style={{ fontFamily: font, fontSize: 12 * k, color }}>✎ свої ціни</Text>
       </Tap>
       <PriceSheet recipe={recipe} open={open} onClose={() => setOpen(false)} />
     </View>
@@ -87,7 +87,7 @@ function PriceField({ value, ours, mine, onChange, label }: { value: number; our
           paddingHorizontal: 10 * k,
           textAlign: 'right',
           fontFamily: fontMedium,
-          fontSize: 15.1 * k,
+          fontSize: 15 * k,
           color: mine ? sage : t.text,
           backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.75)',
           outlineStyle: 'none',
@@ -107,7 +107,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
   const { home, out, saved, place } = useCost(recipe);
   const r = byId(recipe);
   const keys = priced(recipe);
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 17.3 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 11.5 * k, color: t.textSoft };
   const [gen, setGen] = useState(0); // bumped on "повернути наші ціни" so the boxes start empty again
   const anyMine = isMyOut(recipe) || keys.some(isMyPrice);
@@ -117,7 +117,7 @@ export function PriceSheet({ recipe, open, onClose }: { recipe: string; open: bo
     <Sheet open={open} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={{ maxHeight: height * 0.72 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23.8 * k }]}>Свої ціни</Text>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 22 * k, lineHeight: 23.8 * k }]}>Свої ціни</Text>
           <Text style={soft}>{r?.name.toLowerCase()} · впиши, скільки платиш ти, або лиши нашу ціну (сіра цифра)</Text>
 
           <Text style={[soft, { marginTop: 16 * k }]}>коли не готую, зазвичай їм</Text>

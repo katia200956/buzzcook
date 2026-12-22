@@ -86,7 +86,7 @@ export default function Onboarding() {
           </View>
           {!last && (
             <Tap onPress={done} hitSlop={10} accessibilityRole="button" style={{ marginLeft: 16 * k }}>
-              <Text style={[txt, { fontSize: 13.7 * k, color: t.textSoft }]}>пропустити</Text>
+              <Text style={[txt, { fontSize: 14 * k, color: t.textSoft }]}>пропустити</Text>
             </Tap>
           )}
         </View>
@@ -99,7 +99,7 @@ export default function Onboarding() {
             }}
           >
             <Text style={[txt, { fontFamily: fontBold, fontSize: 33.1 * k, lineHeight: 34.6 * k }]}>{title}</Text>
-            <Text style={[txt, { fontSize: 15.1 * k, lineHeight: 18 * k, color: t.textSoft, marginTop: 6 * k }]}>{sub}</Text>
+            <Text style={[txt, { fontSize: 15 * k, lineHeight: 18 * k, color: t.textSoft, marginTop: 6 * k }]}>{sub}</Text>
             {edit ? (
               <>
                 {last && !norm && (
@@ -150,7 +150,7 @@ export default function Onboarding() {
                 {week && (
                   <View style={{ marginTop: 20 * k, gap: 6 * k }}>
                     {week.plan.length === 0 && (
-                      <Text style={[txt, { fontSize: 15.1 * k }]}>у цей бюджет поки нічого не вкладається. збільш суму або час, і я спробую ще раз.</Text>
+                      <Text style={[txt, { fontSize: 15 * k }]}>у цей бюджет поки нічого не вкладається. збільш суму або час, і я спробую ще раз.</Text>
                     )}
                     {week.plan.map((p, i) => {
                       const r = byId(p.recipe)!;
@@ -158,7 +158,7 @@ export default function Onboarding() {
                       return (
                         <View key={p.day} style={{ flexDirection: 'row', gap: 10 * k, alignItems: 'baseline' }}>
                           <Text style={[txt, { fontSize: 13 * k, color: t.textSoft, width: 82 * k }]}>{p.day.toLowerCase()}</Text>
-                          <Text style={[txt, { fontSize: 15.1 * k, flex: 1, opacity: again ? 0.55 : 1 }]}>
+                          <Text style={[txt, { fontSize: 15 * k, flex: 1, opacity: again ? 0.55 : 1 }]}>
                             {again ? 'те саме, друга порція' : r.name.toLowerCase()}
                           </Text>
                           <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>{again ? '' : `${portionCost(r.id)} грн/порц.`}</Text>
@@ -167,13 +167,13 @@ export default function Onboarding() {
                     })}
                     {week.plan.length > 0 && (
                       <Glass radius={15} style={{ padding: 16 * k, marginTop: 12 * k }}>
-                        <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k }]}>продукти ≈ {uah(week.cost)}</Text>
-                        <Text style={[txt, { fontSize: 13.7 * k }]}>
+                        <Text style={[txt, { fontFamily: fontMedium, fontSize: 18 * k }]}>продукти ≈ {uah(week.cost)}</Text>
+                        <Text style={[txt, { fontSize: 14 * k }]}>
                           {currentPlace().at} ці {week.dinners} вечер{week.dinners < 5 ? 'і' : 'ь'} коштували б ≈ {uah(week.plan.reduce((a, p) => a + outPrice(p.recipe), 0))}
                         </Text>
-                        <Text style={[txt, { fontSize: 13.7 * k, color: t.text }]}>економія ≈ {uah(week.saved)}</Text>
+                        <Text style={[txt, { fontSize: 14 * k, color: t.text }]}>економія ≈ {uah(week.saved)}</Text>
                         {week.fromFridge.length > 0 && (
-                          <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>використає те, що скоро зіпсується: {week.fromFridge.join(', ')}</Text>
+                          <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>використає те, що скоро зіпсується: {week.fromFridge.join(', ')}</Text>
                         )}
                       </Glass>
                     )}
@@ -190,7 +190,7 @@ export default function Onboarding() {
         <View style={{ flexDirection: 'row', gap: 10 * k, paddingHorizontal: 22 * k, paddingBottom: insets.bottom + 18 * k }}>
           {step > (edit ? 1 : 0) && !last && (
             <Tap onPress={() => setStep(step - 1)} accessibilityRole="button" style={{ height: 54 * k, paddingHorizontal: 22 * k, justifyContent: 'center' }}>
-              <Text style={[txt, { fontSize: 17.3 * k, color: t.textSoft }]}>назад</Text>
+              <Text style={[txt, { fontSize: 17 * k, color: t.textSoft }]}>назад</Text>
             </Tap>
           )}
           <Tap
@@ -198,7 +198,7 @@ export default function Onboarding() {
             accessibilityRole="button"
             style={({ pressed }) => ({ flex: 1, height: 54 * k, borderRadius: 100, backgroundColor: sage, alignItems: 'center', justifyContent: 'center' })}
           >
-            <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: '#FFFFFF' }}>{step === 0 ? 'почати' : last ? (edit ? 'зберегти' : 'до плану') : 'далі'}</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 18 * k, color: '#FFFFFF' }}>{step === 0 ? 'почати' : last ? (edit ? 'зберегти' : 'до плану') : 'далі'}</Text>
           </Tap>
         </View>
       </KeyboardAvoidingView>

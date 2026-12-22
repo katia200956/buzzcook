@@ -99,7 +99,7 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
   const cards = hackRange(list, a, (claimed ?? {})[a.id], now, HACKS.length).map((i) => HACKS[i]);
   const pill = (label: string, onPress: () => void, solid: boolean) => (
     <Tap onPress={onPress} haptic accessibilityRole="button" style={{ flexGrow: 1, flexBasis: '40%', height: 48 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: solid ? t.text : 'transparent', borderWidth: solid ? 0 : 1, borderColor: t.border }}>
-      <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: solid ? t.bg[0] : t.text }}>{label}</Text>
+      <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14 * k, color: solid ? t.bg[0] : t.text }}>{label}</Text>
     </Tap>
   );
   return (
@@ -107,7 +107,7 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
       {fresh && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}><Confetti width={width} height={260 * k} /></View>}
       <View style={{ alignItems: 'center', paddingHorizontal: 20 * k, paddingTop: 8 * k, paddingBottom: 8 * k, gap: 6 * k }}>
         <Medal a={a} size={132 * k} />
-        <Text style={{ fontFamily: fontBold, fontSize: 21 * k, lineHeight: 27 * k, color: t.text, textAlign: 'center', marginTop: 8 * k }}>{hidden ? 'Секретна нагорода' : a.title}</Text>
+        <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 27 * k, color: t.text, textAlign: 'center', marginTop: 8 * k }}>{hidden ? 'Секретна нагорода' : a.title}</Text>
         {!hidden && <Text style={[soft, { textAlign: 'center' }]}>{a.task}</Text>}
         {!a.done && !hidden && (
           <View style={{ alignSelf: 'stretch', marginTop: 8 * k, gap: 6 * k }}>
@@ -230,7 +230,7 @@ export function LookSheet({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Sheet open={open} onClose={onClose}>
       <View style={{ paddingHorizontal: 20 * k, paddingBottom: 8 * k }}>
-        <Text style={{ fontFamily: fontBold, fontSize: 21 * k, lineHeight: 27 * k, color: t.text }}>Редагувати профіль</Text>
+        <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 27 * k, color: t.text }}>Редагувати профіль</Text>
         <Text style={head}>Титул</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k }}>
           <View style={{ gap: 8 * k }}>
@@ -240,7 +240,7 @@ export function LookSheet({ open, onClose }: { open: boolean; onClose: () => voi
             const on = me.title === x.title;
             return (
               <Tap key={x.title} onPress={() => setMe({ title: on ? undefined : x.title })} accessibilityRole="button" style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, justifyContent: 'center', backgroundColor: on ? t.text : t.glass }}>
-                <Text style={{ fontFamily: fontMedium, fontSize: 12.5 * k, color: on ? t.bg[0] : x.color }}>{x.title}</Text>
+                <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, color: on ? t.bg[0] : x.color }}>{x.title}</Text>
               </Tap>
             );
           })}

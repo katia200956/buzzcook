@@ -93,7 +93,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
           <Tap onPress={back} accessibilityLabel="Назад до рецепта" hitSlop={8}
             style={{ width: 44 * k, height: 44 * k, borderRadius: 100, borderWidth: 1, borderColor: LINE, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
+            <Text style={{ fontFamily: body700, fontSize: 20 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
           <Text numberOfLines={1} style={{ flex: 1, fontFamily: display, fontSize: 20 * k, lineHeight: 25 * k, color: FG }}>{r.name}</Text>
         </View>
@@ -148,7 +148,7 @@ export function SwipeCook({ r, mode }: { r: SwipeRecipe; mode: Equip }) {
       <View style={{ position: 'absolute', left: 16 * k, right: 16 * k, bottom: insets.bottom + 16 * k }}>
         <Tap onPress={next} accessibilityLabel={idx === steps.length - 1 ? 'Готово' : 'Далі'}
           style={({ pressed }) => ({ borderRadius: 14 * k, backgroundColor: FG, paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-          <Animated.Text style={{ fontFamily: body700, fontSize: 14.1 * k, color: INK, opacity: ok.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }}>{idx === steps.length - 1 ? 'Готово' : 'Далі'}</Animated.Text>
+          <Animated.Text style={{ fontFamily: body700, fontSize: 14 * k, color: INK, opacity: ok.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }}>{idx === steps.length - 1 ? 'Готово' : 'Далі'}</Animated.Text>
           <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', opacity: ok, transform: [{ scale: ok.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
             <CheckPop size={22 * k} color={FG} bg={INK} />
           </Animated.View>

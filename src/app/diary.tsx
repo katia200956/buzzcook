@@ -1,3 +1,4 @@
+import { headerTop } from '../components/Header';
 import { addsNutrition } from '../data/addons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
@@ -204,7 +205,7 @@ export default function Diary() {
   const track = t.glassStrong;
   const ink = t.text;
   const onInk = t.mode === 'dark' ? '#000000' : white;
-  const top = Math.max(insets.top, 12 * k) + 8 * k; // the same line as SubPage's header
+  const top = headerTop(insets.top, k); // the same line as SubPage's header
   const pageW = Math.min(width, 520);
   const dot = Math.min(42 * k, (pageW - 28 * k - 60 * k) / 7 - 6 * k);
   const big = Math.min(176 * k, pageW * 0.48);
@@ -217,7 +218,7 @@ export default function Diary() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ paddingTop: top + 52 * k, paddingBottom: insets.bottom + 40 * k, paddingHorizontal: 14 * k, maxWidth: 520, width: '100%', alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: top + 56 * k, paddingBottom: insets.bottom + 40 * k, paddingHorizontal: 14 * k, maxWidth: 520, width: '100%', alignSelf: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ paddingHorizontal: 6 * k, marginBottom: 8 * k }}>
           <Text style={{ fontFamily: fontLight, fontSize: 13 * k, color: soft }}>
             {date.getDate()} {MONTHS[date.getMonth()]} · {dayName(date)}
@@ -320,7 +321,7 @@ export default function Diary() {
         {!premium && (
           <Tap onPress={() => showPaywall(true)} accessibilityRole="button" style={[s.row, { alignItems: 'center', gap: 8 * k, marginTop: 16 * k, padding: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass }]}>
             <Lock still size={16} color={t.text} />
-            <Text style={[txt, { flex: 1, fontSize: 12.2 * k, lineHeight: 15.8 * k }]}>записувати страви можна з Buzzcook+</Text>
+            <Text style={[txt, { flex: 1, fontSize: 12 * k, lineHeight: 15.8 * k }]}>записувати страви можна з Buzzcook+</Text>
           </Tap>
         )}
 
@@ -360,7 +361,7 @@ export default function Diary() {
                     </View>
                   )}
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[txt, { fontFamily: fontMedium, fontSize: 14.4 * k, lineHeight: 18 * k }]}>{meal}</Text>
+                    <Text style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 18 * k }]}>{meal}</Text>
                     <Text numberOfLines={on ? 4 : 2} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: soft }]}>{line}</Text>
                   </View>
                   {list.length > 0 && (
@@ -494,11 +495,11 @@ export default function Diary() {
       {/* Same header as the other screens opened from home (SubPage): round back button, title beside it. */}
       <View pointerEvents="box-none" style={{ position: 'absolute', top, left: 20 * k, right: 20 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
         <Tap onPress={back} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад">
-          <Glass radius={100} style={{ width: 40 * k, height: 40 * k, alignItems: 'center', justifyContent: 'center' }}>
+          <Glass radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 20 * k, lineHeight: 22 * k, color: t.text, marginTop: -2 * k }}>‹</Text>
           </Glass>
         </Tap>
-        <Text style={{ flex: 1, fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 26 * k, color: t.text }}>Калорії</Text>
+        <Text style={{ flex: 1, fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text }}>Калорії</Text>
       </View>
 
       <AddSheet
@@ -678,7 +679,7 @@ function AddSheet({
   const cur = last ?? meal;
   if (!cur) return null;
 
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k, overflow: 'hidden' as const };
   const sep = { height: StyleSheet.hairlineWidth, backgroundColor: t.textSoft, marginLeft: 16 * k, opacity: 0.5 };
   const rowS = { paddingHorizontal: 16 * k, paddingVertical: 9 * k, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 * k };
@@ -868,13 +869,13 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   const n = Math.round(Number(value));
   const valid = Number.isFinite(n) && n >= 500 && n <= 10000;
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k };
 
   return (
     <Sheet open={open} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k }]}>Ціль на день</Text>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 23 * k }]}>Ціль на день</Text>
         <Text style={[txt, { color: t.textSoft, fontSize: 13 * k, marginBottom: 12 * k }]}>скільки ккал на день ти плануєш</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           <TextInput
@@ -883,7 +884,7 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             keyboardType="number-pad"
             selectTextOnFocus
             accessibilityLabel="Ціль, ккал"
-            style={[txt, group, { flex: 1, height: 52 * k, paddingHorizontal: 16 * k, fontSize: 20.2 * k, outlineStyle: 'none' } as any]}
+            style={[txt, group, { flex: 1, height: 52 * k, paddingHorizontal: 16 * k, fontSize: 20 * k, outlineStyle: 'none' } as any]}
           />
           <Text style={txt}>ккал</Text>
         </View>
@@ -897,7 +898,7 @@ function GoalSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           accessibilityRole="button"
           style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 16 * k, opacity: valid ? 1 : 0.4 }]}
         >
-          <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>Зберегти</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 18 * k, color: white }}>Зберегти</Text>
         </Tap>
       </KeyboardAvoidingView>
     </Sheet>

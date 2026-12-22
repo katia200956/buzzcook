@@ -55,7 +55,7 @@ function FridgeList() {
   const [ask, setAsk] = useState(0);
   const [scan, setScan] = useState(false);
   const [receipt, setReceipt] = useState(false);
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 17.3 * k, color: t.text };
 
   const byExpiry = (a: FridgeItem, b: FridgeItem) => (a.expires ?? '9999').localeCompare(b.expires ?? '9999') || a.name.localeCompare(b.name, 'uk');
   // The shelves of the picture are mirrored into the store (ids 'stage:'); they are drawn above, not listed here.
@@ -225,7 +225,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   if (!cur) return null;
   const isNew = cur === 'new';
 
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k };
   const input = [txt, group, { paddingHorizontal: 16 * k, height: 48 * k, outlineStyle: 'none' } as any];
   const chip = (on: boolean) => [s.chip, { height: 34 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : t.glass, borderColor: 'transparent' }];
@@ -252,7 +252,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
   return (
     <Sheet open={!!item} onClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginBottom: 10 * k }]}>{isNew ? 'додати в холодильник' : v.name.toLowerCase()}</Text>
+        <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 23 * k, marginBottom: 10 * k }]}>{isNew ? 'додати в холодильник' : v.name.toLowerCase()}</Text>
 
         {isNew && (
           <>
@@ -318,7 +318,7 @@ function ItemSheet({ item, onClose }: { item: FridgeItem | 'new' | null; onClose
           accessibilityRole="button"
           style={({ pressed }) => [s.pill, { height: 54 * k, marginTop: 18 * k, backgroundColor: sage, opacity: valid ? 1 : 0.4 }]}
         >
-          <Text style={{ fontFamily: fontMedium, fontSize: 18.7 * k, color: white }}>{isNew ? 'додати' : 'зберегти'}</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 18 * k, color: white }}>{isNew ? 'додати' : 'зберегти'}</Text>
         </Tap>
         {!isNew && (
           <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 10 * k }}>
@@ -509,12 +509,12 @@ export function ShopScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Page bottom={210}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, minHeight: 44 * k }}>
           <Text style={[txt, { flex: 1, fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k }]}>Список покупок</Text>
           {shop.length > 0 && (
             <View ref={shareRef} collapsable={false}>
-              <Tap onPress={() => (setInfo(''), setPicked(picked ? null : new Set()))} accessibilityRole="button" accessibilityLabel="Поділитися списком" style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, backgroundColor: picked ? t.text : t.glass, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="share" size={18 * k} color={picked ? t.bg[0] : t.text} />
+              <Tap onPress={() => (setInfo(''), setPicked(picked ? null : new Set()))} accessibilityRole="button" accessibilityLabel="Поділитися списком" style={{ width: 44 * k, height: 44 * k, borderRadius: 22 * k, backgroundColor: picked ? t.text : t.glass, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="share" size={21 * k} color={picked ? t.bg[0] : t.text} />
               </Tap>
             </View>
           )}
@@ -1231,7 +1231,7 @@ function ModelSheet({ open, onClose, anchor }: { open: boolean; onClose: () => v
             >
               <Image source={MODEL_IMG[m]} style={{ width: 54 * k, height: 58 * k }} contentFit="contain" />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fontMedium, fontSize: 15.5 * k, color: t.text }}>{name}</Text>
+                <Text style={{ fontFamily: fontMedium, fontSize: 15 * k, color: t.text }}>{name}</Text>
                 <Text style={{ fontFamily: font, fontSize: 12 * k, color: t.textSoft, marginTop: 2 * k }}>{line}</Text>
               </View>
               {on && <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, color: t.text }}>✓</Text>}

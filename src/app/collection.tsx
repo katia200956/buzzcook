@@ -76,13 +76,13 @@ export default function Collection() {
             <Glass key={h.id} radius={20} style={{ padding: 16 * k, gap: 6 * k }}>
               <Text style={[soft, { color: '#F6D58A' }]}>{h.group.toLowerCase()}</Text>
               <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 21 * k, color: t.text }}>{h.title}</Text>
-              <Text style={{ fontFamily: font, fontSize: 13.5 * k, lineHeight: 20 * k, color: t.textSoft }}>{h.text}</Text>
+              <Text style={{ fontFamily: font, fontSize: 13 * k, lineHeight: 20 * k, color: t.textSoft }}>{h.text}</Text>
             </Glass>
           ))}
           {hacks.length < HACKS.length && (
             <Glass radius={20} style={{ padding: 16 * k, flexDirection: 'row', alignItems: 'center', gap: 12 * k }}>
               <Text style={{ fontFamily: fontBold, fontSize: 20 * k, lineHeight: 26 * k, color: t.textSoft }}>{HACKS.length - hacks.length}</Text>
-              <Text style={{ flex: 1, fontFamily: font, fontSize: 13.5 * k, lineHeight: 19 * k, color: t.textSoft }}>ще закрито. Їх відкривають нагороди.</Text>
+              <Text style={{ flex: 1, fontFamily: font, fontSize: 13 * k, lineHeight: 19 * k, color: t.textSoft }}>ще закрито. Їх відкривають нагороди.</Text>
             </Glass>
           )}
         </View>

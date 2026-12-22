@@ -31,7 +31,7 @@ export default function Settings() {
   const t = useTheme();
   const { themeMode, setThemeMode, user, signOut, premium, showPaywall, profile, setProfile, remind, setRemind } = useStore();
   const [open, setOpen] = useState<string | null>(null);
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 17.3 * k, color: t.text };
   const flip = (id: string) => setOpen(open === id ? null : id);
   const about = [...DIETS.filter(([d]) => profile.diets.includes(d)).map(([, l]) => l), ...ALLERGIES.filter(([a]) => profile.allergies.includes(a)).map(([, l]) => `без: ${l}`)].join(' · ');
   const hours = Object.values(profile.mealTimes).slice(0, 3).map((m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`).join(' · ');

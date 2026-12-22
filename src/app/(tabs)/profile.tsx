@@ -49,7 +49,7 @@ export default function Profile() {
   const { me, setMe, cookLog, saved, savedSince, plan, cooked, claimed } = useStore();
   const [soon, setSoon] = useState(false);
   const [award, setAward] = useState<Award | null>(null);
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18 * k, color: t.text };
   const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
   const { list: badges, got, streak, level, worn, look, dishes } = useAwards();
   const [looks, setLooks] = useState(false);
@@ -265,7 +265,7 @@ export default function Profile() {
       <ShareProfile open={sharing} onClose={() => setSharing(false)} />
 
       {SOCIAL && (<>
-      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>
+      <Text style={[txt, { fontFamily: fontMedium, fontSize: 17 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>
       <Glass radius={16} style={{ padding: 16 * k, alignItems: 'center', gap: 10 * k }}>
         <Text style={[txt, { color: t.textSoft, textAlign: 'center' }]}>Тут будуть твої друзі: що вони готують і де їдять.</Text>
         <Tap
@@ -273,7 +273,7 @@ export default function Profile() {
           accessibilityRole="button"
           style={({ pressed }) => ({ backgroundColor: t.text, borderRadius: 100, paddingHorizontal: 20 * k, height: 40 * k, justifyContent: 'center' })}
         >
-          <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.bg[0] }}>Додати друзів</Text>
+          <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.bg[0] }}>Додати друзів</Text>
         </Tap>
         {soon && <Text style={soft}>Скоро: додавання друзів з’явиться в наступному оновленні.</Text>}
       </Glass>

@@ -68,7 +68,7 @@ function Cook() {
   useEffect(() => () => void Speech.stop(), []);
 
   if (!r || !steps.length) return null;
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 17.3 * k, color: t.text };
   const next = nextInPlan(plan, r.id);
   // What this dinner saved, from the record made when the last step was done.
   const mine = [...savings].reverse().find((x) => x.recipe === r.id);
@@ -92,10 +92,10 @@ function Cook() {
         <View style={[s.top, { paddingHorizontal: 18 * k }]}>
           <Tap onPress={close} accessibilityLabel="Закрити">
             <Glass radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: font, fontSize: 18.7 * k, color: '#FFFFFF' }}>✕</Text>
+              <Text style={{ fontFamily: font, fontSize: 18 * k, color: '#FFFFFF' }}>✕</Text>
             </Glass>
           </Tap>
-          <Text style={[txt, { fontSize: 15.8 * k, opacity: 0.7 }]}>
+          <Text style={[txt, { fontSize: 16 * k, opacity: 0.7 }]}>
             {page < steps.length ? `крок ${page + 1} з ${steps.length}` : 'готово'}
           </Text>
           <Tap
@@ -206,7 +206,7 @@ function Cook() {
                     showsVerticalScrollIndicator={false}
                   >
                     <Text style={[txt, { opacity: 0.6 }]}>{String(i + 1).padStart(2, '0')}</Text>
-                    <Text style={[txt, { fontFamily: fontBold, fontSize: 21.6 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>
+                    <Text style={[txt, { fontFamily: fontBold, fontSize: 22 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>
                       {st.title.toLowerCase()}
                     </Text>
                     <Text style={txt}>{st.txt.replace(/\*\*/g, '')}</Text>
@@ -252,12 +252,12 @@ function Cook() {
       <View style={[s.nav, { gap: 10 * k, paddingHorizontal: 18 * k, bottom: insets.bottom + 20 * k }]}>
         <Tap onPress={() => go(page - 1)} disabled={page === 0} style={{ flex: 1, opacity: page === 0 ? 0.4 : 1 }}>
           <Glass radius={100} style={s.btn}>
-            <Text style={[s.btnT, { fontSize: 20.2 * k }]}>назад</Text>
+            <Text style={[s.btnT, { fontSize: 20 * k }]}>назад</Text>
           </Glass>
         </Tap>
         <Tap onPress={page < steps.length ? finishStep : close} style={{ flex: 2 }}>
           <Glass radius={100} strong style={s.btn}>
-            <Text style={[s.btnT, { fontSize: 20.2 * k }]}>{page < steps.length ? 'готово' : 'до рецепта'}</Text>
+            <Text style={[s.btnT, { fontSize: 20 * k }]}>{page < steps.length ? 'готово' : 'до рецепта'}</Text>
           </Glass>
         </Tap>
       </View>

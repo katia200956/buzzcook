@@ -130,8 +130,9 @@ export default function Profile() {
         />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 8 * k, marginTop: -4 * k }}>
           <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 18 * k, color: look.accent }}>{level.name}</Text>
+          {/* The title from an award: a soft fill in its own colour, so it reads apart from the plain rank. */}
           {worn && (
-            <View style={{ borderRadius: 8 * k, borderWidth: 1, borderColor: worn.color, backgroundColor: 'rgba(0,0,0,0.38)', paddingHorizontal: 10 * k, paddingVertical: 4 * k }}>
+            <View style={{ borderRadius: 100, backgroundColor: worn.color + '2E', paddingHorizontal: 12 * k, paddingVertical: 5 * k }}>
               <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k, color: worn.color }}>{worn.title}</Text>
             </View>
           )}

@@ -250,6 +250,22 @@ export function hacksOpen(list: Award[], claimed: Record<string, number>, now: n
   return n;
 }
 
+// The lifehack cards one award gives: each award owns a fixed run of cards, in the order of the list,
+// so the same award always opens the same cards. A «daily» one opens them a day at a time.
+export function hackRange(list: Award[], a: Award, claimedAt: number | undefined, now: number, total: number): number[] {
+  let start = 0;
+  for (const x of list) {
+    const n = x.reward.kind === 'hack' ? x.reward.n : x.reward.kind === 'daily' ? x.reward.days : 0;
+    if (x.id === a.id) {
+      if (!n || !claimedAt) return [];
+      const open = x.reward.kind === 'daily' ? Math.min(n, Math.floor((now - claimedAt) / 86400e3) + 1) : n;
+      return Array.from({ length: open }, (_, i) => (start + i) % total);
+    }
+    start += n;
+  }
+  return [];
+}
+
 export const freezesOf = (list: Award[], claimed: Record<string, number>) => list.reduce((n, x) => n + (x.done && claimed[x.id] && x.reward.kind === 'freeze' ? x.reward.n : 0), 0);
 
 // The line colour of a medal and of its title: white, gold, orange by difficulty, blue for secrets.

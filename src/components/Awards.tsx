@@ -1,11 +1,11 @@
-import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient as Fade } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import { Icon } from './Icon';
 import { AWARD_IMG } from '../data/awardImg';
-import { Award, awards, freezesOf, hacksOpen, level, LOOKS, lookOpen, rewardLine, tier, titlesOf } from '../data/awards';
+import { Award, awards, freezesOf, hackRange, hacksOpen, level, LOOKS, lookOpen, rewardLine, tier, titlesOf } from '../data/awards';
 import { HACKS } from '../data/hacks';
 import { proofTimes, streakOf } from '../data/streak';
 import { fontBold, fontLight, fontMedium, useTheme } from '../theme';
@@ -81,6 +81,8 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
   const t = useTheme();
   const { width } = useWindowDimensions();
   const { claimed, claimAward, me, setMe } = useStore();
+  const { list } = useAwards();
+  const [now] = useState(() => Date.now());
   // The sheet keeps the last award while it slides away.
   const [last, setLast] = useState(shown);
   if (shown && shown !== last) setLast(shown);
@@ -94,6 +96,7 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
   const r = a.reward;
   const framed = r.kind === 'frame' && me.frame === r.color;
   const soft = { fontFamily: fontLight, fontSize: 13 * k, lineHeight: 18 * k, color: t.textSoft };
+  const cards = hackRange(list, a, (claimed ?? {})[a.id], now, HACKS.length).map((i) => HACKS[i]);
   const pill = (label: string, onPress: () => void, solid: boolean) => (
     <Tap onPress={onPress} haptic accessibilityRole="button" style={{ flexGrow: 1, flexBasis: '40%', height: 48 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: solid ? t.text : 'transparent', borderWidth: solid ? 0 : 1, borderColor: t.border }}>
       <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: solid ? t.bg[0] : t.text }}>{label}</Text>
@@ -117,7 +120,7 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
         <View style={{ alignSelf: 'stretch', marginTop: 14 * k, borderRadius: 20 * k, backgroundColor: t.glass, padding: 16 * k, gap: 4 * k }}>
           <Text style={[soft, { fontSize: 12 * k, lineHeight: 15 * k }]}>нагорода</Text>
           <Text style={{ fontFamily: fontMedium, fontSize: 16 * k, lineHeight: 21 * k, color: a.done ? hi : t.text }}>{hidden ? 'Сюрприз' : rewardLine(r)}</Text>
-          <Text style={soft}>{hidden ? '' : `Титул «${a.title}» і ${a.points} балів шефа`}</Text>
+          <Text style={soft}>{hidden ? '' : `і титул «${a.title}»`}</Text>
           {r.kind === 'recipe' && a.done && <Text style={soft}>Рецепт з’явиться тут найближчим часом.</Text>}
         </View>
         {a.done && (
@@ -128,10 +131,25 @@ export function AwardSheet({ a: shown, onClose, fresh }: { a: Award | null; onCl
               <>
                 {pill(worn ? 'Зняти титул' : 'Носити титул', () => setMe({ title: worn ? undefined : a.title }), !worn)}
                 {r.kind === 'frame' && pill(framed ? 'Зняти рамку' : 'Надіти рамку', () => setMe({ frame: framed ? undefined : r.color }), false)}
-                {(r.kind === 'hack' || r.kind === 'daily') && pill('Лайфхаки', () => { onClose(); router.push('/collection?tab=hacks' as any); }, false)}
               </>
             )}
           </View>
+        )}
+        {/* The lifehacks this award gave, read right here; each can be sent to someone. */}
+        {cards.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ alignSelf: 'stretch', marginHorizontal: -20 * k, marginTop: 14 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k, gap: 10 * k }}>
+            {cards.map((h) => (
+              <View key={h.id} style={{ width: Math.min(300 * k, width - 72 * k), borderRadius: 20 * k, backgroundColor: t.glass, padding: 16 * k, gap: 8 * k }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+                  <Text style={{ flex: 1, fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 20 * k, color: hi }}>{h.title}</Text>
+                  <Tap onPress={() => Share.share({ message: `${h.title}\n\n${h.text}\n\nЛайфхак із Buzzcook` }).catch(() => {})} accessibilityRole="button" accessibilityLabel="Поділитися" hitSlop={8} style={{ width: 36 * k, height: 36 * k, borderRadius: 100, backgroundColor: t.glassStrong, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name="share" size={17 * k} color={t.text} />
+                  </Tap>
+                </View>
+                <Text style={{ fontFamily: fontLight, fontSize: 13 * k, lineHeight: 19 * k, color: t.text }}>{h.text}</Text>
+              </View>
+            ))}
+          </ScrollView>
         )}
       </View>
     </Sheet>
@@ -214,8 +232,11 @@ export function LookSheet({ open, onClose }: { open: boolean; onClose: () => voi
       <View style={{ paddingHorizontal: 20 * k, paddingBottom: 8 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 21 * k, lineHeight: 27 * k, color: t.text }}>Редагувати профіль</Text>
         <Text style={head}>Титул</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 * k }}>
-          {titles.slice(0, 24).map((x) => {
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 * k }} contentContainerStyle={{ paddingHorizontal: 20 * k }}>
+          <View style={{ gap: 8 * k }}>
+          {[0, 1].map((row) => (
+          <View key={row} style={{ flexDirection: 'row', gap: 8 * k }}>
+          {titles.filter((_, i) => i % 2 === row).map((x) => {
             const on = me.title === x.title;
             return (
               <Tap key={x.title} onPress={() => setMe({ title: on ? undefined : x.title })} accessibilityRole="button" style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, justifyContent: 'center', backgroundColor: on ? t.text : t.glass }}>
@@ -223,7 +244,10 @@ export function LookSheet({ open, onClose }: { open: boolean; onClose: () => voi
               </Tap>
             );
           })}
-        </View>
+          </View>
+          ))}
+          </View>
+        </ScrollView>
         <Text style={head}>Колір</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 * k }}>
           {looks.map((l) => dot(l.accent, look.id === l.id, () => setMe({ look: l.id }), l.name, !l.open))}

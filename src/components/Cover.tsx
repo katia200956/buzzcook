@@ -13,6 +13,7 @@ import { useScale } from './scale';
 import { useStore } from './store';
 import { Tap } from './motion';
 import { Like } from './Like';
+import { peek } from './peek';
 
 // Dishes on the home screen are shown as cut-outs: the background-free plate where there is one,
 // otherwise the round plate cropped from the photo, with a soft shadow. Same size everywhere, so
@@ -164,14 +165,15 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
 
 // A tile in a lower shelf: a dark grey square with the dish at the same scale as everywhere,
 // the name under it in the display face, and a short grey line.
-export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number; sub?: string }) {
+export function CoverTile({ recipe, size, sub, badge }: { recipe: Recipe; size: number; sub?: string; badge?: string }) {
   const k = useScale();
   const t = useTheme();
   return (
     <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}
+      onLongPress={() => peek(recipe)}
       accessibilityRole="button"
-      accessibilityLabel={sub ? `${recipe.name}, ${sub}` : recipe.name}
+      accessibilityLabel={[recipe.name, badge, sub].filter(Boolean).join(', ')}
       style={({ pressed }) => ({ width: size })}
     >
       <View style={{ width: size, height: size, borderRadius: 14 * k, backgroundColor: shelf, alignItems: 'center', justifyContent: 'center' }}>
@@ -181,8 +183,9 @@ export function CoverTile({ recipe, size, sub }: { recipe: Recipe; size: number;
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 14 * k, lineHeight: 18 * k, minHeight: 36 * k, color: t.text, marginTop: 8 * k }}>
         {recipe.name}
       </Text>
-      {!!sub && (
+      {(!!sub || !!badge) && (
         <Text numberOfLines={1} style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft, marginTop: 2 * k }}>
+          {!!badge && <Text style={{ fontFamily: fontMedium, color: '#5BD77E' }}>{badge}{sub ? ' · ' : ''}</Text>}
           {sub}
         </Text>
       )}

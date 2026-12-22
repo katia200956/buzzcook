@@ -9,7 +9,7 @@ export type Measurable = { measureInWindow: (cb: (x: number, y: number, w: numbe
 
 // A menu that opens from the button that was pressed, not from the bottom of the screen: it grows
 // out of the button's corner and sits right under it. A tap anywhere else closes it.
-export function Popover({ open, onClose, anchor, width = 290, children }: { open: boolean; onClose: () => void; anchor: RefObject<Measurable | null>; width?: number; children: ReactNode }) {
+export function Popover({ open, onClose, anchor, width = 290, est = 0, children }: { open: boolean; onClose: () => void; anchor: RefObject<Measurable | null>; width?: number; est?: number; children: ReactNode }) {
   const k = useScale();
   const t = useTheme();
   const { width: winW, height: winH } = useWindowDimensions();
@@ -21,11 +21,13 @@ export function Popover({ open, onClose, anchor, width = 290, children }: { open
     anchor.current?.measureInWindow((x, y, w, h) => {
       // Opens under its button, right edges together; a button on the left must not push the menu off the screen.
       const pw = Math.min(width * k, winW - 24 * k);
-      setAt({ top: y + h + 8 * k, right: Math.min(Math.max(12 * k, winW - (x + w)), winW - pw - 12 * k) });
+      // Near the bottom of the screen there is no room under the button: the menu opens above it.
+      const under = y + h + 8 * k;
+      setAt({ top: est && under + est * k > winH - 16 * k ? Math.max(16 * k, y - est * k - 8 * k) : under, right: Math.min(Math.max(12 * k, winW - (x + w)), winW - pw - 12 * k) });
       v.setValue(0);
       Animated.timing(v, { toValue: 1, duration: 220, easing: EASE, useNativeDriver: ND }).start();
     });
-  }, [open, anchor, k, winW, v, width]);
+  }, [open, anchor, k, winW, winH, v, width, est]);
 
   return (
     <Modal visible={open} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>

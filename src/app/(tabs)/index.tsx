@@ -244,6 +244,7 @@ function Shelf({ title, sub, band, first, onMore, children }: { title: string; s
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
         {!!sub && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>{sub}</Text>}
+        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.14)', marginTop: 8 * k }} />
       </Tap>
       <ScrollView
         horizontal

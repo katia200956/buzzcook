@@ -15,7 +15,7 @@ import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { useScale } from '../../components/scale';
 import { Slot, useStore } from '../../components/store';
-import { byId, DAYS, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel } from '../../data';
+import { byId, DAYS, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel, dayKey } from '../../data';
 import { font, fontMedium, useTheme, fontBold, fontLight, cookGreen } from '../../theme';
 import { Ring } from '../../components/Ring';
 import { shortName } from '../../data/shortName';
@@ -623,7 +623,9 @@ function FlyPlate({ p, d, span = [0, 1], children }: { p: SharedValue<number>; d
 function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow: (h: number) => void; week: string; at: DayAt | null; date: Date | null; isToday: boolean; onClose: () => void; onSwap: (s: Slot) => void }) {
   const k = useScale();
   const t = useTheme();
-  const { planOf, profile, cooked } = useStore();
+  const { planOf, profile, cooked, visits } = useStore();
+  // A meal eaten out that day shows in its row: where it was.
+  const outAt = (meal: string) => (date ? visits.find((v) => v.day === dayKey(date) && v.meal === meal)?.name : undefined);
   const [cell, setCell] = useState<Slot | null>(null);
   const [adding, setAdding] = useState<Slot | null>(null);
   const [own, setOwn] = useState<string | null>(null); // the meal an own dish is made for
@@ -719,8 +721,8 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
                 <Animated.View entering={FadeInRight.delay(520 + i * 110).duration(280)} style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft }]}>{label}</Text>
                   <Text numberOfLines={2} style={[txt, { fontFamily: fontMedium, fontSize: 14 * k, lineHeight: 17 * k }]}>{shortName(r)}</Text>
-                  <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : t.textSoft }]}>
-                    {isDone(meal) ? 'приготовано' : add.length ? addText(add) : meal === next ? dur(r.total) : `${dur(r.total)} · ~${uah(portion(r, add))}`}
+                  <Text numberOfLines={1} style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: isDone(meal) ? '#4ADE80' : outAt(meal) ? '#FF9F45' : t.textSoft }]}>
+                    {isDone(meal) ? 'приготовано' : outAt(meal) ? `у закладі: ${outAt(meal)}` : add.length ? addText(add) : meal === next ? dur(r.total) : `${dur(r.total)} · ~${uah(portion(r, add))}`}
                   </Text>
                 </Animated.View>
               </Tap>
@@ -752,6 +754,7 @@ function DayPanel({ week, at, date, isToday, onClose, onSwap, onGrow }: { onGrow
               <View>
                 <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>{label}</Text>
                 <Text style={[txt, { fontFamily: fontMedium, fontSize: 14 * k }]}>Додати страву</Text>
+                {!!outAt(meal) && <Text style={[txt, { fontSize: 12 * k, lineHeight: 15 * k, color: '#FF9F45' }]}>у закладі: {outAt(meal)}</Text>}
               </View>
             </Tap>
           );

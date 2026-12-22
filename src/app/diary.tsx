@@ -124,7 +124,7 @@ export default function Diary() {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { premium, showPaywall, diary, goal, profile, planOf, addEntry, removeEntry, water, setWater, fridge, weights, setWeight } = useStore();
+  const { premium, showPaywall, diary, goal, profile, planOf, addEntry, removeEntry, water, setWater, fridge, weights, setWeight, route, setRoute, visits } = useStore();
   const [weighOpen, setWeighOpen] = useState(false);
   const [openMeal, setOpenMeal] = useState<string | null>(null);
   const [date, setDate] = useState(today);
@@ -322,6 +322,20 @@ export default function Diary() {
             <Lock still size={16} color={t.text} />
             <Text style={[txt, { flex: 1, fontSize: 12.2 * k, lineHeight: 15.8 * k }]}>записувати страви можна з Buzzcook+</Text>
           </Tap>
+        )}
+
+        {/* A route was opened to a place today and nothing from it is in the diary: one quiet line, no notification. */}
+        {!!route && same(date, now) && dayKey(new Date(route.at)) === key && !visits.some((v) => v.place === route.place && v.day === key) && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k, marginTop: 14 * k, borderRadius: 18 * k, backgroundColor: t.glass, paddingVertical: 10 * k, paddingLeft: 14 * k, paddingRight: 8 * k }}>
+            <Icon name="shop" size={22 * k} color={KCAL} />
+            <Text style={[txt, { flex: 1, fontSize: 13 * k, lineHeight: 18 * k }]}>Сьогодні був маршрут до «{route.name}». Додати, що там було з’їдено?</Text>
+            <Tap onPress={() => router.push(`/map?place=${encodeURIComponent(route.place)}`)} accessibilityRole="button" style={{ height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 18 * k, backgroundColor: white, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, color: '#111' }}>Додати</Text>
+            </Tap>
+            <Tap onPress={() => setRoute(undefined)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Не питати" style={{ width: 36 * k, height: 36 * k, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={[txt, { color: soft }]}>✕</Text>
+            </Tap>
+          </View>
         )}
 
         {/* The day by meals, folded: a picture, what is there and its calories. A tap unfolds the meal. */}
@@ -724,6 +738,10 @@ function AddSheet({
                     <Tap onPress={() => onScan(cur)} accessibilityRole="button" style={[tile, { backgroundColor: t.glassStrong }]}>
                       <Icon name="receipt" size={22 * k} color={t.text} />
                       <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: t.text }}>Штрихкод</Text>
+                    </Tap>
+                    <Tap onPress={() => (onClose(), router.push('/map?eat=1'))} accessibilityRole="button" style={[tile, { backgroundColor: t.glassStrong }]}>
+                      <Icon name="shop" size={22 * k} color={t.text} />
+                      <Text style={{ fontFamily: fontMedium, fontSize: 13 * k, color: t.text }}>У закладі</Text>
                     </Tap>
                   </View>
                   {recent.length > 0 && (

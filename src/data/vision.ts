@@ -25,6 +25,11 @@ export const readReceipt = (image: string) =>
 
 export const readDish = (image: string) => call<DishGuess>({ kind: 'dish', image });
 
+// Eating out: a rough estimate for dishes from a menu (no photo), and what a photo of the bill lists.
+export type MealLine = { name: string; match: string; qty?: number; grams: number; kcal: number; p: number; f: number; c: number; price: number };
+export const estimateMenu = (dishes: string[]) => call<{ items: MealLine[] }>({ kind: 'menu', known: dishes }).then((r) => r.items ?? []);
+export const readBill = (image: string, menu: string[]) => call<{ items: MealLine[] }>({ kind: 'bill', image, known: menu }).then((r) => r.items ?? []);
+
 // Is this photo really the dish just cooked? Only a yes counts the dish. Until the Supabase keys are
 // set for the app (`hasVision`), nothing can be checked: the photo is taken on trust and `checked` is false.
 export type DishCheck = { food: boolean; match: boolean; note: string; checked: boolean };

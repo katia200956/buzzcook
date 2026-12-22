@@ -24,6 +24,9 @@ export type Slot = { week: string; day: string; meal: string };
 // the person usually eats (the field is still called delivery so older saves keep working).
 export type Saving = { at: number; recipe: string; portions: number; home: number; delivery: number; place?: Place };
 
+// A meal eaten in a place from the map: where, when, and in which meal of the day.
+export type Visit = { place: string; name: string; at: number; day: string; meal: string; kcal: number; spent: number };
+
 export type Entry = {
   id: string;
   meal: string; // one of DIARY_MEALS
@@ -64,6 +67,9 @@ type State = {
   often: Record<string, number>; // names typed into the list by hand and how many times: «купую часто»
   shopNew: number; // products put on the list since the list was last looked at: the red dot on its tab
   cooked: Record<string, string[]>; // per week, the plan slots ("day|meal") already cooked
+  visits: Visit[]; // meals eaten out, newest last
+  menuFixes: Record<string, { name: string; price: number }[]>; // per place: dishes and prices learnt from the person's own bills
+  route?: { place: string; name: string; at: number }; // the last place a route was opened to, for a quiet "did you eat there?"
   profile: Profile;
   onboarded: boolean; // went through (or skipped) the first-launch questions
   // What the person does, for recommendations: dishes cooked, dishes taken out of the plan, ingredients bought.
@@ -99,6 +105,10 @@ type Store = State & {
   signOut: () => void;
   continueAsGuest: () => void;
   addEntry: (day: string, e: Omit<Entry, 'id'>) => void;
+  addVisit: (v: Visit, entries: Omit<Entry, 'id'>[]) => void;
+  setRoute: (r?: { place: string; name: string; at: number }) => void;
+  learnMenu: (place: string, fixes: { name: string; price: number }[]) => void;
+  moveMeal: (week: string, day: string, meal: string, toDay: string) => void;
   removeEntry: (day: string, id: string) => void;
   setGoal: (kcal: number) => void;
   setWater: (day: string, glasses: number) => void;
@@ -141,7 +151,7 @@ type Store = State & {
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'buzzcook:v2';
-const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, weights: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
+const initial: State = { saved: [], ratings: {}, done: {}, themeMode: 'system', plans: {}, liked: [], premium: false, guest: false, diary: {}, goal: 2000, water: {}, weights: {}, products: {}, fridge: [], shop: [], secOrder: [], budget: 0, often: {}, shopNew: 0, cooked: {}, visits: [], menuFixes: {}, profile: emptyProfile, onboarded: false, cookLog: [], skipped: {}, bought: {}, savings: [], myPrices: {}, myOut: {}, remind: false, me: { nick: '' }, filters: [], fridgeModel: 'classic', custom: [], extras: {} };
 
 const names: Record<Provider, string> = { apple: 'Apple ID', google: 'Google', email: 'e-mail' };
 const countBought = (bought: Record<string, number>, items: { key?: string }[]) => {
@@ -317,6 +327,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setState((s) => {
         const id = newId();
         return { ...s, diary: { ...s.diary, [day]: [...(s.diary[day] ?? []), { ...e, id }] } };
+      }),
+    // A meal out: its dishes go into the diary of that day and the visit is kept for badges.
+    addVisit: (v, entries) =>
+      setState((s) => ({
+        ...s,
+        visits: [...(s.visits ?? []), v].slice(-400),
+        route: s.route?.place === v.place ? undefined : s.route,
+        diary: entries.length ? { ...s.diary, [v.day]: [...(s.diary[v.day] ?? []), ...entries.map((e) => ({ ...e, id: newId() }))] } : s.diary,
+      })),
+    setRoute: (route) => setState((s) => ({ ...s, route })),
+    // A bill showed a dish or a price the menu did not have: this person sees it on that place from now on.
+    learnMenu: (place, fixes) =>
+      setState((s) => {
+        const old = (s.menuFixes ?? {})[place] ?? [];
+        const next = [...old.filter((o) => !fixes.some((f) => f.name === o.name)), ...fixes].slice(-60);
+        return { ...s, menuFixes: { ...(s.menuFixes ?? {}), [place]: next } };
+      }),
+    // The dish planned for a meal moves to the same meal of another day of that week (only if that slot is free).
+    moveMeal: (week, day, meal, toDay) =>
+      setState((s) => {
+        const cur = weekPlan(s, week);
+        const item = cur.find((p) => p.day === day && p.meal === meal);
+        if (!item || cur.some((p) => p.day === toDay && p.meal === meal)) return s;
+        return { ...s, plans: { ...s.plans, [week]: cur.map((p) => (p === item ? { ...p, day: toDay } : p)) } };
       }),
     removeEntry: (day, id) =>
       setState((s) => {

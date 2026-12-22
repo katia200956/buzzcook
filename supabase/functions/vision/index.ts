@@ -4,6 +4,8 @@ import Anthropic from 'npm:@anthropic-ai/sdk';
 // Buzzcook "vision": reads one photo with Claude and returns JSON.
 //   kind "receipt": the food lines of a shop receipt, as products for the fridge.
 //   kind "dish":    a rough calorie and macro estimate of a plate of food (a draft the person corrects).
+//   kind "menu":    no photo: a rough calorie and macro estimate for dishes named on a restaurant menu.
+//   kind "bill":    a photo of a restaurant bill: what was eaten, each line with a rough estimate.
 //   kind "verify":  does the photo really show the dish the person just cooked? Only a yes counts the
 //                   dish in the app. Runs on the cheap Haiku model (about $0.0003 a photo).
 //
@@ -63,6 +65,34 @@ const DISH = {
   },
 };
 
+// What a person ate in a restaurant: one line per dish, each a rough estimate they can correct.
+const MEAL = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['items'],
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'match', 'qty', 'grams', 'kcal', 'p', 'f', 'c', 'price'],
+        properties: {
+          name: { type: 'string', description: 'the dish name, in Ukrainian as on the menu or the bill' },
+          match: { type: 'string', description: 'the exact name from the given menu list this line is, or "" if none fits' },
+          qty: { type: 'number', description: 'how many servings of this line were ordered, 1 for a menu line' },
+          grams: { type: 'number', description: 'weight of one serving; use the stated weight when given' },
+          kcal: { type: 'number' },
+          p: { type: 'number', description: 'protein, g' },
+          f: { type: 'number', description: 'fat, g' },
+          c: { type: 'number', description: 'carbs, g' },
+          price: { type: 'number', description: 'price in UAH from the bill for the whole line, 0 if not printed' },
+        },
+      },
+    },
+  },
+};
+
 const VERIFY = {
   type: 'object',
   additionalProperties: false,
@@ -74,7 +104,21 @@ const VERIFY = {
   },
 };
 
-function ask(kind: 'receipt' | 'dish' | 'verify', known: string[], dish = '') {
+function ask(kind: 'receipt' | 'dish' | 'verify' | 'menu' | 'bill', known: string[], dish = '') {
+  if (kind === 'menu')
+    return (
+      'These are dishes from a restaurant menu in Ukraine, one per line, some with the serving weight. ' +
+      'For each line, in the same order, estimate one serving as a restaurant would serve it: weight (keep the stated one), ' +
+      'calories, protein, fat and carbs. Restaurant food has more oil, butter and sauce than home cooking. ' +
+      'Copy each name into both name and match exactly as given, price is 0.\n' + known.join('\n')
+    );
+  if (kind === 'bill')
+    return (
+      'This is a photo of a bill or receipt from a restaurant or cafe in Ukraine. List every food and drink line that was ordered ' +
+      '(skip service charge, tips, discounts, totals). If a line was ordered several times, put the count into qty and give weight, calories and macros for all of them together. ' +
+      'For each, estimate weight, calories, protein, fat and carbs as a restaurant would serve it, and copy the price of the line. ' +
+      `If the line is one of the dishes of this place, put its exact name into match: ${known.join('; ') || '(no menu known)'}.`
+    );
   if (kind === 'verify')
     return (
       `The person says they just cooked "${dish}" at home and took this photo. ` +
@@ -107,22 +151,23 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: 'bad json' }, 400);
   }
-  const kind = body.kind === 'receipt' || body.kind === 'dish' || body.kind === 'verify' ? body.kind : null;
+  const kind = body.kind === 'receipt' || body.kind === 'dish' || body.kind === 'verify' || body.kind === 'menu' || body.kind === 'bill' ? body.kind : null;
   const dish = typeof body.dish === 'string' ? body.dish.slice(0, 80) : '';
   const image = typeof body.image === 'string' ? body.image : '';
-  if (!kind || !image) return json({ error: 'need kind and image' }, 400);
+  if (!kind || (!image && kind !== 'menu')) return json({ error: 'need kind and image' }, 400);
   if (image.length > MAX_IMAGE) return json({ error: 'image too large' }, 413);
-  const known = (Array.isArray(body.known) ? body.known : []).filter((x) => typeof x === 'string').slice(0, 300);
+  const known = (Array.isArray(body.known) ? body.known : []).filter((x) => typeof x === 'string').slice(0, 300).map((x) => x.slice(0, 160));
+  if (kind === 'menu' && !known.length) return json({ items: [] });
 
   const request = {
     model: kind === 'verify' ? VERIFY_MODEL : MODEL,
     max_tokens: kind === 'verify' ? 2000 : 8000,
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: kind === 'receipt' ? RECEIPT : kind === 'verify' ? VERIFY : DISH } },
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: kind === 'receipt' ? RECEIPT : kind === 'verify' ? VERIFY : kind === 'menu' || kind === 'bill' ? MEAL : DISH } },
     messages: [
       {
         role: 'user',
         content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
+          ...(kind === 'menu' ? [] : [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }]),
           { type: 'text', text: ask(kind, known, dish) },
         ],
       },

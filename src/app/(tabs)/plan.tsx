@@ -1,3 +1,4 @@
+import { headerTop } from '../../components/Header';
 import { Image } from 'expo-image';
 import { dur } from '../../data/dur';
 import * as Haptics from 'expo-haptics';
@@ -108,7 +109,7 @@ export default function Plan() {
 
   const tabBarTop = Math.max(insets.bottom - 4 * k, 18 * k) + 62 * k;
   // The whole week fits on one screen: the seven rows share what is left between the header and the tab bar.
-  const topPad = Math.max(insets.top, 12 * k) + 16 * k;
+  const topPad = headerTop(insets.top, k);
   // Today is the main row: taller, with big plates and a line under them (time, or «Готувати» on the next dish).
   const room = winH - topPad - 54 * k - 46 * k - 24 * k - tabBarTop - 8 * k;
   const BIG = 44 * k, FOOT = 28 * k;
@@ -312,7 +313,7 @@ export default function Plan() {
         <View style={[s.row, { alignItems: 'center', marginBottom: 10 * k, gap: 8 * k }]}>
           <WeekArrow dir={-1} disabled={offset <= -1} onPress={() => goWeek(offset - 1)} />
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontFamily: fontBold, fontSize: 20 * k, lineHeight: 24 * k, color: t.text }}>План тижня</Text>
+            <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 26 * k, color: t.text }}>План тижня</Text>
             <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 15 * k, color: t.textSoft }}>{weekLabel(offset)} · {offset === 0 && planned ? `приготовано ${cookedN} з ${planned}` : WEEK_NAMES[offset]}</Text>
           </View>
           <WeekArrow dir={1} disabled={offset >= 1} onPress={() => goWeek(offset + 1)} />
@@ -516,11 +517,11 @@ export default function Plan() {
         >
           <Plaque radius={22 * k} style={{ borderWidth: 1.5, borderColor: '#FFFFFF' }}>
             <View style={[s.row, { alignItems: 'center', paddingHorizontal: 14 * k, paddingTop: 10 * k, gap: 8 * k }]}>
-              <Text numberOfLines={1} style={[txt, { flex: 1, fontFamily: fontMedium, fontSize: 13.7 * k }]}>
+              <Text numberOfLines={1} style={[txt, { flex: 1, fontFamily: fontMedium, fontSize: 14 * k }]}>
                 {selRecipe.name}
               </Text>
               <Tap onPress={() => setSelected(null)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Зняти виділення">
-                <Text style={[txt, { fontSize: 14.4 * k, opacity: 0.7 }]}>✕</Text>
+                <Text style={[txt, { fontSize: 14 * k, opacity: 0.7 }]}>✕</Text>
               </Tap>
             </View>
             <View style={[s.row, { paddingHorizontal: 6 * k, paddingVertical: 8 * k }]}>
@@ -827,7 +828,7 @@ function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week
     setMealName(DAY_MEALS.find((m) => !taken.includes(m)) ?? 'Перекус');
   }
   if (!open && was) setWas(false);
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18 * k, color: t.text };
   const atHome = new Set(fridge.filter((f) => f.key && (f.unit === 'є' || f.qty > 0)).map((f) => f.key!));
   const stepOf = (key: string) => (INGREDIENTS[key].unit === 'шт' ? 1 : INGREDIENTS[key].unit === 'мл' ? 100 : 50);
   const amount = (key: string) => items.find(([x]) => x === key)?.[1] ?? 0;
@@ -845,17 +846,17 @@ function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week
   return (
     <Sheet open={open} onClose={onClose}>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k }]}>Своя страва</Text>
-      <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft }]}>обери продукти, а застосунок складе страву, назву й кроки</Text>
+      <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>обери продукти, а застосунок складе страву, назву й кроки</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 * k, paddingVertical: 10 * k }}>
         {DAY_MEALS.map((m) => (
           <Tap key={m} onPress={() => setMealName(m)} accessibilityRole="radio" accessibilityState={{ selected: meal === m }} style={{ paddingHorizontal: 12 * k, height: 32 * k, borderRadius: 100, borderWidth: 1, borderColor: meal === m ? t.text : t.textSoft, backgroundColor: meal === m ? t.text : 'transparent', justifyContent: 'center' }}>
-            <Text style={[txt, { fontSize: 12.6 * k, color: meal === m ? t.bg[0] : t.text }]}>{m.toLowerCase()}</Text>
+            <Text style={[txt, { fontSize: 12 * k, color: meal === m ? t.bg[0] : t.text }]}>{m.toLowerCase()}</Text>
           </Tap>
         ))}
       </ScrollView>
       {dish && (
         <View style={{ padding: 12 * k, borderRadius: 16 * k, borderWidth: 1, borderColor: t.text, gap: 2 * k, marginBottom: 8 * k }}>
-          <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.5 * k }]}>{dish.name}</Text>
+          <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k }]}>{dish.name}</Text>
           <Text style={[txt, { fontSize: 12 * k, color: t.textSoft }]}>
             {dish.total} хв · {dish.steps?.length} кроки
           </Text>
@@ -899,7 +900,7 @@ function OwnDishSheet({ open, week, day, taken, onClose }: { open: boolean; week
         accessibilityRole="button"
         style={({ pressed }) => ({ marginTop: 12 * k, height: 50 * k, borderRadius: 100, backgroundColor: t.text, alignItems: 'center', justifyContent: 'center', opacity: dish ? 1 : 0.35 })}
       >
-        <Text style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.bg[0] }}>{dish ? `Додати В ${(meal ?? '').toLowerCase()}` : 'Обери хоча б один продукт'}</Text>
+        <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.bg[0] }}>{dish ? `Додати В ${(meal ?? '').toLowerCase()}` : 'Обери хоча б один продукт'}</Text>
       </Tap>
     </Sheet>
   );
@@ -926,12 +927,12 @@ function AddSheet({ slot, onClose }: { slot: Slot | null; onClose: () => void })
     const n = Math.max(0, Math.round((amount(key) + dir * step) * 100) / 100);
     setAdd(cur, [...add.filter(([x]) => x !== key), ...(n > 0 ? ([[key, n]] as [string, number][]) : [])]);
   };
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18 * k, color: t.text };
   const sorted = [...ADDONS].sort((a, b) => Number(amount(b.key) > 0) - Number(amount(a.key) > 0));
   return (
     <Sheet open={!!slot} onClose={onClose}>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k }]}>Змінити під себе</Text>
-      <Text style={[txt, { fontSize: 12.2 * k, color: t.textSoft, marginBottom: 10 * k }]} numberOfLines={2}>
+      <Text style={[txt, { fontSize: 12 * k, color: t.textSoft, marginBottom: 10 * k }]} numberOfLines={2}>
         {r.name} · додане піде в список покупок і спишеться з холодильника
       </Text>
       <ScrollView style={{ maxHeight: 420 * k }} showsVerticalScrollIndicator={false}>
@@ -1099,7 +1100,7 @@ function PlanCell(props: {
         ) : (
           <>
             <View style={[s.empty, { width: dish - 4, height: dish - 4, borderRadius: dish / 2 }]}>
-              <Text style={[s.name, { fontSize: 17.3 * k, opacity: 0.45 }]}>+</Text>
+              <Text style={[s.name, { fontSize: 17 * k, opacity: 0.45 }]}>+</Text>
             </View>
             <Text style={[s.name, { fontSize: 12 * k, lineHeight: 14 * k, height: 28 * k, opacity: 0.55, marginTop: 6 * k }]}>пропуск</Text>
           </>
@@ -1213,7 +1214,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
   const r = byId(planOf(cur.week).find((p) => p.day === cur.day && p.meal === cur.meal)?.recipe ?? '');
   const showPicker = picking || !r;
 
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const group = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 16 * k, overflow: 'hidden' as const };
   const sep = { height: StyleSheet.hairlineWidth, backgroundColor: t.textSoft, marginLeft: 16 * k, opacity: 0.5 };
   const rowS = { paddingHorizontal: 16 * k, paddingVertical: 12 * k, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 * k };
@@ -1257,7 +1258,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * k, marginTop: 6 * k, marginBottom: 14 * k }}>
           <Dish recipe={r} size={64 * k} />
           <View style={{ flex: 1 }}>
-            <Text style={[txt, { fontFamily: fontMedium, fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>{r.name}</Text>
+            <Text style={[txt, { fontFamily: fontMedium, fontSize: 18 * k, lineHeight: 20.2 * k }]}>{r.name}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k }}>
               <Text style={[txt, { color: t.textSoft, fontSize: 13 * k }]}>{dur(r.total)}</Text>
             </View>
@@ -1282,7 +1283,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
 
       {showPicker && (
         <>
-          <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginTop: 4 * k, marginBottom: 10 * k }]}>
+          <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 23 * k, marginTop: 4 * k, marginBottom: 10 * k }]}>
             {r ? 'На що замінити?' : 'Додати страву'}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 42 * k, borderRadius: 100, paddingHorizontal: 14 * k, marginBottom: 10 * k, backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }}>
@@ -1292,7 +1293,7 @@ function CellSheet({ slot, pick, onClose, onSwap, onLeave }: { slot: Slot | null
               placeholder="Пошук: назва або продукти через кому"
               placeholderTextColor={t.textSoft}
               autoCorrect={false}
-              style={{ flex: 1, fontFamily: font, fontSize: 14.4 * k, color: t.text, paddingVertical: 0, outlineStyle: 'none' } as any}
+              style={{ flex: 1, fontFamily: font, fontSize: 14 * k, color: t.text, paddingVertical: 0, outlineStyle: 'none' } as any}
             />
             {!!q && (
               <Tap onPress={() => setQ('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Очистити пошук">

@@ -25,8 +25,8 @@ export default function SavingsScreen() {
   const month = savedSince(new Date(now.getFullYear(), now.getMonth(), 1).getTime());
   const week = savedSince(weekStart(0).getTime());
   const list = [...savings].reverse();
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 18 * k, color: t.text };
-  const soft = { ...txt, fontFamily: fontLight, fontSize: 12.2 * k, lineHeight: 15 * k, color: t.textSoft };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 18 * k, color: t.text };
+  const soft = { ...txt, fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
 
   return (
     <SubPage title="Економія">

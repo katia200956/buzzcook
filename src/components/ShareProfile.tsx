@@ -1,3 +1,4 @@
+import { headerTop } from './Header';
 import { Asset } from 'expo-asset';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -250,9 +251,9 @@ export function ShareProfile({ open, onClose }: { open: boolean; onClose: () => 
   };
   return (
     <Modal visible={open} animationType="slide" onRequestClose={onClose} transparent={false}>
-      <View style={{ flex: 1, backgroundColor: '#0E0E0F', paddingTop: insets.top + 10 * k, paddingBottom: insets.bottom + 14 * k }}>
+      <View style={{ flex: 1, backgroundColor: '#0E0E0F', paddingTop: headerTop(insets.top, k), paddingBottom: insets.bottom + 14 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 * k, height: 44 * k }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 20 * k, lineHeight: 26 * k, color: '#fff' }}>Поділитися</Text>
+          <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: '#fff' }}>Поділитися</Text>
           <Tap onPress={onClose} accessibilityRole="button" accessibilityLabel="Закрити" style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: fontMedium, fontSize: 18 * k, color: '#fff' }}>✕</Text>
           </Tap>

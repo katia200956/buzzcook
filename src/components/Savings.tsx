@@ -20,7 +20,7 @@ export function SavingsCard({ compact }: { compact?: boolean }) {
     <Glass radius={15} style={{ padding: 16 * k }}>
       <Text style={[txt, { fontSize: 13 * k, color: t.textSoft }]}>зекономлено цього тижня</Text>
       <Text style={[txt, { fontFamily: fontBold, fontSize: 28.8 * k, lineHeight: 31.7 * k, color: t.text }]}>{uah(week.saved)}</Text>
-      <Text style={[txt, { fontSize: 13.7 * k }]}>
+      <Text style={[txt, { fontSize: 14 * k }]}>
         {week.dinners ? `${week.dinners} вечер${week.dinners === 1 ? 'я' : week.dinners < 5 ? 'і' : 'ь'} вдома ${currentPlace().instead}` : 'приготуй вечерю з плану, і тут з’явиться перша сума'}
       </Text>
       {!compact && all.saved > week.saved && (

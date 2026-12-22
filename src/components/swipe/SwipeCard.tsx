@@ -124,7 +124,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const atHome = r.ing.filter((x) => enoughAtHome(r.id, x.name, fridge)).length;
   const cook = () => router.push({ pathname: '/cook/[id]', params: { id: r.id, mode, ...(vegan ? { vegan: '1' } : {}) } });
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
-  const body = { fontFamily: body400, fontSize: 13.2 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
+  const body = { fontFamily: body400, fontSize: 13 * k, lineHeight: 18.5 * k, color: '#d6d6d4' };
   const [sec, setSec] = useState<string | null>(null);
   // An opened row is brought fully into view, so nobody has to scroll to see the list.
   const pageRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -197,7 +197,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
           <Icon name={icon} size={19 * k} color={tint} />
         </View>
         <Text style={{ fontFamily: body700, fontSize: 14 * k, color: FG }}>{title}</Text>
-        {!!count && <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: tint === STEEL ? HOME : tint }}>{count}</Text>}
+        {!!count && <Text style={{ fontFamily: body400, fontSize: 12 * k, color: tint === STEEL ? HOME : tint }}>{count}</Text>}
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end', minWidth: 0 }}>{sec === id ? null : peek}</View>
         <Text style={{ fontFamily: body400, fontSize: 18 * k, lineHeight: 20 * k, color: MUTED, width: 16 * k, textAlign: 'center' }}>{sec === id ? '−' : '+'}</Text>
       </Tap>
@@ -216,7 +216,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
                 <Tap onPress={() => (tick(), setVegan(!wantVegan))} role="switch" aria-checked={vegan} accessibilityLabel="Веганська версія рецепта"
                   style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 * k, height: 36 * k, paddingHorizontal: 12 * k, borderRadius: 100, backgroundColor: vegan ? FG : '#3A3A3C' }}>
                   <Icon name="vegan" size={16 * k} color={vegan ? INK : FG} />
-                  <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: vegan ? INK : FG }}>Веганська версія</Text>
+                  <Text style={{ fontFamily: body400, fontSize: 12 * k, color: vegan ? INK : FG }}>Веганська версія</Text>
                 </Tap>
                 {vegan && base && veganNotes(base).map(([a, b]) => (
                   <View key={a}>
@@ -235,12 +235,12 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
               })}
             </View>
             {missing === 0 ? (
-              <Text style={{ fontFamily: body700, fontSize: 12.5 * k, color: HOME, textAlign: 'center', marginTop: 14 * k }}>Усе є вдома, можна готувати</Text>
+              <Text style={{ fontFamily: body700, fontSize: 12 * k, color: HOME, textAlign: 'center', marginTop: 14 * k }}>Усе є вдома, можна готувати</Text>
             ) : added ? (
               <Tap onPress={() => router.navigate('/process')} accessibilityRole="button"
                 style={({ pressed }) => ({ marginTop: 16 * k, height: 44 * k, borderRadius: 100, backgroundColor: '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.8 : 1 })}>
                 <Icon name="cart" size={18 * k} color={FG} />
-                <Text style={{ fontFamily: body700, fontSize: 13.5 * k, color: FG }}>Відкрити список покупок</Text>
+                <Text style={{ fontFamily: body700, fontSize: 13 * k, color: FG }}>Відкрити список покупок</Text>
               </Tap>
             ) : (
               <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 16 * k }}>
@@ -251,7 +251,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
                 <Tap onPress={() => put(chosen)} disabled={!chosen.length} accessibilityRole="button" accessibilityState={{ disabled: !chosen.length }}
                   style={({ pressed }) => ({ flex: 1.25, height: 44 * k, borderRadius: 100, backgroundColor: chosen.length ? FG : '#3A3A3C', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, opacity: pressed ? 0.8 : 1 })}>
                   <Icon name="cart" size={18 * k} color={chosen.length ? INK : '#8e8e8c'} />
-                  <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 13.5 * k, color: chosen.length ? INK : '#8e8e8c' }}>{chosen.length ? `Додати · ${chosen.length}` : 'Додати'}</Text>
+                  <Text numberOfLines={1} style={{ fontFamily: body700, fontSize: 13 * k, color: chosen.length ? INK : '#8e8e8c' }}>{chosen.length ? `Додати · ${chosen.length}` : 'Додати'}</Text>
                 </Tap>
               </View>
             )}
@@ -262,10 +262,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         </View>
       ), true)}
       {b.tools && row('tools', 'Обладнання', 'pot', r.modes.length > 1 ? 'на вибір' : '', b.tools, STEEL, (
-        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{r.modes.length > 1 ? m.label.toLowerCase() : (TOOLS[r.id] ?? []).slice(0, 2).join(', ').toLowerCase()}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{r.modes.length > 1 ? m.label.toLowerCase() : (TOOLS[r.id] ?? []).slice(0, 2).join(', ').toLowerCase()}</Text>
       ))}
       {b.warn && row('warn', 'Що може піти не так', 'bulb', '', b.warn, WARN, (
-        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{`${r.warn.length}`}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED, marginRight: 6 * k, flexShrink: 1 }}>{`${r.warn.length}`}</Text>
       ))}
     </View>
     </>
@@ -277,7 +277,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
           <Tap onPress={back} accessibilityLabel="До списку рецептів" hitSlop={8}
             style={{ width: 44 * k, height: 44 * k, borderRadius: 100, backgroundColor: CARD, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: body700, fontSize: 19.4 * k, color: FG, marginTop: -3 * k }}>‹</Text>
+            <Text style={{ fontFamily: body700, fontSize: 20 * k, color: FG, marginTop: -3 * k }}>‹</Text>
           </Tap>
           <View style={{ flex: 1, minWidth: 0, alignSelf: 'flex-start', flexDirection: 'row', justifyContent: 'center', gap: 4 * k, paddingHorizontal: 6 * k }}>
             {marks.map((x) => (
@@ -340,7 +340,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
         {/* The whole cooking at a glance: every step as its photo, in order. Any of them starts cooking. */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, marginTop: mix(18, 12, tight), marginBottom: mix(8, 6, tight), height: 17 * k }}>
           <Text style={{ fontFamily: body700, fontSize: 14 * k, lineHeight: 17 * k, color: FG }}>Як готувати</Text>
-          <Text style={{ fontFamily: body400, fontSize: 12.5 * k, color: MUTED }}>{steps.length} {steps.length < 5 ? 'кроки' : 'кроків'}</Text>
+          <Text style={{ fontFamily: body400, fontSize: 12 * k, color: MUTED }}>{steps.length} {steps.length < 5 ? 'кроки' : 'кроків'}</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 * k }} contentContainerStyle={{ paddingHorizontal: 16 * k, gap: 8 * k }}>
           {steps.map((x, i) => (
@@ -366,17 +366,17 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             const on = x.key === mode;
             return (
               <Fragment key={x.key}>
-                {i > 0 && <Text style={{ fontFamily: body400, fontSize: 22.9 * k, color: MUTED, marginHorizontal: 4 * k }}>/</Text>}
+                {i > 0 && <Text style={{ fontFamily: body400, fontSize: 22 * k, color: MUTED, marginHorizontal: 4 * k }}>/</Text>}
                 <Tap onPress={() => (tick(), setMode(x.key))} accessibilityRole="button" accessibilityState={{ selected: on }}
                   style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, paddingVertical: 8 * k, paddingHorizontal: 8 * k, borderRadius: 12 * k }}>
                   <Fill on={on} color={FG} radius={12 * k} />
                   {(x.uses ?? [x.key]).map((u, j) => (
                     <Fragment key={u}>
-                      {j > 0 && <Text style={{ fontFamily: body400, fontSize: 19.4 * k, color: on ? INK : MUTED }}>/</Text>}
+                      {j > 0 && <Text style={{ fontFamily: body400, fontSize: 20 * k, color: on ? INK : MUTED }}>/</Text>}
                       <EquipIcon kind={u} fill={on ? INK : MUTED} face={on ? FG : '#3A3A3C'} size={30 * k} />
                     </Fragment>
                   ))}
-                  <Text style={{ fontFamily: body700, fontSize: 12.3 * k, color: on ? INK : MUTED }}>{x.label}</Text>
+                  <Text style={{ fontFamily: body700, fontSize: 12 * k, color: on ? INK : MUTED }}>{x.label}</Text>
                 </Tap>
               </Fragment>
             );
@@ -399,7 +399,7 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
                     style={{ width: r.warn.length > 1 ? W * 0.66 : W - 56 * k, borderRadius: 18 * k, backgroundColor: 'rgba(245,181,68,0.11)', padding: 12 * k }}>
                     <Text style={{ fontFamily: body400, fontSize: 12 * k, color: WARN, marginBottom: 5 * k }}>{`${i + 1} з ${r.warn.length}`}</Text>
                     <Text style={{ fontFamily: body700, fontSize: 13 * k, lineHeight: 17.5 * k, color: FG }}>{q}</Text>
-                    <Text numberOfLines={open === i ? undefined : 4} style={{ fontFamily: body400, fontSize: 12.5 * k, lineHeight: 17.5 * k, color: '#d2d2d0', marginTop: 4 * k }}>{a}</Text>
+                    <Text numberOfLines={open === i ? undefined : 4} style={{ fontFamily: body400, fontSize: 12 * k, lineHeight: 17.5 * k, color: '#d2d2d0', marginTop: 4 * k }}>{a}</Text>
                   </Tap>
                 </Fly>
               ))}

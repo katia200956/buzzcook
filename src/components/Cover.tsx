@@ -135,7 +135,7 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
   const k = useScale();
   const t = useTheme();
   const { premium } = useStore();
-  const meta = { fontFamily: fontMedium, fontSize: 12.5 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
+  const meta = { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
     <Tap
       onPress={() => router.push(`/recipe/${recipe.id}`)}

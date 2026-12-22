@@ -15,11 +15,11 @@ const buzz = () => Haptics.selectionAsync().catch(() => {});
 function useStyles() {
   const k = useScale();
   const t = useTheme();
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const label = [txt, { color: t.textSoft, fontSize: 13 * k, marginTop: 14 * k, marginBottom: 6 * k }];
   const field = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)', borderRadius: 14 * k };
   const chip = (on: boolean) => [s.chip, { height: 36 * k, paddingHorizontal: 14 * k, backgroundColor: on ? sage : 'transparent', borderColor: on ? sage : t.textSoft }];
-  const chipT = (on: boolean) => [txt, { fontSize: 13.7 * k }, on && { color: '#FFFFFF', fontFamily: fontMedium }];
+  const chipT = (on: boolean) => [txt, { fontSize: 14 * k }, on && { color: '#FFFFFF', fontFamily: fontMedium }];
   return { k, t, txt, label, field, chip, chipT };
 }
 
@@ -204,9 +204,9 @@ export function MealTimeFields() {
               accessibilityLabel={`${meal} раніше`}
               style={btn}
             >
-              <Text style={[st.txt, { fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>−</Text>
+              <Text style={[st.txt, { fontSize: 18 * k, lineHeight: 20.2 * k }]}>−</Text>
             </Tap>
-            <Text style={[st.txt, { fontFamily: fontMedium, fontSize: 18.7 * k, width: 86 * k, textAlign: 'center' }]} accessibilityLabel={`${meal} о ${hhmm(m)}`}>
+            <Text style={[st.txt, { fontFamily: fontMedium, fontSize: 18 * k, width: 86 * k, textAlign: 'center' }]} accessibilityLabel={`${meal} о ${hhmm(m)}`}>
               {hhmm(m)}
             </Text>
             <Tap
@@ -218,7 +218,7 @@ export function MealTimeFields() {
               accessibilityLabel={`${meal} пізніше`}
               style={btn}
             >
-              <Text style={[st.txt, { fontSize: 18.7 * k, lineHeight: 20.2 * k }]}>+</Text>
+              <Text style={[st.txt, { fontSize: 18 * k, lineHeight: 20.2 * k }]}>+</Text>
             </Tap>
           </View>
         );

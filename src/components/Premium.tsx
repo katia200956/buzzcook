@@ -53,11 +53,11 @@ export function Paywall() {
   const k = useScale();
   const t = useTheme();
   const { paywall, showPaywall, premium, setPremium } = useStore();
-  const txt = { fontFamily: font, fontSize: 14.4 * k, lineHeight: 17.3 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 14 * k, lineHeight: 17.3 * k, color: t.text };
 
   return (
     <Sheet open={paywall} onClose={() => showPaywall(false)}>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 25 * k, lineHeight: 30 * k }]}>Buzzcook+</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 24 * k, lineHeight: 30 * k }]}>Buzzcook+</Text>
       <Text style={[txt, { color: t.textSoft, marginTop: 4 * k }]}>99 ₴ на місяць або 699 ₴ на рік</Text>
       <Text style={[txt, { fontFamily: fontMedium, marginTop: 18 * k, marginBottom: 10 * k }]}>Що входить</Text>
       {PERKS.map(([title, body]) => (
@@ -67,11 +67,11 @@ export function Paywall() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[txt, { fontFamily: fontMedium }]}>{title}</Text>
-            <Text style={[txt, { color: t.textSoft, fontSize: 12.2 * k, lineHeight: 15.8 * k }]}>{body}</Text>
+            <Text style={[txt, { color: t.textSoft, fontSize: 12 * k, lineHeight: 15.8 * k }]}>{body}</Text>
           </View>
         </View>
       ))}
-      <Text style={[txt, { fontSize: 12.2 * k, lineHeight: 15.8 * k, color: t.textSoft, marginTop: 2 * k }]}>Усе інше в Buzzcook лишається безкоштовним.</Text>
+      <Text style={[txt, { fontSize: 12 * k, lineHeight: 15.8 * k, color: t.textSoft, marginTop: 2 * k }]}>Усе інше в Buzzcook лишається безкоштовним.</Text>
       <Tap
         onPress={() => {
           setPremium(!premium);

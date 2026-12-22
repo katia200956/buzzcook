@@ -28,7 +28,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
   }
   if (!open && was) setWas(false);
 
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const soft = { color: t.textSoft };
   const pill = [s.pill, { height: 52 * k, backgroundColor: sage }];
 
@@ -72,16 +72,16 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
 
   return (
     <Sheet open={open && !hidden} onClose={onClose}>
-      <Text style={[txt, { fontFamily: fontBold, fontSize: 20.2 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>Чек у холодильник</Text>
+      <Text style={[txt, { fontFamily: fontBold, fontSize: 20 * k, lineHeight: 23 * k, marginBottom: 8 * k }]}>Чек у холодильник</Text>
 
       {mode.at === 'pick' && (
         <View style={{ gap: 10 * k }}>
           <Text style={[txt, soft]}>сфотографуй чек цілком і рівно. я виберу з нього продукти, а ти перевіриш перед додаванням.</Text>
           <Tap onPress={() => read('camera')} accessibilityRole="button" style={({ pressed }) => [pill, { }]}>
-            <Text style={[s.pillT, { fontSize: 17.3 * k }]}>сфотографувати</Text>
+            <Text style={[s.pillT, { fontSize: 17 * k }]}>сфотографувати</Text>
           </Tap>
           <Tap onPress={() => read('library')} accessibilityRole="button" style={({ pressed }) => [s.pill, s.ghost, { height: 52 * k, borderColor: t.textSoft }]}>
-            <Text style={[s.pillT, { fontSize: 17.3 * k, color: t.text }]}>вибрати з галереї</Text>
+            <Text style={[s.pillT, { fontSize: 17 * k, color: t.text }]}>вибрати з галереї</Text>
           </Tap>
           <Text style={[txt, soft, { fontSize: 10.1 * k, lineHeight: 12.2 * k }]}>фото чека надсилається на розпізнавання і не зберігається. ми не гарантуємо, що всі рядки прочитаються правильно.</Text>
         </View>
@@ -98,7 +98,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
         <View style={{ gap: 12 * k }}>
           <Text style={txt}>{mode.why}</Text>
           <Tap onPress={() => setMode({ at: 'pick' })} accessibilityRole="button" style={pill}>
-            <Text style={[s.pillT, { fontSize: 17.3 * k }]}>спробувати ще</Text>
+            <Text style={[s.pillT, { fontSize: 17 * k }]}>спробувати ще</Text>
           </Tap>
         </View>
       )}
@@ -127,7 +127,7 @@ export function ReceiptSheet({ open, onClose }: { open: boolean; onClose: () => 
             ))}
           </ScrollView>
           <Tap onPress={add} accessibilityRole="button" style={({ pressed }) => [pill, { marginTop: 12 * k }]}>
-            <Text style={[s.pillT, { fontSize: 17.3 * k }]}>додати {mode.items.filter((x) => x.on).length} у холодильник</Text>
+            <Text style={[s.pillT, { fontSize: 17 * k }]}>додати {mode.items.filter((x) => x.on).length} у холодильник</Text>
           </Tap>
         </>
       )}

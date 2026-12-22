@@ -136,7 +136,7 @@ export function Finish({ r, mode, startedAt, onClose }: { r: SwipeRecipe; mode: 
   const btn = (label: string, onPress: () => void, light = true) => (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
       style={({ pressed }) => ({ borderRadius: 14 * k, backgroundColor: light ? FG : 'transparent', borderWidth: light ? 0 : 1, borderColor: '#3a3a3c', paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-      <Text style={{ fontFamily: BOLD, fontSize: 14.1 * k, color: light ? INK : FG }}>{label}</Text>
+      <Text style={{ fontFamily: BOLD, fontSize: 14 * k, color: light ? INK : FG }}>{label}</Text>
     </Tap>
   );
   const foot = (children: React.ReactNode) => (
@@ -375,7 +375,7 @@ function Counted({ photo, name, n, saved, home, time }: { photo: string; name: s
           </Svg>
         </Animated.View>
       </View>
-      <Text style={{ fontFamily: BOLD, fontSize: 12.5 * k, color: MUTED, marginTop: 12 * k, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
+      <Text style={{ fontFamily: BOLD, fontSize: 12 * k, color: MUTED, marginTop: 12 * k, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
 
       <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 6 * k, marginTop: 20 * k, paddingHorizontal: 16 * k }}>
         <Animated.Text style={[{ fontFamily: BOLD, fontSize: 30 * k, color: FG }, up(show[0])]}>Готово!</Animated.Text>
@@ -528,7 +528,7 @@ function Card({ photo, info, onClose, onRetake }: { photo: string; info: CardInf
           {([['Переробити фото', onRetake], ['Готово', onClose]] as [string, () => void][]).map(([label, go]) => (
             <Tap key={label} onPress={go} accessibilityRole="button" accessibilityLabel={label}
               style={({ pressed }) => ({ flex: 1, borderRadius: 14 * k, borderWidth: 1, borderColor: '#3a3a3c', paddingVertical: 14 * k, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}>
-              <Text numberOfLines={1} style={{ fontFamily: BOLD, fontSize: 12.5 * k, color: FG }}>{label}</Text>
+              <Text numberOfLines={1} style={{ fontFamily: BOLD, fontSize: 12 * k, color: FG }}>{label}</Text>
             </Tap>
           ))}
         </View>

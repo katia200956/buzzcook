@@ -1,3 +1,4 @@
+import { headerTop } from './Header';
 import { router } from 'expo-router';
 import { dur } from '../data/dur';
 import { ReactNode } from 'react';
@@ -28,7 +29,7 @@ export function DishCard({ recipe, label, extra, onPress }: { recipe: Recipe; la
       <Dish recipe={recipe} size={pic} />
       <View style={{ flex: 1, gap: 3 * k }}>
         {!!label && <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.4 * k }}>{label}</Text>}
-        <Text numberOfLines={3} style={{ fontFamily: display, fontSize: 15.5 * k, lineHeight: 19 * k, color: '#FFFFFF' }}>
+        <Text numberOfLines={3} style={{ fontFamily: display, fontSize: 15 * k, lineHeight: 19 * k, color: '#FFFFFF' }}>
           {recipe.name}
         </Text>
         <Text style={{ fontFamily: fontLight, fontSize: 11.5 * k, lineHeight: 14 * k, color: 'rgba(255,255,255,0.7)' }}>
@@ -54,7 +55,7 @@ export function FullPage({ open, title, sub, onClose, children }: { open: boolea
   return (
     <Modal visible={open} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
       <View style={{ flex: 1, backgroundColor: t.bg[0] }}>
-        <View style={{ paddingTop: Math.max(insets.top, 12 * k) + 8 * k, paddingHorizontal: 16 * k, paddingBottom: 10 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+        <View style={{ paddingTop: headerTop(insets.top, k), minHeight: headerTop(insets.top, k) + 44 * k, paddingHorizontal: 20 * k, paddingBottom: 0, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           <Tap onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Назад" style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, paddingRight: 6 * k })}>
             <Text style={{ fontFamily: fontMedium, fontSize: 30 * k, lineHeight: 32 * k, color: t.text }}>‹</Text>
           </Tap>
@@ -62,10 +63,10 @@ export function FullPage({ open, title, sub, onClose, children }: { open: boolea
             <Text numberOfLines={1} style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 25 * k, color: t.text }}>
               {title}
             </Text>
-            {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12.2 * k, color: t.textSoft }}>{sub}</Text>}
+            {!!sub && <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft }}>{sub}</Text>}
           </View>
         </View>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16 * k, paddingTop: 6 * k, paddingBottom: Math.max(insets.bottom, 16 * k) + 40 * k, gap: 12 * k }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20 * k, paddingTop: 12 * k, paddingBottom: Math.max(insets.bottom, 16 * k) + 40 * k, gap: 12 * k }} showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
       </View>

@@ -77,7 +77,7 @@ export default function Welcome() {
         <View style={{ paddingTop: insets.top + 14 * k, paddingHorizontal: 22 * k, flexDirection: 'row', alignItems: 'center' }}>
           <Progress step={step} />
           <Tap onPress={toLogin} hitSlop={10} accessibilityRole="button" style={{ marginLeft: 16 * k }}>
-            <Text style={[txt, { fontSize: 13.7 * k, color: t.textSoft }]}>пропустити</Text>
+            <Text style={[txt, { fontSize: 14 * k, color: t.textSoft }]}>пропустити</Text>
           </Tap>
         </View>
 
@@ -101,7 +101,7 @@ export default function Welcome() {
             style={{ opacity: anim, transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [40 * k * dir, 0] }) }] }}
           >
             <Text style={[txt, { fontFamily: fontBold, fontSize: 30 * k, lineHeight: 36 * k }]}>{title}</Text>
-            <Text style={[txt, { fontSize: 14.4 * k, lineHeight: 19 * k, color: t.textSoft, marginTop: 8 * k }]}>{sub}</Text>
+            <Text style={[txt, { fontSize: 14 * k, lineHeight: 19 * k, color: t.textSoft, marginTop: 8 * k }]}>{sub}</Text>
 
             {step === 0 && (
               <View style={{ flexDirection: 'row', gap: 8 * k, marginTop: 14 * k }}>
@@ -164,7 +164,7 @@ export default function Welcome() {
                       autoCapitalize="none"
                       autoCorrect={false}
                       accessibilityLabel="нік акаунта"
-                      style={[txt, { flex: 1, fontSize: 15.1 * k, outlineStyle: 'none' } as any]}
+                      style={[txt, { flex: 1, fontSize: 15 * k, outlineStyle: 'none' } as any]}
                     />
                   </View>
                 </Collapse>
@@ -198,7 +198,7 @@ export default function Welcome() {
             accessibilityRole="button"
             style={[s.cta, { height: 54 * k, backgroundColor: sage, borderColor: t.mode === 'dark' ? 'rgba(255,255,255,0.25)' : sage }]}
           >
-            <Text style={{ fontFamily: fontMedium, fontSize: 17.3 * k, color: '#FFFFFF' }}>далі</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 17 * k, color: '#FFFFFF' }}>далі</Text>
           </Tap>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -278,7 +278,7 @@ function Search({ value, onChange, onSubmit, hint }: { value: string; onChange: 
         placeholderTextColor={t.textSoft}
         autoCorrect={false}
         accessibilityLabel={hint}
-        style={[{ fontFamily: font, color: t.text, flex: 1, fontSize: 14.4 * k, outlineStyle: 'none' } as any]}
+        style={[{ fontFamily: font, color: t.text, flex: 1, fontSize: 14 * k, outlineStyle: 'none' } as any]}
       />
     </View>
   );
@@ -317,8 +317,8 @@ function Goals() {
             style={[s.goal, { padding: 14 * k, gap: 12 * k, borderRadius: 16 * k, backgroundColor: on ? sage : t.glass, borderColor: on && t.mode === 'dark' ? 'rgba(255,255,255,0.25)' : 'transparent' }]}
           >
             <View style={{ flex: 1 }}>
-              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15.1 * k, lineHeight: 19 * k }, on && { color: '#FFFFFF' }]}>{l}</Text>
-              <Text style={[txt, { fontSize: 12.2 * k, lineHeight: 16 * k, color: on ? 'rgba(255,255,255,0.7)' : t.textSoft, marginTop: 2 * k }]}>{hint}</Text>
+              <Text style={[txt, { fontFamily: fontMedium, fontSize: 15 * k, lineHeight: 19 * k }, on && { color: '#FFFFFF' }]}>{l}</Text>
+              <Text style={[txt, { fontSize: 12 * k, lineHeight: 16 * k, color: on ? 'rgba(255,255,255,0.7)' : t.textSoft, marginTop: 2 * k }]}>{hint}</Text>
             </View>
             <View style={[s.box, { width: 22 * k, height: 22 * k, borderRadius: 11 * k, borderColor: on ? '#FFFFFF' : t.textSoft, backgroundColor: on ? '#FFFFFF' : 'transparent' }]}>
               {on && <Text style={{ fontFamily: fontMedium, fontSize: 11 * k, lineHeight: 13 * k, color: sage }}>✓</Text>}
@@ -329,8 +329,8 @@ function Goals() {
 
       <Collapse open={body}>
         <View style={{ backgroundColor: shelf, borderRadius: 18 * k, padding: 16 * k, marginTop: 8 * k, borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: 'rgba(255,255,255,0.18)' }}>
-          <Text style={{ fontFamily: fontBold, fontSize: 17.3 * k, lineHeight: 22 * k, color: '#FFFFFF' }}>Buzzcook+ порахує все за тебе</Text>
-          <Text style={{ fontFamily: font, fontSize: 12.6 * k, lineHeight: 17 * k, color: 'rgba(255,255,255,0.72)', marginTop: 6 * k }}>
+          <Text style={{ fontFamily: fontBold, fontSize: 17 * k, lineHeight: 22 * k, color: '#FFFFFF' }}>Buzzcook+ порахує все за тебе</Text>
+          <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 17 * k, color: 'rgba(255,255,255,0.72)', marginTop: 6 * k }}>
             твоя норма калорій, білки, жири й вуглеводи в кожній страві і щоденник за день. усе в одному місці, без таблиць і підрахунків у голові.
           </Text>
           <Tap
@@ -338,7 +338,7 @@ function Goals() {
             accessibilityRole="button"
             style={{ alignSelf: 'flex-start', marginTop: 12 * k, height: 40 * k, paddingHorizontal: 18 * k, borderRadius: 100, backgroundColor: '#FFFFFF', justifyContent: 'center' }}
           >
-            <Text style={{ fontFamily: fontMedium, fontSize: 13.7 * k, color: shelf }}>дізнатися більше</Text>
+            <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: shelf }}>дізнатися більше</Text>
           </Tap>
           <Text style={{ fontFamily: font, fontSize: 11.5 * k, lineHeight: 15 * k, color: 'rgba(255,255,255,0.5)', marginTop: 10 * k }}>можна вирішити пізніше, рецепти лишаються безкоштовними.</Text>
         </View>

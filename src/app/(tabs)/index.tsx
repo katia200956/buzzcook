@@ -202,7 +202,7 @@ export default function Home() {
             {byProducts.map(({ r, hit, of }) => (
               <Row key={r.id} r={r} sub={of > 1 ? `є ${hit} з ${of} продуктів · ${meta(r)}` : `${r.cat.toLowerCase()} · ${meta(r)}`} />
             ))}
-            {!found.length && !byProducts.length && <Text style={{ fontFamily: fontLight, fontSize: 14.4 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>Нічого не знайшлося</Text>}
+            {!found.length && !byProducts.length && <Text style={{ fontFamily: fontLight, fontSize: 14 * k, color: t.textSoft, marginTop: 20 * k, textAlign: 'center' }}>Нічого не знайшлося</Text>}
             <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft, marginTop: 16 * k, textAlign: 'center' }}>Шукай за назвою або за продуктами через кому: «яйця, сир»</Text>
           </Pressable>
         ) : (
@@ -267,7 +267,7 @@ function Row({ r, sub }: { r: Recipe; sub: string }) {
     <Tap onPress={() => router.push(`/recipe/${r.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12 * k, paddingVertical: 7 * k, opacity: pressed ? 0.6 : 1 })}>
       <Dish recipe={r} size={56 * k} />
       <View style={{ flex: 1, borderBottomWidth: 0.5, borderBottomColor: t.textSoft, paddingBottom: 8 * k }}>
-        <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14.4 * k, color: t.text }}>{r.name}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.text }}>{r.name}</Text>
         <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft }}>{sub}</Text>
       </View>
     </Tap>

@@ -30,11 +30,11 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
   const cur = meal ?? last;
   if (!cur) return null;
 
-  const txt = { fontFamily: font, fontSize: 15.1 * k, lineHeight: 18 * k, color: t.text };
+  const txt = { fontFamily: font, fontSize: 15 * k, lineHeight: 18 * k, color: t.text };
   const soft = { color: t.textSoft };
   const small = [txt, soft, { fontSize: 10.1 * k, lineHeight: 12.2 * k }];
   const pill = [s.pill, { height: 52 * k, backgroundColor: sage }];
-  const pillT = [s.pillT, { fontSize: 17.3 * k }];
+  const pillT = [s.pillT, { fontSize: 17 * k }];
   const field = { backgroundColor: t.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)', borderRadius: 12 * k, height: 44 * k, paddingHorizontal: 12 * k, outlineStyle: 'none' } as any;
 
   const read = async (from: 'camera' | 'library') => {
@@ -99,7 +99,7 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
 
         {mode.at === 'draft' && (
           <View style={{ marginTop: 8 * k }}>
-            <Text style={[txt, { color: '#E0A060', fontSize: 12.2 * k }]}>чернетка · {SURE[mode.guess.sure]}</Text>
+            <Text style={[txt, { color: '#E0A060', fontSize: 12 * k }]}>чернетка · {SURE[mode.guess.sure]}</Text>
             <TextInput
               value={mode.v.name}
               onChangeText={(name) => setMode({ ...mode, v: { ...mode.v, name } })}
@@ -124,7 +124,7 @@ export function DishPhotoSheet({ meal, onClose, onAdd }: { meal: string | null; 
                     keyboardType="decimal-pad"
                     selectTextOnFocus
                     accessibilityLabel={label}
-                    style={[txt, field, { fontSize: 15.8 * k }]}
+                    style={[txt, field, { fontSize: 16 * k }]}
                   />
                 </View>
               ))}

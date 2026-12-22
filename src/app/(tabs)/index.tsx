@@ -38,8 +38,9 @@ const newSeed = () => (Math.random() * 0x7fffffff) | 0;
 // Which of the three main meals this hour belongs to: 0 breakfast, 1 lunch, 2 dinner (the night counts as dinner).
 const mealNow = () => ((h) => (h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2))(new Date().getHours());
 const HOME = 'З того, що вдома';
-// Only «Найкраще для тебе» is dealt anew on a refresh; every other shelf keeps its dishes and their order (2026-12-22).
-const FIXED = 20261222;
+// Only «Найкраще для тебе» is dealt anew on a refresh; every other shelf keeps its dishes and their
+// order for the whole day and gets a new deal at midnight (2026-12-22).
+const daySeed = () => ((d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate())(new Date());
 function mix(seed: number, id: string) {
   let h = seed ^ 0x9e3779b9;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x45d9f3b);
@@ -68,6 +69,7 @@ export default function Home() {
     setQ(`#${tag}`);
   }
   const [seed, setSeed] = useState(newSeed);
+  const [day, setDay] = useState(daySeed);
   const [nowAt] = useState(mealNow);
   const away = useRef(false);
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function Home() {
       else if (away.current) {
         away.current = false;
         setSeed(newSeed());
+        setDay(daySeed());
       }
     });
     return () => sub.remove();
@@ -115,7 +118,7 @@ export default function Home() {
   fromHome.forEach((x) => (homeBadge[x.r.id] = `є ${x.have} з ${x.all}`));
   // The catalogue: many shelves, each with its own idea. A shelf shows only when it has enough dishes,
   // each shelf keeps its order between visits, and the meals of the day come in the order of the clock.
-  const pick = (test: (r: Recipe) => boolean, n: number) => deal(list.filter(test), FIXED + n, (r) => r.id);
+  const pick = (test: (r: Recipe) => boolean, n: number) => deal(list.filter(test), day + n, (r) => r.id);
   const named = (re: RegExp) => (r: Recipe) => re.test(r.name.toLowerCase());
   const cuisine = (...c: string[]) => (r: Recipe) => c.includes(cuisineOf(r) ?? '');
   const WINTER = /різдво|новий рік|зима/;
@@ -150,7 +153,7 @@ export default function Home() {
     ['Уподобане', list.filter((r) => saved.includes(r.id))],
   ] as [string, Recipe[]][]).filter(([title, l]) => l.length >= (title === 'Уподобане' || title === HOME ? 1 : 4));
   // Pulling the feed down from the top deals a new set of dishes, the same way a new visit does.
-  const reshuffle = useCallback(() => setSeed(newSeed()), []);
+  const reshuffle = useCallback(() => (setSeed(newSeed()), setDay(daySeed())), []);
   // Leaving the search (a tap on any empty spot of the results) puts the home back where it was.
   const feed = useRef<ComponentRef<typeof ScrollView>>(null);
   const homeY = useRef(0);

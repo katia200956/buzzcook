@@ -38,6 +38,8 @@ const newSeed = () => (Math.random() * 0x7fffffff) | 0;
 // Which of the three main meals this hour belongs to: 0 breakfast, 1 lunch, 2 dinner (the night counts as dinner).
 const mealNow = () => ((h) => (h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2))(new Date().getHours());
 const HOME = 'З того, що вдома';
+// Only «Найкраще для тебе» is dealt anew on a refresh; every other shelf keeps its dishes and their order (2026-12-22).
+const FIXED = 20261222;
 function mix(seed: number, id: string) {
   let h = seed ^ 0x9e3779b9;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x45d9f3b);
@@ -112,8 +114,8 @@ export default function Home() {
     .slice(0, 12);
   fromHome.forEach((x) => (homeBadge[x.r.id] = `є ${x.have} з ${x.all}`));
   // The catalogue: many shelves, each with its own idea. A shelf shows only when it has enough dishes,
-  // every shelf is dealt anew on each visit, and the meals of the day come in the order of the clock.
-  const pick = (test: (r: Recipe) => boolean, n: number) => deal(list.filter(test), seed + n, (r) => r.id);
+  // each shelf keeps its order between visits, and the meals of the day come in the order of the clock.
+  const pick = (test: (r: Recipe) => boolean, n: number) => deal(list.filter(test), FIXED + n, (r) => r.id);
   const named = (re: RegExp) => (r: Recipe) => re.test(r.name.toLowerCase());
   const cuisine = (...c: string[]) => (r: Recipe) => c.includes(cuisineOf(r) ?? '');
   const WINTER = /різдво|новий рік|зима/;
@@ -206,9 +208,9 @@ export default function Home() {
             <Text style={{ fontFamily: fontLight, fontSize: 12 * k, color: t.textSoft, marginTop: 16 * k, textAlign: 'center' }}>Шукай за назвою або за продуктами через кому: «яйця, сир»</Text>
           </Pressable>
         ) : (
-          // Keyed by the deal, so after a pull the shelves come in again with the new dishes from their start.
-          <Fragment key={seed}>
-            <Shelf title="Найкраще для тебе" first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
+          // The top shelf is keyed by the deal: after a pull it comes in again with new dishes; the rest stay put.
+          <Fragment>
+            <Shelf key={seed} title="Найкраще для тебе" first onMore={open('Найкраще для тебе', ranked.map(({ r }) => r))}>
               {top.map((r, i) => (
                 <Pop key={r.id} i={i}>
                   <StripDish recipe={r} width={big} />

@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TOOLS } from '../../data/tools';
 import { router } from 'expo-router';
+import { authorOf, AuthorDot } from '../Author';
 import { useEffect, useMemo, useRef, useState, ComponentRef, Fragment, ReactNode } from 'react';
 import { Animated, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Text } from '../Text';
@@ -88,7 +89,7 @@ function Fly({ on, i, children }: { on: boolean; i: number; children: ReactNode 
 
 export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
   const k = useScale();
-  const { profile, fridge, shop, saved, addShop, addRecipeToShop } = useStore();
+  const { profile, fridge, shop, saved, addShop, addRecipeToShop, me } = useStore();
   // Likes of everyone, from the server. null until it answers: then no number is shown.
   const [likes, setLikes] = useState<number | null>(null);
   const liked = saved.includes(raw.id);
@@ -157,9 +158,10 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
     ...(base?.cat ? [{ key: 'cat', text: base.cat.toLowerCase() }] : []),
   ].slice(0, 2);
   const [nameH, setNameH] = useState(31 * k);
+  const author = authorOf(base, me.nick);
   const rowsN = 1 + (TOOLS[r.id]?.length || r.modes.length > 1 ? 1 : 0) + (r.warn.length > 0 ? 1 : 0);
   const mix = (a: number, b: number, t: number) => (a + (b - a) * t) * k;
-  const need = (t: number) => 52 * k + nameH + mix(74, 62, t) + mix(182, 138, t) + mix(18, 12, t) + rowsN * mix(58, 48, t) + mix(70, 64, t);
+  const need = (t: number) => 52 * k + nameH + mix(74, 62, t) + mix(46, 40, t) + mix(182, 138, t) + mix(18, 12, t) + rowsN * mix(58, 48, t) + mix(70, 64, t);
   const room = winH - insets.top - barBottom - 2;
   const left = room - need(0);
   const tight = left >= 150 * k ? 0 : Math.min(1, (150 * k - left) / (need(0) - need(1)));
@@ -327,6 +329,13 @@ export function SwipeCard({ r: raw }: { r: SwipeRecipe }) {
             </View>
           ))}
         </View>
+
+        {/* Who wrote the recipe: their picture and name lead to their page with all their recipes. */}
+        <Tap onPress={() => router.push(`/author/${author.id}` as any)} accessibilityRole="button" accessibilityLabel={`Автор: ${author.name}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * k, height: mix(32, 30, tight), marginTop: mix(14, 10, tight) }}>
+          <AuthorDot id={author.id} size={mix(28, 26, tight)} />
+          <Text style={{ flex: 1, fontFamily: body700, fontSize: 13 * k, lineHeight: 17 * k, color: FG }}>{author.name}</Text>
+          <Text style={{ fontFamily: body400, fontSize: 16 * k, color: MUTED }}>›</Text>
+        </Tap>
 
         {/* The whole cooking at a glance: every step as its photo, in order. Any of them starts cooking. */}
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * k, marginTop: mix(18, 12, tight), marginBottom: mix(8, 6, tight), height: 17 * k }}>

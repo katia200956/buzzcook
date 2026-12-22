@@ -14,6 +14,7 @@ import { byId, DAYS as WEEK, isShown, Recipe, weekKey } from '../../data';
 import { DAYS, daysWord } from '../../data/streak';
 import { AwardSheet, LookSheet, Medal, Rim, useAwards } from '../../components/Awards';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ShareProfile } from '../../components/ShareProfile';
 import { Award } from '../../data/awards';
 import { Icon, IconName } from '../../components/Icon';
 import { Head } from '../../components/FridgeStage';
@@ -52,6 +53,7 @@ export default function Profile() {
   const soft = { fontFamily: fontLight, fontSize: 12 * k, lineHeight: 15 * k, color: t.textSoft };
   const { list: badges, got, streak, level, worn, look, dishes } = useAwards();
   const [looks, setLooks] = useState(false);
+  const [sharing, setSharing] = useState(false);
   // «Очима гостя»: the profile as another person sees it (no editing, no money, earned medals only).
   const [guest, setGuest] = useState(false);
   const money = Math.round(savedSince(0).saved);
@@ -80,6 +82,13 @@ export default function Profile() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 * k }}>
         <Text style={{ fontFamily: fontBold, fontSize: 22 * k, lineHeight: 28 * k, color: t.text }}>Профіль</Text>
         <View style={{ flexDirection: 'row', gap: 8 * k }}>
+          {!guest && (
+            <Tap onPress={() => setSharing(true)} accessibilityRole="button" accessibilityLabel="Поділитися профілем">
+              <Glass radius={100} style={{ width: 44 * k, height: 44 * k, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="share" size={21 * k} color={t.text} />
+              </Glass>
+            </Tap>
+          )}
           <Tap onPress={() => setGuest(!guest)} accessibilityRole="button" accessibilityLabel="Очима гостя">
             <View style={{ width: 44 * k, height: 44 * k, borderRadius: 100, alignItems: 'center', justifyContent: 'center', backgroundColor: guest ? t.text : t.glass }}>
               <Icon name="eye" size={22 * k} color={guest ? t.bg[0] : t.text} />
@@ -151,10 +160,12 @@ export default function Profile() {
             <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: '#111' }}>Стежити</Text>
           </View>
         ) : (
-          <Tap onPress={() => setLooks(true)} accessibilityRole="button" accessibilityLabel="Редагувати профіль" style={{ alignSelf: 'stretch', height: 44 * k, borderRadius: 100, backgroundColor: t.glassStrong, flexDirection: 'row', gap: 8 * k, alignItems: 'center', justifyContent: 'center', marginTop: 6 * k }}>
-            <Icon name="pencil" size={16 * k} color={t.text} />
-            <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.text }}>Редагувати профіль</Text>
-          </Tap>
+          <View style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 8 * k, marginTop: 6 * k }}>
+            <Tap onPress={() => setLooks(true)} accessibilityRole="button" accessibilityLabel="Редагувати профіль" style={{ flex: 1, height: 44 * k, borderRadius: 100, backgroundColor: t.glassStrong, flexDirection: 'row', gap: 8 * k, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="pencil" size={16 * k} color={t.text} />
+              <Text style={{ fontFamily: fontMedium, fontSize: 14 * k, color: t.text }}>Редагувати профіль</Text>
+            </Tap>
+          </View>
         )}
         {level.next !== undefined && (
           <View style={{ alignSelf: 'stretch', gap: 7 * k, marginTop: 8 * k }}>
@@ -251,6 +262,7 @@ export default function Profile() {
       </View>
       <AwardSheet a={award && (badges.find((b) => b.id === award.id) ?? award)} onClose={() => setAward(null)} />
       <LookSheet open={looks} onClose={() => setLooks(false)} />
+      <ShareProfile open={sharing} onClose={() => setSharing(false)} />
 
       {SOCIAL && (<>
       <Text style={[txt, { fontFamily: fontMedium, fontSize: 17.3 * k, lineHeight: 22 * k, marginTop: 30 * k, marginBottom: 10 * k }]}>Друзі</Text>

@@ -19,7 +19,7 @@ import { Slot, useStore } from '../../components/store';
 import { byId, DAYS, isShown, MEALS, Recipe, recipes, shortDate, weekDates, weekKey, weekLabel, dayKey } from '../../data';
 import { font, fontMedium, useTheme, fontBold, fontLight, cookGreen } from '../../theme';
 import { Ring } from '../../components/Ring';
-import { shortName } from '../../data/shortName';
+import { shortName, tinyName } from '../../data/shortName';
 import { dishCost, lineCost, uah } from '../../data/prices';
 import { KbjuWeek } from '../../data/kbju';
 import { passes, searchByName, searchByProducts } from '../../data/find';
@@ -112,9 +112,9 @@ export default function Plan() {
   const topPad = headerTop(insets.top, k);
   // Today is the main row: taller, with big plates and a line under them (time, or «Готувати» on the next dish).
   const room = winH - topPad - 54 * k - 46 * k - 24 * k - tabBarTop - 8 * k;
-  const BIG = 44 * k, FOOT = 28 * k;
+  const BIG = 26 * k, FOOT = 28 * k;
   const rowH = Math.max(72 * k, Math.min(100 * k, (room - (offset === 0 ? BIG + FOOT : 0)) / 7));
-  const dish = Math.min(60 * k, rowH - 38 * k);
+  const dish = Math.min(66 * k, rowH - 32 * k);
   const bigDish = Math.min(92 * k, rowH + BIG - 38 * k);
   const week = weekKey(offset);
   const dates = weekDates(offset);
@@ -126,7 +126,6 @@ export default function Plan() {
   // What the week costs, and the dishes still ahead: those go to the shopping list in one tap.
   const doneSlots = cooked[week] ?? [];
   const ahead = DAYS.flatMap((day, d) => (offset < 0 || (offset === 0 && d < today) ? [] : MEALS.filter((m) => !doneSlots.includes(`${day}|${m}`)).map((m) => at(day, m)?.id))).filter((x): x is string => !!x);
-  const weekCost = DAYS.reduce((sum, day) => sum + MEALS.reduce((a, m) => a + (at(day, m) ? dishCost(at(day, m)!.id) : 0), 0), 0);
   const allToShop = () => {
     if (!ahead.length) return;
     buzz();
@@ -329,7 +328,7 @@ export default function Plan() {
           <Tap onPress={allToShop} disabled={!ahead.length} accessibilityRole="button" accessibilityLabel="Додати продукти на тиждень у список покупок"
             style={({ pressed }) => ({ flex: 1, height: 36 * k, paddingHorizontal: 14 * k, borderRadius: 100, backgroundColor: '#2C2C2E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 * k, opacity: !ahead.length ? 0.5 : pressed ? 0.7 : 1 })}>
             <Icon name="cart" size={17 * k} color="#FFFFFF" />
-            <Text numberOfLines={1} style={[txt, { fontSize: 13 * k }]}>У покупки{weekCost > 0 ? ` · ≈${uah(Math.round(weekCost / 10) * 10)}` : ''}</Text>
+            <Text numberOfLines={1} style={[txt, { fontSize: 13 * k }]}>У покупки</Text>
           </Tap>
         </View>
 
@@ -1092,8 +1091,8 @@ function PlanCell(props: {
               </View>
             </Animated.View>
             {/* A single very long word gets a slightly smaller size so it is not broken in the middle. */}
-            <Text numberOfLines={2} style={[s.name, { fontSize: (shortName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: 2 * k }]}>
-              {shortName(r)}
+            <Text numberOfLines={2} style={[s.name, { fontSize: (tinyName(r).split(' ').some((x) => x.length > 12) ? 10 : 11.2) * k, lineHeight: 13.5 * k, height: 27 * k, marginTop: 2 * k }]}>
+              {tinyName(r)}
             </Text>
             {liked && <Image source={icon.heartFill} style={{ position: 'absolute', top: 6 * k, right: 6 * k, width: 13 * k, height: 13 * k }} />}
           </>

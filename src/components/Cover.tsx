@@ -13,6 +13,7 @@ import { useScale } from './scale';
 import { useStore } from './store';
 import { Tap } from './motion';
 import { Like } from './Like';
+import { PlanAdd } from './PlanAdd';
 import { peek } from './peek';
 
 // Dishes on the home screen are shown as cut-outs: the background-free plate where there is one,
@@ -151,10 +152,11 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
           <Like id={recipe.id} name={recipe.name} size={19} />
         </View>
         <Dish recipe={recipe} size={width * 0.74} />
+        <View style={{ position: 'absolute', right: 14 * k, top: 54 * k }}><PlanAdd recipe={recipe} size={30} /></View>
         <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginTop: 2 * k }}>
           <Level diff={recipe.diff} />
           <Text style={[meta, { flex: 1, color: 'rgba(255,255,255,0.7)' }]}>{recipe.diff.toLowerCase()}</Text>
-          <AuthorDot id={authorOf(recipe).id} size={24 * k} />
+          <AuthorDot id={authorOf(recipe).id} size={30 * k} />
         </View>
       </View>
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 16 * k, lineHeight: 20 * k, minHeight: 40 * k, color: t.text, marginTop: 10 * k }}>
@@ -187,10 +189,11 @@ export function CoverTile({ recipe, size, sub, badge }: { recipe: Recipe; size: 
           <Like id={recipe.id} name={recipe.name} size={15} />
         </View>
         <Dish recipe={recipe} size={size * 0.7} />
+        <View style={{ position: 'absolute', right: 7 * k, top: 36 * k }}><PlanAdd recipe={recipe} size={24} /></View>
         <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 5 * k, marginTop: 2 * k }}>
           <Level diff={recipe.diff} />
           <Text numberOfLines={1} style={[meta, { flex: 1, color: 'rgba(255,255,255,0.7)' }]}>{recipe.diff.toLowerCase()}</Text>
-          <AuthorDot id={authorOf(recipe).id} size={20 * k} />
+          <AuthorDot id={authorOf(recipe).id} size={25 * k} />
         </View>
       </View>
       <Text numberOfLines={2} style={{ fontFamily: display, fontSize: 14 * k, lineHeight: 18 * k, minHeight: 36 * k, color: t.text, marginTop: 8 * k }}>

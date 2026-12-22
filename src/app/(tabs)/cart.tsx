@@ -449,9 +449,6 @@ export function ShopScreen() {
   const shown = dishes.some((r) => r.id === forDish) ? forDish : '';
   const lit = shown ? new Set(ahead.filter((p) => p.recipe === shown).flatMap((p) => [...needsOf(p.recipe), ...(p.add ?? [])].map(([key]) => key))) : null;
   const litLeft = lit ? left.filter((x) => x.key && lit.has(x.key)).length : 0;
-  // A line of advice only when one supermarket really is cheaper on the products both sell.
-  const st = where === 'all' && left.length ? storeTotals(left) : null;
-  const tip = st && st.both >= 5 && st.bothSums.length > 1 && st.bothSums[1].sum - st.bothSums[0].sum >= 20 ? { store: st.bothSums[0].store, save: Math.round(st.bothSums[1].sum - st.bothSums[0].sum), n: st.both } : null;
 
   // Swiped away: the item leaves, and the toast offers to put it back.
   const remove = (id: string) => {
@@ -579,14 +576,6 @@ export function ShopScreen() {
             </Tap>
           </View>
         </View>
-        {tip && (
-          <Tap onPress={() => (ease(), setWhere(tip.store))} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginTop: 10 * k }}>
-            <Icon name="coins" size={15 * k} color="#4ADE80" />
-            <Text style={[txt, { flex: 1, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }]}>
-              в {tip.store} дешевше на <Text style={{ color: '#4ADE80', fontFamily: fontMedium }}>~{uah(tip.save)}</Text> за {tip.n} {plural(tip.n)}, які є в обох магазинах
-            </Text>
-          </Tap>
-        )}
 
         {/* Something of your own goes in first, like a new line in Notes. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k, marginTop: 14 * k }}>

@@ -48,6 +48,30 @@ export function Tap({ style, onPressIn, onPressOut, onPress, to = 0.96, haptic, 
   const [pressed, setPressed] = useState(false);
   const flat = (StyleSheet.flatten(typeof style === 'function' ? style({ pressed, hovered: false } as any) : style) ?? {}) as ViewStyle;
   const { transform, ...box } = flat;
+  // In a browser the press is a CSS transition: the browser moves it on its own thread, so it stays
+  // smooth while the page is busy, and a button at rest costs nothing.
+  if (!ND)
+    return (
+      <Pressable
+        {...rest}
+        onPress={(e) => {
+          if (haptic) tick();
+          onPress?.(e);
+        }}
+        onPressIn={(e) => {
+          setPressed(true);
+          onPressIn?.(e);
+        }}
+        onPressOut={(e) => {
+          setPressed(false);
+          onPressOut?.(e);
+        }}
+        style={[
+          box,
+          { transform: [...(Array.isArray(transform) ? transform : []), ...(pressed ? [{ scale: to }] : [])] as any, transitionProperty: 'transform', transitionDuration: pressed ? '90ms' : '260ms', transitionTimingFunction: pressed ? 'ease-out' : 'cubic-bezier(0.3, 1.5, 0.5, 1)' } as any,
+        ]}
+      />
+    );
   const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, to] });
   return (
     <AnimatedPressable
@@ -77,11 +101,25 @@ export function Enter({ children, delay = 0, y = 10, on, style, duration = SLOW 
   const [v] = useState(() => new Animated.Value(0));
   const still = useReduceMotion();
   useEffect(() => {
+    if (!ND) return;
     v.setValue(0);
     const a = Animated.timing(v, { toValue: 1, duration, delay, easing: EASE, useNativeDriver: ND });
     a.start();
     return () => a.stop();
   }, [v, delay, duration, on]);
+  // In a browser the arrival is a CSS animation, run by the browser itself rather than frame by frame in code.
+  if (!ND)
+    return (
+      <View
+        key={String(on)}
+        style={[
+          style,
+          { animationKeyframes: { from: { opacity: 0, transform: `translateY(${still ? 0 : y}px)` }, to: { opacity: 1, transform: 'translateY(0px)' } }, animationDuration: `${duration}ms`, animationDelay: `${delay}ms`, animationTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)', animationFillMode: 'both' } as any,
+        ]}
+      >
+        {children}
+      </View>
+    );
   return (
     <Animated.View style={[style, { opacity: v, transform: [{ translateY: still ? 0 : v.interpolate({ inputRange: [0, 1], outputRange: [y, 0] }) }] }]}>
       {children}
@@ -106,15 +144,18 @@ export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: bo
   const [fly] = useState(() => new Animated.Value(1));
   const color = (StyleSheet.flatten(style) as TextStyle)?.color ?? '#FFFFFF';
   const glyph = ((StyleSheet.flatten(style) as TextStyle)?.fontSize ?? 18) * 1.2;
+  // The ring and the small hearts exist only while they fly: a heart at rest is one drawing.
+  const [burst, setBurst] = useState(false);
   const press = () => {
     if (!on) {
       cheer();
+      setBurst(true);
       pop.setValue(0.6);
       Animated.spring(pop, { toValue: 1, stiffness: 300, damping: 9, mass: 0.6, useNativeDriver: ND }).start();
       ring.setValue(0);
       Animated.timing(ring, { toValue: 1, duration: 520, easing: EASE, useNativeDriver: ND }).start();
       fly.setValue(0);
-      Animated.timing(fly, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
+      Animated.timing(fly, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start(() => setBurst(false));
     } else {
       tick();
       pop.setValue(0.85);
@@ -124,12 +165,12 @@ export function Heart({ on, onPress, style, label, hitSlop = 10, box }: { on: bo
   };
   return (
     <Pressable onPress={press} hitSlop={hitSlop} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label} style={[{ alignItems: 'center', justifyContent: 'center' }, box]}>
-      <Animated.View
+      {burst && <Animated.View
         pointerEvents="none"
         style={{ position: 'absolute', width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: color, opacity: ring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.6, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1.7] }) }] }}
-      />
+      />}
       {/* Saving sends a few small hearts up and apart; they fade on the way. */}
-      {HEARTS.map(([dx, dy, size, turn], i) => (
+      {burst && HEARTS.map(([dx, dy, size, turn], i) => (
         <Animated.Text
           key={i}
           pointerEvents="none"

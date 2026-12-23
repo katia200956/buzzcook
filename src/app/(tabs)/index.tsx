@@ -1,9 +1,11 @@
+import { tab } from '../../components/tab';
 import { router, useLocalSearchParams } from 'expo-router';
 import { dur } from '../../data/dur';
-import { ComponentRef, Fragment, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Children, ComponentRef, Fragment, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { PullScroll } from '../../components/PullScroll';
+import { Near, pageScrolled } from '../../components/Near';
 import { Header, headerRoom } from '../../components/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CoverTile, Dish, StripDish } from '../../components/Cover';
@@ -52,7 +54,7 @@ function deal<T>(list: T[], seed: number, id: (x: T) => string): T[] {
 
 // Home in the Apple Music layout: a big bold title with round buttons, a search field, then
 // shelves of album-style recipe covers that scroll sideways. Search turns it into a plain result list.
-export default function Home() {
+function Home() {
   const k = useScale();
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -160,6 +162,7 @@ export default function Home() {
   const searchingNow = !!n;
   const onFeedScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!searchingNow) homeY.current = Math.max(0, e.nativeEvent.contentOffset.y);
+    pageScrolled(Math.max(0, e.nativeEvent.contentOffset.y));
   };
   const wasSearching = useRef(false);
   useEffect(() => {
@@ -221,11 +224,13 @@ export default function Home() {
               ))}
             </Shelf>
             {shelves.map(([title, list]) => (
-              <Shelf key={title} title={title} onMore={open(title, list)}>
-                {list.slice(0, 12).map((r) => (
-                  <CoverTile key={r.id} recipe={r} size={tile} badge={title === HOME ? homeBadge[r.id] : undefined} />
-                ))}
-              </Shelf>
+              <Near key={title} est={310 * k}>
+                <Shelf title={title} onMore={open(title, list)}>
+                  {list.slice(0, 12).map((r) => (
+                    <CoverTile key={r.id} recipe={r} size={tile} badge={title === HOME ? homeBadge[r.id] : undefined} />
+                  ))}
+                </Shelf>
+              </Near>
             ))}
           </Fragment>
         )}
@@ -237,29 +242,39 @@ export default function Home() {
   );
 }
 
+// The shelf lines: a step lighter than the page, so they read as part of it.
+const LINE = '#2A2A2A';
+
 // A titled shelf that scrolls sideways, like Apple Music's rows.
 // `band`: the shelf rides on a black strip across the whole screen width, so the dishes swipe along it.
 function Shelf({ title, sub, band, first, onMore, children }: { title: string; sub?: string; band?: boolean; first?: boolean; onMore?: () => void; children: ReactNode }) {
   const k = useScale();
   const t = useTheme();
+  // Only the dishes that fit the screen are drawn until the shelf is first swiped.
+  const [wide, setWide] = useState(false);
+  const shown = wide ? children : Children.toArray(children).slice(0, 4);
   return (
     <Enter delay={first ? 0 : 120} y={first ? 8 : 14} style={{ marginTop: (first ? 16 : band ? 10 : 26) * k }}>
-      <Tap onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 10 * k, opacity: pressed ? 0.6 : 1 })}>
+      <Tap onPress={onMore} disabled={!onMore} accessibilityRole="button" accessibilityLabel={`${title}: усі страви`} style={({ pressed }) => ({ paddingHorizontal: 20 * k, marginBottom: 8 * k, opacity: pressed ? 0.6 : 1 })}>
         <Text style={{ fontFamily: fontBold, fontSize: 18 * k, lineHeight: 22 * k, color: t.text }}>
           {title} <Text style={{ color: t.textSoft }}>›</Text>
         </Text>
         {!!sub && <Text style={{ fontFamily: font, fontSize: 12 * k, lineHeight: 16 * k, color: t.textSoft }}>{sub}</Text>}
-        <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.14)', marginTop: 8 * k }} />
       </Tap>
+      {/* Two quiet lines across the whole screen frame the dishes: one under the title, one under the row. */}
+      <View style={{ height: 1, backgroundColor: LINE, marginBottom: 12 * k }} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={band ? { backgroundColor: shelf } : undefined}
         contentContainerStyle={{ paddingHorizontal: 20 * k, gap: (band ? 28 : 12) * k, paddingVertical: band ? 18 * k : 0 }}
         decelerationRate="fast"
+        scrollEventThrottle={64}
+        onScroll={wide ? undefined : () => setWide(true)}
       >
-        {children}
+        {shown}
       </ScrollView>
+      <View style={{ height: 1, backgroundColor: LINE, marginTop: 14 * k }} />
     </Enter>
   );
 }
@@ -279,3 +294,5 @@ function Row({ r, sub }: { r: Recipe; sub: string }) {
     </Tap>
   );
 }
+
+export default tab(Home);

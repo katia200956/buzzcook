@@ -1,3 +1,4 @@
+import { tab } from '../../components/tab';
 import { headerTop } from '../../components/Header';
 import { Image } from 'expo-image';
 import { dur } from '../../data/dur';
@@ -66,7 +67,7 @@ const avg = (w: KbjuWeek, key: 'kcal' | 'p' | 'c' | 'f') => Math.round(w.days.re
 // Arrows or a horizontal swipe switch between last, this and next week.
 // Tap a dish for its actions sheet. Hold a dish to select it: it lights up and a bar with five
 // actions appears. Hold and drag to move it onto another cell (they swap; an empty cell takes it).
-export default function Plan() {
+function Plan() {
   const k = useScale();
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -1086,7 +1087,7 @@ function PlanCell(props: {
             {/* A cooked dish wears a green ring. */}
             {/* The plates come in one after another and lie on the page with a soft shadow. */}
             <Animated.View key={r.id} entering={ZoomIn.delay(idx * 22).duration(260)} style={{ borderRadius: 100, borderWidth: 2, borderColor: done ? '#4ADE80' : 'transparent', padding: 2 }}>
-              <View style={{ borderRadius: 100, boxShadow: `0px ${dish * 0.1}px ${dish * 0.22}px rgba(0,0,0,0.5)` }}>
+              <View style={{ borderRadius: 100 }}>
                 <Dish recipe={r} size={dish - 8} />
               </View>
             </Animated.View>
@@ -1360,3 +1361,5 @@ const s = StyleSheet.create({
   ghost: { position: 'absolute', left: 0, top: 0, zIndex: 50, boxShadow: '0px 14px 28px rgba(0,0,0,0.45)', borderRadius: 100 },
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
 });
+
+export default tab(Plan);

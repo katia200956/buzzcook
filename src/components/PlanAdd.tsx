@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { startTransition, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { DAYS, MEALS, Recipe, weekDates, weekKey } from '../data';
 import { fontMedium, useTheme } from '../theme';
@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { Measurable, Popover } from './Popover';
 import { Tap, toast } from './motion';
 import { useScale } from './scale';
-import { useStore } from './store';
+import { storeNow } from './store';
 import { Text } from './Text';
 
 const SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
@@ -17,7 +17,6 @@ const mealOf = (r: Recipe) => (MEALS.includes(r.cat) ? r.cat : r.cat === 'Пер
 export function PlanAdd({ recipe, size = 28 }: { recipe: Recipe; size?: number }) {
   const k = useScale();
   const t = useTheme();
-  const { setMeal } = useStore();
   const btn = useRef<Measurable>(null);
   const [open, setOpen] = useState(false);
   const [offset, setOffset] = useState<0 | 1>(0);
@@ -28,7 +27,7 @@ export function PlanAdd({ recipe, size = 28 }: { recipe: Recipe; size?: number }
   const chip = (on: boolean) => ({ height: 36 * k, paddingHorizontal: 12 * k, borderRadius: 100, backgroundColor: on ? '#FFFFFF' : t.glass, alignItems: 'center' as const, justifyContent: 'center' as const });
   const label = (on: boolean) => ({ fontFamily: fontMedium, fontSize: 12 * k, color: on ? '#1C1C1E' : t.text });
   const add = (d: number) => {
-    setMeal({ week: weekKey(offset, now), day: DAYS[d], meal }, recipe.id);
+    startTransition(() => storeNow().setMeal({ week: weekKey(offset, now), day: DAYS[d], meal }, recipe.id));
     setOpen(false);
     toast(`У плані: ${SHORT[d]}, ${meal.toLowerCase()}`);
   };

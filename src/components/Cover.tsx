@@ -7,10 +7,12 @@ import { Image } from 'expo-image';
 import { img, plateCutout, Recipe } from '../data';
 import { swipeRecipe } from '../data/swipe';
 import { NEW_ASPECT, NEW_CUT } from '../data/swipeNew';
+import { THUMB } from '../data/thumbs';
 import { display, font, fontMedium, shelf, useTheme } from '../theme';
 import { Plate } from './Plate';
 import { useScale } from './scale';
-import { useStore } from './store';
+import { usePick } from './store';
+import { memo } from 'react';
 import { Tap } from './motion';
 import { Like } from './Like';
 import { PlanAdd } from './PlanAdd';
@@ -26,11 +28,13 @@ export function Dish({ recipe, size }: { recipe: Recipe; size: number }) {
   // as the strip and tiles, so the frame melts into them; crop to the square around the plate.
   // A background-free plate of the photo recipe's last frame, where we have one: it lies on any
   // background with its own shadow, like the cut-out dishes.
-  const own = HERO_CUT[recipe.id];
+  // Small tiles take the 320 px copy: a third of the bytes and of the decoding work.
+  const small = size <= 130;
+  const own = (small ? THUMB[recipe.id] : undefined) ?? HERO_CUT[recipe.id];
   if (own)
     return (
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ position: 'absolute', width: size * 0.94, height: size * 0.94 * (HERO_ASPECT[recipe.id] ?? 1), borderRadius: size, backgroundColor: '#000', opacity: 0.35, transform: [{ translateY: size * 0.035 }], boxShadow: `0px ${size * 0.04}px ${size * 0.08}px rgba(0,0,0,0.9)` } as any} />
+        <View style={{ position: 'absolute', width: size * 0.94, height: size * 0.94 * (HERO_ASPECT[recipe.id] ?? 1), borderRadius: size, backgroundColor: '#000', opacity: 0.35, transform: [{ translateY: size * 0.035 }], ...(small ? null : { boxShadow: `0px ${size * 0.04}px ${size * 0.08}px rgba(0,0,0,0.9)` }) } as any} />
         <Image source={own} style={{ width: size, height: size }} contentFit="contain" transition={200} />
       </View>
     );
@@ -132,10 +136,10 @@ export function Level({ diff, color = '#FFFFFF' }: { diff: string; color?: strin
 
 // One dish on the dark strip: minutes top left, difficulty top right, the cut-out dish, its name
 // under it, and calories and the portion's cost at the bottom.
-export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) {
+export const StripDish = memo(function StripDish({ recipe, width }: { recipe: Recipe; width: number }) {
   const k = useScale();
   const t = useTheme();
-  const { premium } = useStore();
+  const premium = usePick((s) => s.premium);
   const meta = { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
     <Tap
@@ -165,14 +169,14 @@ export function StripDish({ recipe, width }: { recipe: Recipe; width: number }) 
       {premium && <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 16 * k, color: KCAL, marginTop: 2 * k }}>{recipe.kcal} ккал</Text>}
     </Tap>
   );
-}
+});
 
 // A tile in a lower shelf: a dark grey square with the dish at the same scale as everywhere,
 // the name under it in the display face, and a short grey line.
-export function CoverTile({ recipe, size, sub, badge }: { recipe: Recipe; size: number; sub?: string; badge?: string }) {
+export const CoverTile = memo(function CoverTile({ recipe, size, sub, badge }: { recipe: Recipe; size: number; sub?: string; badge?: string }) {
   const k = useScale();
   const t = useTheme();
-  const { premium } = useStore();
+  const premium = usePick((s) => s.premium);
   const meta = { fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 14.4 * k, color: '#FFFFFF' };
   return (
     <Tap
@@ -208,7 +212,7 @@ export function CoverTile({ recipe, size, sub, badge }: { recipe: Recipe; size: 
       {premium && !sub && <Text style={{ fontFamily: fontMedium, fontSize: 12 * k, lineHeight: 15 * k, color: KCAL, marginTop: 2 * k }}>{recipe.kcal} ккал</Text>}
     </Tap>
   );
-}
+});
 
 // Square cover used on the recipe page: the same cut-out dish on the dark grey square.
 export function CoverArt({ recipe, size, radius = 10 }: { recipe: Recipe; size: number; radius?: number }) {

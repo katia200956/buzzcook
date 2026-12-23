@@ -1,7 +1,7 @@
 import { offSeason } from '../data/season';
 import { veganText } from '../data/diet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { byId, dayKey, DAYS, DIARY_MEALS, isShown, PlanItem, Recipe, recipes, setCustom, sortPlan, weekKey } from '../data';
 import { addsNutrition } from '../data/addons';
 import { defaultPlan, KbjuWeek, makeKbjuWeek, targetFor } from '../data/kbju';
@@ -566,7 +566,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })),
   };
 
+  // Small parts that sit on the screen by the dozen (a heart, a dish tile) listen to one value each
+  // through `usePick`, so a change elsewhere in the store does not redraw them.
+  publish(store);
+  useEffect(() => {
+    watchers.forEach((f) => f());
+  });
+
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }
 
 export const useStore = () => useContext(Ctx)!;
+
+let current = null as unknown as Store;
+const publish = (s: Store) => void (current = s);
+const watchers = new Set<() => void>();
+const watch = (f: () => void) => {
+  watchers.add(f);
+  return () => void watchers.delete(f);
+};
+// One value out of the store: the part redraws only when that value changes. Return a plain value
+// (a flag, a number, a string) or something kept in the state as it is, never a new object.
+export function usePick<T>(pick: (s: Store) => T): T {
+  return useSyncExternalStore(watch, () => pick(current), () => pick(current));
+}
+// The store as it is now, for handlers (a tap), never for what is drawn.
+export const storeNow = () => current;

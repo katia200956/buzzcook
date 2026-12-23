@@ -1,3 +1,4 @@
+import { tab } from '../../components/tab';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -35,7 +36,7 @@ const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'продукт'
 
 // "Холодильник" tab: what is at home, and the shopping list counted from the week plan minus the fridge.
 // "Холодильник" tab: what is at home. The shopping list has its own tab now.
-export default function Fridge() {
+function Fridge() {
   return (
     <Page>
       <FridgeList />
@@ -1231,3 +1232,5 @@ function ModelSheet({ open, onClose, anchor }: { open: boolean; onClose: () => v
     </Popover>
   );
 }
+
+export default tab(Fridge);

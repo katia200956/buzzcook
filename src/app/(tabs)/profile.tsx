@@ -1,3 +1,4 @@
+import { tab } from '../../components/tab';
 import { Image } from 'expo-image';
 import { dur } from '../../data/dur';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -43,7 +44,7 @@ async function pickAvatar(): Promise<string | null> {
 // Friends and followed authors are empty promises until they exist: hidden for launch (2026-12-05 review).
 const SOCIAL = false;
 
-export default function Profile() {
+function Profile() {
   const k = useScale();
   const t = useTheme();
   const { me, setMe, cookLog, saved, savedSince, plan, cooked, claimed } = useStore();
@@ -312,3 +313,5 @@ function Shelf({ ids }: { ids: string[] }) {
     </View>
   );
 }
+
+export default tab(Profile);
